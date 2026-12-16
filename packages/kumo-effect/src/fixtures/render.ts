@@ -1,6 +1,10 @@
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { Button, LinkButton, RefreshButton } from "../components/button/button.ts";
+import { Field } from "../components/field/field.ts";
+import { InputArea } from "../components/input/input-area.ts";
+import { Input } from "../components/input/input.ts";
+import { Label } from "../components/label/label.ts";
 import { Loader } from "../components/loader/loader.ts";
 import { Icon, type IconData } from "../icons/icon.ts";
 import * as Icons from "../icons/phosphor/index.ts";
@@ -17,6 +21,10 @@ type Renderer = <M>(h: Html.H<M>, props: Record<string, unknown>) => unknown;
  */
 const renderers: Record<string, Renderer> = {
   Button: (h, props) => Button(h, props as never),
+  Field: (h, props) => Field(h, props as never),
+  Input: (h, props) => Input(h, props as never),
+  InputArea: (h, props) => InputArea(h, props as never),
+  Label: (h, props) => Label(h, props as never),
   LinkButton: (h, props) => LinkButton(h, props as never),
   RefreshButton: (h, props) => RefreshButton(h, props as never),
   Loader: (h, props) => Loader(h, props as never),
