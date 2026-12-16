@@ -63,7 +63,8 @@ export const formatPropType = (prop: PropSchema): string =>
 /** The default for display, or `"-"`. */
 export const formatDefault = (prop: PropSchema): string => {
   if (prop.default === undefined) return "-";
-  if (prop.type === "enum" || prop.type === "string")
-    return `"${prop.default}"`;
-  return String(prop.default);
+  // Same output as kumo-docs-astro, including `String()` of an object default.
+  const value = String(prop.default as string);
+  if (prop.type === "enum" || prop.type === "string") return `"${value}"`;
+  return value;
 };
