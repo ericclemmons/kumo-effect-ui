@@ -130,11 +130,12 @@ const Root = <M>(h: Html.H<M>, props: ToolbarProps<M>) => {
           attrs: { ...rest.attrs, "data-kumo-component": "Toolbar.Button" },
           children,
         });
-        // Base UI writes `aria-disabled` on every toolbar button, and Kumo's
-        // Button keeps its native `disabled`. The first forward set writes
-        // its attributes last, so this one wins over the kit part's.
+        // Base UI writes `aria-disabled` on every toolbar button and, once
+        // mounted, drops the native `disabled` so disabled items stay
+        // focusable. The first forward set writes its attributes last, so
+        // this one wins over the kit part's.
         const element = (button as any).forward((node: any) =>
-          node.attrs({ "aria-disabled": off ? "true" : "false" }).disabled(off),
+          node.attrs({ "aria-disabled": off ? "true" : "false" }).disabled(false),
         );
         return toolbar.button({ element, value });
       };

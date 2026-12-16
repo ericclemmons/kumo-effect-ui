@@ -186,6 +186,7 @@ const LayoutFlow = Mount.makeStream(
         let panning = false;
         let press: { x: number; y: number; pointerId: number } | null = null;
         const scrollbars: { x: HTMLElement | null; y: HTMLElement | null } = { x: null, y: null };
+        const thumbSize = { x: 0, y: 0 };
 
         const nodeEl = (id: string) => contents.querySelector<HTMLElement>(`[data-node-id="${view.CSS.escape(id)}"]`);
         const ids = (tree: TreeNode): string[] =>
@@ -208,17 +209,12 @@ const LayoutFlow = Mount.makeStream(
         };
 
         const transform = () => {
-          contents.style.transform = pan.x === 0 && pan.y === 0 ? "none" : `translateX(${pan.x}px) translateY(${pan.y}px)`;
+          const translate = [pan.x !== 0 && `translateX(${pan.x}px)`, pan.y !== 0 && `translateY(${pan.y}px)`].filter(Boolean);
+          contents.style.transform = translate.length ? translate.join(" ") : "none";
           const thumbX = scrollbars.x?.firstElementChild as HTMLElement | undefined;
           const thumbY = scrollbars.y?.firstElementChild as HTMLElement | undefined;
-          if (thumbX && bounds && dimensions) {
-            const width = parseFloat(thumbX.style.width);
-            thumbX.style.left = `${bounds.x === 0 ? 0 : (pan.x / bounds.x) * (100 - width)}%`;
-          }
-          if (thumbY && bounds && dimensions) {
-            const height = parseFloat(thumbY.style.height);
-            thumbY.style.top = `${bounds.y === 0 ? 0 : (pan.y / bounds.y) * (100 - height)}%`;
-          }
+          if (thumbX && bounds) thumbX.style.left = `${bounds.x === 0 ? 0 : (pan.x / bounds.x) * (100 - thumbSize.x)}%`;
+          if (thumbY && bounds) thumbY.style.top = `${bounds.y === 0 ? 0 : (pan.y / bounds.y) * (100 - thumbSize.y)}%`;
         };
 
         const scrollbar = (axis: "x" | "y", show: boolean, size: number) => {
@@ -239,6 +235,7 @@ const LayoutFlow = Mount.makeStream(
             wrapper.append(track);
             scrollbars[axis] = track;
           }
+          thumbSize[axis] = size;
           const thumb = scrollbars[axis]!.firstElementChild as HTMLElement;
           thumb.style[axis === "y" ? "height" : "width"] = `${size}%`;
         };
