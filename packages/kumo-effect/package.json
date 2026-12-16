@@ -1,0 +1,31 @@
+{
+  "name": "@kumo-effect/kumo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Kumo, pixel for pixel, on Effect UI instead of React and Base UI",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./fixtures": "./src/fixtures/render.ts",
+    "./styles": "./src/styles/kumo.css",
+    "./icons": "./src/icons/phosphor/index.ts",
+    "./icons/*": "./src/icons/phosphor/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vp test run",
+    "prepare": "node scripts/gen-icons.mjs",
+    "codegen:icons": "node scripts/gen-icons.mjs"
+  },
+  "dependencies": {
+    "cn": "0.4.0",
+    "effect": "4.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:",
+    "@phosphor-icons/react": "catalog:",
+    "react": "catalog:"
+  }
+}
