@@ -1,7 +1,13 @@
-// Fast DOM check, before the pixel oracle: server-renders each fixture with
-// React (packages/kumo source) and with Effect UI, and diffs canonical HTML.
+// Fast DOM check, before the pixel oracle: renders each fixture with React
+// (packages/kumo source) and with Effect UI, and diffs canonical HTML.
 //
 //   pnpm --filter @kumo-effect/kumo dom-parity [component-or-id-prefix]
+//
+// React is client-rendered in happy-dom and its effects flushed, so Base UI's
+// post-mount attributes (tabindex, aria-labelledby, data-trigger-disabled…)
+// are the reference. DOM_PARITY_REACT=ssr compares against React SSR instead.
+// Effect UI is server-rendered. Portaled popups (open overlays) aren't
+// captured: check those with screenshots.
 //
 // Fixtures come from packages/kumo-effect-docs/src/fixtures.
 import { Effect, Schema } from "effect";
@@ -12,9 +18,34 @@ import { fileURLToPath } from "node:url";
 import { fixtures } from "../../kumo-effect-docs/src/fixtures/index.ts";
 import { renderFixture, type Fixture, type FixtureNode } from "../src/fixtures/render.ts";
 
+const window = new Window({ url: "http://localhost/" });
+for (const key of Object.getOwnPropertyNames(window)) {
+  if (!(key in globalThis)) {
+    try {
+      (globalThis as any)[key] = (window as any)[key];
+    } catch {}
+  }
+}
+Object.assign(globalThis, { window, document: window.document, IS_REACT_ACT_ENVIRONMENT: true });
+
 const kumoRequire = createRequire(fileURLToPath(new URL("../../kumo/package.json", import.meta.url)));
 const React = kumoRequire("react") as typeof import("react");
 const { renderToStaticMarkup } = kumoRequire("react-dom/server") as typeof import("react-dom/server");
+const { createRoot } = kumoRequire("react-dom/client") as typeof import("react-dom/client");
+const reactMode = process.env.DOM_PARITY_REACT ?? "client";
+
+const reactHtml = async (element: any): Promise<string> => {
+  if (reactMode === "ssr") return renderToStaticMarkup(element);
+  const container = window.document.createElement("div");
+  window.document.body.appendChild(container);
+  const root = createRoot(container as any);
+  await React.act(async () => root.render(element));
+  await React.act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+  const html = container.innerHTML;
+  await React.act(async () => root.unmount());
+  container.remove();
+  return html;
+};
 const Phosphor = kumoRequire("@phosphor-icons/react") as Record<string, unknown>;
 const Kumo = (await import("../../kumo/src/index.ts")) as unknown as Record<string, unknown>;
 
@@ -53,7 +84,6 @@ const effectHtml = async (fixture: Fixture) => {
   return html;
 };
 
-const window = new Window();
 // Ids are generated differently by React and Effect UI; compare their shape.
 const idLike = new Set(["id", "aria-describedby", "aria-labelledby", "aria-controls", "for", "htmlFor"]);
 
@@ -88,7 +118,7 @@ let pass = 0;
 const failures: string[] = [];
 for (const fixture of fixtures) {
   if (filter && !fixture.id.includes(filter) && fixture.component.toLowerCase() !== filter) continue;
-  const reactHtml = renderToStaticMarkup(React.createElement("div", null, reactNode(fixture)));
+  const reference = await reactHtml(React.createElement("div", null, reactNode(fixture)));
   let ours: string;
   try {
     ours = await effectHtml(fixture);
@@ -96,7 +126,7 @@ for (const fixture of fixtures) {
     failures.push(`✗ ${fixture.id}: ${String(error)}`);
     continue;
   }
-  const a = canonical(reactHtml);
+  const a = canonical(reference);
   const b = canonical(ours.replace(/<!--[^>]*-->/g, ""));
   if (a === b) {
     pass++;
