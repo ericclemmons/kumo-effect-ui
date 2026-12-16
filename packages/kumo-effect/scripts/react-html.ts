@@ -1,3 +1,7 @@
+// Prints React's server markup for one fixture file, to see the DOM a port
+// must produce before it renders:
+//
+//   pnpm --filter @kumo-effect/kumo react-html <fixture-file> [id-substring]
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 const kumoRequire = createRequire(fileURLToPath(new URL("../../kumo/package.json", import.meta.url)));
