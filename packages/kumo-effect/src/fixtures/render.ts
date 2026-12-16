@@ -1,16 +1,23 @@
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { Badge } from "../components/badge/badge.ts";
+import { Banner } from "../components/banner/banner.ts";
 import { Button, LinkButton, RefreshButton } from "../components/button/button.ts";
 import { ButtonGroup } from "../components/button-group/button-group.ts";
+import { ClipboardText } from "../components/clipboard-text/clipboard-text.ts";
 import { CloudflareLogo, PoweredByCloudflare } from "../components/cloudflare-logo/cloudflare-logo.ts";
 import { Code, CodeBlock } from "../components/code/code.ts";
+import { Collapsible } from "../components/collapsible/collapsible.ts";
+import { Empty } from "../components/empty/empty.ts";
+import { InlineCopyText } from "../components/inline-copy-text/inline-copy-text.ts";
 import { LayerCard } from "../components/layer-card/layer-card.ts";
 import { Link } from "../components/link/link.ts";
 import { Loader } from "../components/loader/loader.ts";
+import { Meter } from "../components/meter/meter.ts";
 import { SkeletonLine } from "../components/skeleton-line/skeleton-line.ts";
 import { Surface } from "../components/surface/surface.ts";
 import { Text } from "../components/text/text.ts";
+import { Toolbar } from "../components/toolbar/toolbar.ts";
 import { Icon, type IconData, type IconOptions } from "../icons/icon.ts";
 import * as Icons from "../icons/phosphor/index.ts";
 import type { Fixture, FixtureNode } from "./types.ts";
@@ -26,12 +33,22 @@ type Renderer = <M>(h: Html.H<M>, props: Record<string, unknown>) => unknown;
  */
 const renderers: Record<string, Renderer> = {
   Badge: (h, props) => Badge(h, props as never),
+  Banner: (h, props) => Banner(h, props as never),
+  "Banner.Action": (h, props) => Banner.Action(h, props as never),
   Button: (h, props) => Button(h, props as never),
   ButtonGroup: (h, props) => ButtonGroup(h, props as never),
+  ClipboardText: (h, props) => ClipboardText(h, props as never),
   CloudflareLogo: (h, props) => CloudflareLogo(h, props as never),
   Code: (h, props) => Code(h, props as never),
   "Code.Block": (h, props) => Code.Block(h, props as never),
   CodeBlock: (h, props) => CodeBlock(h, props as never),
+  "Collapsible.DefaultPanel": (h, props) => Collapsible.DefaultPanel(h, props as never),
+  "Collapsible.DefaultTrigger": (h, props) => Collapsible.DefaultTrigger(h, props as never),
+  "Collapsible.Panel": (h, props) => Collapsible.Panel(h, props as never),
+  "Collapsible.Root": (h, props) => Collapsible.Root(h, props as never),
+  "Collapsible.Trigger": (h, props) => Collapsible.Trigger(h, props as never),
+  Empty: (h, props) => Empty(h, props as never),
+  InlineCopyText: (h, props) => InlineCopyText(h, props as never),
   LayerCard: (h, props) => LayerCard(h, props as never),
   "LayerCard.Primary": (h, props) => LayerCard.Primary(h, props as never),
   "LayerCard.Secondary": (h, props) => LayerCard.Secondary(h, props as never),
@@ -39,11 +56,15 @@ const renderers: Record<string, Renderer> = {
   "Link.ExternalIcon": (h, props) => Link.ExternalIcon(h, props as never),
   LinkButton: (h, props) => LinkButton(h, props as never),
   Loader: (h, props) => Loader(h, props as never),
+  Meter: (h, props) => Meter(h, props as never),
   PoweredByCloudflare: (h, props) => PoweredByCloudflare(h, props as never),
   RefreshButton: (h, props) => RefreshButton(h, props as never),
   SkeletonLine: (h, props) => SkeletonLine(h, props as never),
   Surface: (h, props) => Surface(h, props as never),
   Text: (h, props) => Text(h, props as never),
+  Toolbar: (h, props) => Toolbar(h, props as never),
+  "Toolbar.Button": (h, props) => Toolbar.Button(h, props as never),
+  "Toolbar.Link": (h, props) => Toolbar.Link(h, props as never),
 };
 
 export const isRendered = (component: string): boolean => component in renderers;

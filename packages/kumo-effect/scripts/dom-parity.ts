@@ -52,14 +52,11 @@ const Kumo = (await import("../../kumo/src/index.ts")) as unknown as Record<stri
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
-const phosphor = (icon: string) => Phosphor[icon.endsWith("Icon") ? icon : `${icon}Icon`];
-
 const reactProp = (value: unknown): unknown => {
-  if (Array.isArray(value)) return value.map(reactProp);
-  if (isRecord(value) && typeof value.icon === "string" && value.props !== undefined) {
-    return React.createElement(phosphor(value.icon) as any, value.props as object);
+  if (isRecord(value) && typeof value.icon === "string") {
+    const name = value.icon.endsWith("Icon") ? value.icon : `${value.icon}Icon`;
+    return Phosphor[name];
   }
-  if (isRecord(value) && typeof value.icon === "string") return phosphor(value.icon);
   if (isRecord(value) && typeof value.component === "string") return reactNode(value as FixtureNode);
   return value;
 };
@@ -68,7 +65,7 @@ const reactNode = (node: FixtureNode | ReadonlyArray<FixtureNode> | undefined): 
   if (node === undefined) return undefined;
   if (Array.isArray(node)) return node.map(reactNode);
   if (typeof node === "string" || typeof node === "number") return node;
-  if ("icon" in node) return React.createElement(phosphor(node.icon) as any, (node as any).props);
+  if ("icon" in node) return React.createElement(reactProp(node) as any);
   const { component, props = {}, children } = node as any;
   const type = component.split(".").reduce((o: any, k: string) => o?.[k], Kumo);
   if (!type) throw new Error(`@cloudflare/kumo has no ${component}`);

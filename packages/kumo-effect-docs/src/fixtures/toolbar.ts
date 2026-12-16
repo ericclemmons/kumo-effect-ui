@@ -1,0 +1,40 @@
+import type { Fixture } from "@kumo-effect/kumo/fixtures";
+
+export const toolbarFixtures: ReadonlyArray<Fixture> = [
+  {
+    id: "toolbar/buttons",
+    component: "Toolbar",
+    props: { "aria-label": "Formatting" },
+    children: [
+      { component: "Toolbar.Button", props: { icon: { icon: "TextB" }, "aria-label": "Bold" } },
+      { component: "Toolbar.Button", props: { icon: { icon: "TextItalic" }, "aria-label": "Italic" } },
+      { component: "Toolbar.Button", children: "Clear" },
+    ],
+  },
+  {
+    id: "toolbar/disabled",
+    component: "Toolbar",
+    children: [
+      { component: "Toolbar.Button", children: "Undo" },
+      { component: "Toolbar.Button", props: { disabled: true }, children: "Redo" },
+      { component: "Toolbar.Button", props: { loading: true }, children: "Save" },
+    ],
+  },
+  {
+    id: "toolbar/link",
+    component: "Toolbar",
+    children: [
+      { component: "Toolbar.Button", props: { icon: { icon: "Plus" } }, children: "New" },
+      { component: "Toolbar.Link", props: { href: "#", icon: { icon: "BookOpen" } }, children: "Docs" },
+    ],
+  },
+  ...["xs", "sm", "lg"].map((size) => ({
+    id: `toolbar/size/${size}`,
+    component: "Toolbar",
+    props: { size },
+    children: [
+      { component: "Toolbar.Button", children: "One" },
+      { component: "Toolbar.Button", children: "Two" },
+    ],
+  })),
+];
