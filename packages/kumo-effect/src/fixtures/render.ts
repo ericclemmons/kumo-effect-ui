@@ -2,6 +2,7 @@ import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { Button, LinkButton, RefreshButton } from "../components/button/button.ts";
 import { Loader } from "../components/loader/loader.ts";
+import { Popover, type PopoverParts } from "../components/popover/popover.ts";
 import { Tooltip } from "../components/tooltip/tooltip.ts";
 import { Icon, type IconData } from "../icons/icon.ts";
 import * as Icons from "../icons/phosphor/index.ts";
@@ -10,6 +11,51 @@ import type { Fixture, FixtureNode } from "./types.ts";
 export type { Fixture, FixtureNode, FixtureStep } from "./types.ts";
 
 type Renderer = <M>(h: Html.H<M>, props: Record<string, unknown>) => unknown;
+
+/** Renders child fixture nodes, with `scope` adding renderers (a compound's parts). */
+type RenderChildren = <M>(h: Html.H<M>, nodes: ReadonlyArray<FixtureNode>, scope: Scope) => Array<any>;
+type Scope = Record<string, Renderer>;
+
+/**
+ * A compound root (`Popover`, `Dialog`, …): it gets its children unrendered
+ * and renders them inside its view closure, where `Popover.Trigger` and the
+ * other parts are bound to its parts.
+ */
+type CompoundRenderer = <M>(
+  h: Html.H<M>,
+  props: Record<string, unknown>,
+  children: ReadonlyArray<FixtureNode>,
+  render: RenderChildren,
+) => unknown;
+
+const childProps = (nodes: ReadonlyArray<FixtureNode>, component: string): Record<string, unknown> => {
+  for (const node of nodes) {
+    if (typeof node === "object" && "component" in node && node.component === component) return { ...node.props };
+  }
+  return {};
+};
+
+const pick = (record: Record<string, unknown>, keys: ReadonlyArray<string>) =>
+  Object.fromEntries(keys.filter((key) => record[key] !== undefined).map((key) => [key, record[key]]));
+
+const positionKeys = ["side", "align", "sideOffset", "alignOffset", "positionMethod"];
+
+const compounds: Record<string, CompoundRenderer> = {
+  Popover: (h, props, children, render) =>
+    Popover.Root(h, {
+      ...(props as object),
+      ...pick(childProps(children, "Popover.Content"), positionKeys),
+      children: (popover: PopoverParts) =>
+        render(h, children, {
+          "Popover.Trigger": (h, props) => Popover.Trigger(h, popover, props as never),
+          "Popover.Content": (h, props) => Popover.Content(h, popover, props as never),
+          "Popover.Arrow": (h, props) => Popover.Arrow(h, popover, props as never),
+          "Popover.Title": (h, props) => Popover.Title(h, popover, props as never),
+          "Popover.Description": (h, props) => Popover.Description(h, popover, props as never),
+          "Popover.Close": (h, props) => Popover.Close(h, popover, props as never),
+        }),
+    } as never),
+};
 
 /**
  * Every component the port renders, by its `@cloudflare/kumo` export name.
@@ -24,7 +70,7 @@ const renderers: Record<string, Renderer> = {
   Tooltip: (h, props) => Tooltip(h, props as never),
 };
 
-export const isRendered = (component: string): boolean => component in renderers;
+export const isRendered = (component: string): boolean => component in renderers || component in compounds;
 
 const iconData = (name: string): IconData | undefined => {
   const icons = Icons as Record<string, IconData>;
@@ -34,28 +80,39 @@ const iconData = (name: string): IconData | undefined => {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-const toProp = <M>(h: Html.H<M>, value: unknown): unknown => {
+const toProp = <M>(h: Html.H<M>, value: unknown, scope: Scope = {}): unknown => {
   if (isRecord(value) && typeof value.icon === "string" && Object.keys(value).length === 1) {
     return iconData(value.icon);
   }
-  if (isRecord(value) && typeof value.component === "string") return renderNode(h, value as FixtureNode);
+  if (isRecord(value) && typeof value.component === "string") return renderNode(h, value as FixtureNode, scope);
   return value;
 };
 
-const renderNode = <M>(h: Html.H<M>, node: FixtureNode | ReadonlyArray<FixtureNode> | undefined): any => {
+const renderChildren: RenderChildren = (h, nodes, scope) => nodes.map((node) => renderNode(h, node, scope));
+
+const renderNode = <M>(
+  h: Html.H<M>,
+  node: FixtureNode | ReadonlyArray<FixtureNode> | undefined,
+  scope: Scope = {},
+): any => {
   if (node === undefined) return undefined;
-  if (Array.isArray(node)) return node.map((child) => renderNode(h, child));
+  if (Array.isArray(node)) return node.map((child) => renderNode(h, child, scope));
   if (typeof node === "string" || typeof node === "number") return String(node);
   if ("icon" in node) {
     const data = iconData(node.icon);
     return data ? Icon(h, data) : null;
   }
   const { component, props = {}, children } = node as Exclude<FixtureNode, string | number | { icon: string }>;
-  const renderer = renderers[component];
-  if (!renderer) throw new Error(`kumo-effect: ${component} isn't ported yet`);
   const resolved: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(props)) resolved[key] = toProp(h, value);
-  if (children !== undefined) resolved.children = renderNode(h, children);
+  for (const [key, value] of Object.entries(props)) resolved[key] = toProp(h, value, scope);
+  const compound = compounds[component];
+  if (compound) {
+    const nodes = children === undefined ? [] : Array.isArray(children) ? children : [children];
+    return compound(h, resolved, nodes as ReadonlyArray<FixtureNode>, renderChildren);
+  }
+  const renderer = scope[component] ?? renderers[component];
+  if (!renderer) throw new Error(`kumo-effect: ${component} isn't ported yet`);
+  if (children !== undefined) resolved.children = renderNode(h, children, scope);
   return renderer(h, resolved);
 };
 
