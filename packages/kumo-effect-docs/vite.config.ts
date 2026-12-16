@@ -5,4 +5,5 @@ import { defineConfig } from "vite-plus";
 export default defineConfig({
   plugins: [tailwindcss(), effectUi({ entry: "/src/entry.server.ts" })],
   ssr: { noExternal: ["effect", "@kumo-effect/kumo"] },
+  server: { watch: { ignored: ["**/dist/**"] } },
 });

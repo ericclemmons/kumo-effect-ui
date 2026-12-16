@@ -10,7 +10,7 @@ export const prerender = [
   AppRoute.Home.href(),
   ...fixtures.flatMap((fixture) =>
     (["light", "dark"] as const).map((theme) =>
-      AppRoute.Fixture.href({ params: { id: fixture.id }, search: { theme } }),
+      AppRoute.Fixture.href({ params: { theme, "*": fixture.id } }),
     ),
   ),
 ];

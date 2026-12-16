@@ -6,6 +6,7 @@ import { cn } from "../../utils/cn.ts";
 import { type Children, type CommonProps, isEmptyChildren, passThrough } from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
 import { Loader } from "../loader/loader.ts";
+import { tooltipTrigger } from "../tooltip/tooltip.ts";
 
 /** Button variant definitions mapping shape, size, and variant names to their Tailwind classes. */
 export const KUMO_BUTTON_VARIANTS = {
@@ -300,7 +301,7 @@ export const Button = <M>(h: Html.H<M>, props: ButtonProps<M>) => {
     button = button.on("click", onClick);
   }
 
-  // TODO(overlays): wrap in the Kumo Tooltip once it is ported.
+  if (hasTitle(title)) button = tooltipTrigger(h, button, title!);
   return button.children(
     ...renderButtonContent(h, variant, iconNode, children),
     describesTitle ? h.span.id(titleDescriptionId).attr("hidden", "").children(String(title)) : null,
@@ -399,6 +400,6 @@ export const LinkButton = <M>(h: Html.H<M>, props: LinkButtonProps<M>) => {
   const mergedStyle = mergeStyle(emphasisStyle, style);
   if (mergedStyle) link = link.style(mergedStyle);
   if (onClick !== undefined) link = link.on("click", onClick);
-  // TODO(overlays): wrap in the Kumo Tooltip once it is ported.
+  if (hasTitle(title)) link = tooltipTrigger(h, link, title!);
   return link.children(...renderButtonContent(h, variant, iconNode, children));
 };

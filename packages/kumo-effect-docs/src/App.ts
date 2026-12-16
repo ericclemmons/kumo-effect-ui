@@ -22,7 +22,7 @@ export const App = Html.component({
       Fixture: (route) =>
         FixturePage(h, {
           key: AppRoute.printPath(route),
-          props: { id: route.params.id, theme: route.search.theme },
+          props: { id: route.params["*"], theme: route.params.theme },
         }),
       Home: () => h.main("Kumo"),
       Component: (route) => h.main(`TODO ${route.params.name}`),

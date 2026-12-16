@@ -1,0 +1,116 @@
+// Fast DOM check, before the pixel oracle: server-renders each fixture with
+// React (packages/kumo source) and with Effect UI, and diffs canonical HTML.
+//
+//   pnpm --filter @kumo-effect/kumo dom-parity [component-or-id-prefix]
+//
+// Fixtures come from packages/kumo-effect-docs/src/fixtures.
+import { Effect, Schema } from "effect";
+import { Html, HtmlServer } from "effect/ui/html";
+import { Window } from "happy-dom";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+import { fixtures } from "../../kumo-effect-docs/src/fixtures/index.ts";
+import { renderFixture, type Fixture, type FixtureNode } from "../src/fixtures/render.ts";
+
+const kumoRequire = createRequire(fileURLToPath(new URL("../../kumo/package.json", import.meta.url)));
+const React = kumoRequire("react") as typeof import("react");
+const { renderToStaticMarkup } = kumoRequire("react-dom/server") as typeof import("react-dom/server");
+const Phosphor = kumoRequire("@phosphor-icons/react") as Record<string, unknown>;
+const Kumo = (await import("../../kumo/src/index.ts")) as unknown as Record<string, unknown>;
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
+const reactProp = (value: unknown): unknown => {
+  if (isRecord(value) && typeof value.icon === "string") {
+    const name = value.icon.endsWith("Icon") ? value.icon : `${value.icon}Icon`;
+    return Phosphor[name];
+  }
+  if (isRecord(value) && typeof value.component === "string") return reactNode(value as FixtureNode);
+  return value;
+};
+
+const reactNode = (node: FixtureNode | ReadonlyArray<FixtureNode> | undefined): any => {
+  if (node === undefined) return undefined;
+  if (Array.isArray(node)) return node.map(reactNode);
+  if (typeof node === "string" || typeof node === "number") return node;
+  if ("icon" in node) return React.createElement(reactProp(node) as any);
+  const { component, props = {}, children } = node as any;
+  const type = component.split(".").reduce((o: any, k: string) => o?.[k], Kumo);
+  if (!type) throw new Error(`@cloudflare/kumo has no ${component}`);
+  const resolved: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(props as object)) resolved[k] = reactProp(v);
+  return React.createElement(type, resolved, ...([] as any[]).concat(reactNode(children) ?? []));
+};
+
+const effectHtml = async (fixture: Fixture) => {
+  const Root = Html.component({ name: "Root", model: Schema.Null, message: Schema.Never }).make({
+    init: () => null,
+    update: ($) => $,
+    view: (h) => h.div(renderFixture(h, fixture)),
+  });
+  const { html } = await Effect.runPromise(HtmlServer.renderToHtml(Root, {}));
+  return html;
+};
+
+const window = new Window();
+// Ids are generated differently by React and Effect UI; compare their shape.
+const idLike = new Set(["id", "aria-describedby", "aria-labelledby", "aria-controls", "for", "htmlFor"]);
+
+const canonical = (html: string): string => {
+  const container = window.document.createElement("div");
+  container.innerHTML = html;
+  const ids = new Map<string, string>();
+  const walk = (node: any, depth: number): string => {
+    const pad = "  ".repeat(depth);
+    if (node.nodeType === 3) return node.textContent.trim() ? `${pad}"${node.textContent}"\n` : "";
+    if (node.nodeType !== 1) return "";
+    const attrs = [...node.attributes]
+      .map((a: any) => {
+        let value: string = a.value;
+        if (a.name === "style") value = value.replace(/\s*([:;,])\s*/g, "$1").replace(/;$/, "");
+        if (idLike.has(a.name))
+          value = value
+            .split(" ")
+            .map((v) => ids.get(v) ?? (ids.set(v, `id${ids.size}`), `id${ids.size - 1}`))
+            .join(" ");
+        return `${a.name}="${value}"`;
+      })
+      .sort();
+    const children = [...node.childNodes].map((c) => walk(c, depth + 1)).join("");
+    return `${pad}<${node.tagName.toLowerCase()} ${attrs.join(" ")}>\n${children}`;
+  };
+  return [...container.childNodes].map((c: any) => walk(c, 0)).join("");
+};
+
+const filter = process.argv[2]?.toLowerCase();
+let pass = 0;
+const failures: string[] = [];
+for (const fixture of fixtures) {
+  if (filter && !fixture.id.includes(filter) && fixture.component.toLowerCase() !== filter) continue;
+  const reactHtml = renderToStaticMarkup(React.createElement("div", null, reactNode(fixture)));
+  let ours: string;
+  try {
+    ours = await effectHtml(fixture);
+  } catch (error) {
+    failures.push(`✗ ${fixture.id}: ${String(error)}`);
+    continue;
+  }
+  const a = canonical(reactHtml);
+  const b = canonical(ours.replace(/<!--[^>]*-->/g, ""));
+  if (a === b) {
+    pass++;
+    continue;
+  }
+  const al = a.split("\n");
+  const bl = b.split("\n");
+  const lines: string[] = [];
+  for (let i = 0; i < Math.max(al.length, bl.length); i++) {
+    if (al[i] !== bl[i]) lines.push(`  - react:  ${al[i] ?? ""}`, `  + effect: ${bl[i] ?? ""}`);
+    if (lines.length > 12) break;
+  }
+  failures.push(`✗ ${fixture.id}\n${lines.join("\n")}`);
+}
+console.log(failures.join("\n"));
+console.log(`\nDOM parity: ${pass}/${pass + failures.length}`);
+process.exit(failures.length ? 1 : 0);

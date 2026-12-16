@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vp test run",
     "prepare": "node scripts/gen-icons.mjs",
-    "codegen:icons": "node scripts/gen-icons.mjs"
+    "codegen:icons": "node scripts/gen-icons.mjs",
+    "dom-parity": "tsx --tsconfig ../kumo/tsconfig.json scripts/dom-parity.ts"
   },
   "dependencies": {
     "cn": "0.4.0",
@@ -26,6 +27,8 @@
     "typescript": "catalog:",
     "vite-plus": "catalog:",
     "@phosphor-icons/react": "catalog:",
-    "react": "catalog:"
+    "react": "catalog:",
+    "tsx": "catalog:",
+    "happy-dom": "catalog:"
   }
 }
