@@ -2,6 +2,7 @@ import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { Button, LinkButton, RefreshButton } from "../components/button/button.ts";
 import { Checkbox } from "../components/checkbox/checkbox.ts";
+import { DatePicker } from "../components/date-picker/date-picker.ts";
 import { Field } from "../components/field/field.ts";
 import { InputGroup } from "../components/input-group/input-group.ts";
 import { InputArea } from "../components/input/input-area.ts";
@@ -32,6 +33,7 @@ const renderers: Record<string, Renderer> = {
   "Checkbox.Group": (h, props) => Checkbox.Group(h, props as never),
   "Checkbox.Item": (h, props) => Checkbox.Item(h, props as never),
   "Checkbox.Legend": (h, props) => Checkbox.Legend(h, props as never),
+  DatePicker: (h, props) => DatePicker(h, props as never),
   Field: (h, props) => Field(h, props as never),
   Input: (h, props) => Input(h, props as never),
   InputArea: (h, props) => InputArea(h, props as never),
@@ -53,10 +55,10 @@ const renderers: Record<string, Renderer> = {
   SensitiveInput: (h, props) => SensitiveInput(h, props as never),
   Slider: (h, props) => Slider(h, props as never),
   Switch: (h, props) => Switch(h, props as never),
-  TagInput: (h, props) => TagInput(h, props as never),
   "Switch.Group": (h, props) => Switch.Group(h, props as never),
   "Switch.Item": (h, props) => Switch.Item(h, props as never),
   "Switch.Legend": (h, props) => Switch.Legend(h, props as never),
+  TagInput: (h, props) => TagInput(h, props as never),
 };
 
 export const isRendered = (component: string): boolean => component in renderers;
