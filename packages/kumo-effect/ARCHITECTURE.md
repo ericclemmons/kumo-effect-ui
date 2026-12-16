@@ -1,0 +1,159 @@
+# Kumo on Effect UI: architecture
+
+Goal: the same Kumo, pixel for pixel, rendered by `effect/ui` instead of React
+and Base UI. The reference is always `@cloudflare/kumo@latest` from npm. The
+parity oracle (`packages/kumo-parity`) judges every component state and docs
+page; a change lands only if the score doesn't drop.
+
+## Packages
+
+| Package                   | Path                       | What it is                                                                       |
+| ------------------------- | -------------------------- | -------------------------------------------------------------------------------- |
+| `@kumo-effect/kumo`       | `packages/kumo-effect`     | The component library. Same names, props and variants as `@cloudflare/kumo`.     |
+| `@kumo-effect/docs`       | `packages/kumo-effect-docs`| The docs site (kumo-ui.com) as an Effect UI SSR app, plus the oracle's `/fixture/*` routes. |
+| `@cloudflare/kumo-parity` | `packages/kumo-parity`     | The oracle: fixtures, reference app, Playwright diff, score (owned by the oracle thread). |
+
+Upstream packages (`packages/kumo`, `packages/kumo-docs-astro`, …) stay
+untouched, so syncing `upstream/main` never conflicts.
+
+## Rule 1: identical classes give identical pixels
+
+Kumo is Tailwind v4 plus semantic tokens. We never restyle anything:
+
+- Each port copies the component's `KUMO_<NAME>_VARIANTS` table and base class
+  strings verbatim and merges them with the same `cn` package (`cn@0.4.0`,
+  shadcn's clsx + tailwind-merge replacement) in the same order, so the
+  `class` attribute is byte-identical to React's.
+- `src/styles/kumo.css` imports Kumo's own token and binding CSS
+  (`packages/kumo/src/styles/kumo-binding.css`, which upstream keeps in sync with
+  the published `dist/styles`) and `@source`s our `.ts` files. Tailwind sorts
+  utilities by property, not by source, so the same class set produces the same
+  cascade.
+  - Not the npm package's CSS: pnpm's `minimumReleaseAge` (3 days) blocks a
+    fresh `@cloudflare/kumo@latest` install. The oracle installs @latest itself.
+- Markup is ported element for element: same tags, attributes, ARIA, `data-*`
+  (`data-kumo-component`, Base UI's `data-open`, `data-checked`,
+  `data-starting-style`, …) and inline styles, because Kumo's CSS selects on
+  them.
+- Icons: `@kumo-effect/kumo/icons` is generated from `@phosphor-icons/react`
+  (`scripts/gen-icons.mjs`, runs on `pnpm install`) and renders the same
+  `<svg width="1em" height="1em" fill="currentColor" viewBox="0 0 256 256">`.
+
+## Rule 2: the component shape
+
+`effect/ui` has two kinds of building blocks, and each Kumo component maps to
+one of them:
+
+| Kumo component kind                     | Effect UI shape                                     | Examples                                                    |
+| --------------------------------------- | --------------------------------------------------- | ----------------------------------------------------------- |
+| Stateless, presentational               | **View function** `Name(h, props)` returning a builder | Button, LinkButton, Badge, Text, Loader, Surface, Empty, Label, Link, Meter, Banner, Code |
+| Stateful widget the parent controls     | **View function over a kit headless component** (`effect/ui/kit`), keyed | Checkbox, Switch, Radio, Tabs, Collapsible, Slider          |
+| Stateful widget with internal state     | **`Html.component`** with Model/Messages/`update`/`view`, events out via `onEmit` | Dialog, Popover, Tooltip, DropdownMenu, Select, Combobox, Toast, CommandPalette, DatePicker, Pagination, Table (sorting/selection) |
+
+### Props and children
+
+- Props mirror the React props one for one: `variant`, `size`, `shape`,
+  `disabled`, `loading`, `icon`, `title`, `className`, `aria-*`, `data-*`, `id`,
+  `style`. `children` is a prop too (Effect UI view children), because Kumo
+  wraps them (`<span class="contents">`), so `.children()` on the returned
+  builder would land in the wrong place.
+- React callbacks become messages: `onClick: Msg.ClickedSave()` or
+  `onClick: (pointer) => Msg.ClickedSave()`. Controlled props
+  (`open`/`onOpenChange`, `checked`/`onCheckedChange`, `value`/`onValueChange`)
+  keep their names: the prop is a Model value, the callback returns a message.
+  Uncontrolled defaults (`defaultOpen`, `defaultValue`) become the component's
+  own Model through `init`.
+- Compound components (`Dialog.Root`, `Dialog.Trigger`, …) become one keyed
+  component with **slots** when Kumo owns the frame (Dialog, LayerCard,
+  Banner), or a **headless** `parts` closure when the caller draws the markup.
+  The namespace object stays (`Dialog.Root`, `Select.Option`) so docs examples
+  read the same.
+- The returned value is the root element's builder, so callers can still chain
+  `.attr()`, `.on()`, `.key()`.
+- `className` is merged with `cn`; `.class()` on the builder only appends.
+
+### Base UI → `effect/ui/kit`
+
+| Base UI primitive (used by)                                             | `effect/ui/kit` module                     |
+| ----------------------------------------------------------------------- | ------------------------------------------ |
+| Button (`focusableWhenDisabled`)                                        | `Button` (we keep Kumo's own markup; see Button notes) |
+| Dialog, AlertDialog (Dialog, LayerDialog)                               | `Dialog`, `AlertDialog`                    |
+| Popover (Popover, DatePicker trigger)                                   | `Popover`                                  |
+| Tooltip                                                                 | `Tooltip`                                  |
+| Menu, ContextMenu (DropdownMenu)                                        | `Menu`, `ContextMenu`                      |
+| Menubar                                                                 | `Menubar`                                  |
+| Toast (Toast)                                                           | `Toast`, `Toaster`                         |
+| Select                                                                  | `Select`                                   |
+| Combobox (Combobox, TagInput)                                           | `Combobox`                                 |
+| Autocomplete (Autocomplete, CommandPalette)                             | `Autocomplete`, `Typeahead`, `ListNavigation` |
+| Checkbox, CheckboxGroup                                                 | `Checkbox`, `CheckboxGroup`                |
+| Radio, RadioGroup                                                       | `RadioGroup`                               |
+| Switch                                                                  | `Switch`                                   |
+| Slider                                                                  | `Slider`                                   |
+| Field, Fieldset, Input, Form (Field, Input, InputGroup, SensitiveInput) | `Field`, `Fieldset`, `Input`, `Form`       |
+| Tabs                                                                    | `Tabs`                                     |
+| Collapsible                                                             | `Collapsible`                              |
+| Meter, Progress                                                         | `Meter`, `Progress`                        |
+| Toolbar, Toggle, ToggleGroup (Toolbar, ButtonGroup)                     | `Toolbar`, `Toggle`, `ToggleGroup`         |
+| ScrollArea (Sidebar, CommandPalette)                                    | `ScrollArea`                               |
+| Separator                                                               | `Separator`                                |
+| Floating UI positioning                                                 | `Positioning`                              |
+| Outside press / Escape                                                  | `Dismissal`                                |
+| react-day-picker (DatePicker)                                           | `Calendar`, `RangeCalendar`, `DatePicker`  |
+| Portals (`KumoPortalProvider`)                                          | kit `portal` parts (render into `document.body`) |
+
+When a kit module writes different `data-*` attributes or DOM than Base UI,
+the port renames them in its `parts` decorators (`p.part(base, b => …)`) so the
+DOM matches Base UI. If the kit can't produce Base UI's DOM, write the
+behavior in our own headless component under `src/primitives/` and note it in
+the component's file header.
+
+### Not React-only concerns
+
+- `LinkProvider` → `Link` uses a plain `<a href>`; the docs app's router
+  intercepts same-origin clicks (`BrowserRouter`).
+- `KumoPortalProvider`, `TooltipProvider` → kit portals and providers.
+- `useId` → `h.id(name)`.
+- Charts (ECharts) → a `Mount` that hands the element to ECharts, same options.
+- Shiki (`@cloudflare/kumo/code`) → Shiki runs on the server at render time
+  (SSR), so the highlighted HTML is identical.
+
+## Rule 3: the docs site
+
+`packages/kumo-effect-docs` is the Effect UI version of
+`packages/kumo-docs-astro`:
+
+- Vite + `effect/ui/html/HtmlServerVite` plugin: `vite dev` server-renders,
+  `vite build` prerenders every route to static HTML, `HtmlHydrate.hydrate`
+  makes the demos interactive. Same routes as kumo-docs-astro
+  (`/`, `/components/button`, …).
+- Tailwind v4 via `@tailwindcss/vite`, with the docs' `global.css` copied
+  from kumo-docs-astro and `@source`s pointed at our packages.
+- Astro layouts (`BaseLayout`, `DocLayout`, `MdxDocLayout`), `Header`,
+  `SidebarNav`, `TableOfContents`, `ComponentExample`, `CodeBlock`,
+  `PropsTable` become view functions/components with the same markup.
+- Each docs page is a component in `src/pages/components/<name>.ts` that
+  mirrors the `.mdx` section for section. Demos live in
+  `src/demos/<Name>Demo.ts`, ported one for one from kumo-docs-astro's
+  `src/components/demos/<Name>Demo.tsx`. Code samples on the page stay the
+  React source from upstream (that's what kumo-ui.com shows).
+- `/fixture/<id>?theme=light|dark` renders one oracle fixture (see
+  `packages/kumo-parity/fixtures`) through `renderFixture` in
+  `@kumo-effect/kumo/fixtures`.
+
+## Rule 4: how a port is judged
+
+1. Copy the variant tables and markup from `packages/kumo/src/components/<name>`.
+2. Add the component to `src/fixtures/render.ts` so every oracle fixture id
+   for it renders.
+3. Port its docs page and demos.
+4. `pnpm parity --component <Name>` until 100%, then update
+   `packages/kumo-parity/SCOREBOARD.md`.
+
+## Tooling
+
+- `effect@4.2.x`, TypeScript `strict` + `exactOptionalPropertyTypes` (required
+  by Effect UI).
+- Source is shipped as `.ts` (workspace-internal, no build step).
+- Tests: `effect/ui/testing` Stories/Scenes and `effect/ui/html/testing`
+  through `vp test`.

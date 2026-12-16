@@ -57,6 +57,8 @@ peerDependencyRules:
     vite: "*"
     vitest: "*"
 minimumReleaseAgeExclude:
+  # The parity oracle compares against @cloudflare/kumo@latest the day it ships.
+  - "@cloudflare/kumo"
   - vite-plus
   - "@voidzero-dev/*"
   - oxlint
