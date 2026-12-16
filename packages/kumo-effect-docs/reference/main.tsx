@@ -6,6 +6,7 @@ import { createRoot } from "react-dom/client";
 import * as Phosphor from "@phosphor-icons/react";
 import * as Kumo from "../../kumo/src/index.ts";
 import { fixtureById } from "../src/fixtures/index.ts";
+import { makeDemos } from "./demos.ts";
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
@@ -29,7 +30,7 @@ const reactNode = (node: any): any => {
   if (typeof node === "string" || typeof node === "number") return node;
   if ("icon" in node) return React.createElement(reactProp(node) as any);
   const { component, props = {}, children } = node;
-  const type = component.split(".").reduce((o: any, k: string) => o?.[k], Kumo);
+  const type = component.split(".").reduce((o: any, k: string) => o?.[k], { ...Kumo, ...makeDemos(React, Kumo) });
   const resolved: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(props as object)) resolved[k] = reactProp(v);
   return React.createElement(type, resolved, ...([] as any[]).concat(reactNode(children) ?? []));

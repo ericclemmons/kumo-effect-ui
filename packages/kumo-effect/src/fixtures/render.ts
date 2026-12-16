@@ -6,9 +6,11 @@ import { DropdownMenu, type DropdownMenuParts } from "../components/dropdown/dro
 import { Loader } from "../components/loader/loader.ts";
 import { MenuBar } from "../components/menubar/menubar.ts";
 import { Popover, type PopoverParts } from "../components/popover/popover.ts";
+import { Toasty } from "../components/toast/toast.ts";
 import { Tooltip } from "../components/tooltip/tooltip.ts";
 import { Icon, type IconData } from "../icons/icon.ts";
 import * as Icons from "../icons/phosphor/index.ts";
+import { ToastDemo } from "./toast-demo.ts";
 import type { Fixture, FixtureNode } from "./types.ts";
 
 export type { Fixture, FixtureNode, FixtureStep } from "./types.ts";
@@ -113,6 +115,8 @@ const renderers: Record<string, Renderer> = {
   RefreshButton: (h, props) => RefreshButton(h, props as never),
   Loader: (h, props) => Loader(h, props as never),
   MenuBar: (h, props) => MenuBar(h, props as never),
+  ToastDemo: (h, props) => ToastDemo(h, props as never),
+  Toasty: (h, props) => Toasty(h, props as never),
   Tooltip: (h, props) => Tooltip(h, props as never),
 };
 

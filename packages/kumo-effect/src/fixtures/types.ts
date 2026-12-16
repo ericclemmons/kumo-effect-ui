@@ -12,14 +12,17 @@ export type FixtureNode =
       readonly children?: FixtureNode | ReadonlyArray<FixtureNode>;
     };
 
-export type FixtureStep =
+export type FixtureStep = (
   | { readonly press: string }
   | { readonly click: string }
   | { readonly focus: string }
   | { readonly hover: string }
   /** Hovers the first element with this exact text. */
   | { readonly hoverText: string }
-  | { readonly type: string };
+  /** Moves the mouse to viewport coordinates. */
+  | { readonly mouse: readonly [number, number] }
+  | { readonly type: string }
+) & { readonly wait?: number };
 
 export interface Fixture {
   readonly id: string;

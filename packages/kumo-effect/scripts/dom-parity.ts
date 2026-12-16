@@ -18,6 +18,7 @@ const { renderToStaticMarkup } = kumoRequire("react-dom/server") as typeof impor
 // The ESM build, the one Kumo's source imports, so IconContext is shared.
 const Phosphor = (await import(pathToFileURL(kumoRequire.resolve("@phosphor-icons/react")).href.replace(/\/dist\/.*$/, "/dist/index.es.js"))) as Record<string, unknown>;
 const Kumo = (await import("../../kumo/src/index.ts")) as unknown as Record<string, unknown>;
+const { makeDemos } = await import("../../kumo-effect-docs/reference/demos.ts");
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
@@ -43,7 +44,7 @@ const reactNode = (node: FixtureNode | ReadonlyArray<FixtureNode> | undefined): 
   if (typeof node === "string" || typeof node === "number") return node;
   if ("icon" in node) return React.createElement(reactProp(node) as any);
   const { component, props = {}, children } = node as any;
-  const type = component.split(".").reduce((o: any, k: string) => o?.[k], Kumo);
+  const type = component.split(".").reduce((o: any, k: string) => o?.[k], { ...Kumo, ...makeDemos(React as never, Kumo) });
   if (!type) throw new Error(`@cloudflare/kumo has no ${component}`);
   const resolved: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(props as object)) resolved[k] = reactProp(v);
@@ -81,6 +82,9 @@ const canonical = (html: string): string => {
     // renders them as siblings.
     if (node.hasAttribute("data-kumo-fragment"))
       return [...node.childNodes].map((c) => walk(c, depth)).join("");
+    // React's server render draws no portals; compare.mjs --dom checks them
+    // in the browser.
+    if (node.hasAttribute("data-base-ui-portal")) return "";
     const attrs = [...node.attributes]
       .filter((a: any) => !kitWiring.has(a.name))
       .map((a: any) => {

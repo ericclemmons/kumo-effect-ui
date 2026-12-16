@@ -34,6 +34,7 @@ const { createRoot } = kumoRequire("react-dom/client") as typeof import("react-d
 const { act } = React as any;
 const Phosphor = kumoRequire("@phosphor-icons/react") as Record<string, unknown>;
 const Kumo = (await import("../../kumo/src/index.ts")) as unknown as Record<string, unknown>;
+const { makeDemos } = await import("../../kumo-effect-docs/reference/demos.ts");
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
@@ -57,7 +58,7 @@ const reactNode = (node: any): any => {
   if (typeof node === "string" || typeof node === "number") return node;
   if ("icon" in node) return React.createElement(reactProp(node) as any);
   const { component, props = {}, children } = node;
-  const type = component.split(".").reduce((o: any, k: string) => o?.[k], Kumo);
+  const type = component.split(".").reduce((o: any, k: string) => o?.[k], { ...Kumo, ...makeDemos(React as never, Kumo) });
   if (!type) throw new Error(`@cloudflare/kumo has no ${component}`);
   const resolved: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(props as object)) resolved[k] = reactProp(v);
