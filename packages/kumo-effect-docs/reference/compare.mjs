@@ -22,7 +22,7 @@ mkdirSync(out, { recursive: true });
 
 const browser = await chromium.launch();
 const shoot = async (url) => {
-  const page = await browser.newPage({ viewport: { width: 480, height: 320 } });
+  const page = await browser.newPage({ viewport: fixtureById.get(id)?.viewport ?? { width: 480, height: 320 } });
   page.on("console", (m) => (m.type() === "error" || m.type() === "warning") && console.error(`[${url.includes("4400") ? "effect" : "react"}] ${m.text()}`));
   page.on("pageerror", (e) => console.error(`[pageerror] ${e.message}`));
   await page.goto(url, { timeout: 90000 });

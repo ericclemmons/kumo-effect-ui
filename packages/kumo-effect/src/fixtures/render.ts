@@ -1,6 +1,7 @@
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { Button, LinkButton, RefreshButton } from "../components/button/button.ts";
+import { Dialog, type DialogParts } from "../components/dialog/dialog.ts";
 import { Loader } from "../components/loader/loader.ts";
 import { Popover, type PopoverParts } from "../components/popover/popover.ts";
 import { Tooltip } from "../components/tooltip/tooltip.ts";
@@ -41,6 +42,18 @@ const pick = (record: Record<string, unknown>, keys: ReadonlyArray<string>) =>
 const positionKeys = ["side", "align", "sideOffset", "alignOffset", "positionMethod"];
 
 const compounds: Record<string, CompoundRenderer> = {
+  "Dialog.Root": (h, props, children, render) =>
+    Dialog.Root(h, {
+      ...(props as object),
+      children: (dialog: DialogParts) =>
+        render(h, children, {
+          "Dialog.Trigger": (h, props) => Dialog.Trigger(h, dialog, props as never),
+          Dialog: (h, props) => Dialog.Content(h, dialog, props as never),
+          "Dialog.Title": (h, props) => Dialog.Title(h, dialog, props as never),
+          "Dialog.Description": (h, props) => Dialog.Description(h, dialog, props as never),
+          "Dialog.Close": (h, props) => Dialog.Close(h, dialog, props as never),
+        }),
+    } as never),
   Popover: (h, props, children, render) =>
     Popover.Root(h, {
       ...(props as object),
