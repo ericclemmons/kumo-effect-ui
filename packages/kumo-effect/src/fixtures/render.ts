@@ -1,11 +1,14 @@
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { Button, LinkButton, RefreshButton } from "../components/button/button.ts";
+import { Checkbox } from "../components/checkbox/checkbox.ts";
 import { Field } from "../components/field/field.ts";
 import { InputArea } from "../components/input/input-area.ts";
 import { Input } from "../components/input/input.ts";
 import { Label } from "../components/label/label.ts";
 import { Loader } from "../components/loader/loader.ts";
+import { Radio } from "../components/radio/radio.ts";
+import { Switch } from "../components/switch/switch.ts";
 import { Icon, type IconData } from "../icons/icon.ts";
 import * as Icons from "../icons/phosphor/index.ts";
 import type { Fixture, FixtureNode } from "./types.ts";
@@ -21,6 +24,10 @@ type Renderer = <M>(h: Html.H<M>, props: Record<string, unknown>) => unknown;
  */
 const renderers: Record<string, Renderer> = {
   Button: (h, props) => Button(h, props as never),
+  Checkbox: (h, props) => Checkbox(h, props as never),
+  "Checkbox.Group": (h, props) => Checkbox.Group(h, props as never),
+  "Checkbox.Item": (h, props) => Checkbox.Item(h, props as never),
+  "Checkbox.Legend": (h, props) => Checkbox.Legend(h, props as never),
   Field: (h, props) => Field(h, props as never),
   Input: (h, props) => Input(h, props as never),
   InputArea: (h, props) => InputArea(h, props as never),
@@ -28,6 +35,14 @@ const renderers: Record<string, Renderer> = {
   LinkButton: (h, props) => LinkButton(h, props as never),
   RefreshButton: (h, props) => RefreshButton(h, props as never),
   Loader: (h, props) => Loader(h, props as never),
+  Radio: (h, props) => Radio(h, props as never),
+  "Radio.Group": (h, props) => Radio.Group(h, props as never),
+  "Radio.Item": (h, props) => Radio.Item(h, props as never),
+  "Radio.Legend": (h, props) => Radio.Legend(h, props as never),
+  Switch: (h, props) => Switch(h, props as never),
+  "Switch.Group": (h, props) => Switch.Group(h, props as never),
+  "Switch.Item": (h, props) => Switch.Item(h, props as never),
+  "Switch.Legend": (h, props) => Switch.Legend(h, props as never),
 };
 
 export const isRendered = (component: string): boolean => component in renderers;

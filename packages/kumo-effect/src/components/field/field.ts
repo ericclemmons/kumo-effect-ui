@@ -9,6 +9,7 @@
 // Base UI on the server; they don't yet appear after native validation.
 import type { Html } from "effect/ui/html";
 import { cn } from "../../utils/cn.ts";
+import { autoId } from "../../utils/id.ts";
 import type { Children } from "../../utils/props.ts";
 import { labelContent } from "../label/label.ts";
 
@@ -75,6 +76,11 @@ export interface FieldProps<M> extends KumoFieldVariantsProps {
   readonly description?: Children<M> | undefined;
   /** Skips the `<label>` when the child labels itself. */
   readonly hideLabel?: boolean | undefined;
+  /**
+   * The control's id, when it isn't among `children` (a control inside a
+   * child component). By default Field finds it among `children`.
+   */
+  readonly controlId?: string | undefined;
 }
 
 const rendersNothing = (node: unknown) => node == null || typeof node === "boolean" || node === "";
@@ -89,11 +95,14 @@ interface Builder {
 const isBuilder = (value: unknown): value is Builder =>
   typeof value === "object" && value !== null && typeof (value as Builder).attr === "function" && "tag" in value;
 
-const isControl = (b: Builder) =>
-  b.elementAttrs?.["data-kumo-field-control"] !== undefined ||
-  b.tag === "input" ||
-  b.tag === "textarea" ||
-  b.tag === "select";
+const controlRoles = new Set(["switch", "checkbox", "combobox", "slider", "radiogroup"]);
+
+const isControl = (b: Builder) => {
+  const attrs = b.elementAttrs ?? {};
+  if (attrs["aria-hidden"] === "true") return false;
+  if (typeof attrs.role === "string" && controlRoles.has(attrs.role)) return true;
+  return b.tag === "input" || b.tag === "textarea" || b.tag === "select";
+};
 
 /**
  * Finds the field's control among `children` (depth-first through builders
@@ -141,8 +150,12 @@ export const Field = <M>(h: Html.H<M>, props: FieldProps<M>) => {
   } = props;
   const showOptional = required === false;
   const hasLabelContent = !rendersNothing(label) || showOptional || !rendersNothing(labelTooltip);
-  const labelId = h.id("field-label");
-  const registered = registerFieldControl(props.children, h.id("field-control"));
+  const hint = typeof label === "string" || typeof label === "number" ? label : undefined;
+  const labelId = autoId(h, "field-label", hint);
+  const registered =
+    props.controlId !== undefined
+      ? { children: props.children, controlId: props.controlId }
+      : registerFieldControl(props.children, autoId(h, "field-control", hint));
   const showError = error !== undefined && error.match === true;
 
   return h.div.class(fieldVariants({ controlFirst })).children(
@@ -161,13 +174,13 @@ export const Field = <M>(h: Html.H<M>, props: FieldProps<M>) => {
       ? showError
         ? h.div
             .class(cn("text-sm leading-snug text-kumo-danger", "col-span-full basis-full"))
-            .id(h.id("field-error"))
+            .id(autoId(h, "field-error", hint))
             .children(error.message as any)
         : null
       : !rendersNothing(description)
         ? h.p
             .class(cn("text-sm leading-snug text-kumo-subtle", "col-span-full basis-full"))
-            .id(h.id("field-description"))
+            .id(autoId(h, "field-description", hint))
             .children(description as any)
         : null,
   );

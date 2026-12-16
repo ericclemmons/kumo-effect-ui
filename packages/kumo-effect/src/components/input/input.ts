@@ -1,5 +1,6 @@
 import type { Html } from "effect/ui/html";
 import { cn } from "../../utils/cn.ts";
+import { autoId } from "../../utils/id.ts";
 import {
   type ControlEventProps,
   type NativeControlProps,
@@ -104,7 +105,7 @@ export const baseInput = <M>(
 ) => {
   let input = h.input
     .attrs({
-      id: props.id ?? h.id("input"),
+      id: props.id ?? autoId(h, "input", props.name, (props as any)["aria-label"], (props as any).label, props.placeholder),
       ...nativeControlAttrs(props),
       "data-disabled": props.disabled ? "" : undefined,
     })
