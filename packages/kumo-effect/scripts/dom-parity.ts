@@ -57,6 +57,10 @@ const window = new Window();
 // Ids are generated differently by React and Effect UI; compare their shape.
 const idLike = new Set(["id", "aria-describedby", "aria-labelledby", "aria-controls", "for", "htmlFor"]);
 
+// Attributes effect/ui/kit writes to find its own elements again. Kumo's
+// CSS never selects on them.
+const kitWiring = new Set(["data-tooltip-trigger", "data-dialog-trigger"]);
+
 const canonical = (html: string): string => {
   const container = window.document.createElement("div");
   container.innerHTML = html;
@@ -65,7 +69,13 @@ const canonical = (html: string): string => {
     const pad = "  ".repeat(depth);
     if (node.nodeType === 3) return node.textContent.trim() ? `${pad}"${node.textContent}"\n` : "";
     if (node.nodeType !== 1) return "";
+    // Effect UI views return one node, so overlays wrap their trigger and
+    // portal in a `display: contents` span (see components/tooltip). React
+    // renders them as siblings.
+    if (node.hasAttribute("data-kumo-fragment"))
+      return [...node.childNodes].map((c) => walk(c, depth)).join("");
     const attrs = [...node.attributes]
+      .filter((a: any) => !kitWiring.has(a.name))
       .map((a: any) => {
         let value: string = a.value;
         if (a.name === "style") value = value.replace(/\s*([:;,])\s*/g, "$1").replace(/;$/, "");

@@ -301,11 +301,11 @@ export const Button = <M>(h: Html.H<M>, props: ButtonProps<M>) => {
     button = button.on("click", onClick);
   }
 
-  if (hasTitle(title)) button = tooltipTrigger(h, button, title!);
-  return button.children(
+  const built = button.children(
     ...renderButtonContent(h, variant, iconNode, children),
     describesTitle ? h.span.id(titleDescriptionId).attr("hidden", "").children(String(title)) : null,
   );
+  return hasTitle(title) ? tooltipTrigger(h, built, title!) : built;
 };
 
 export interface RefreshButtonProps<M> extends Omit<ButtonProps<M>, "children" | "icon" | "shape"> {}
@@ -400,6 +400,6 @@ export const LinkButton = <M>(h: Html.H<M>, props: LinkButtonProps<M>) => {
   const mergedStyle = mergeStyle(emphasisStyle, style);
   if (mergedStyle) link = link.style(mergedStyle);
   if (onClick !== undefined) link = link.on("click", onClick);
-  if (hasTitle(title)) link = tooltipTrigger(h, link, title!);
-  return link.children(...renderButtonContent(h, variant, iconNode, children));
+  const built = link.children(...renderButtonContent(h, variant, iconNode, children));
+  return hasTitle(title) ? tooltipTrigger(h, built, title!) : built;
 };

@@ -2,6 +2,7 @@ import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { Button, LinkButton, RefreshButton } from "../components/button/button.ts";
 import { Loader } from "../components/loader/loader.ts";
+import { Tooltip } from "../components/tooltip/tooltip.ts";
 import { Icon, type IconData } from "../icons/icon.ts";
 import * as Icons from "../icons/phosphor/index.ts";
 import type { Fixture, FixtureNode } from "./types.ts";
@@ -20,6 +21,7 @@ const renderers: Record<string, Renderer> = {
   LinkButton: (h, props) => LinkButton(h, props as never),
   RefreshButton: (h, props) => RefreshButton(h, props as never),
   Loader: (h, props) => Loader(h, props as never),
+  Tooltip: (h, props) => Tooltip(h, props as never),
 };
 
 export const isRendered = (component: string): boolean => component in renderers;
