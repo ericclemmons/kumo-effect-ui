@@ -8,6 +8,7 @@ import { cloudflareLogoFixtures } from "./cloudflare-logo.ts";
 import { codeFixtures } from "./code.ts";
 import { collapsibleFixtures } from "./collapsible.ts";
 import { emptyFixtures } from "./empty.ts";
+import { flowFixtures } from "./flow.ts";
 import { inlineCopyTextFixtures } from "./inline-copy-text.ts";
 import { layerCardFixtures } from "./layer-card.ts";
 import { linkFixtures } from "./link.ts";
@@ -27,6 +28,7 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...codeFixtures,
   ...collapsibleFixtures,
   ...emptyFixtures,
+  ...flowFixtures,
   ...inlineCopyTextFixtures,
   ...layerCardFixtures,
   ...linkFixtures,

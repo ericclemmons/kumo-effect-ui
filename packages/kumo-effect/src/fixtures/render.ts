@@ -9,6 +9,7 @@ import { CloudflareLogo, PoweredByCloudflare } from "../components/cloudflare-lo
 import { Code, CodeBlock } from "../components/code/code.ts";
 import { Collapsible } from "../components/collapsible/collapsible.ts";
 import { Empty } from "../components/empty/empty.ts";
+import { Flow } from "../components/flow/flow.ts";
 import { InlineCopyText } from "../components/inline-copy-text/inline-copy-text.ts";
 import { LayerCard } from "../components/layer-card/layer-card.ts";
 import { Link } from "../components/link/link.ts";
@@ -48,6 +49,11 @@ const renderers: Record<string, Renderer> = {
   "Collapsible.Root": (h, props) => Collapsible.Root(h, props as never),
   "Collapsible.Trigger": (h, props) => Collapsible.Trigger(h, props as never),
   Empty: (h, props) => Empty(h, props as never),
+  Flow: (h, props) => Flow(h, props as never),
+  "Flow.Anchor": (h, props) => Flow.Anchor(h, props as never),
+  "Flow.List": (h, props) => Flow.List(h, props as never),
+  "Flow.Node": (h, props) => Flow.Node(h, props as never),
+  "Flow.Parallel": (h, props) => Flow.Parallel(h, props as never),
   InlineCopyText: (h, props) => InlineCopyText(h, props as never),
   LayerCard: (h, props) => LayerCard(h, props as never),
   "LayerCard.Primary": (h, props) => LayerCard.Primary(h, props as never),

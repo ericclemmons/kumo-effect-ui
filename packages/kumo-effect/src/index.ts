@@ -7,6 +7,7 @@ export * from "./components/cloudflare-logo/cloudflare-logo.ts";
 export * from "./components/code/code.ts";
 export * from "./components/collapsible/collapsible.ts";
 export * from "./components/empty/empty.ts";
+export * from "./components/flow/flow.ts";
 export * from "./components/inline-copy-text/inline-copy-text.ts";
 export * from "./components/layer-card/layer-card.ts";
 export * from "./components/link/link.ts";
