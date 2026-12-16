@@ -12,6 +12,7 @@ import { Radio } from "../components/radio/radio.ts";
 import { SensitiveInput } from "../components/sensitive-input/sensitive-input.ts";
 import { Slider } from "../components/slider/slider.ts";
 import { Switch } from "../components/switch/switch.ts";
+import { TagInput } from "../components/tag-input/tag-input.ts";
 import { Icon, type IconData } from "../icons/icon.ts";
 import * as Icons from "../icons/phosphor/index.ts";
 import type { Fixture, FixtureNode } from "./types.ts";
@@ -52,6 +53,7 @@ const renderers: Record<string, Renderer> = {
   SensitiveInput: (h, props) => SensitiveInput(h, props as never),
   Slider: (h, props) => Slider(h, props as never),
   Switch: (h, props) => Switch(h, props as never),
+  TagInput: (h, props) => TagInput(h, props as never),
   "Switch.Group": (h, props) => Switch.Group(h, props as never),
   "Switch.Item": (h, props) => Switch.Item(h, props as never),
   "Switch.Legend": (h, props) => Switch.Legend(h, props as never),

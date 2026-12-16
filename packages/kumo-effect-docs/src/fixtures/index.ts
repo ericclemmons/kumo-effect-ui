@@ -9,6 +9,7 @@ import { radioFixtures } from "./radio.ts";
 import { sensitiveInputFixtures } from "./sensitive-input.ts";
 import { sliderFixtures } from "./slider.ts";
 import { switchFixtures } from "./switch.ts";
+import { tagInputFixtures } from "./tag-input.ts";
 
 // Until packages/kumo-parity/fixtures lands, the fixture ids live here.
 export const fixtures: ReadonlyArray<Fixture> = [
@@ -22,6 +23,7 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...sensitiveInputFixtures,
   ...sliderFixtures,
   ...switchFixtures,
+  ...tagInputFixtures,
 ];
 
 export const fixtureById = new Map(fixtures.map((fixture) => [fixture.id, fixture]));
