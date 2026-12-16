@@ -1,0 +1,6 @@
+/*
+ * Kumo's own styles, unchanged, plus our sources for Tailwind to scan.
+ * Consumers: @import "tailwindcss"; @import "@kumo-effect/kumo/styles";
+ */
+@import "../../../kumo/src/styles/kumo.css";
+@source "../";
