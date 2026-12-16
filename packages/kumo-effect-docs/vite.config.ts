@@ -15,7 +15,8 @@ export default defineConfig({
   server: { watch: { ignored: ["**/dist/**"] } },
   define: {
     __KUMO_VERSION__: JSON.stringify(
-      (await import("../kumo/package.json", { with: { type: "json" } })).default.version,
+      (await import("../kumo/package.json", { with: { type: "json" } })).default
+        .version,
     ),
   },
 });

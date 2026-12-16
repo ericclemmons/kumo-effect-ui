@@ -30,13 +30,19 @@ interface HastNode {
   readonly children?: ReadonlyArray<HastNode>;
 }
 
-const demosDir = resolve(import.meta.dirname, "../../kumo-docs-astro/src/components/demos");
+const demosDir = resolve(
+  import.meta.dirname,
+  "../../kumo-docs-astro/src/components/demos",
+);
 
 const attributeName = (property: string) => {
   if (property === "className") return "class";
   if (property === "tabIndex") return "tabindex";
   if (property.startsWith("data")) {
-    return `data-${property.slice(4).replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`).replace(/^-/, "")}`;
+    return `data-${property
+      .slice(4)
+      .replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
+      .replace(/^-/, "")}`;
   }
   return property.toLowerCase();
 };
@@ -46,7 +52,9 @@ const toTree = (node: HastNode): Tree => {
   const attrs: Record<string, string> = {};
   for (const [key, value] of Object.entries(node.properties ?? {})) {
     if (value === undefined || value === null || value === false) continue;
-    attrs[attributeName(key)] = Array.isArray(value) ? value.join(" ") : String(value);
+    attrs[attributeName(key)] = Array.isArray(value)
+      ? value.join(" ")
+      : String(value);
   }
   return [node.tagName!, attrs, ...(node.children ?? []).map(toTree)];
 };
@@ -56,7 +64,10 @@ const highlighter = () =>
 
 const highlightCode = async (lang: string, code: string): Promise<Tree> => {
   const shiki = await highlighter();
-  const root = (await shiki.codeToHast(code, lang, { defaultColor: false, wrap: false })) as HastNode;
+  const root = (await shiki.codeToHast(code, lang, {
+    defaultColor: false,
+    wrap: false,
+  })) as HastNode;
   return toTree(root.children![0]!);
 };
 
@@ -72,22 +83,34 @@ const listDemoFiles = async (dir: string): Promise<string[]> => {
   return files.flat().sort();
 };
 
-let demoSources: Promise<ReadonlyArray<{ path: string; source: string }>> | undefined;
+let demoSources:
+  | Promise<ReadonlyArray<{ path: string; source: string }>>
+  | undefined;
 
 const findDemo = async (name: string) => {
   demoSources ??= listDemoFiles(demosDir).then((paths) =>
-    Promise.all(paths.map(async (path) => ({ path, source: await readFile(path, "utf8") }))),
+    Promise.all(
+      paths.map(async (path) => ({
+        path,
+        source: await readFile(path, "utf8"),
+      })),
+    ),
   );
   for (const demo of await demoSources) {
     if (demo.source.includes(`function ${name}`)) {
       return { path: demo.path, code: extractDemoSnippet(demo.source, name) };
     }
   }
-  return { path: undefined, code: `// Could not find demo "${name}" in any demo file` };
+  return {
+    path: undefined,
+    code: `// Could not find demo "${name}" in any demo file`,
+  };
 };
 
 const literalText = (node: ts.Node | undefined) =>
-  node && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) ? node.text : undefined;
+  node && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node))
+    ? node.text
+    : undefined;
 
 export const highlightPlugin = (): Plugin => ({
   name: "kumo-effect-docs:highlight",
@@ -96,7 +119,13 @@ export const highlightPlugin = (): Plugin => ({
     if (!/\/src\/.*\.ts$/.test(id) || id.includes("node_modules")) return;
     if (!source.includes("highlight(") && !source.includes("demoCode(")) return;
 
-    const file = ts.createSourceFile(id, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const file = ts.createSourceFile(
+      id,
+      source,
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TS,
+    );
     const edits: Array<{ at: number; text: Promise<string> }> = [];
     const visit = (node: ts.Node) => {
       if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
@@ -108,7 +137,9 @@ export const highlightPlugin = (): Plugin => ({
           if (lang !== undefined && code !== undefined) {
             edits.push({
               at: second!.end,
-              text: highlightCode(lang, code).then((tree) => `, ${JSON.stringify(tree)}`),
+              text: highlightCode(lang, code).then(
+                (tree) => `, ${JSON.stringify(tree)}`,
+              ),
             });
           }
         } else if (name === "demoCode" && node.arguments.length === 1) {

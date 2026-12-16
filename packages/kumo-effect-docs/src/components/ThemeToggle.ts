@@ -10,7 +10,11 @@ import { Html } from "effect/ui/html";
 export const ThemePreference = Schema.Literals(["light", "dark", "system"]);
 export type ThemePreference = typeof ThemePreference.Type;
 
-const themeIcons = { light: SunIcon, dark: MoonIcon, system: DesktopIcon } as const;
+const themeIcons = {
+  light: SunIcon,
+  dark: MoonIcon,
+  system: DesktopIcon,
+} as const;
 
 const isThemePreference = (value: unknown): value is ThemePreference =>
   value === "light" || value === "dark" || value === "system";
@@ -26,13 +30,17 @@ const FollowTheme = Mount.makeStream("FollowTheme", {}, (_node: HTMLElement) =>
         const stored = localStorage.getItem("theme");
         Queue.offerUnsafe(queue, isThemePreference(stored) ? stored : "system");
         const onChange = (event: Event) => {
-          const theme = (event as CustomEvent<{ theme?: string }>).detail?.theme;
+          const theme = (event as CustomEvent<{ theme?: string }>).detail
+            ?.theme;
           if (isThemePreference(theme)) Queue.offerUnsafe(queue, theme);
         };
         window.addEventListener("kumo:theme-change", onChange);
         return onChange;
       }),
-      (onChange) => Effect.sync(() => window.removeEventListener("kumo:theme-change", onChange)),
+      (onChange) =>
+        Effect.sync(() =>
+          window.removeEventListener("kumo:theme-change", onChange),
+        ),
     ),
   ),
 );
@@ -59,7 +67,9 @@ export const ThemeToggle = Html.component({
     ChangedTheme: ($, { theme }) => $.evolve({ theme, mounted: true }),
   },
   view: (h, { theme, mounted }) => {
-    const follow = FollowTheme().pipe(Mount.map((theme) => ThemeToggleMessage.ChangedTheme({ theme })));
+    const follow = FollowTheme().pipe(
+      Mount.map((theme) => ThemeToggleMessage.ChangedTheme({ theme })),
+    );
     if (!mounted) {
       return Button(h, {
         variant: "ghost",

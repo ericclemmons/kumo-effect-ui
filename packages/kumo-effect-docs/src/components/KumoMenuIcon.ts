@@ -7,8 +7,16 @@ const EASE = "cubic-bezier(0.4, 0, 0.2, 1)";
 
 // [d, hovered classes, transition delay], in source order.
 const CLIPPED_PATHS: ReadonlyArray<readonly [string, string, string]> = [
-  ["M13.7998 57.96H93.2398V65.04H13.7998V57.96Z", "-translate-y-[33px] scale-y-[0.01]", "0.05s"],
-  ["M0 73.5601H107.28V80.7601H0V73.5601Z", "-translate-y-12px scale-y-[0.01]", "0.1s"],
+  [
+    "M13.7998 57.96H93.2398V65.04H13.7998V57.96Z",
+    "-translate-y-[33px] scale-y-[0.01]",
+    "0.05s",
+  ],
+  [
+    "M0 73.5601H107.28V80.7601H0V73.5601Z",
+    "-translate-y-12px scale-y-[0.01]",
+    "0.1s",
+  ],
   [
     "M33.0002 75.2402L43.5602 77.1602C41.0802 81.0802 38.3202 85.1202 35.2802 89.2802C32.3202 93.3602 29.5202 96.8802 26.8802 99.8402L19.2002 97.5602C20.8802 95.5602 22.5602 93.2402 24.2402 90.6002C26.0002 87.9602 27.6402 85.3202 29.1602 82.6802C30.6802 79.9602 31.9602 77.4802 33.0002 75.2402Z",
     "-translate-y-[51px] scale-y-[0.01]",
@@ -19,11 +27,31 @@ const CLIPPED_PATHS: ReadonlyArray<readonly [string, string, string]> = [
     "-translate-y-[70px] scale-y-[0.01]",
     "0.2s",
   ],
-  ["M9.35986 0H97.7999V7.2H9.35986V0Z", "translate-y-[25px] scale-y-[0.01]", "0s"],
-  ["M17.1602 30.2402H42.6002V36.4802H17.1602V30.2402Z", "-translate-y-[5px] scale-y-[0.01]", "0.05s"],
-  ["M14.6401 44.04H42.4801V50.28H14.6401V44.04Z", "-translate-y-[19px] scale-y-[0.01]", "0.1s"],
-  ["M63.96 44.04H93V50.28H63.96V44.04Z", "-translate-y-[19px] scale-y-[0.01]", "0.1s"],
-  ["M63.96 30.2402H89.76V36.4802H63.96V30.2402Z", "-translate-y-[5px] scale-y-[0.01]", "0.05s"],
+  [
+    "M9.35986 0H97.7999V7.2H9.35986V0Z",
+    "translate-y-[25px] scale-y-[0.01]",
+    "0s",
+  ],
+  [
+    "M17.1602 30.2402H42.6002V36.4802H17.1602V30.2402Z",
+    "-translate-y-[5px] scale-y-[0.01]",
+    "0.05s",
+  ],
+  [
+    "M14.6401 44.04H42.4801V50.28H14.6401V44.04Z",
+    "-translate-y-[19px] scale-y-[0.01]",
+    "0.1s",
+  ],
+  [
+    "M63.96 44.04H93V50.28H63.96V44.04Z",
+    "-translate-y-[19px] scale-y-[0.01]",
+    "0.1s",
+  ],
+  [
+    "M63.96 30.2402H89.76V36.4802H63.96V30.2402Z",
+    "-translate-y-[5px] scale-y-[0.01]",
+    "0.05s",
+  ],
   [
     "M2.75977 15.8398H104.64V41.7598H96.2398V22.9198H10.9198V41.7598H2.75977V15.8398Z",
     "translate-y-[9px] scale-y-[0.01]",
@@ -42,30 +70,37 @@ const CLIPPED_PATHS: ReadonlyArray<readonly [string, string, string]> = [
 ];
 
 // [x, y, width, hovered classes, resting classes]
-const LINES: ReadonlyArray<readonly [string, string, string, string, string]> = [
-  ["9.64014", "0.120117", "88", "h-[6px] translate-x-[0.36px] translate-y-[24.88px]", "h-[7px]"],
+const LINES: ReadonlyArray<readonly [string, string, string, string, string]> =
   [
-    "2.64014",
-    "16.1201",
-    "102",
-    "h-[6px] translate-x-[7.36px] translate-y-[30.88px] scale-x-[0.863]",
-    "h-[9px]",
-  ],
-  [
-    "13.6401",
-    "58.1201",
-    "79",
-    "h-[6px] -translate-x-[3.64px] -translate-y-[11.12px] scale-x-[1.114] opacity-0",
-    "h-[6px] opacity-100",
-  ],
-  [
-    "0.640137",
-    "74.1201",
-    "106",
-    "h-[6px] translate-x-[9.36px] -translate-y-[5.12px] scale-x-[0.83]",
-    "h-[6px]",
-  ],
-];
+    [
+      "9.64014",
+      "0.120117",
+      "88",
+      "h-[6px] translate-x-[0.36px] translate-y-[24.88px]",
+      "h-[7px]",
+    ],
+    [
+      "2.64014",
+      "16.1201",
+      "102",
+      "h-[6px] translate-x-[7.36px] translate-y-[30.88px] scale-x-[0.863]",
+      "h-[9px]",
+    ],
+    [
+      "13.6401",
+      "58.1201",
+      "79",
+      "h-[6px] -translate-x-[3.64px] -translate-y-[11.12px] scale-x-[1.114] opacity-0",
+      "h-[6px] opacity-100",
+    ],
+    [
+      "0.640137",
+      "74.1201",
+      "106",
+      "h-[6px] translate-x-[9.36px] -translate-y-[5.12px] scale-x-[0.83]",
+      "h-[6px]",
+    ],
+  ];
 
 export const KumoMenuIconMessage = UiSchema.TaggedEnum({
   EnteredPointer: {},
@@ -86,18 +121,32 @@ export const KumoMenuIcon = Html.component({
   },
   view: (h, { hovered }) =>
     h.div
-      .class(cn("h-[19.8px] w-[20px] cursor-pointer overflow-visible", h.props.className))
+      .class(
+        cn(
+          "h-[19.8px] w-[20px] cursor-pointer overflow-visible",
+          h.props.className,
+        ),
+      )
       .on("pointerenter", KumoMenuIconMessage.EnteredPointer())
       .on("pointerleave", KumoMenuIconMessage.LeftPointer())
       .children(
         h.svg
-          .attrs({ viewBox: "0 0 108 107", fill: "none", xmlns: "http://www.w3.org/2000/svg" })
+          .attrs({
+            viewBox: "0 0 108 107",
+            fill: "none",
+            xmlns: "http://www.w3.org/2000/svg",
+          })
           .class("h-full w-full")
           .children(
             h.el("defs").children(
-              h.el("clipPath").attrs({ id: "contentClip" }).children(
-                h.el("rect").attrs({ x: "0", y: "25", width: "108", height: "82" }),
-              ),
+              h
+                .el("clipPath")
+                .attrs({ id: "contentClip" })
+                .children(
+                  h
+                    .el("rect")
+                    .attrs({ x: "0", y: "25", width: "108", height: "82" }),
+                ),
             ),
             h.path
               .class(
@@ -108,26 +157,42 @@ export const KumoMenuIcon = Html.component({
                     : "translate-y-0 scale-y-100 opacity-100",
                 ),
               )
-              .attr("style", `transition-timing-function:${EASE};transition-delay:0.03s`)
-              .attrs({ d: "M48.8398 2.75977H57.5998V52.9198H48.8398V2.75977Z", fill: "currentColor" }),
-            h.el("g").attrs({ "clip-path": "url(#contentClip)" }).children(
-              ...CLIPPED_PATHS.map(([d, hoveredClasses, delay]) =>
-                h.path
-                  .class(
-                    cn(
-                      "origin-center-top transition-all duration-800",
-                      hovered ? hoveredClasses : "translate-y-0 scale-y-100",
-                    ),
-                  )
-                  .attr("style", `transition-timing-function:${EASE};transition-delay:${delay}`)
-                  .attrs({ d, fill: "currentColor" }),
+              .attr(
+                "style",
+                `transition-timing-function:${EASE};transition-delay:0.03s`,
+              )
+              .attrs({
+                d: "M48.8398 2.75977H57.5998V52.9198H48.8398V2.75977Z",
+                fill: "currentColor",
+              }),
+            h
+              .el("g")
+              .attrs({ "clip-path": "url(#contentClip)" })
+              .children(
+                ...CLIPPED_PATHS.map(([d, hoveredClasses, delay]) =>
+                  h.path
+                    .class(
+                      cn(
+                        "origin-center-top transition-all duration-800",
+                        hovered ? hoveredClasses : "translate-y-0 scale-y-100",
+                      ),
+                    )
+                    .attr(
+                      "style",
+                      `transition-timing-function:${EASE};transition-delay:${delay}`,
+                    )
+                    .attrs({ d, fill: "currentColor" }),
+                ),
               ),
-            ),
             ...LINES.map(([x, y, width, hoveredClasses, resting]) =>
-              h.el("rect")
+              h
+                .el("rect")
                 .attr(
                   "class",
-                  cn("origin-left-center transition-all duration-800", hovered ? hoveredClasses : resting),
+                  cn(
+                    "origin-left-center transition-all duration-800",
+                    hovered ? hoveredClasses : resting,
+                  ),
                 )
                 .attr("style", `transition-timing-function:${EASE}`)
                 .attrs({ x, y, width, fill: "currentColor" }),

@@ -11,7 +11,9 @@ const COPIED_FEEDBACK_MS = 2000;
 /** `/components/badge/` → `/components/badge.md`; paginated changelog pages share one `.md`. */
 const getMarkdownUrl = () => {
   const url = new URL(window.location.href);
-  const path = url.pathname.replace(/\/+$/, "").replace(/^\/changelog\/.*/, "/changelog");
+  const path = url.pathname
+    .replace(/\/+$/, "")
+    .replace(/^\/changelog\/.*/, "/changelog");
   return `${url.origin}${path}.md`;
 };
 
@@ -59,7 +61,9 @@ const WaitCopiedFeedback = Command.make(
  */
 export const CopyPageButton = Html.component({
   name: "CopyPageButton",
-  props: Schema.Struct({ align: Schema.optional(Schema.Literals(["start", "center", "end"])) }),
+  props: Schema.Struct({
+    align: Schema.optional(Schema.Literals(["start", "center", "end"])),
+  }),
   model: Schema.Struct({ copied: Schema.Boolean, attempt: Schema.Number }),
   message: CopyPageButtonMessage,
 }).make({
@@ -73,7 +77,8 @@ export const CopyPageButton = Html.component({
       attempt === $.model.attempt
         ? $.evolve({ copied: true }).run(WaitCopiedFeedback.make({ attempt }))
         : $.model,
-    FailedCopyPage: ($, { attempt }) => (attempt === $.model.attempt ? $.evolve({ copied: false }) : $.model),
+    FailedCopyPage: ($, { attempt }) =>
+      attempt === $.model.attempt ? $.evolve({ copied: false }) : $.model,
     ElapsedCopiedFeedback: ($, { attempt }) =>
       attempt === $.model.attempt ? $.evolve({ copied: false }) : $.model,
   },
@@ -84,7 +89,8 @@ export const CopyPageButton = Html.component({
       .children(
         Button(h, {
           className: "gap-1.5 rounded-r-none border-r-0",
-          icon: (h) => Icon(h, copied ? CheckIcon : CopySimpleIcon, { size: 16 }),
+          icon: (h) =>
+            Icon(h, copied ? CheckIcon : CopySimpleIcon, { size: 16 }),
           onClick: CopyPageButtonMessage.ClickedCopyPage(),
           size: "sm",
           variant: "secondary",

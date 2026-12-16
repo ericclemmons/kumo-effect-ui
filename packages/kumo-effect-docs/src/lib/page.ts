@@ -32,7 +32,8 @@ export const inline = <M>(h: Html.H<M>, text: string): Array<any> =>
     .filter((part) => part !== "")
     .map((part) => {
       if (part.startsWith("`")) return h.code(part.slice(1, -1));
-      if (part.startsWith("**")) return h.strong.children(...inline(h, part.slice(2, -2)));
+      if (part.startsWith("**"))
+        return h.strong.children(...inline(h, part.slice(2, -2)));
       return part;
     });
 
@@ -60,7 +61,9 @@ export interface Doc<M> {
   readonly code: (code: Highlighted) => any;
 }
 
-export const makeDoc = <M>(h: Html.H<M>): { readonly doc: Doc<M>; readonly headings: Array<TocHeading> } => {
+export const makeDoc = <M>(
+  h: Html.H<M>,
+): { readonly doc: Doc<M>; readonly headings: Array<TocHeading> } => {
   const slugger = new GithubSlugger();
   const headings: Array<TocHeading> = [];
   const heading = (level: 2 | 3 | 4) => (text: string) => {

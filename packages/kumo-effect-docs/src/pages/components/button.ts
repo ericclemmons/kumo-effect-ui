@@ -1,5 +1,8 @@
 // Port of kumo-docs-astro/src/pages/components/button.mdx.
-import { ComponentExample, ComponentSection } from "../../components/docs/ComponentExample.ts";
+import {
+  ComponentExample,
+  ComponentSection,
+} from "../../components/docs/ComponentExample.ts";
 import { CodeBlock } from "../../components/docs/CodeBlock.ts";
 import { PropsTable } from "../../components/docs/PropsTable.ts";
 import {
@@ -43,9 +46,16 @@ export default definePage({
       ComponentSection(h, [
         d.h2("Installation"),
         d.h3("Barrel"),
-        CodeBlock(h, { code: highlight("tsx", `import { Button } from "@cloudflare/kumo";`) }),
+        CodeBlock(h, {
+          code: highlight("tsx", `import { Button } from "@cloudflare/kumo";`),
+        }),
         d.h3("Granular"),
-        CodeBlock(h, { code: highlight("tsx", `import { Button } from "@cloudflare/kumo/components/button";`) }),
+        CodeBlock(h, {
+          code: highlight(
+            "tsx",
+            `import { Button } from "@cloudflare/kumo/components/button";`,
+          ),
+        }),
       ]),
 
       ComponentSection(h, [
@@ -126,7 +136,7 @@ export default function Example() {
 
         d.h3("Icon Only"),
         ...d.jsxP(
-          "For icon-only buttons, use `shape=\"square\"` or `shape=\"circle\"` with the\n`icon` prop.\n**Always include `aria-label`**\nfor accessibility — without visible text, screen readers need the label to\nconvey the button’s purpose.",
+          'For icon-only buttons, use `shape="square"` or `shape="circle"` with the\n`icon` prop.\n**Always include `aria-label`**\nfor accessibility — without visible text, screen readers need the label to\nconvey the button’s purpose.',
         ),
         ComponentExample(h, {
           code: demoCode("ButtonIconOnlyDemo"),
@@ -199,7 +209,10 @@ export default function Example() {
         }),
       ]),
 
-      ComponentSection(h, [d.h2("API Reference"), PropsTable(h, { component: "Button" })]),
+      ComponentSection(h, [
+        d.h2("API Reference"),
+        PropsTable(h, { component: "Button" }),
+      ]),
     ];
   },
 });

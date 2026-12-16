@@ -10,25 +10,28 @@ import { BaseUIIcon } from "./icons.ts";
  * Whether `#page-header` has scrolled under this header, as
  * `StickyDocHeader.tsx`'s IntersectionObserver reports it.
  */
-const ObservePageHeader = Mount.makeStream("ObservePageHeader", {}, (node: HTMLElement) =>
-  Stream.callback<boolean>((queue) =>
-    Effect.acquireRelease(
-      Effect.sync(() => {
-        const pageHeader = document.getElementById("page-header");
-        if (!pageHeader) return undefined;
-        const margin = Math.round(node.getBoundingClientRect().bottom);
-        const observer = new IntersectionObserver(
-          ([entry]) => {
-            if (entry) Queue.offerUnsafe(queue, !entry.isIntersecting);
-          },
-          { rootMargin: `-${margin}px 0px 0px 0px` },
-        );
-        observer.observe(pageHeader);
-        return observer;
-      }),
-      (observer) => Effect.sync(() => observer?.disconnect()),
+const ObservePageHeader = Mount.makeStream(
+  "ObservePageHeader",
+  {},
+  (node: HTMLElement) =>
+    Stream.callback<boolean>((queue) =>
+      Effect.acquireRelease(
+        Effect.sync(() => {
+          const pageHeader = document.getElementById("page-header");
+          if (!pageHeader) return undefined;
+          const margin = Math.round(node.getBoundingClientRect().bottom);
+          const observer = new IntersectionObserver(
+            ([entry]) => {
+              if (entry) Queue.offerUnsafe(queue, !entry.isIntersecting);
+            },
+            { rootMargin: `-${margin}px 0px 0px 0px` },
+          );
+          observer.observe(pageHeader);
+          return observer;
+        }),
+        (observer) => Effect.sync(() => observer?.disconnect()),
+      ),
     ),
-  ),
 );
 
 const sourceLinks = <M>(
@@ -78,55 +81,74 @@ export interface StickyDocHeaderProps<M> {
  * component's view has one root, so App owns `showStickyTitle` and passes
  * the sidebar state it already has instead of observing the DOM for it.
  */
-export const StickyDocHeader = <M>(h: Html.H<M>, props: StickyDocHeaderProps<M>) => {
-    const { title, githubSourceUrl, baseUIUrl, sidebarOpen, showStickyTitle } = props;
-    return [
-      !sidebarOpen &&
-        h.div
-          .class(
-            cn(
-              "pointer-events-none fixed top-0 left-9 z-50 flex h-12 items-center font-medium transition-opacity duration-200 select-none",
-              showStickyTitle ? "opacity-100" : "opacity-0",
-            ),
-          )
-          .style({ paddingLeft: "4.25rem" })
-          .children(
-            h.span.class("pointer-events-auto flex items-center gap-2 text-base").children(
+export const StickyDocHeader = <M>(
+  h: Html.H<M>,
+  props: StickyDocHeaderProps<M>,
+) => {
+  const { title, githubSourceUrl, baseUIUrl, sidebarOpen, showStickyTitle } =
+    props;
+  return [
+    !sidebarOpen &&
+      h.div
+        .class(
+          cn(
+            "pointer-events-none fixed top-0 left-9 z-50 flex h-12 items-center font-medium transition-opacity duration-200 select-none",
+            showStickyTitle ? "opacity-100" : "opacity-0",
+          ),
+        )
+        .style({ paddingLeft: "4.25rem" })
+        .children(
+          h.span
+            .class("pointer-events-auto flex items-center gap-2 text-base")
+            .children(
               h.span.class("text-kumo-subtle").children("/ "),
               h.span.class("font-semibold tracking-tight").children(title),
               ...sourceLinks(h, githubSourceUrl, baseUIUrl, showStickyTitle),
             ),
-          ),
-      h.header
-        .class("sticky top-12 z-10 flex h-12 border-b border-kumo-hairline bg-kumo-canvas lg:top-0")
-        .onMount(
-          ObservePageHeader().pipe(Mount.map(props.onShowStickyTitle)),
-        )
-        .children(
-          h.div
-            .class(
-              "flex min-w-0 flex-1 items-center justify-between px-4 md:px-6 lg:border-r lg:border-kumo-hairline lg:px-4",
-            )
-            .children(
-              h.div
-                .class(
-                  cn(
-                    "flex items-center gap-2 transition-opacity duration-200",
-                    showStickyTitle && sidebarOpen ? "opacity-100" : "pointer-events-none opacity-0",
-                  ),
-                )
-                .children(
-                  h.span.class("text-base font-medium").children(title),
-                  ...sourceLinks(h, githubSourceUrl, baseUIUrl, showStickyTitle && sidebarOpen),
-                ),
-              h.a
-                .attrs({ href: "https://github.com/cloudflare/kumo", target: "_blank", rel: "noopener noreferrer" })
-                .class("font-mono text-sm text-kumo-subtle transition-colors hover:text-kumo-default")
-                .children("@cloudflare/kumo"),
-            ),
-          h.div
-            .class("hidden w-12 shrink-0 items-center justify-center lg:flex")
-            .children(ThemeToggle(h, { key: "sticky-doc-header" })),
         ),
-    ];
+    h.header
+      .class(
+        "sticky top-12 z-10 flex h-12 border-b border-kumo-hairline bg-kumo-canvas lg:top-0",
+      )
+      .onMount(ObservePageHeader().pipe(Mount.map(props.onShowStickyTitle)))
+      .children(
+        h.div
+          .class(
+            "flex min-w-0 flex-1 items-center justify-between px-4 md:px-6 lg:border-r lg:border-kumo-hairline lg:px-4",
+          )
+          .children(
+            h.div
+              .class(
+                cn(
+                  "flex items-center gap-2 transition-opacity duration-200",
+                  showStickyTitle && sidebarOpen
+                    ? "opacity-100"
+                    : "pointer-events-none opacity-0",
+                ),
+              )
+              .children(
+                h.span.class("text-base font-medium").children(title),
+                ...sourceLinks(
+                  h,
+                  githubSourceUrl,
+                  baseUIUrl,
+                  showStickyTitle && sidebarOpen,
+                ),
+              ),
+            h.a
+              .attrs({
+                href: "https://github.com/cloudflare/kumo",
+                target: "_blank",
+                rel: "noopener noreferrer",
+              })
+              .class(
+                "font-mono text-sm text-kumo-subtle transition-colors hover:text-kumo-default",
+              )
+              .children("@cloudflare/kumo"),
+          ),
+        h.div
+          .class("hidden w-12 shrink-0 items-center justify-center lg:flex")
+          .children(ThemeToggle(h, { key: "sticky-doc-header" })),
+      ),
+  ];
 };

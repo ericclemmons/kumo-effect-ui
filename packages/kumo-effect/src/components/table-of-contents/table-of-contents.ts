@@ -1,7 +1,11 @@
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { cn } from "../../utils/cn.ts";
-import { type Children, type CommonProps, passThrough } from "../../utils/props.ts";
+import {
+  type Children,
+  type CommonProps,
+  passThrough,
+} from "../../utils/props.ts";
 
 /** TableOfContents item state variant definitions. */
 export const KUMO_TABLE_OF_CONTENTS_VARIANTS = {
@@ -22,7 +26,8 @@ export const KUMO_TABLE_OF_CONTENTS_DEFAULT_VARIANTS = {
   state: "default",
 } as const;
 
-export type KumoTableOfContentsState = keyof typeof KUMO_TABLE_OF_CONTENTS_VARIANTS.state;
+export type KumoTableOfContentsState =
+  keyof typeof KUMO_TABLE_OF_CONTENTS_VARIANTS.state;
 
 const ITEM_BASE =
   "block w-full truncate border-l-2 border-transparent py-0.5 pl-4 text-sm text-left no-underline";
@@ -39,16 +44,21 @@ export interface TableOfContentsProps<M> extends CommonProps {
   readonly children?: Children<M> | undefined;
 }
 
-const withStyle = <B extends { style(style: Html.Style): B }>(builder: B, style: Html.Style | undefined) =>
-  style ? builder.style(style) : builder;
+const withStyle = <B extends { style(style: Html.Style): B }>(
+  builder: B,
+  style: Html.Style | undefined,
+) => (style ? builder.style(style) : builder);
 
-const TableOfContentsRoot = <M>(h: Html.H<M>, props: TableOfContentsProps<M> = {}) =>
+const TableOfContentsRoot = <M>(
+  h: Html.H<M>,
+  props: TableOfContentsProps<M> = {},
+) =>
   withStyle(
     h.nav
-      .attrs({ ...passThrough(props), "aria-label": props["aria-label"] ?? "Table of contents" } as Record<
-        string,
-        string | undefined
-      >)
+      .attrs({
+        ...passThrough(props),
+        "aria-label": props["aria-label"] ?? "Table of contents",
+      } as Record<string, string | undefined>)
       .class(props.className),
     props.style,
   ).children(props.children as any);
@@ -57,10 +67,18 @@ export interface TableOfContentsTitleProps<M> extends CommonProps {
   readonly children?: Children<M> | undefined;
 }
 
-const TableOfContentsTitle = <M>(h: Html.H<M>, props: TableOfContentsTitleProps<M> = {}) =>
+const TableOfContentsTitle = <M>(
+  h: Html.H<M>,
+  props: TableOfContentsTitleProps<M> = {},
+) =>
   withStyle(
     h.p
-      .class(cn("mb-3 text-xs font-semibold tracking-wide text-kumo-subtle uppercase", props.className))
+      .class(
+        cn(
+          "mb-3 text-xs font-semibold tracking-wide text-kumo-subtle uppercase",
+          props.className,
+        ),
+      )
       .attrs(passThrough(props)),
     props.style,
   ).children(props.children as any);
@@ -69,10 +87,18 @@ export interface TableOfContentsListProps<M> extends CommonProps {
   readonly children?: Children<M> | undefined;
 }
 
-const TableOfContentsList = <M>(h: Html.H<M>, props: TableOfContentsListProps<M> = {}) =>
+const TableOfContentsList = <M>(
+  h: Html.H<M>,
+  props: TableOfContentsListProps<M> = {},
+) =>
   withStyle(
     h.ul
-      .class(cn("flex flex-col gap-2 border-l-2 border-kumo-hairline", props.className))
+      .class(
+        cn(
+          "flex flex-col gap-2 border-l-2 border-kumo-hairline",
+          props.className,
+        ),
+      )
       .attrs(passThrough(props)),
     props.style,
   ).children(props.children as any);
@@ -86,7 +112,10 @@ export interface TableOfContentsItemProps<M> extends CommonProps {
 }
 
 /** A `<li>` with the item link. Returns the `<li>` builder. */
-const TableOfContentsItem = <M>(h: Html.H<M>, props: TableOfContentsItemProps<M> = {}) => {
+const TableOfContentsItem = <M>(
+  h: Html.H<M>,
+  props: TableOfContentsItemProps<M> = {},
+) => {
   const { active = false, className, children, href, onClick, style } = props;
   let link = h.a
     .attrs({
@@ -99,9 +128,13 @@ const TableOfContentsItem = <M>(h: Html.H<M>, props: TableOfContentsItemProps<M>
     .class(cn(ITEM_BASE, stateClasses(active), className));
   link = withStyle(link, style);
   if (onClick !== undefined) link = link.on("click", onClick);
-  return h.li.class("-ml-0.5").children(
-    link.children(h.span.class("block min-w-0 leading-5").children(children as any)),
-  );
+  return h.li
+    .class("-ml-0.5")
+    .children(
+      link.children(
+        h.span.class("block min-w-0 leading-5").children(children as any),
+      ),
+    );
 };
 
 export interface TableOfContentsGroupProps<M> extends CommonProps {
@@ -115,10 +148,23 @@ export interface TableOfContentsGroupProps<M> extends CommonProps {
   readonly children?: Children<M> | undefined;
 }
 
-const TableOfContentsGroup = <M>(h: Html.H<M>, props: TableOfContentsGroupProps<M>) => {
-  const { label, href, active = false, className, children, onClick, style } = props;
+const TableOfContentsGroup = <M>(
+  h: Html.H<M>,
+  props: TableOfContentsGroupProps<M>,
+) => {
+  const {
+    label,
+    href,
+    active = false,
+    className,
+    children,
+    onClick,
+    style,
+  } = props;
   const item = withStyle(
-    h.li.class(cn("-ml-0.5 flex flex-col gap-2", className)).attrs(passThrough(props)),
+    h.li
+      .class(cn("-ml-0.5 flex flex-col gap-2", className))
+      .attrs(passThrough(props)),
     style,
   );
   if (href) {
@@ -137,7 +183,9 @@ const TableOfContentsGroup = <M>(h: Html.H<M>, props: TableOfContentsGroupProps<
     );
   }
   return item.children(
-    h.p.class("py-0.5 pl-4 text-sm leading-5 font-medium text-kumo-subtle").children(label),
+    h.p
+      .class("py-0.5 pl-4 text-sm leading-5 font-medium text-kumo-subtle")
+      .children(label),
     h.ul.class(cn(NESTED_UL_CLASSES)).children(children as any),
   );
 };

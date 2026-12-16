@@ -13,7 +13,11 @@ import { DocLayout, MainLayout } from "./layouts/layouts.ts";
 import { makeDoc } from "./lib/page.ts";
 import { FixturePage } from "./pages/FixturePage.ts";
 import { HomePage } from "./pages/HomePage.ts";
-import { NotFoundPage, notFoundDescription, notFoundTitle } from "./pages/NotFoundPage.ts";
+import {
+  NotFoundPage,
+  notFoundDescription,
+  notFoundTitle,
+} from "./pages/NotFoundPage.ts";
 import { componentPageBySlug } from "./pages/registry.ts";
 import { AppRoute } from "./routes.ts";
 
@@ -25,7 +29,10 @@ export const AppMessage = UiSchema.TaggedEnum({
 
 const pageMeta = (route: typeof AppRoute.Type) =>
   AppRoute.match(route, {
-    Home: () => ({ title: "Kumo", description: "Kumo – a modern component library" }),
+    Home: () => ({
+      title: "Kumo",
+      description: "Kumo – a modern component library",
+    }),
     Component: (route) => {
       const page = componentPageBySlug.get(route.params.name);
       return page
@@ -33,12 +40,16 @@ const pageMeta = (route: typeof AppRoute.Type) =>
         : { title: notFoundTitle, description: notFoundDescription };
     },
     Fixture: () => undefined,
-    NotFound: () => ({ title: notFoundTitle, description: notFoundDescription }),
+    NotFound: () => ({
+      title: notFoundTitle,
+      description: notFoundDescription,
+    }),
   });
 
 // Kumo's view functions take `any` children (`Children<M>` in kumo-effect),
 // which widens a view's requirements to `any`. Nothing here requires a service.
-const noRequirements = <M>(content: View.Content<M, any>) => content as View.Content<M, never>;
+const noRequirements = <M>(content: View.Content<M, any>) =>
+  content as View.Content<M, never>;
 
 export const App = Html.component({
   name: "App",
@@ -46,18 +57,31 @@ export const App = Html.component({
   // The docs shell's state lives here: SidebarNav and StickyDocHeader render
   // sibling elements, and it persists across navigations like Astro's
   // `transition:persist`.
-  model: Schema.Struct({ route: AppRoute, sidebar: SidebarNavState, showStickyTitle: Schema.Boolean }),
+  model: Schema.Struct({
+    route: AppRoute,
+    sidebar: SidebarNavState,
+    showStickyTitle: Schema.Boolean,
+  }),
   message: AppMessage,
 }).make({
-  init: ($) => ({ route: $.props.route, sidebar: initialSidebarNavState, showStickyTitle: false }),
+  init: ($) => ({
+    route: $.props.route,
+    sidebar: initialSidebarNavState,
+    showStickyTitle: false,
+  }),
   update: {
     ChangedRoute: ($, { route }) => $.evolve({ route, showStickyTitle: false }),
-    Sidebar: ($, { message }) => $.evolve({ sidebar: (sidebar) => updateSidebarNav(sidebar, message) }),
-    ChangedShowStickyTitle: ($, { show }) => $.evolve({ showStickyTitle: show }),
+    Sidebar: ($, { message }) =>
+      $.evolve({ sidebar: (sidebar) => updateSidebarNav(sidebar, message) }),
+    ChangedShowStickyTitle: ($, { show }) =>
+      $.evolve({ showStickyTitle: show }),
   },
   subscriptions: ({ model }) => [
-    Router.subscription(AppRoute, model.route, (route) => AppMessage.ChangedRoute({ route })),
-    model.route._tag !== "Fixture" && sidebarNavSubscription((message) => AppMessage.Sidebar({ message })),
+    Router.subscription(AppRoute, model.route, (route) =>
+      AppMessage.ChangedRoute({ route }),
+    ),
+    model.route._tag !== "Fixture" &&
+      sidebarNavSubscription((message) => AppMessage.Sidebar({ message })),
   ],
   head: ({ model }) => {
     const meta = pageMeta(model.route);
@@ -82,8 +106,15 @@ export const App = Html.component({
         href: "/favicon-white.svg",
         media: "(prefers-color-scheme: dark)",
       }),
-      HtmlHead.link({ rel: "preconnect", href: "https://fonts.googleapis.com" }),
-      HtmlHead.link({ rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" }),
+      HtmlHead.link({
+        rel: "preconnect",
+        href: "https://fonts.googleapis.com",
+      }),
+      HtmlHead.link({
+        rel: "preconnect",
+        href: "https://fonts.gstatic.com",
+        crossorigin: "",
+      }),
       HtmlHead.link({
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=optional",
@@ -95,39 +126,44 @@ export const App = Html.component({
     const sidebar = {
       currentPath: AppRoute.printPath(route),
       state: sidebarState,
-      toMessage: (message: SidebarNavMessage) => AppMessage.Sidebar({ message }),
+      toMessage: (message: SidebarNavMessage) =>
+        AppMessage.Sidebar({ message }),
     };
-    return noRequirements(AppRoute.match(route, {
-      Fixture: (route) =>
-        FixturePage(h, {
-          key: AppRoute.printPath(route),
-          props: { id: route.params["*"], theme: route.params.theme },
-        }),
-      Home: () => MainLayout(h, { sidebar, children: [HomePage(h)] }),
-      Component: (route) => {
-        const page = componentPageBySlug.get(route.params.name);
-        if (!page) return MainLayout(h, { sidebar, children: [NotFoundPage(h)] });
-        const { doc, headings } = makeDoc(h);
-        const content = page.content(doc);
-        return MainLayout(h, {
-          sidebar,
-          children: [
-            DocLayout(h, {
-              key: page.slug,
-              title: page.title,
-              description: page.description,
-              sourceFile: page.sourceFile,
-              baseUIComponent: page.baseUIComponent,
-              headings,
-              sidebarOpen: sidebarState.sidebarOpen,
-              showStickyTitle,
-              onShowStickyTitle: (show) => AppMessage.ChangedShowStickyTitle({ show }),
-              children: content,
-            }),
-          ],
-        });
-      },
-      NotFound: () => MainLayout(h, { sidebar, children: [NotFoundPage(h)] }),
-    }));
+    return noRequirements(
+      AppRoute.match(route, {
+        Fixture: (route) =>
+          FixturePage(h, {
+            key: AppRoute.printPath(route),
+            props: { id: route.params["*"], theme: route.params.theme },
+          }),
+        Home: () => MainLayout(h, { sidebar, children: [HomePage(h)] }),
+        Component: (route) => {
+          const page = componentPageBySlug.get(route.params.name);
+          if (!page)
+            return MainLayout(h, { sidebar, children: [NotFoundPage(h)] });
+          const { doc, headings } = makeDoc(h);
+          const content = page.content(doc);
+          return MainLayout(h, {
+            sidebar,
+            children: [
+              DocLayout(h, {
+                key: page.slug,
+                title: page.title,
+                description: page.description,
+                sourceFile: page.sourceFile,
+                baseUIComponent: page.baseUIComponent,
+                headings,
+                sidebarOpen: sidebarState.sidebarOpen,
+                showStickyTitle,
+                onShowStickyTitle: (show) =>
+                  AppMessage.ChangedShowStickyTitle({ show }),
+                children: content,
+              }),
+            ],
+          });
+        },
+        NotFound: () => MainLayout(h, { sidebar, children: [NotFoundPage(h)] }),
+      }),
+    );
   },
 });

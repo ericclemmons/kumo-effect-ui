@@ -1,7 +1,10 @@
 import type { Html } from "effect/ui/html";
 
 /** Port of `icons/BaseUIIcon.tsx`. */
-export const BaseUIIcon = <M>(h: Html.H<M>, { size = 20 }: { readonly size?: number } = {}) =>
+export const BaseUIIcon = <M>(
+  h: Html.H<M>,
+  { size = 20 }: { readonly size?: number } = {},
+) =>
   h.svg
     .attrs({
       width: String((17 / 24) * size),
@@ -15,11 +18,17 @@ export const BaseUIIcon = <M>(h: Html.H<M>, { size = 20 }: { readonly size?: num
         "d",
         "M9.5001 7.01537C9.2245 6.99837 9 7.22385 9 7.49999V23C13.4183 23 17 19.4183 17 15C17 10.7497 13.6854 7.27351 9.5001 7.01537Z",
       ),
-      h.path.attr("d", "M8 9.8V12V23C3.58172 23 0 19.0601 0 14.2V12V1C4.41828 1 8 4.93989 8 9.8Z"),
+      h.path.attr(
+        "d",
+        "M8 9.8V12V23C3.58172 23 0 19.0601 0 14.2V12V1C4.41828 1 8 4.93989 8 9.8Z",
+      ),
     );
 
 /** Port of `icons/ClaudeIcon.tsx`. */
-export const ClaudeIcon = <M>(h: Html.H<M>, { className = "" }: { readonly className?: string } = {}) =>
+export const ClaudeIcon = <M>(
+  h: Html.H<M>,
+  { className = "" }: { readonly className?: string } = {},
+) =>
   h.svg
     .attrs({
       class: `h-4 w-4 ${className}`,

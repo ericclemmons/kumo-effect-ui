@@ -18,7 +18,8 @@ the React snippet by that name.
 import { Switch } from "@kumo-effect/kumo";
 import type { Html } from "effect/ui/html";
 
-export const SwitchBasicDemo = <M>(h: Html.H<M>) => Switch(h, { key: "basic", props: { label: "Wi-Fi" } });
+export const SwitchBasicDemo = <M>(h: Html.H<M>) =>
+  Switch(h, { key: "basic", props: { label: "Wi-Fi" } });
 ```
 
 A demo that holds state (an open dialog, a controlled input) is an
@@ -28,7 +29,10 @@ A demo that holds state (an open dialog, a controlled input) is an
 
 ```ts
 // src/pages/components/switch.ts
-import { ComponentExample, ComponentSection } from "../../components/docs/ComponentExample.ts";
+import {
+  ComponentExample,
+  ComponentSection,
+} from "../../components/docs/ComponentExample.ts";
 import { CodeBlock } from "../../components/docs/CodeBlock.ts";
 import { PropsTable } from "../../components/docs/PropsTable.ts";
 import { SwitchBasicDemo } from "../../demos/SwitchDemo.ts";
@@ -54,9 +58,14 @@ export default definePage({
       ]),
       ComponentSection(h, [
         d.h2("Installation"),
-        CodeBlock(h, { code: highlight("tsx", `import { Switch } from "@cloudflare/kumo";`) }),
+        CodeBlock(h, {
+          code: highlight("tsx", `import { Switch } from "@cloudflare/kumo";`),
+        }),
       ]),
-      ComponentSection(h, [d.h2("API Reference"), PropsTable(h, { component: "Switch" })]),
+      ComponentSection(h, [
+        d.h2("API Reference"),
+        PropsTable(h, { component: "Switch" }),
+      ]),
     ];
   },
 });
@@ -64,17 +73,17 @@ export default definePage({
 
 How MDX maps to the helpers on `d`:
 
-| MDX                               | Here                                          |
-| --------------------------------- | --------------------------------------------- |
-| `## Title` / `###` / `####`       | `d.h2("Title")` / `d.h3` / `d.h4`             |
-| Markdown paragraph                | `d.p("Text with \`code\` and **bold**")`      |
-| `<p>` + Markdown paragraph inside | `...d.jsxP("…")` (see below)                  |
-| ` ```tsx ` fenced block           | `d.code(highlight("tsx", \`…\`))`             |
-| `<CodeBlock code={…} lang="tsx">` | `CodeBlock(h, { code: highlight("tsx", …) })` |
-| `<ComponentExample demo="X">`     | `ComponentExample(h, { code: demoCode("X") })`|
-| `<ComponentSection>`              | `ComponentSection(h, [...])`                  |
-| `<PropsTable component="X">`      | `PropsTable(h, { component: "X" })`           |
-| `<Callout>` / `<Heading>`         | `Callout(...)` / `Heading(...)`               |
+| MDX                               | Here                                           |
+| --------------------------------- | ---------------------------------------------- |
+| `## Title` / `###` / `####`       | `d.h2("Title")` / `d.h3` / `d.h4`              |
+| Markdown paragraph                | `d.p("Text with \`code\` and **bold**")`       |
+| `<p>` + Markdown paragraph inside | `...d.jsxP("…")` (see below)                   |
+| ` ```tsx ` fenced block           | `d.code(highlight("tsx", \`…\`))`              |
+| `<CodeBlock code={…} lang="tsx">` | `CodeBlock(h, { code: highlight("tsx", …) })`  |
+| `<ComponentExample demo="X">`     | `ComponentExample(h, { code: demoCode("X") })` |
+| `<ComponentSection>`              | `ComponentSection(h, [...])`                   |
+| `<PropsTable component="X">`      | `PropsTable(h, { component: "X" })`            |
+| `<Callout>` / `<Heading>`         | `Callout(...)` / `Heading(...)`                |
 
 Rules that keep the page pixel-identical:
 

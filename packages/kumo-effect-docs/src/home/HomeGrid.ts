@@ -18,11 +18,17 @@ const tiles: ReadonlyArray<Tile> = [
     name: "Button",
     id: "button",
     demo: (h) =>
-      h.div.class("grid gap-3").children(
-        Button(h, { icon: PlusIcon, children: "Create Worker" }),
-        Button(h, { variant: "primary", icon: PlusIcon, children: "Create Worker" }),
-        Button(h, { loading: true, children: "Create Worker" }),
-      ),
+      h.div
+        .class("grid gap-3")
+        .children(
+          Button(h, { icon: PlusIcon, children: "Create Worker" }),
+          Button(h, {
+            variant: "primary",
+            icon: PlusIcon,
+            children: "Create Worker",
+          }),
+          Button(h, { loading: true, children: "Create Worker" }),
+        ),
   },
   { name: "Button Group", id: "button-group" },
   { name: "Input", id: "input" },
@@ -74,7 +80,10 @@ const tiles: ReadonlyArray<Tile> = [
           TableOfContents.Title(h, { children: "On this page" }),
           TableOfContents.List(h, {
             children: [
-              TableOfContents.Item(h, { active: true, children: "Introduction" }),
+              TableOfContents.Item(h, {
+                active: true,
+                children: "Introduction",
+              }),
               TableOfContents.Item(h, { children: "Installation" }),
               TableOfContents.Item(h, { children: "Usage" }),
             ],
@@ -102,10 +111,14 @@ export const HomeGrid = <M>(h: Html.H<M>) =>
           .children(
             h.a
               .attr("href", `/components/${tile.id}`)
-              .class("absolute top-4 left-4 text-base font-medium text-kumo-subtle hover:text-kumo-default")
+              .class(
+                "absolute top-4 left-4 text-base font-medium text-kumo-subtle hover:text-kumo-default",
+              )
               .children(tile.name),
             h.div
-              .class("flex w-full min-w-0 items-center justify-center p-8 leading-normal tracking-normal")
+              .class(
+                "flex w-full min-w-0 items-center justify-center p-8 leading-normal tracking-normal",
+              )
               .children(tile.demo?.(h)),
           ),
       ),

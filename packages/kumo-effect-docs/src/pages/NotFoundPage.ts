@@ -23,7 +23,9 @@ const NotFoundLogo = Html.component({
   message: NotFoundLogoMessage,
 }).make({
   init: () => ({ reversed: false }),
-  update: { ClickedLogo: ($) => $.evolve({ reversed: (reversed) => !reversed }) },
+  update: {
+    ClickedLogo: ($) => $.evolve({ reversed: (reversed) => !reversed }),
+  },
   view: (h, { reversed }) =>
     h.button
       .attrs({
@@ -47,21 +49,23 @@ const NotFoundLogo = Html.component({
           } as Record<string, string>)
           .class("size-30 shrink-0 @2xl:size-42.5")
           .children(
-            h.el("g")
+            h
+              .el("g")
               .attr("class", "text-kumo-inactive stroke-current")
               .attr(
                 "transform",
                 "matrix(0.6666666666666666 0 0 0.6666666666666666 -5.333333333333333 -5.333333333333333)",
               )
               .children(
-                ...NOT_FOUND_LOGO_PATHS.map(([className, dasharray, width, d]) =>
-                  h.path.class(className).attrs({
-                    "stroke-dasharray": dasharray,
-                    "stroke-linecap": "square",
-                    "stroke-linejoin": "miter",
-                    "stroke-width": width,
-                    d,
-                  }),
+                ...NOT_FOUND_LOGO_PATHS.map(
+                  ([className, dasharray, width, d]) =>
+                    h.path.class(className).attrs({
+                      "stroke-dasharray": dasharray,
+                      "stroke-linecap": "square",
+                      "stroke-linejoin": "miter",
+                      "stroke-width": width,
+                      d,
+                    }),
                 ),
               ),
           ),
@@ -70,45 +74,77 @@ const NotFoundLogo = Html.component({
 
 /** Port of `404.astro`. */
 export const NotFoundPage = <M>(h: Html.H<M>) =>
-  h.div.class("not-found-page flex flex-col").children(
-    Header(h),
-    h.main.class("flex flex-1 flex-col lg:pr-12").children(
-      h.div.class("mx-auto flex w-full flex-1 flex-col lg:border-r lg:border-kumo-hairline").children(
-        h.div.class("flex flex-col w-full h-full items-center justify-center @container/wireframe").children(
-          h.div.class(ROW).children(
-            h.div
-              .class(
-                "flex border-dashed border-x border-y-0 border-kumo-hairline @max-2xl:items-center @2xl:items-end h-full p-6 @2xl:p-14 relative w-[calc(100%-2rem)] @2xl:w-[calc(100%-4rem)] max-w-5xl py-4 @2xl:py-6",
-              )
-              .children(h.div.class(`flex justify-between w-full items-center ${CORNERS}`)),
-          ),
-          h.div.class(ROW).children(
-            h.div
-              .class(
-                "flex border-dashed border-x border-y-0 border-kumo-hairline items-center h-full p-8 @2xl:p-12 relative w-[calc(100%-2rem)] @2xl:w-[calc(100%-4rem)] max-w-5xl gap-6 @2xl:gap-4 @2xl:flex-row flex-col",
-              )
-              .children(
-                h.div
-                  .class(
-                    `order-1 flex w-full flex-col gap-2 text-center @2xl:order-0 @2xl:gap-3 @2xl:text-left ${CORNERS}`,
-                  )
-                  .children(
-                    h.h1.class("text-2xl font-semibold text-kumo-default @2xl:text-3xl").children(notFoundTitle),
-                    h.p.class("max-w-prose text-lg leading-relaxed text-kumo-subtle").children(notFoundDescription),
-                  ),
-                h.div
-                  .class("flex w-full items-center justify-center @2xl:justify-end")
-                  .children(NotFoundLogo(h, {})),
-              ),
-          ),
-          h.div.class(ROW).children(
-            h.div
-              .class(
-                "flex border-dashed border-x border-y-0 border-kumo-hairline items-center h-full p-6 @2xl:p-14 relative w-[calc(100%-2rem)] @2xl:w-[calc(100%-4rem)] max-w-5xl py-2",
-              )
-              .children(h.div.class(CORNERS)),
-          ),
+  h.div
+    .class("not-found-page flex flex-col")
+    .children(
+      Header(h),
+      h.main
+        .class("flex flex-1 flex-col lg:pr-12")
+        .children(
+          h.div
+            .class(
+              "mx-auto flex w-full flex-1 flex-col lg:border-r lg:border-kumo-hairline",
+            )
+            .children(
+              h.div
+                .class(
+                  "flex flex-col w-full h-full items-center justify-center @container/wireframe",
+                )
+                .children(
+                  h.div
+                    .class(ROW)
+                    .children(
+                      h.div
+                        .class(
+                          "flex border-dashed border-x border-y-0 border-kumo-hairline @max-2xl:items-center @2xl:items-end h-full p-6 @2xl:p-14 relative w-[calc(100%-2rem)] @2xl:w-[calc(100%-4rem)] max-w-5xl py-4 @2xl:py-6",
+                        )
+                        .children(
+                          h.div.class(
+                            `flex justify-between w-full items-center ${CORNERS}`,
+                          ),
+                        ),
+                    ),
+                  h.div
+                    .class(ROW)
+                    .children(
+                      h.div
+                        .class(
+                          "flex border-dashed border-x border-y-0 border-kumo-hairline items-center h-full p-8 @2xl:p-12 relative w-[calc(100%-2rem)] @2xl:w-[calc(100%-4rem)] max-w-5xl gap-6 @2xl:gap-4 @2xl:flex-row flex-col",
+                        )
+                        .children(
+                          h.div
+                            .class(
+                              `order-1 flex w-full flex-col gap-2 text-center @2xl:order-0 @2xl:gap-3 @2xl:text-left ${CORNERS}`,
+                            )
+                            .children(
+                              h.h1
+                                .class(
+                                  "text-2xl font-semibold text-kumo-default @2xl:text-3xl",
+                                )
+                                .children(notFoundTitle),
+                              h.p
+                                .class(
+                                  "max-w-prose text-lg leading-relaxed text-kumo-subtle",
+                                )
+                                .children(notFoundDescription),
+                            ),
+                          h.div
+                            .class(
+                              "flex w-full items-center justify-center @2xl:justify-end",
+                            )
+                            .children(NotFoundLogo(h, {})),
+                        ),
+                    ),
+                  h.div
+                    .class(ROW)
+                    .children(
+                      h.div
+                        .class(
+                          "flex border-dashed border-x border-y-0 border-kumo-hairline items-center h-full p-6 @2xl:p-14 relative w-[calc(100%-2rem)] @2xl:w-[calc(100%-4rem)] max-w-5xl py-2",
+                        )
+                        .children(h.div.class(CORNERS)),
+                    ),
+                ),
+            ),
         ),
-      ),
-    ),
-  );
+    );

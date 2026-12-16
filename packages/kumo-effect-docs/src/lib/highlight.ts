@@ -1,7 +1,9 @@
 import type { Html } from "effect/ui/html";
 
 /** A highlighted `<pre>`: `[tag, attributes, ...children]`, or a text node. */
-export type Tree = string | readonly [string, Readonly<Record<string, string>>, ...Tree[]];
+export type Tree =
+  | string
+  | readonly [string, Readonly<Record<string, string>>, ...Tree[]];
 
 export type CodeLang = "tsx" | "ts" | "jsx" | "js" | "bash" | "css" | "json";
 
@@ -25,15 +27,23 @@ const missing = (what: string): never => {
  * Shiki-highlighted code, identical to kumo-docs-astro's `<Code>`. Call it
  * with literal arguments; `plugins/highlight.ts` adds `tree` at build time.
  */
-export const highlight = (lang: CodeLang, code: string, tree?: Tree): Highlighted =>
-  tree === undefined ? missing(`highlight("${lang}", …${code.slice(0, 20)}…)`) : { lang, tree };
+export const highlight = (
+  lang: CodeLang,
+  code: string,
+  tree?: Tree,
+): Highlighted =>
+  tree === undefined
+    ? missing(`highlight("${lang}", …${code.slice(0, 20)}…)`)
+    : { lang, tree };
 
 /**
  * The React source kumo-ui.com shows for a demo: kumo-docs-astro's
  * `ComponentExample demo="…"` snippet, highlighted at build time.
  */
 export const demoCode = (demo: string, tree?: Tree): HighlightedDemo =>
-  tree === undefined ? missing(`demoCode("${demo}")`) : { demo, lang: "tsx", tree };
+  tree === undefined
+    ? missing(`demoCode("${demo}")`)
+    : { demo, lang: "tsx", tree };
 
 /** Renders a highlighted tree as Effect UI elements. */
 export const renderTree = <M>(h: Html.H<M>, tree: Tree): any => {

@@ -113,21 +113,29 @@ const SECTION_BUTTON =
 const SCROLL_KEY = "kumo-sidebar-scroll";
 
 /** Restores the saved scroll position (MainLayout's inline script) and saves it on scroll. */
-const PersistSidebarScroll = Mount.make("PersistSidebarScroll", {}, (node: HTMLElement) =>
-  Effect.acquireRelease(
-    Effect.sync(() => {
-      try {
-        const pos = Number.parseInt(sessionStorage.getItem(SCROLL_KEY) ?? "", 10);
-        if (Number.isFinite(pos)) node.scrollTop = pos;
-      } catch {
-        // no-op
-      }
-      const onScroll = () => sessionStorage.setItem(SCROLL_KEY, node.scrollTop.toString());
-      node.addEventListener("scroll", onScroll);
-      return onScroll;
-    }),
-    (onScroll) => Effect.sync(() => node.removeEventListener("scroll", onScroll)),
-  ).pipe(Effect.andThen(Effect.never)),
+const PersistSidebarScroll = Mount.make(
+  "PersistSidebarScroll",
+  {},
+  (node: HTMLElement) =>
+    Effect.acquireRelease(
+      Effect.sync(() => {
+        try {
+          const pos = Number.parseInt(
+            sessionStorage.getItem(SCROLL_KEY) ?? "",
+            10,
+          );
+          if (Number.isFinite(pos)) node.scrollTop = pos;
+        } catch {
+          // no-op
+        }
+        const onScroll = () =>
+          sessionStorage.setItem(SCROLL_KEY, node.scrollTop.toString());
+        node.addEventListener("scroll", onScroll);
+        return onScroll;
+      }),
+      (onScroll) =>
+        Effect.sync(() => node.removeEventListener("scroll", onScroll)),
+    ).pipe(Effect.andThen(Effect.never)),
 );
 
 const Section = Schema.Literals(["components", "charts", "blocks"]);
@@ -160,10 +168,16 @@ export const SidebarNavMessage = UiSchema.TaggedEnum({
 });
 export type SidebarNavMessage = typeof SidebarNavMessage.Type;
 
-export const updateSidebarNav = (state: SidebarNavState, message: SidebarNavMessage): SidebarNavState =>
+export const updateSidebarNav = (
+  state: SidebarNavState,
+  message: SidebarNavMessage,
+): SidebarNavState =>
   SidebarNavMessage.match(message, {
     ClickedSidebarToggle: () => ({ ...state, sidebarOpen: !state.sidebarOpen }),
-    ClickedMobileMenuToggle: () => ({ ...state, mobileMenuOpen: !state.mobileMenuOpen }),
+    ClickedMobileMenuToggle: () => ({
+      ...state,
+      mobileMenuOpen: !state.mobileMenuOpen,
+    }),
     ClickedSection: ({ section }) =>
       section === "components"
         ? { ...state, componentsOpen: !state.componentsOpen }
@@ -175,9 +189,18 @@ export const updateSidebarNav = (state: SidebarNavState, message: SidebarNavMess
   });
 
 /** Cmd/Ctrl+K opens search. */
-export const sidebarNavSubscription = <M>(toMessage: (message: SidebarNavMessage) => M) =>
+export const sidebarNavSubscription = <M>(
+  toMessage: (message: SidebarNavMessage) => M,
+) =>
   HtmlSubscription.shortcuts(
-    [{ key: "k", mod: true, whileTyping: true, message: toMessage(SidebarNavMessage.PressedSearchShortcut()) }],
+    [
+      {
+        key: "k",
+        mod: true,
+        whileTyping: true,
+        message: toMessage(SidebarNavMessage.PressedSearchShortcut()),
+      },
+    ],
     { preventDefault: true },
   );
 
@@ -197,58 +220,76 @@ export interface SidebarNavProps<M> {
  * TODO(navigation): render SearchDialog (CommandPalette) from `searchOpen`
  * once CommandPalette and Dialog are ported.
  */
-export const SidebarNav = <M>(h: Html.H<M>, { currentPath, state: model, toMessage }: SidebarNavProps<M>) => {
-    const livePath = currentPath;
-    const activePath = normalizePathname(livePath);
-    const link = (item: NavItem, active: boolean, nested: boolean) =>
-      h.li.key(item.href).children(
-        h.a
-          .attr("href", item.href)
-          .on("mousedown", () => undefined, { preventDefault: "always" })
-          .class(cn(LI_STYLE, nested && "pl-4", active && LI_ACTIVE_STYLE))
-          .children(item.label),
-      );
-    const section = (
-      name: typeof Section.Type,
-      label: string,
-      open: boolean,
-      maxHeight: string,
-      items: ReadonlyArray<NavItem>,
-      isActive: (item: NavItem) => boolean,
-    ) => [
-      h.button
-        .attr("type", "button")
-        .class(SECTION_BUTTON)
-        .on("click", toMessage(SidebarNavMessage.ClickedSection({ section: name })))
-        .children(
-          h.span(label),
-          Icon(h, CaretDownIcon, {
-            size: 12,
-            className: cn("text-kumo-subtle transition-transform duration-200", !open && "-rotate-90"),
-          }),
-        ),
-      h.ul
-        .class(
-          cn(
-            "mt-1 flex flex-col gap-px overflow-x-visible overflow-y-hidden transition-all duration-300 ease-in-out",
-            open ? `${maxHeight} opacity-100` : "max-h-0 opacity-0",
+export const SidebarNav = <M>(
+  h: Html.H<M>,
+  { currentPath, state: model, toMessage }: SidebarNavProps<M>,
+) => {
+  const livePath = currentPath;
+  const activePath = normalizePathname(livePath);
+  const link = (item: NavItem, active: boolean, nested: boolean) =>
+    h.li.key(item.href).children(
+      h.a
+        .attr("href", item.href)
+        .on("mousedown", () => undefined, { preventDefault: "always" })
+        .class(cn(LI_STYLE, nested && "pl-4", active && LI_ACTIVE_STYLE))
+        .children(item.label),
+    );
+  const section = (
+    name: typeof Section.Type,
+    label: string,
+    open: boolean,
+    maxHeight: string,
+    items: ReadonlyArray<NavItem>,
+    isActive: (item: NavItem) => boolean,
+  ) => [
+    h.button
+      .attr("type", "button")
+      .class(SECTION_BUTTON)
+      .on(
+        "click",
+        toMessage(SidebarNavMessage.ClickedSection({ section: name })),
+      )
+      .children(
+        h.span(label),
+        Icon(h, CaretDownIcon, {
+          size: 12,
+          className: cn(
+            "text-kumo-subtle transition-transform duration-200",
+            !open && "-rotate-90",
           ),
-        )
-        .children(...items.map((item) => link(item, isActive(item), true))),
-    ];
+        }),
+      ),
+    h.ul
+      .class(
+        cn(
+          "mt-1 flex flex-col gap-px overflow-x-visible overflow-y-hidden transition-all duration-300 ease-in-out",
+          open ? `${maxHeight} opacity-100` : "max-h-0 opacity-0",
+        ),
+      )
+      .children(...items.map((item) => link(item, isActive(item), true))),
+  ];
 
-    const navContent = () => [
-      h.button
-        .on("click", toMessage(SidebarNavMessage.ClickedSearch()))
-        .class(
-          "mb-3 flex w-full items-center gap-2 rounded-lg bg-kumo-control px-3 py-2 text-sm text-kumo-subtle ring-1 ring-kumo-line transition-all hover:ring-kumo-hairline focus:outline-none focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:ring-inset",
-        )
-        .children(Icon(h, MagnifyingGlassIcon, { size: 16, className: "shrink-0" }), h.span("Search...")),
-      h.ul
-        .class("flex flex-col gap-px")
-        .children(...staticPages.map((item) => link(item, isActivePath(activePath, item.href), false))),
-      h.div.class("my-4 border-b border-kumo-hairline"),
-      h.div.class("mb-4").children(
+  const navContent = () => [
+    h.button
+      .on("click", toMessage(SidebarNavMessage.ClickedSearch()))
+      .class(
+        "mb-3 flex w-full items-center gap-2 rounded-lg bg-kumo-control px-3 py-2 text-sm text-kumo-subtle ring-1 ring-kumo-line transition-all hover:ring-kumo-hairline focus:outline-none focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:ring-inset",
+      )
+      .children(
+        Icon(h, MagnifyingGlassIcon, { size: 16, className: "shrink-0" }),
+        h.span("Search..."),
+      ),
+    h.ul
+      .class("flex flex-col gap-px")
+      .children(
+        ...staticPages.map((item) =>
+          link(item, isActivePath(activePath, item.href), false),
+        ),
+      ),
+    h.div.class("my-4 border-b border-kumo-hairline"),
+    h.div
+      .class("mb-4")
+      .children(
         ...section(
           "components",
           "Components",
@@ -258,104 +299,124 @@ export const SidebarNav = <M>(h: Html.H<M>, { currentPath, state: model, toMessa
           (item) => activePath === normalizePathname(item.href),
         ),
       ),
-      h.div.class("mb-4").children(
-        ...section("charts", "Charts", model.chartsOpen, "max-h-[500px]", chartItems, (item) => livePath === item.href),
-      ),
-      h.div.children(
+    h.div
+      .class("mb-4")
+      .children(
         ...section(
-          "blocks",
-          "Blocks",
-          model.blocksOpen,
+          "charts",
+          "Charts",
+          model.chartsOpen,
           "max-h-[500px]",
-          blockItems,
-          (item) => activePath === normalizePathname(item.href),
+          chartItems,
+          (item) => livePath === item.href,
         ),
       ),
-    ];
+    h.div.children(
+      ...section(
+        "blocks",
+        "Blocks",
+        model.blocksOpen,
+        "max-h-[500px]",
+        blockItems,
+        (item) => activePath === normalizePathname(item.href),
+      ),
+    ),
+  ];
 
-    return [
-      h.div
-        .class(
-          "fixed inset-x-0 top-0 z-50 flex h-12 items-center justify-between border-b border-kumo-hairline bg-kumo-canvas px-3 md:px-6 lg:hidden",
-        )
-        .children(
-          Button(h, {
-            variant: "ghost",
-            shape: "square",
-            "aria-label": "Open menu",
-            onClick: toMessage(SidebarNavMessage.ClickedMobileMenuToggle()),
-            children: KumoMenuIcon(h, { key: "mobile" }),
-          }),
-          h.h1.class("text-base font-medium").children("Kumo"),
-          ThemeToggle(h, { key: "mobile" }),
+  return [
+    h.div
+      .class(
+        "fixed inset-x-0 top-0 z-50 flex h-12 items-center justify-between border-b border-kumo-hairline bg-kumo-canvas px-3 md:px-6 lg:hidden",
+      )
+      .children(
+        Button(h, {
+          variant: "ghost",
+          shape: "square",
+          "aria-label": "Open menu",
+          onClick: toMessage(SidebarNavMessage.ClickedMobileMenuToggle()),
+          children: KumoMenuIcon(h, { key: "mobile" }),
+        }),
+        h.h1.class("text-base font-medium").children("Kumo"),
+        ThemeToggle(h, { key: "mobile" }),
+      ),
+    h.aside
+      .class(
+        cn(
+          "fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-kumo-hairline bg-kumo-canvas lg:hidden",
+          "transition-transform duration-300 will-change-transform",
+          model.mobileMenuOpen ? "translate-x-0" : "-translate-x-full",
         ),
-      h.aside
-        .class(
-          cn(
-            "fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-kumo-hairline bg-kumo-canvas lg:hidden",
-            "transition-transform duration-300 will-change-transform",
-            model.mobileMenuOpen ? "translate-x-0" : "-translate-x-full",
+      )
+      .children(
+        h.div
+          .class(
+            "flex h-12 flex-none items-center justify-between border-b border-kumo-hairline px-3",
+          )
+          .children(
+            h.h1.class("text-base font-medium").children("Kumo"),
+            Button(h, {
+              variant: "ghost",
+              shape: "square",
+              "aria-label": "Close menu",
+              onClick: toMessage(SidebarNavMessage.ClickedMobileMenuToggle()),
+              children: Icon(h, XIcon, { size: 20 }),
+            }),
           ),
-        )
-        .children(
-          h.div
-            .class("flex h-12 flex-none items-center justify-between border-b border-kumo-hairline px-3")
-            .children(
-              h.h1.class("text-base font-medium").children("Kumo"),
-              Button(h, {
-                variant: "ghost",
-                shape: "square",
-                "aria-label": "Close menu",
-                onClick: toMessage(SidebarNavMessage.ClickedMobileMenuToggle()),
-                children: Icon(h, XIcon, { size: 20 }),
-              }),
-            ),
-          h.div
-            .attr("data-sidebar-scroll", "mobile")
-            .class("min-h-0 grow overflow-y-auto overscroll-contain px-3 py-4 text-sm text-kumo-subtle")
-            .style({ scrollBehavior: "auto" })
-            .onMount(PersistSidebarScroll())
-            .children(...navContent()),
+        h.div
+          .attr("data-sidebar-scroll", "mobile")
+          .class(
+            "min-h-0 grow overflow-y-auto overscroll-contain px-3 py-4 text-sm text-kumo-subtle",
+          )
+          .style({ scrollBehavior: "auto" })
+          .onMount(PersistSidebarScroll())
+          .children(...navContent()),
+      ),
+    h.div
+      .class(
+        cn(
+          "fixed inset-y-0 left-0 z-50 hidden w-12 bg-kumo-canvas lg:block",
+          "border-r border-kumo-hairline",
         ),
-      h.div
-        .class(
-          cn("fixed inset-y-0 left-0 z-50 hidden w-12 bg-kumo-canvas lg:block", "border-r border-kumo-hairline"),
-        )
-        .children(
-          h.div.class("relative h-12 border-b border-kumo-hairline").children(
-            h.div.class("absolute inset-0 grid place-items-center").children(
-              Button(h, {
-                variant: "ghost",
-                shape: "square",
-                "aria-label": "Toggle sidebar",
-                "aria-pressed": model.sidebarOpen,
-                onClick: toMessage(SidebarNavMessage.ClickedSidebarToggle()),
-                children: KumoMenuIcon(h, { key: "desktop" }),
-              }),
-            ),
+      )
+      .children(
+        h.div.class("relative h-12 border-b border-kumo-hairline").children(
+          h.div.class("absolute inset-0 grid place-items-center").children(
+            Button(h, {
+              variant: "ghost",
+              shape: "square",
+              "aria-label": "Toggle sidebar",
+              "aria-pressed": model.sidebarOpen,
+              onClick: toMessage(SidebarNavMessage.ClickedSidebarToggle()),
+              children: KumoMenuIcon(h, { key: "desktop" }),
+            }),
           ),
         ),
-      h.div
-        .class(
-          "pointer-events-none fixed top-0 left-12 z-50 hidden h-12 items-center px-3 font-medium select-none lg:flex",
-        )
-        .children(h.h1.class("text-base").children("Kumo")),
-      h.aside
-        .attr("data-sidebar-open", String(model.sidebarOpen))
-        .class(
-          cn(
-            "fixed inset-y-0 left-12 z-40 hidden w-64 flex-col bg-kumo-canvas lg:flex",
-            "transition-transform duration-300 ease-out will-change-transform",
-            model.sidebarOpen ? "translate-x-0 border-r border-kumo-hairline" : "-translate-x-full",
-          ),
-        )
-        .children(
-          h.div.class("h-12 flex-none border-b border-kumo-hairline"),
-          h.div
-            .attr("data-sidebar-scroll", "desktop")
-            .class("min-h-0 grow overflow-y-auto overscroll-contain px-3 py-4 text-sm text-kumo-subtle")
-            .onMount(PersistSidebarScroll())
-            .children(...navContent()),
+      ),
+    h.div
+      .class(
+        "pointer-events-none fixed top-0 left-12 z-50 hidden h-12 items-center px-3 font-medium select-none lg:flex",
+      )
+      .children(h.h1.class("text-base").children("Kumo")),
+    h.aside
+      .attr("data-sidebar-open", String(model.sidebarOpen))
+      .class(
+        cn(
+          "fixed inset-y-0 left-12 z-40 hidden w-64 flex-col bg-kumo-canvas lg:flex",
+          "transition-transform duration-300 ease-out will-change-transform",
+          model.sidebarOpen
+            ? "translate-x-0 border-r border-kumo-hairline"
+            : "-translate-x-full",
         ),
-    ];
+      )
+      .children(
+        h.div.class("h-12 flex-none border-b border-kumo-hairline"),
+        h.div
+          .attr("data-sidebar-scroll", "desktop")
+          .class(
+            "min-h-0 grow overflow-y-auto overscroll-contain px-3 py-4 text-sm text-kumo-subtle",
+          )
+          .onMount(PersistSidebarScroll())
+          .children(...navContent()),
+      ),
+  ];
 };

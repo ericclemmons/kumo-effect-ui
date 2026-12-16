@@ -16,7 +16,10 @@ export interface HeadingProps {
 }
 
 /** Port of `Heading.astro`: a heading with a hover anchor link. */
-export const Heading = <M>(h: Html.H<M>, { level, id, text, className }: HeadingProps) =>
+export const Heading = <M>(
+  h: Html.H<M>,
+  { level, id, text, className }: HeadingProps,
+) =>
   h[`h${level}`]
     .id(id)
     .class(cn("group relative scroll-mt-24", levelStyles[level], className))
@@ -26,9 +29,13 @@ export const Heading = <M>(h: Html.H<M>, { level, id, text, className }: Heading
         .class("no-underline hover:underline")
         .children(
           h.span
-            .class("absolute -left-6 top-1/2 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100")
+            .class(
+              "absolute -left-6 top-1/2 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100",
+            )
             .attr("aria-hidden", "true")
-            .children(Icon(h, LinkSimpleIcon, { className: "size-4 text-kumo-subtle" })),
+            .children(
+              Icon(h, LinkSimpleIcon, { className: "size-4 text-kumo-subtle" }),
+            ),
           text,
         ),
     );

@@ -33,7 +33,8 @@ const toKebabCase = (str: string) =>
     .toLowerCase();
 
 // "ButtonLoadingDemo" → "Button Loading"
-const toTitleCase = (str: string) => str.replace(/Demo$/, "").replace(/([a-z])([A-Z])/g, "$1 $2");
+const toTitleCase = (str: string) =>
+  str.replace(/Demo$/, "").replace(/([a-z])([A-Z])/g, "$1 $2");
 
 export interface ComponentExampleProps<M, C extends View.Children<M>> {
   /** `demoCode("ButtonBasicDemo")`, or `highlight("tsx", `…`)` for a raw snippet. */
@@ -63,7 +64,8 @@ export const ComponentExample = <M, C extends View.Children<M>>(
         "data-vr-demo": "",
         "data-vr-section": section,
         "data-vr-title":
-          title || section.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+          title ||
+          section.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
       }
     : {};
   return h.div
@@ -75,5 +77,7 @@ export const ComponentExample = <M, C extends View.Children<M>>(
 };
 
 /** Port of `ComponentSection.astro`. */
-export const ComponentSection = <M, C extends View.Children<M>>(h: Html.H<M>, children: C) =>
-  h.section.class("mb-8").children(children);
+export const ComponentSection = <M, C extends View.Children<M>>(
+  h: Html.H<M>,
+  children: C,
+) => h.section.class("mb-8").children(children);

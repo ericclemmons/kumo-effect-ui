@@ -13,14 +13,17 @@ export default layerHttp(App, {
     AppRoute.match(route, {
       Home: () => 200,
       Fixture: () => 200,
-      Component: (route) => (componentPageBySlug.has(route.params.name) ? 200 : 404),
+      Component: (route) =>
+        componentPageBySlug.has(route.params.name) ? 200 : 404,
       NotFound: () => 404,
     }),
 });
 
 export const prerender = [
   AppRoute.Home.href(),
-  ...componentPages.map((page) => AppRoute.Component.href({ params: { name: page.slug } })),
+  ...componentPages.map((page) =>
+    AppRoute.Component.href({ params: { name: page.slug } }),
+  ),
   // Written to 404.html.
   "/404",
   ...fixtures.flatMap((fixture) =>

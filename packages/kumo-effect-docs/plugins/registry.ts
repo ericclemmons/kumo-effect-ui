@@ -11,7 +11,10 @@ import type { Plugin } from "vite";
 
 const id = "virtual:kumo-registry";
 const resolvedId = `\0${id}`;
-const registryPath = resolve(import.meta.dirname, "../../kumo/ai/component-registry.json");
+const registryPath = resolve(
+  import.meta.dirname,
+  "../../kumo/ai/component-registry.json",
+);
 
 export const registryPlugin = (): Plugin => ({
   name: "kumo-effect-docs:registry",

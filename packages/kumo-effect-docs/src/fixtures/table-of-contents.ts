@@ -1,19 +1,35 @@
 import type { Fixture, FixtureNode } from "@kumo-effect/kumo/fixtures";
 
-const item = (label: string, props: Record<string, unknown> = {}): FixtureNode => ({
+const item = (
+  label: string,
+  props: Record<string, unknown> = {},
+): FixtureNode => ({
   component: "TableOfContents.Item",
   props: { href: `#${label.toLowerCase()}`, ...props },
   children: label,
 });
 
-const list = (children: ReadonlyArray<FixtureNode>): FixtureNode => ({ component: "TableOfContents.List", children });
-const title: FixtureNode = { component: "TableOfContents.Title", children: "On this page" };
+const list = (children: ReadonlyArray<FixtureNode>): FixtureNode => ({
+  component: "TableOfContents.List",
+  children,
+});
+const title: FixtureNode = {
+  component: "TableOfContents.Title",
+  children: "On this page",
+};
 
 export const tableOfContentsFixtures: ReadonlyArray<Fixture> = [
   {
     id: "table-of-contents/basic",
     component: "TableOfContents",
-    children: [title, list([item("Introduction", { active: true }), item("Installation"), item("Usage")])],
+    children: [
+      title,
+      list([
+        item("Introduction", { active: true }),
+        item("Installation"),
+        item("Usage"),
+      ]),
+    ],
   },
   {
     id: "table-of-contents/no-active",
@@ -29,7 +45,15 @@ export const tableOfContentsFixtures: ReadonlyArray<Fixture> = [
   {
     id: "table-of-contents/item-without-href",
     component: "TableOfContents",
-    children: [list([{ component: "TableOfContents.Item", props: { active: true }, children: "Introduction" }])],
+    children: [
+      list([
+        {
+          component: "TableOfContents.Item",
+          props: { active: true },
+          children: "Introduction",
+        },
+      ]),
+    ],
   },
   {
     id: "table-of-contents/group",

@@ -17,7 +17,9 @@ interface HeadingGroup {
 }
 
 /** h2 → h3[] pairs; h3s before any h2 are dropped. */
-const groupHeadings = (headings: ReadonlyArray<TocHeading>): Array<HeadingGroup> => {
+const groupHeadings = (
+  headings: ReadonlyArray<TocHeading>,
+): Array<HeadingGroup> => {
   const groups: Array<HeadingGroup> = [];
   for (const heading of headings) {
     if (heading.depth === 2) groups.push({ h2: heading, h3s: [] });
@@ -56,7 +58,9 @@ const TrackActiveSection = Mount.makeStream(
                 pinned = false;
               }, SCROLL_SETTLE_MS);
             };
-            window.addEventListener("scroll", armSettleTimer, { passive: true });
+            window.addEventListener("scroll", armSettleTimer, {
+              passive: true,
+            });
             cancelPendingUnpin = () => {
               window.clearTimeout(settleTimer);
               window.removeEventListener("scroll", armSettleTimer);
@@ -103,7 +107,9 @@ const TrackActiveSection = Mount.makeStream(
           const onChange = (event: Event) => {
             const slug = (event.target as HTMLSelectElement).value;
             selectSection(slug);
-            document.getElementById(slug)?.scrollIntoView({ behavior: "smooth" });
+            document
+              .getElementById(slug)
+              ?.scrollIntoView({ behavior: "smooth" });
           };
           node.addEventListener("click", onClick);
           node.addEventListener("change", onChange);
@@ -145,7 +151,10 @@ export const TableOfContents = Html.component({
   view: (h, { activeId }) => {
     // DocLayout renders this only when there are headings, as React returns null without them.
     const headings = h.props.headings.filter((heading) => heading.depth <= 3);
-    const track = TrackActiveSection({ ids: headings.map((heading) => heading.slug), offset: 96 }).pipe(
+    const track = TrackActiveSection({
+      ids: headings.map((heading) => heading.slug),
+      offset: 96,
+    }).pipe(
       Mount.map((id) => TableOfContentsMessage.ChangedActiveSection({ id })),
     );
 
@@ -209,7 +218,8 @@ export const TableOfContents = Html.component({
                     TOC.Item(h, {
                       href: `#${h3.slug}`,
                       active: activeId === h3.slug,
-                      className: "overflow-visible text-pretty whitespace-pre-wrap",
+                      className:
+                        "overflow-visible text-pretty whitespace-pre-wrap",
                       children: h3.text,
                     }).key(h3.slug),
                   ),

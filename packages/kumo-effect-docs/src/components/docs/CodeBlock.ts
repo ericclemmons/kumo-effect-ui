@@ -33,7 +33,10 @@ export const CodeBlockCopyButton = <M>(h: Html.H<M>) =>
     .children(
       h.span
         .class("code-block-copy-btn__icons")
-        .children(copyIcon(h, "check", CHECK_PATH), copyIcon(h, "copy", COPY_PATH)),
+        .children(
+          copyIcon(h, "check", CHECK_PATH),
+          copyIcon(h, "copy", COPY_PATH),
+        ),
     );
 
 export interface CodeBlockProps {
@@ -46,7 +49,10 @@ export interface CodeBlockProps {
 }
 
 /** Port of `CodeBlock.astro`. Pass `highlight("tsx", `…`)` as `code`. */
-export const CodeBlock = <M>(h: Html.H<M>, { code, markdown = false }: CodeBlockProps) =>
+export const CodeBlock = <M>(
+  h: Html.H<M>,
+  { code, markdown = false }: CodeBlockProps,
+) =>
   h.div
     .class(markdown ? "code-block relative" : "not-prose code-block relative")
     .children(renderTree(h, code.tree), CodeBlockCopyButton(h));

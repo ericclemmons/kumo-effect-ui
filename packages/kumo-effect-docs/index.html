@@ -13,7 +13,11 @@
 
         function setTheme(theme) {
           const resolvedTheme =
-            theme === "system" ? (systemTheme.matches ? "dark" : "light") : theme;
+            theme === "system"
+              ? systemTheme.matches
+                ? "dark"
+                : "light"
+              : theme;
 
           localStorage.setItem("theme", theme);
           document.documentElement.setAttribute("data-mode", resolvedTheme);
@@ -26,9 +30,15 @@
 
         function applyStoredTheme() {
           const stored = localStorage.getItem("theme");
-          const theme = ["light", "dark", "system"].includes(stored) ? stored : "system";
+          const theme = ["light", "dark", "system"].includes(stored)
+            ? stored
+            : "system";
           const resolvedTheme =
-            theme === "system" ? (systemTheme.matches ? "dark" : "light") : theme;
+            theme === "system"
+              ? systemTheme.matches
+                ? "dark"
+                : "light"
+              : theme;
 
           document.documentElement.setAttribute("data-mode", resolvedTheme);
         }
@@ -60,7 +70,11 @@
             event.preventDefault();
             const current = localStorage.getItem("theme");
             const nextTheme =
-              current === "light" ? "dark" : current === "dark" ? "system" : "light";
+              current === "light"
+                ? "dark"
+                : current === "dark"
+                  ? "system"
+                  : "light";
             setTheme(nextTheme);
           });
         }
