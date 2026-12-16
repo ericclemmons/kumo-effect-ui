@@ -5,17 +5,15 @@ import { PlusIcon } from "@kumo-effect/kumo/icons/Plus";
 import type { Html } from "effect/ui/html";
 
 export const ButtonBasicDemo = <M>(h: Html.H<M>) =>
-  h.div
-    .class("flex flex-wrap items-center gap-2")
-    .children(
-      Button(h, { variant: "secondary", children: "Button" }),
-      Button(h, {
-        variant: "secondary",
-        shape: "square",
-        icon: PlusIcon,
-        "aria-label": "Add",
-      }),
-    );
+  h.div.class("flex flex-wrap items-center gap-2").children(
+    Button(h, { variant: "secondary", children: "Button" }),
+    Button(h, {
+      variant: "secondary",
+      shape: "square",
+      icon: PlusIcon,
+      "aria-label": "Add",
+    }),
+  );
 
 export const ButtonPrimaryDemo = <M>(h: Html.H<M>) =>
   Button(h, { variant: "primary", children: "Primary" });
@@ -56,22 +54,20 @@ export const ButtonWithIconDemo = <M>(h: Html.H<M>) =>
   });
 
 export const ButtonIconOnlyDemo = <M>(h: Html.H<M>) =>
-  h.div
-    .class("flex flex-wrap items-center gap-3")
-    .children(
-      Button(h, {
-        variant: "secondary",
-        shape: "square",
-        icon: PlusIcon,
-        "aria-label": "Add item",
-      }),
-      Button(h, {
-        variant: "secondary",
-        shape: "circle",
-        icon: PlusIcon,
-        "aria-label": "Add item",
-      }),
-    );
+  h.div.class("flex flex-wrap items-center gap-3").children(
+    Button(h, {
+      variant: "secondary",
+      shape: "square",
+      icon: PlusIcon,
+      "aria-label": "Add item",
+    }),
+    Button(h, {
+      variant: "secondary",
+      shape: "circle",
+      icon: PlusIcon,
+      "aria-label": "Add item",
+    }),
+  );
 
 export const ButtonLoadingDemo = <M>(h: Html.H<M>) =>
   Button(h, { variant: "primary", loading: true, children: "Loading..." });

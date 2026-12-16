@@ -139,100 +139,86 @@ export const DocLayout = <M, C extends View.Children<M>>(
       .id("page-header")
       .class("border-b border-kumo-hairline lg:pr-12")
       .children(
-        h.div
-          .class("mx-auto lg:border-r lg:border-kumo-hairline")
-          .children(
+        h.div.class("mx-auto lg:border-r lg:border-kumo-hairline").children(
+          h.div.class("mx-auto max-w-6xl px-4 py-6 md:px-6 lg:p-12").children(
+            h.div.class("mb-3 lg:hidden").children(
+              CopyPageButton(h, {
+                key: `${key}:mobile`,
+                props: { align: "center" },
+              }),
+            ),
             h.div
-              .class("mx-auto max-w-6xl px-4 py-6 md:px-6 lg:p-12")
+              .class("mb-3 flex items-center gap-3")
               .children(
-                h.div
-                  .class("mb-3 lg:hidden")
-                  .children(
-                    CopyPageButton(h, {
-                      key: `${key}:mobile`,
-                      props: { align: "center" },
-                    }),
+                h.h1.class("text-4xl font-semibold").children(title),
+                githubSourceUrl &&
+                  titleLink(
+                    h,
+                    githubSourceUrl,
+                    "View source on GitHub",
+                    Icon(h, GithubLogoIcon, { size: 28, weight: "fill" }),
+                  ),
+                baseUIUrl &&
+                  titleLink(
+                    h,
+                    baseUIUrl,
+                    "View Base UI documentation",
+                    BaseUIIcon(h, { size: 28 }),
                   ),
                 h.div
-                  .class("mb-3 flex items-center gap-3")
+                  .class("hidden lg:block lg:ml-auto")
                   .children(
-                    h.h1.class("text-4xl font-semibold").children(title),
-                    githubSourceUrl &&
-                      titleLink(
-                        h,
-                        githubSourceUrl,
-                        "View source on GitHub",
-                        Icon(h, GithubLogoIcon, { size: 28, weight: "fill" }),
-                      ),
-                    baseUIUrl &&
-                      titleLink(
-                        h,
-                        baseUIUrl,
-                        "View Base UI documentation",
-                        BaseUIIcon(h, { size: 28 }),
-                      ),
-                    h.div
-                      .class("hidden lg:block lg:ml-auto")
-                      .children(
-                        CopyPageButton(h, { key: `${key}:desktop`, props: {} }),
-                      ),
+                    CopyPageButton(h, { key: `${key}:desktop`, props: {} }),
                   ),
-                h.p
-                  .class("text-lg text-kumo-strong leading-normal")
-                  .children(description),
               ),
+            h.p
+              .class("text-lg text-kumo-strong leading-normal")
+              .children(description),
           ),
+        ),
       ),
-    h.main
-      .class("flex grow flex-col pb-24 lg:pr-12")
-      .children(
-        h.div
-          .class("mx-auto w-full grow lg:border-r lg:border-kumo-hairline")
-          .children(
-            h.div
-              .class(
-                "xl:hidden sticky top-24 lg:top-12 z-1 border-b border-kumo-hairline bg-kumo-canvas",
-              )
-              .children(
-                h.div
-                  .class("mx-auto max-w-6xl")
-                  .children(
-                    hasHeadings &&
-                      TableOfContents(h, {
-                        key: `${key}:select`,
-                        props: { headings, layout: "select" },
-                      }),
-                  ),
+    h.main.class("flex grow flex-col pb-24 lg:pr-12").children(
+      h.div
+        .class("mx-auto w-full grow lg:border-r lg:border-kumo-hairline")
+        .children(
+          h.div
+            .class(
+              "xl:hidden sticky top-24 lg:top-12 z-1 border-b border-kumo-hairline bg-kumo-canvas",
+            )
+            .children(
+              h.div.class("mx-auto max-w-6xl").children(
+                hasHeadings &&
+                  TableOfContents(h, {
+                    key: `${key}:select`,
+                    props: { headings, layout: "select" },
+                  }),
               ),
-            h.div
-              .class(
-                "isolate mx-auto max-w-6xl px-4 py-6 md:px-6 lg:p-12 lg:pr-10 lg:pb-28",
-              )
-              .children(
-                h.div
-                  .class(
-                    "grid grid-cols-1 gap-16 xl:grid-cols-[3fr_1fr] xl:gap-20",
-                  )
-                  .children(
-                    h.div
-                      .class("kumo-prose prose max-w-none min-w-0")
-                      .children(children),
-                    h.aside
-                      .class("hidden xl:block min-w-0")
-                      .children(
-                        h.div
-                          .class("sticky top-24")
-                          .children(
-                            hasHeadings &&
-                              TableOfContents(h, {
-                                key: `${key}:sidebar`,
-                                props: { headings },
-                              }),
-                          ),
-                      ),
+            ),
+          h.div
+            .class(
+              "isolate mx-auto max-w-6xl px-4 py-6 md:px-6 lg:p-12 lg:pr-10 lg:pb-28",
+            )
+            .children(
+              h.div
+                .class(
+                  "grid grid-cols-1 gap-16 xl:grid-cols-[3fr_1fr] xl:gap-20",
+                )
+                .children(
+                  h.div
+                    .class("kumo-prose prose max-w-none min-w-0")
+                    .children(children),
+                  h.aside.class("hidden xl:block min-w-0").children(
+                    h.div.class("sticky top-24").children(
+                      hasHeadings &&
+                        TableOfContents(h, {
+                          key: `${key}:sidebar`,
+                          props: { headings },
+                        }),
+                    ),
                   ),
-              ),
-          ),
-      ),
+                ),
+            ),
+        ),
+    ),
   );
 };

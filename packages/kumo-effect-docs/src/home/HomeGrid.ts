@@ -18,17 +18,15 @@ const tiles: ReadonlyArray<Tile> = [
     name: "Button",
     id: "button",
     demo: (h) =>
-      h.div
-        .class("grid gap-3")
-        .children(
-          Button(h, { icon: PlusIcon, children: "Create Worker" }),
-          Button(h, {
-            variant: "primary",
-            icon: PlusIcon,
-            children: "Create Worker",
-          }),
-          Button(h, { loading: true, children: "Create Worker" }),
-        ),
+      h.div.class("grid gap-3").children(
+        Button(h, { icon: PlusIcon, children: "Create Worker" }),
+        Button(h, {
+          variant: "primary",
+          icon: PlusIcon,
+          children: "Create Worker",
+        }),
+        Button(h, { loading: true, children: "Create Worker" }),
+      ),
   },
   { name: "Button Group", id: "button-group" },
   { name: "Input", id: "input" },
