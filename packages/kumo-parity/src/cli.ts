@@ -68,12 +68,9 @@ const kumoVersion = await resolveKumoVersion();
 console.log(`Reference: @cloudflare/kumo@${kumoVersion} (npm latest)`);
 const kumoDir = ensureReference(kumoVersion);
 
-const knownTypes = new Set([
-  ...Object.keys(await import("@cloudflare/kumo")),
-  ...Object.keys(await import("@phosphor-icons/react")),
-]);
 const fixtureFile = buildFixtures({
-  knownTypes,
+  kumoExports: new Set(Object.keys(await import("@cloudflare/kumo"))),
+  iconExports: new Set(Object.keys(await import("@phosphor-icons/react"))),
   kumoVersion,
   registryPath: path.join(kumoDir, "ai/component-registry.json"),
   demosDir: DEMOS_DIR,

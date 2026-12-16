@@ -35,22 +35,27 @@ export interface BuildOptions {
   /** Path to the published package's `ai/component-registry.json`. */
   registryPath: string;
   demosDir: string;
-  /** Export names of the published package and of Phosphor. Demos using other components are skipped. */
-  knownTypes?: Set<string>;
+  /** Export names of the published package. Demos using other components are skipped. */
+  kumoExports?: Set<string>;
+  /** Export names of `@phosphor-icons/react`. Icon types are normalized to their `…Icon` name. */
+  iconExports?: Set<string>;
 }
 
 export function buildFixtures({
   kumoVersion,
   registryPath,
   demosDir,
-  knownTypes,
+  kumoExports,
+  iconExports,
 }: BuildOptions): FixtureFile {
   const registry = JSON.parse(
     fs.readFileSync(registryPath, "utf8"),
   ) as Registry;
   const demos = readDemos(demosDir);
-  if (knownTypes) {
+  if (kumoExports && iconExports) {
+    const knownTypes = new Set([...kumoExports, ...iconExports]);
     for (const demo of demos) {
+      if (demo.tree) normalizeIcons(demo.tree, kumoExports, iconExports);
       const unknown = demo.tree && unknownType(demo.tree, knownTypes);
       if (unknown) {
         demo.error = `uses ${unknown}, which is not exported by @cloudflare/kumo`;
@@ -201,6 +206,22 @@ function findPath(node: FixtureNode, type: string): FixtureNode[] | undefined {
     if (found) return [node, ...found];
   }
   return undefined;
+}
+
+/**
+ * Rename icons to their `…Icon` export (`X` → `XIcon`) so a type is never
+ * ambiguous: Phosphor also exports names like `Empty` and `Table`.
+ */
+function normalizeIcons(node: FixtureNode, kumo: Set<string>, icons: Set<string>) {
+  const rename = (name: string) =>
+    !kumo.has(name) && !name.endsWith("Icon") && icons.has(`${name}Icon`) ? `${name}Icon` : name;
+  node.type = rename(node.type);
+  for (const child of node.children ?? []) if (typeof child !== "string") normalizeIcons(child, kumo, icons);
+  for (const value of Object.values(node.props ?? {})) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) continue;
+    if ("$element" in value) normalizeIcons(value.$element as FixtureNode, kumo, icons);
+    else if ("$icon" in value && typeof value.$icon === "string") value.$icon = rename(value.$icon);
+  }
 }
 
 function unknownType(

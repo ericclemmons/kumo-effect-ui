@@ -21,7 +21,7 @@ export type PropValue =
   | IconRef
   | ElementRef;
 
-/** A Phosphor icon component, by export name (for example `PlusIcon`). */
+/** A Phosphor icon component, by its `…Icon` export name (for example `PlusIcon`). */
 export interface IconRef {
   $icon: string;
 }
@@ -36,7 +36,7 @@ export interface ElementRef {
  *
  * - `type` is an intrinsic tag (`div`, `span`) when it starts with a lowercase
  *   letter, otherwise a Kumo export path such as `Button`, `Select.Option` or
- *   `Dialog.Root`. Phosphor icons use their export name (`PlusIcon`).
+ *   `Dialog.Root`. Phosphor icons always use their `…Icon` export name (`PlusIcon`).
  * - Props use React names (`className`, `htmlFor`, `aria-*`). The candidate maps
  *   them to its own names. Event handlers are never included: fixtures are
  *   uncontrolled, so state lives inside the components.

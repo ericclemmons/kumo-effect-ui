@@ -9,7 +9,9 @@
     "./fixtures": "./src/fixtures/render.ts",
     "./styles": "./src/styles/kumo.css",
     "./icons": "./src/icons/phosphor/index.ts",
-    "./icons/*": "./src/icons/phosphor/*.ts"
+    "./icons/*": "./src/icons/phosphor/*.ts",
+    "./parity": "./src/parity.ts",
+    "./parity.css": "./src/parity.css"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
