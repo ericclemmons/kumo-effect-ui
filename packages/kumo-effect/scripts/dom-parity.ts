@@ -59,7 +59,7 @@ const idLike = new Set(["id", "aria-describedby", "aria-labelledby", "aria-contr
 
 // Attributes effect/ui/kit writes to find its own elements again. Kumo's
 // CSS never selects on them.
-const kitWiring = new Set(["data-tooltip-trigger", "data-dialog-trigger"]);
+const kitWiring = new Set(["data-tooltip-trigger", "data-dialog-trigger", "data-menu-trigger"]);
 
 const canonical = (html: string): string => {
   const container = window.document.createElement("div");

@@ -32,6 +32,7 @@ const shoot = async (url) => {
     if (step.hover) await page.hover(`#fixture-root ${step.hover}`);
     if (step.click) await page.click(`#fixture-root ${step.click}`);
     if (step.focus) await page.focus(`#fixture-root ${step.focus}`);
+    if (step.hoverText) await page.getByText(step.hoverText, { exact: true }).first().hover();
     if (step.press) await page.keyboard.press(step.press);
     if (step.mouse) await page.mouse.move(...step.mouse);
     await page.waitForTimeout(step.wait ?? (step.hover ? 900 : 100));

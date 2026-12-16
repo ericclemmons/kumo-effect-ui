@@ -2,6 +2,7 @@ import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { Button, LinkButton, RefreshButton } from "../components/button/button.ts";
 import { Dialog, type DialogParts } from "../components/dialog/dialog.ts";
+import { DropdownMenu, type DropdownMenuParts } from "../components/dropdown/dropdown.ts";
 import { Loader } from "../components/loader/loader.ts";
 import { Popover, type PopoverParts } from "../components/popover/popover.ts";
 import { Tooltip } from "../components/tooltip/tooltip.ts";
@@ -15,7 +16,12 @@ type Renderer = <M>(h: Html.H<M>, props: Record<string, unknown>) => unknown;
 
 /** Renders child fixture nodes, with `scope` adding renderers (a compound's parts). */
 type RenderChildren = <M>(h: Html.H<M>, nodes: ReadonlyArray<FixtureNode>, scope: Scope) => Array<any>;
-type Scope = Record<string, Renderer>;
+type Scope = Record<string, Renderer | LazyRenderer>;
+
+/** A part that renders its children itself, later: they get a thunk. */
+interface LazyRenderer {
+  readonly lazy: <M>(h: Html.H<M>, props: Record<string, unknown>, children: () => any) => unknown;
+}
 
 /**
  * A compound root (`Popover`, `Dialog`, …): it gets its children unrendered
@@ -42,6 +48,31 @@ const pick = (record: Record<string, unknown>, keys: ReadonlyArray<string>) =>
 const positionKeys = ["side", "align", "sideOffset", "alignOffset", "positionMethod"];
 
 const compounds: Record<string, CompoundRenderer> = {
+  DropdownMenu: (h, props, children, render) =>
+    DropdownMenu.Root(h, {
+      ...(props as object),
+      ...pick(childProps(children, "DropdownMenu.Content"), positionKeys),
+      children: (menu: DropdownMenuParts) =>
+        render(h, children, {
+          "DropdownMenu.Trigger": (h, props) => DropdownMenu.Trigger(h, menu, props as never),
+          "DropdownMenu.Content": (h, props) => DropdownMenu.Content(h, menu, props as never),
+          "DropdownMenu.Item": (h, props) => DropdownMenu.Item(h, menu, props as never),
+          "DropdownMenu.CheckboxItem": (h, props) => DropdownMenu.CheckboxItem(h, menu, props as never),
+          "DropdownMenu.RadioGroup": {
+            lazy: (h, props, children) => DropdownMenu.RadioGroup(h, menu, { ...props, children } as never),
+          },
+          "DropdownMenu.RadioItem": {
+            lazy: (h, props, children) => DropdownMenu.RadioItem(h, menu, { ...props, children } as never),
+          },
+          "DropdownMenu.RadioItemIndicator": (h, props) => DropdownMenu.RadioItemIndicator(h, menu, props as never),
+          "DropdownMenu.Label": (h, props) => DropdownMenu.Label(h, menu, props as never),
+          "DropdownMenu.Separator": (h, props) => DropdownMenu.Separator(h, menu, props as never),
+          "DropdownMenu.Shortcut": (h, props) => DropdownMenu.Shortcut(h, props as never),
+          "DropdownMenu.Group": {
+            lazy: (h, props, children) => DropdownMenu.Group(h, menu, { ...props, children } as never),
+          },
+        }),
+    } as never),
   "Dialog.Root": (h, props, children, render) =>
     Dialog.Root(h, {
       ...(props as object),
@@ -125,6 +156,7 @@ const renderNode = <M>(
   }
   const renderer = scope[component] ?? renderers[component];
   if (!renderer) throw new Error(`kumo-effect: ${component} isn't ported yet`);
+  if ("lazy" in renderer) return renderer.lazy(h, resolved, () => renderNode(h, children, scope));
   if (children !== undefined) resolved.children = renderNode(h, children, scope);
   return renderer(h, resolved);
 };
