@@ -3,6 +3,7 @@ import type { Html } from "effect/ui/html";
 import { Button, LinkButton, RefreshButton } from "../components/button/button.ts";
 import { Checkbox } from "../components/checkbox/checkbox.ts";
 import { DatePicker } from "../components/date-picker/date-picker.ts";
+import { DateRangePicker } from "../components/date-range-picker/date-range-picker.ts";
 import { Field } from "../components/field/field.ts";
 import { InputGroup } from "../components/input-group/input-group.ts";
 import { InputArea } from "../components/input/input-area.ts";
@@ -34,6 +35,7 @@ const renderers: Record<string, Renderer> = {
   "Checkbox.Item": (h, props) => Checkbox.Item(h, props as never),
   "Checkbox.Legend": (h, props) => Checkbox.Legend(h, props as never),
   DatePicker: (h, props) => DatePicker(h, props as never),
+  DateRangePicker: (h, props) => DateRangePicker(h, props as never),
   Field: (h, props) => Field(h, props as never),
   Input: (h, props) => Input(h, props as never),
   InputArea: (h, props) => InputArea(h, props as never),
