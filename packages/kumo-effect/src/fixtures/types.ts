@@ -15,7 +15,10 @@ export type FixtureNode =
 export type FixtureStep =
   | { readonly press: string }
   | { readonly click: string }
+  | { readonly focus: string }
   | { readonly hover: string }
+  /** Hovers the first element with this exact text. */
+  | { readonly hoverText: string }
   | { readonly type: string };
 
 export interface Fixture {
