@@ -8,6 +8,7 @@ export * from "./components/label/label.ts";
 export * from "./components/loader/loader.ts";
 export * from "./components/radio/radio.ts";
 export * from "./components/sensitive-input/sensitive-input.ts";
+export * from "./components/slider/slider.ts";
 export * from "./components/switch/switch.ts";
 export { Icon, type IconData, type IconOptions, type IconProp, type IconWeight } from "./icons/icon.ts";
 export { cn } from "./utils/cn.ts";

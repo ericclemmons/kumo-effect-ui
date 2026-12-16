@@ -10,6 +10,7 @@ import { Label } from "../components/label/label.ts";
 import { Loader } from "../components/loader/loader.ts";
 import { Radio } from "../components/radio/radio.ts";
 import { SensitiveInput } from "../components/sensitive-input/sensitive-input.ts";
+import { Slider } from "../components/slider/slider.ts";
 import { Switch } from "../components/switch/switch.ts";
 import { Icon, type IconData } from "../icons/icon.ts";
 import * as Icons from "../icons/phosphor/index.ts";
@@ -49,6 +50,7 @@ const renderers: Record<string, Renderer> = {
   "Radio.Item": (h, props) => Radio.Item(h, props as never),
   "Radio.Legend": (h, props) => Radio.Legend(h, props as never),
   SensitiveInput: (h, props) => SensitiveInput(h, props as never),
+  Slider: (h, props) => Slider(h, props as never),
   Switch: (h, props) => Switch(h, props as never),
   "Switch.Group": (h, props) => Switch.Group(h, props as never),
   "Switch.Item": (h, props) => Switch.Item(h, props as never),
