@@ -87,6 +87,10 @@ const effectHtml = async (fixture: Fixture) => {
 // Ids are generated differently by React and Effect UI; compare their shape.
 const idLike = new Set(["id", "aria-describedby", "aria-labelledby", "aria-controls", "for", "htmlFor"]);
 
+// DOM_PARITY_IGNORE=tabindex,… drops attributes a port sets as Base UI does
+// after hydration (the server markup differs), to check the rest.
+const ignored = new Set((process.env.DOM_PARITY_IGNORE ?? "").split(",").filter(Boolean));
+
 const canonical = (html: string): string => {
   const container = window.document.createElement("div");
   container.innerHTML = html;
@@ -96,9 +100,15 @@ const canonical = (html: string): string => {
     if (node.nodeType === 3) return node.textContent.trim() ? `${pad}"${node.textContent}"\n` : "";
     if (node.nodeType !== 1) return "";
     const attrs = [...node.attributes]
+      .filter((a: any) => !ignored.has(a.name))
       .map((a: any) => {
         let value: string = a.value;
-        if (a.name === "style") value = value.replace(/\s*([:;,])\s*/g, "$1").replace(/;$/, "");
+        if (a.name === "style")
+          value = value
+            .replace(/\s*([:;,])\s*/g, "$1")
+            .replace(/;$/, "")
+            // The DOM serializes `0` lengths as `0px`.
+            .replace(/(^|[:\s,(])0px\b/g, "$10");
         if (idLike.has(a.name))
           value = value
             .split(" ")
@@ -128,6 +138,7 @@ for (const fixture of fixtures) {
   }
   const a = canonical(reference);
   const b = canonical(ours.replace(/<!--[^>]*-->/g, ""));
+  if (process.env.DOM_PARITY_SHOW) console.log(`# ${fixture.id}\n## react\n${a}## effect\n${b}`);
   if (a === b) {
     pass++;
     continue;
