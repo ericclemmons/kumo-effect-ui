@@ -3,11 +3,13 @@ import type { Html } from "effect/ui/html";
 import { Button, LinkButton, RefreshButton } from "../components/button/button.ts";
 import { Checkbox } from "../components/checkbox/checkbox.ts";
 import { Field } from "../components/field/field.ts";
+import { InputGroup } from "../components/input-group/input-group.ts";
 import { InputArea } from "../components/input/input-area.ts";
 import { Input } from "../components/input/input.ts";
 import { Label } from "../components/label/label.ts";
 import { Loader } from "../components/loader/loader.ts";
 import { Radio } from "../components/radio/radio.ts";
+import { SensitiveInput } from "../components/sensitive-input/sensitive-input.ts";
 import { Switch } from "../components/switch/switch.ts";
 import { Icon, type IconData } from "../icons/icon.ts";
 import * as Icons from "../icons/phosphor/index.ts";
@@ -31,6 +33,13 @@ const renderers: Record<string, Renderer> = {
   Field: (h, props) => Field(h, props as never),
   Input: (h, props) => Input(h, props as never),
   InputArea: (h, props) => InputArea(h, props as never),
+  InputGroup: (h, props) => InputGroup(h, props as never),
+  "InputGroup.Addon": (h, props) => InputGroup.Addon(h, props as never),
+  "InputGroup.Button": (h, props) => InputGroup.Button(h, props as never),
+  "InputGroup.Description": (h, props) => InputGroup.Description(h, props as never),
+  "InputGroup.Input": (h, props) => InputGroup.Input(h, props as never),
+  "InputGroup.Label": (h, props) => InputGroup.Label(h, props as never),
+  "InputGroup.Suffix": (h, props) => InputGroup.Suffix(h, props as never),
   Label: (h, props) => Label(h, props as never),
   LinkButton: (h, props) => LinkButton(h, props as never),
   RefreshButton: (h, props) => RefreshButton(h, props as never),
@@ -39,6 +48,7 @@ const renderers: Record<string, Renderer> = {
   "Radio.Group": (h, props) => Radio.Group(h, props as never),
   "Radio.Item": (h, props) => Radio.Item(h, props as never),
   "Radio.Legend": (h, props) => Radio.Legend(h, props as never),
+  SensitiveInput: (h, props) => SensitiveInput(h, props as never),
   Switch: (h, props) => Switch(h, props as never),
   "Switch.Group": (h, props) => Switch.Group(h, props as never),
   "Switch.Item": (h, props) => Switch.Item(h, props as never),

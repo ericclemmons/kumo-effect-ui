@@ -2,9 +2,11 @@ import type { Fixture } from "@kumo-effect/kumo/fixtures";
 import { buttonFixtures } from "./button.ts";
 import { checkboxFixtures } from "./checkbox.ts";
 import { fieldFixtures } from "./field.ts";
+import { inputGroupFixtures } from "./input-group.ts";
 import { inputFixtures } from "./input.ts";
 import { labelFixtures } from "./label.ts";
 import { radioFixtures } from "./radio.ts";
+import { sensitiveInputFixtures } from "./sensitive-input.ts";
 import { switchFixtures } from "./switch.ts";
 
 // Until packages/kumo-parity/fixtures lands, the fixture ids live here.
@@ -13,8 +15,10 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...checkboxFixtures,
   ...fieldFixtures,
   ...inputFixtures,
+  ...inputGroupFixtures,
   ...labelFixtures,
   ...radioFixtures,
+  ...sensitiveInputFixtures,
   ...switchFixtures,
 ];
 
