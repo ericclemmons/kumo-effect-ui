@@ -1,35 +1,133 @@
 import { Schema } from "effect";
-import { Router, UiSchema } from "effect/ui";
-import { Html } from "effect/ui/html";
+import { Head, Router, UiSchema, type View } from "effect/ui";
+import { Html, HtmlHead } from "effect/ui/html";
+import appCss from "./styles/app.css?url";
+import {
+  initialSidebarNavState,
+  SidebarNavMessage,
+  SidebarNavState,
+  sidebarNavSubscription,
+  updateSidebarNav,
+} from "./components/SidebarNav.ts";
+import { DocLayout, MainLayout } from "./layouts/layouts.ts";
+import { makeDoc } from "./lib/page.ts";
 import { FixturePage } from "./pages/FixturePage.ts";
+import { HomePage } from "./pages/HomePage.ts";
+import { NotFoundPage, notFoundDescription, notFoundTitle } from "./pages/NotFoundPage.ts";
+import { componentPageBySlug } from "./pages/registry.ts";
 import { AppRoute } from "./routes.ts";
 
 export const AppMessage = UiSchema.TaggedEnum({
   ChangedRoute: { route: AppRoute },
+  Sidebar: { message: SidebarNavMessage },
+  ChangedShowStickyTitle: { show: Schema.Boolean },
 });
+
+const pageMeta = (route: typeof AppRoute.Type) =>
+  AppRoute.match(route, {
+    Home: () => ({ title: "Kumo", description: "Kumo – a modern component library" }),
+    Component: (route) => {
+      const page = componentPageBySlug.get(route.params.name);
+      return page
+        ? { title: `${page.title} - Kumo`, description: page.description }
+        : { title: notFoundTitle, description: notFoundDescription };
+    },
+    Fixture: () => undefined,
+    NotFound: () => ({ title: notFoundTitle, description: notFoundDescription }),
+  });
+
+// Kumo's view functions take `any` children (`Children<M>` in kumo-effect),
+// which widens a view's requirements to `any`. Nothing here requires a service.
+const noRequirements = <M>(content: View.Content<M, any>) => content as View.Content<M, never>;
 
 export const App = Html.component({
   name: "App",
   props: Schema.Struct({ route: AppRoute }),
-  model: Schema.Struct({ route: AppRoute }),
+  // The docs shell's state lives here: SidebarNav and StickyDocHeader render
+  // sibling elements, and it persists across navigations like Astro's
+  // `transition:persist`.
+  model: Schema.Struct({ route: AppRoute, sidebar: SidebarNavState, showStickyTitle: Schema.Boolean }),
   message: AppMessage,
 }).make({
-  init: ($) => ({ route: $.props.route }),
-  update: ($, { route }) => $.set({ route }),
+  init: ($) => ({ route: $.props.route, sidebar: initialSidebarNavState, showStickyTitle: false }),
+  update: {
+    ChangedRoute: ($, { route }) => $.evolve({ route, showStickyTitle: false }),
+    Sidebar: ($, { message }) => $.evolve({ sidebar: (sidebar) => updateSidebarNav(sidebar, message) }),
+    ChangedShowStickyTitle: ($, { show }) => $.evolve({ showStickyTitle: show }),
+  },
   subscriptions: ({ model }) => [
-    Router.subscription(AppRoute, model.route, (route) =>
-      AppMessage.ChangedRoute({ route }),
-    ),
+    Router.subscription(AppRoute, model.route, (route) => AppMessage.ChangedRoute({ route })),
+    model.route._tag !== "Fixture" && sidebarNavSubscription((message) => AppMessage.Sidebar({ message })),
   ],
-  view: (h, { route }) =>
-    AppRoute.match(route, {
+  head: ({ model }) => {
+    const meta = pageMeta(model.route);
+    if (!meta) return [];
+    // BaseLayout.astro's head.
+    return [
+      HtmlHead.lang("en"),
+      HtmlHead.htmlClass("bg-kumo-canvas text-kumo-default"),
+      HtmlHead.meta({ name: "kumo-version", content: __KUMO_VERSION__ }),
+      Head.title(meta.title),
+      HtmlHead.meta({ name: "description", content: meta.description }),
+      HtmlHead.meta({ name: "color-scheme", content: "light dark" }),
+      HtmlHead.link({
+        rel: "icon",
+        type: "image/svg+xml",
+        href: "/favicon.svg",
+        media: "(prefers-color-scheme: light)",
+      }),
+      HtmlHead.link({
+        rel: "icon",
+        type: "image/svg+xml",
+        href: "/favicon-white.svg",
+        media: "(prefers-color-scheme: dark)",
+      }),
+      HtmlHead.link({ rel: "preconnect", href: "https://fonts.googleapis.com" }),
+      HtmlHead.link({ rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" }),
+      HtmlHead.link({
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=optional",
+      }),
+      HtmlHead.link({ rel: "stylesheet", href: appCss }),
+    ];
+  },
+  view: (h, { route, sidebar: sidebarState, showStickyTitle }) => {
+    const sidebar = {
+      currentPath: AppRoute.printPath(route),
+      state: sidebarState,
+      toMessage: (message: SidebarNavMessage) => AppMessage.Sidebar({ message }),
+    };
+    return noRequirements(AppRoute.match(route, {
       Fixture: (route) =>
         FixturePage(h, {
           key: AppRoute.printPath(route),
           props: { id: route.params["*"], theme: route.params.theme },
         }),
-      Home: () => h.main("Kumo"),
-      Component: (route) => h.main(`TODO ${route.params.name}`),
-      NotFound: () => h.main("Not found"),
-    }),
+      Home: () => MainLayout(h, { sidebar, children: [HomePage(h)] }),
+      Component: (route) => {
+        const page = componentPageBySlug.get(route.params.name);
+        if (!page) return MainLayout(h, { sidebar, children: [NotFoundPage(h)] });
+        const { doc, headings } = makeDoc(h);
+        const content = page.content(doc);
+        return MainLayout(h, {
+          sidebar,
+          children: [
+            DocLayout(h, {
+              key: page.slug,
+              title: page.title,
+              description: page.description,
+              sourceFile: page.sourceFile,
+              baseUIComponent: page.baseUIComponent,
+              headings,
+              sidebarOpen: sidebarState.sidebarOpen,
+              showStickyTitle,
+              onShowStickyTitle: (show) => AppMessage.ChangedShowStickyTitle({ show }),
+              children: content,
+            }),
+          ],
+        });
+      },
+      NotFound: () => MainLayout(h, { sidebar, children: [NotFoundPage(h)] }),
+    }));
+  },
 });

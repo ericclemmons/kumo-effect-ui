@@ -24,6 +24,7 @@ import { Loader } from "../components/loader/loader.ts";
 import { Meter } from "../components/meter/meter.ts";
 import { SkeletonLine } from "../components/skeleton-line/skeleton-line.ts";
 import { Surface } from "../components/surface/surface.ts";
+import { TableOfContents } from "../components/table-of-contents/table-of-contents.ts";
 import { Text } from "../components/text/text.ts";
 import { Toolbar } from "../components/toolbar/toolbar.ts";
 import { Icon, type IconData, type IconOptions } from "../icons/icon.ts";
@@ -76,6 +77,11 @@ const renderers: Record<string, Renderer> = {
   RefreshButton: (h, props) => RefreshButton(h, props as never),
   SkeletonLine: (h, props) => SkeletonLine(h, props as never),
   Surface: (h, props) => Surface(h, props as never),
+  TableOfContents: (h, props) => TableOfContents(h, props as never),
+  "TableOfContents.Group": (h, props) => TableOfContents.Group(h, props as never),
+  "TableOfContents.Item": (h, props) => TableOfContents.Item(h, props as never),
+  "TableOfContents.List": (h, props) => TableOfContents.List(h, props as never),
+  "TableOfContents.Title": (h, props) => TableOfContents.Title(h, props as never),
   Text: (h, props) => Text(h, props as never),
   Toolbar: (h, props) => Toolbar(h, props as never),
   "Toolbar.Button": (h, props) => Toolbar.Button(h, props as never),

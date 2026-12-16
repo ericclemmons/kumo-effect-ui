@@ -2,16 +2,27 @@ import { layerHttp } from "effect/ui/html/HtmlServerHttp";
 import { document } from "virtual:effect/ui/document";
 import { App } from "./App.ts";
 import { fixtures } from "./fixtures/index.ts";
+import { componentPageBySlug, componentPages } from "./pages/registry.ts";
 import { AppRoute } from "./routes.ts";
 
 export default layerHttp(App, {
   routes: AppRoute,
   document,
   base: import.meta.env.BASE_URL,
+  status: (route) =>
+    AppRoute.match(route, {
+      Home: () => 200,
+      Fixture: () => 200,
+      Component: (route) => (componentPageBySlug.has(route.params.name) ? 200 : 404),
+      NotFound: () => 404,
+    }),
 });
 
 export const prerender = [
   AppRoute.Home.href(),
+  ...componentPages.map((page) => AppRoute.Component.href({ params: { name: page.slug } })),
+  // Written to 404.html.
+  "/404",
   ...fixtures.flatMap((fixture) =>
     (["light", "dark"] as const).map((theme) =>
       AppRoute.Fixture.href({ params: { theme, "*": fixture.id } }),

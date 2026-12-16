@@ -1,9 +1,21 @@
 import tailwindcss from "@tailwindcss/vite";
 import { plugin as effectUi } from "effect/ui/html/HtmlServerVite";
 import { defineConfig } from "vite-plus";
+import { highlightPlugin } from "./plugins/highlight.ts";
+import { registryPlugin } from "./plugins/registry.ts";
 
 export default defineConfig({
-  plugins: [tailwindcss(), effectUi({ entry: "/src/entry.server.ts" })],
+  plugins: [
+    highlightPlugin(),
+    registryPlugin(),
+    tailwindcss(),
+    effectUi({ entry: "/src/entry.server.ts" }),
+  ],
   ssr: { noExternal: ["effect", "@kumo-effect/kumo"] },
   server: { watch: { ignored: ["**/dist/**"] } },
+  define: {
+    __KUMO_VERSION__: JSON.stringify(
+      (await import("../kumo/package.json", { with: { type: "json" } })).default.version,
+    ),
+  },
 });

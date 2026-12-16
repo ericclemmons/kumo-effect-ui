@@ -1,0 +1,34 @@
+import { cn, Icon } from "@kumo-effect/kumo";
+import { LinkSimpleIcon } from "@kumo-effect/kumo/icons/LinkSimple";
+import type { Html } from "effect/ui/html";
+
+const levelStyles = {
+  2: "mb-4 text-2xl font-semibold",
+  3: "mb-4 text-xl font-semibold",
+  4: "mb-3 text-base font-semibold",
+} as const;
+
+export interface HeadingProps {
+  readonly level: 2 | 3 | 4;
+  readonly id: string;
+  readonly text: string;
+  readonly className?: string | undefined;
+}
+
+/** Port of `Heading.astro`: a heading with a hover anchor link. */
+export const Heading = <M>(h: Html.H<M>, { level, id, text, className }: HeadingProps) =>
+  h[`h${level}`]
+    .id(id)
+    .class(cn("group relative scroll-mt-24", levelStyles[level], className))
+    .children(
+      h.a
+        .attrs({ href: `#${id}`, "aria-label": `Link to section: ${text}` })
+        .class("no-underline hover:underline")
+        .children(
+          h.span
+            .class("absolute -left-6 top-1/2 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100")
+            .attr("aria-hidden", "true")
+            .children(Icon(h, LinkSimpleIcon, { className: "size-4 text-kumo-subtle" })),
+          text,
+        ),
+    );

@@ -3,6 +3,69 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      // BaseLayout.astro's theme script: apply the stored theme before paint,
+      // and toggle light → dark → system with "d". Fixture pages set their
+      // own `data-mode`, so it skips them.
+      (function () {
+        if (location.pathname.indexOf("/fixture/") !== -1) return;
+        const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+
+        function setTheme(theme) {
+          const resolvedTheme =
+            theme === "system" ? (systemTheme.matches ? "dark" : "light") : theme;
+
+          localStorage.setItem("theme", theme);
+          document.documentElement.setAttribute("data-mode", resolvedTheme);
+          window.dispatchEvent(
+            new CustomEvent("kumo:theme-change", {
+              detail: { theme, resolvedTheme },
+            }),
+          );
+        }
+
+        function applyStoredTheme() {
+          const stored = localStorage.getItem("theme");
+          const theme = ["light", "dark", "system"].includes(stored) ? stored : "system";
+          const resolvedTheme =
+            theme === "system" ? (systemTheme.matches ? "dark" : "light") : theme;
+
+          document.documentElement.setAttribute("data-mode", resolvedTheme);
+        }
+
+        applyStoredTheme();
+
+        if (!window.__kumoThemeInit) {
+          window.__kumoThemeInit = true;
+
+          systemTheme.addEventListener("change", function () {
+            const stored = localStorage.getItem("theme");
+            if (!stored || stored === "system") setTheme("system");
+          });
+
+          document.addEventListener("keydown", function (event) {
+            if (event.defaultPrevented || event.repeat) return;
+            if (event.metaKey || event.ctrlKey || event.altKey) return;
+            if (event.key?.toLowerCase() !== "d") return;
+
+            const target = event.target;
+            if (
+              target instanceof HTMLElement &&
+              (target.isContentEditable ||
+                target.closest("input, textarea, select, [contenteditable]"))
+            ) {
+              return;
+            }
+
+            event.preventDefault();
+            const current = localStorage.getItem("theme");
+            const nextTheme =
+              current === "light" ? "dark" : current === "dark" ? "system" : "light";
+            setTheme(nextTheme);
+          });
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="app" style="display: contents"><!--app-html--></div>

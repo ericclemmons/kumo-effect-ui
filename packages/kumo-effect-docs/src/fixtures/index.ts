@@ -14,6 +14,7 @@ import { layerCardFixtures } from "./layer-card.ts";
 import { linkFixtures } from "./link.ts";
 import { meterFixtures } from "./meter.ts";
 import { skeletonLineFixtures } from "./skeleton-line.ts";
+import { tableOfContentsFixtures } from "./table-of-contents.ts";
 import { textFixtures } from "./text.ts";
 import { toolbarFixtures } from "./toolbar.ts";
 
@@ -34,6 +35,7 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...linkFixtures,
   ...meterFixtures,
   ...skeletonLineFixtures,
+  ...tableOfContentsFixtures,
   ...textFixtures,
   ...toolbarFixtures,
 ];
