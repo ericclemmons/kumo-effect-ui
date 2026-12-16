@@ -8,20 +8,27 @@ import { Effect, Schema } from "effect";
 import { Html, HtmlServer } from "effect/ui/html";
 import { Window } from "happy-dom";
 import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { fixtures } from "../../kumo-effect-docs/src/fixtures/index.ts";
 import { renderFixture, type Fixture, type FixtureNode } from "../src/fixtures/render.ts";
 
 const kumoRequire = createRequire(fileURLToPath(new URL("../../kumo/package.json", import.meta.url)));
 const React = kumoRequire("react") as typeof import("react");
 const { renderToStaticMarkup } = kumoRequire("react-dom/server") as typeof import("react-dom/server");
-const Phosphor = kumoRequire("@phosphor-icons/react") as Record<string, unknown>;
+// The ESM build, the one Kumo's source imports, so IconContext is shared.
+const Phosphor = (await import(pathToFileURL(kumoRequire.resolve("@phosphor-icons/react")).href.replace(/\/dist\/.*$/, "/dist/index.es.js"))) as Record<string, unknown>;
 const Kumo = (await import("../../kumo/src/index.ts")) as unknown as Record<string, unknown>;
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
 const reactProp = (value: unknown): unknown => {
+  // `{ node }`: a rendered node, such as an icon element; arrays and plain
+  // records are walked, for props like MenuBar's `options`.
+  if (isRecord(value) && "node" in value) return reactNode(value.node as any);
+  if (Array.isArray(value)) return value.map(reactProp);
+  if (isRecord(value) && typeof value.icon !== "string" && typeof value.component !== "string")
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, reactProp(v)]));
   if (isRecord(value) && typeof value.icon === "string") {
     const name = value.icon.endsWith("Icon") ? value.icon : `${value.icon}Icon`;
     return Phosphor[name];

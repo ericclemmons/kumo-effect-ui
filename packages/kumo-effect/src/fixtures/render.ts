@@ -4,6 +4,7 @@ import { Button, LinkButton, RefreshButton } from "../components/button/button.t
 import { Dialog, type DialogParts } from "../components/dialog/dialog.ts";
 import { DropdownMenu, type DropdownMenuParts } from "../components/dropdown/dropdown.ts";
 import { Loader } from "../components/loader/loader.ts";
+import { MenuBar } from "../components/menubar/menubar.ts";
 import { Popover, type PopoverParts } from "../components/popover/popover.ts";
 import { Tooltip } from "../components/tooltip/tooltip.ts";
 import { Icon, type IconData } from "../icons/icon.ts";
@@ -111,6 +112,7 @@ const renderers: Record<string, Renderer> = {
   LinkButton: (h, props) => LinkButton(h, props as never),
   RefreshButton: (h, props) => RefreshButton(h, props as never),
   Loader: (h, props) => Loader(h, props as never),
+  MenuBar: (h, props) => MenuBar(h, props as never),
   Tooltip: (h, props) => Tooltip(h, props as never),
 };
 
@@ -125,6 +127,11 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 const toProp = <M>(h: Html.H<M>, value: unknown, scope: Scope = {}): unknown => {
+  // `{ node }`: a rendered node; arrays and plain records are walked.
+  if (isRecord(value) && "node" in value) return renderNode(h, value.node as FixtureNode, scope);
+  if (Array.isArray(value)) return value.map((item) => toProp(h, item, scope));
+  if (isRecord(value) && typeof value.icon !== "string" && typeof value.component !== "string")
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, toProp(h, v, scope)]));
   if (isRecord(value) && typeof value.icon === "string" && Object.keys(value).length === 1) {
     return iconData(value.icon);
   }

@@ -38,6 +38,12 @@ const Kumo = (await import("../../kumo/src/index.ts")) as unknown as Record<stri
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 const reactProp = (value: unknown): unknown => {
+  // `{ node }`: a rendered node, such as an icon element; arrays and plain
+  // records are walked, for props like MenuBar's `options`.
+  if (isRecord(value) && "node" in value) return reactNode(value.node as any);
+  if (Array.isArray(value)) return value.map(reactProp);
+  if (isRecord(value) && typeof value.icon !== "string" && typeof value.component !== "string")
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, reactProp(v)]));
   if (isRecord(value) && typeof value.icon === "string") {
     const name = value.icon.endsWith("Icon") ? value.icon : `${value.icon}Icon`;
     return Phosphor[name];

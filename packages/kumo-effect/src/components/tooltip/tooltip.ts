@@ -340,9 +340,14 @@ export const Tooltip = <M>(h: Html.H<M>, props: TooltipProps<M>) => {
  * What `<Tooltip content={title} render={element} />` draws for a titled
  * Button or LinkButton.
  */
-export const tooltipTrigger = <M>(h: Html.H<M>, element: TooltipTriggerElement, content: string | number) =>
+export const tooltipTrigger = <M>(
+  h: Html.H<M>,
+  element: TooltipTriggerElement,
+  content: string | number,
+  key: string = `title:${content}`,
+) =>
   TooltipRoot(h, {
-    key: `title:${content}`,
+    key,
     props: {},
     onEmit: { ChangedOpen: () => undefined },
     view: (tooltip) =>
