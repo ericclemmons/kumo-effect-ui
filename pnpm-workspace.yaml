@@ -57,6 +57,8 @@ peerDependencyRules:
     vite: "*"
     vitest: "*"
 minimumReleaseAgeExclude:
+  # The parity oracle (packages/kumo-parity) always compares against the newest release.
+  - "@cloudflare/kumo"
   - vite-plus
   - "@voidzero-dev/*"
   - oxlint
