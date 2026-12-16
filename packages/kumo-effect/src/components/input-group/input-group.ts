@@ -8,7 +8,7 @@ import { compoundOf, flattenChildren, tagCompound } from "../../utils/compound.t
 import { autoId } from "../../utils/id.ts";
 import { type Children, type CommonProps, passThrough } from "../../utils/props.ts";
 import { Button as KumoButton, type ButtonProps } from "../button/button.ts";
-import { Field, type FieldError } from "../field/field.ts";
+import { Field, type FieldControlAria, type FieldError } from "../field/field.ts";
 import { Input as KumoInput, type InputProps, inputVariants, type KumoInputSize } from "../input/input.ts";
 import { tooltipTrigger } from "../tooltip/tooltip.ts";
 
@@ -107,6 +107,7 @@ interface GroupContext {
   readonly error: unknown;
   readonly inputId: string;
   readonly inAddon: boolean;
+  readonly aria?: FieldControlAria | undefined;
 }
 
 const COMPACT_BUTTON_SIZE: Record<KumoInputSize, KumoInputSize> = {
@@ -135,6 +136,7 @@ const drawInput = <M>(h: Html.H<M>, props: InputGroupInputProps<M>, context: Gro
     disabled: context?.disabled || extra.disabled,
     "aria-invalid": hasError ? true : props["aria-invalid"],
     id: props.id ?? context?.inputId,
+    ...context?.aria,
     className: cn(
       "flex h-full min-w-0 grow items-center rounded-none border-0 bg-transparent font-sans",
       tokens.inputOuter,
@@ -337,14 +339,15 @@ const Root = <M>(h: Html.H<M>, props: InputGroupProps<M>) => {
   const children = flattenChildren(props.children);
   const focusMode = detectFocusMode(children);
   const hint = typeof label === "string" ? label : undefined;
-  const inputId = autoId(h, "input-group", hint);
-  // Inside a Field, Base UI gives the input the field's control id, so the
-  // overlay label keeps pointing at the group's own id.
+  // Inside a Field, Base UI gives the input the field's control id after
+  // mount, and the overlay label points at it.
   const controlId = label ? autoId(h, "field-control", hint) : undefined;
-  const context: GroupContext = { size, focusMode, disabled, error, inputId, inAddon: false };
-  const inputContext: GroupContext = controlId ? { ...context, inputId: controlId } : context;
-  const draw = (child: unknown, ctx: GroupContext) =>
-    drawChild(h, child, compoundOf(child)?.kind === "InputGroup.Input" ? { ...ctx, inputId: inputContext.inputId } : ctx);
+  const inputId = controlId ?? autoId(h, "input-group", hint);
+  const filled = children.some((child) => {
+    const compound = compoundOf(child);
+    return compound?.kind === "InputGroup.Input" && String(compound.props.value ?? compound.props.defaultValue ?? "") !== "";
+  });
+  const draw = (child: unknown, ctx: GroupContext) => drawChild(h, child, ctx);
 
   const containerClassName = cn(
     "relative w-full cursor-text",
@@ -370,74 +373,78 @@ const Root = <M>(h: Html.H<M>, props: InputGroupProps<M>) => {
     "data-disabled": disabled ? "" : undefined,
     ...passThrough(props),
   };
-  const withField = (container: any) =>
+  const build = (aria: FieldControlAria | undefined) => {
+    const context: GroupContext = { size, focusMode, disabled, error, inputId, inAddon: false, aria };
+    return focusMode === "hybrid" ? drawHybrid(context) : drawFlat(context);
+  };
+  const withField = (container: (aria: FieldControlAria | undefined) => any) =>
     label
-      ? Field(h, { label, description, error, required, labelTooltip, controlId, children: container })
-      : container;
+      ? Field(h, { label, description, error, required, labelTooltip, controlId, filled, children: container })
+      : container(undefined);
 
-  if (focusMode === "hybrid") {
+  const drawHybrid = (context: GroupContext) => {
     const zoneContext: GroupContext = { ...context, focusMode: "container" };
     const containerZone = children.filter((child) => compoundOf(child)?.kind !== "InputGroup.Button");
     const individualZone = children.filter((child) => compoundOf(child)?.kind === "InputGroup.Button");
-    return withField(
-      h.div
-        .attrs(dataProps)
-        .class(containerClassName)
-        .children(
-          h.div
-            .attr("data-slot", "input-group-container-zone")
-            .class(
-              cn(
-                inputVariants({ size }),
-                "overflow-hidden",
-                "has-[input[aria-invalid=true]]:ring-kumo-danger",
-                "px-0",
-                "flex min-w-0 flex-1 items-center gap-0",
-                "shadow-none ring-0",
-                "border border-kumo-line",
-                "focus-within:border-kumo-focus/50 has-focus-visible:outline-hidden",
-                "focus-within:z-2",
-                "not-first:-ml-px",
-                "rounded-none first:rounded-l-[inherit] last:rounded-r-[inherit]",
-                INPUT_GROUP_HAS_CLASSES[size],
-                "has-data-[slot=input-group-suffix]:[&_input]:field-sizing-content",
-                "has-data-[slot=input-group-suffix]:[&_input]:max-w-full",
-                "has-data-[slot=input-group-suffix]:[&_input]:grow-0",
-                "has-data-[slot=input-group-suffix]:[&_input]:pr-0",
-              ),
-            )
-            .children(
-              label
-                ? h.label
-                    .attrs({ for: inputId, "aria-hidden": "true" })
-                    .class("absolute inset-0 z-0 mb-0! cursor-text")
-                : null,
-              ...containerZone.map((child) => draw(child, zoneContext)),
+    return h.div
+      .attrs(dataProps)
+      .class(containerClassName)
+      .children(
+        h.div
+          .attr("data-slot", "input-group-container-zone")
+          .class(
+            cn(
+              inputVariants({ size }),
+              "overflow-hidden",
+              "has-[input[aria-invalid=true]]:ring-kumo-danger",
+              "px-0",
+              "flex min-w-0 flex-1 items-center gap-0",
+              "shadow-none ring-0",
+              "border border-kumo-line",
+              "focus-within:border-kumo-focus/50 has-focus-visible:outline-hidden",
+              "focus-within:z-2",
+              "not-first:-ml-px",
+              "rounded-none first:rounded-l-[inherit] last:rounded-r-[inherit]",
+              INPUT_GROUP_HAS_CLASSES[size],
+              "has-data-[slot=input-group-suffix]:[&_input]:field-sizing-content",
+              "has-data-[slot=input-group-suffix]:[&_input]:max-w-full",
+              "has-data-[slot=input-group-suffix]:[&_input]:grow-0",
+              "has-data-[slot=input-group-suffix]:[&_input]:pr-0",
             ),
-          ...individualZone.map((child) => draw(child, context)),
-        ),
-    );
-  }
+          )
+          .children(
+            label
+              ? h.label
+                  .attrs({ for: inputId, "aria-hidden": "true" })
+                  .class("absolute inset-0 z-0 mb-0! cursor-text")
+              : null,
+            ...containerZone.map((child) => draw(child, zoneContext)),
+          ),
+        ...individualZone.map((child) => draw(child, context)),
+      );
+  };
 
-  const drawn = children.map((child) => draw(child, context));
-  if (label) {
-    return withField(
-      h.div
+  const drawFlat = (context: GroupContext) => {
+    const drawn = children.map((child) => draw(child, context));
+    if (label) {
+      return h.div
         .attrs(dataProps)
         .class(containerClassName)
         .children(
           h.label.attrs({ for: inputId, "aria-hidden": "true" }).class("absolute inset-0 z-0 mb-0!"),
           ...drawn,
-        ),
-    );
-  }
-  if (focusMode === "container") {
-    return h.label
-      .attrs(dataProps)
-      .class(cn(containerClassName, "mb-0!"))
-      .children(...drawn);
-  }
-  return h.div.attrs(dataProps).class(containerClassName).children(...drawn);
+        );
+    }
+    if (focusMode === "container") {
+      return h.label
+        .attrs(dataProps)
+        .class(cn(containerClassName, "mb-0!"))
+        .children(...drawn);
+    }
+    return h.div.attrs(dataProps).class(containerClassName).children(...drawn);
+  };
+
+  return withField(build);
 };
 
 /**

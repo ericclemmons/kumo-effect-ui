@@ -167,6 +167,7 @@ export const Input = <M>(h: Html.H<M>, props: InputProps<M>) => {
       labelTooltip,
       description,
       error: normalizeFieldError(error),
+      filled: String(props.value ?? props.defaultValue ?? "") !== "",
       children: input,
     });
   }

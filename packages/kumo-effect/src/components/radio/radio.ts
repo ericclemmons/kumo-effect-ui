@@ -90,6 +90,7 @@ const KumoRadioGroup = Html.component({
     controlled: Schema.Boolean,
     value: Schema.NullOr(Schema.String),
     initial: Schema.NullOr(Schema.String),
+    values: Schema.Array(Schema.String),
     enabled: Schema.Array(Schema.String),
     locked: Schema.Boolean,
   }),
@@ -117,7 +118,8 @@ const KumoRadioGroup = Html.component({
   },
   parts: (p, model) => {
     const value = p.props.controlled ? p.props.value : model.value;
-    const active = value !== null && p.props.enabled.includes(value) ? value : (p.props.enabled[0] ?? null);
+    // Base UI keeps the checked radio tabbable even when it's disabled.
+    const active = value !== null && p.props.values.includes(value) ? value : (p.props.enabled[0] ?? null);
     return {
       value,
       active,
@@ -196,6 +198,8 @@ const drawItem = <M>(h: Html.H<M>, props: RadioItemProps<M>, group: GroupContext
     "data-required": flag(required),
   };
   const hint = value;
+  // Base UI points the radio's aria-labelledby at its wrapping label after mount.
+  const labelId = autoId(h, "item-label", hint);
 
   const root = (className: string, withIndicator: boolean) => {
     let span: any = h.span
@@ -206,10 +210,11 @@ const drawItem = <M>(h: Html.H<M>, props: RadioItemProps<M>, group: GroupContext
         "aria-checked": String(checked),
         "aria-disabled": isDisabled ? "true" : undefined,
         "aria-readonly": readOnly ? "true" : undefined,
-        tabindex: group?.active === value && !isDisabled ? "0" : "-1",
+        tabindex: group?.active === value ? "0" : "-1",
         "data-composite-item-active": flag(checked),
         "data-kumo-component": "Radio",
         "data-kumo-part": "item",
+        "aria-labelledby": labelId,
         ...state,
       } as Record<string, string | undefined>);
     if (group) span = group.item(span, value, isDisabled || readOnly);
@@ -238,7 +243,7 @@ const drawItem = <M>(h: Html.H<M>, props: RadioItemProps<M>, group: GroupContext
     .disabled(isDisabled);
   if (group && !isDisabled && !readOnly) input = group.input(input, value);
 
-  const labelAttrs = { "data-kumo-component": "Radio", "data-kumo-part": "item-label" };
+  const labelAttrs = { id: labelId, "data-kumo-component": "Radio", "data-kumo-part": "item-label" };
 
   if (appearance === "segmented") {
     return h.label
@@ -342,11 +347,14 @@ export interface RadioLegendProps<M> {
   readonly className?: string | undefined;
 }
 
+const legendId = <M>(h: Html.H<M>, children: unknown) =>
+  autoId(h, "legend", typeof children === "string" ? children : undefined);
+
 const legend = <M>(h: Html.H<M>, className: string | undefined, children: unknown, disabled: boolean) =>
   h.div
     .class(cn("text-base font-medium text-kumo-default", className))
     .attrs({
-      id: autoId(h, "legend", typeof children === "string" ? children : undefined),
+      id: legendId(h, children),
       "data-disabled": flag(disabled),
     })
     .children(children as any);
@@ -394,6 +402,13 @@ const RadioGroup = <M>(h: Html.H<M>, props: RadioGroupProps<M>) => {
   } = props;
   const children = flattenChildren(props.children);
   const legends = children.filter((child) => compoundOf(child)?.kind === "Radio.Legend");
+  // Base UI's Fieldset points aria-labelledby at its legend after mount.
+  const [firstLegend] = legends;
+  const labelledBy = legendText
+    ? legendId(h, legendText)
+    : firstLegend
+      ? legendId(h, compoundOf(firstLegend)!.props.children)
+      : undefined;
   const items = children.filter((child) => compoundOf(child)?.kind !== "Radio.Legend");
   const itemProps = items
     .map((child) => compoundOf(child))
@@ -407,6 +422,7 @@ const RadioGroup = <M>(h: Html.H<M>, props: RadioGroupProps<M>) => {
       controlled: props.value !== undefined,
       value: props.value ?? null,
       initial: props.defaultValue ?? null,
+      values: itemProps.map((p) => p.value),
       enabled: disabled ? [] : itemProps.filter((p) => !p.disabled).map((p) => p.value),
       locked: readOnly || disabled,
     },
@@ -429,6 +445,7 @@ const RadioGroup = <M>(h: Html.H<M>, props: RadioGroupProps<M>) => {
       return h.fieldset
         .attrs({
           role: "radiogroup",
+          "aria-labelledby": labelledBy,
           "aria-disabled": disabled ? "true" : undefined,
           "aria-required": required ? "true" : undefined,
           "aria-readonly": readOnly ? "true" : undefined,

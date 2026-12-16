@@ -222,7 +222,7 @@ const SwitchBase = <M>(h: Html.H<M>, props: SwitchProps<M>) => {
     defaultValue: props.defaultChecked ?? false,
     onChange: props.onCheckedChange,
     render: (checked, on) => {
-      const control = switchControl(h, {
+      const control = (aria: Record<string, string | undefined> = {}) => switchControl(h, {
         checked,
         disabled,
         readOnly,
@@ -240,12 +240,25 @@ const SwitchBase = <M>(h: Html.H<M>, props: SwitchProps<M>) => {
           ...attrs,
           role: props.role,
           "aria-label": attrs["aria-label"] ?? labelHint ?? "Switch",
+          ...aria,
+          "data-filled": hasLabel && checked ? "" : undefined,
         },
         on,
         inputInside: !hasLabel && props.checked === undefined,
       });
-      if (!hasLabel) return control.length === 1 ? control[0] : control;
-      return Field(h, { label, required, labelTooltip, controlFirst, controlId: id, children: control });
+      if (!hasLabel) {
+        const drawn = control();
+        return drawn.length === 1 ? drawn[0] : drawn;
+      }
+      return Field(h, {
+        label,
+        required,
+        labelTooltip,
+        controlFirst,
+        controlId: id,
+        filled: checked,
+        children: (aria) => control({ ...aria }),
+      });
     },
   });
 };
@@ -315,11 +328,14 @@ export interface SwitchLegendProps<M> {
   readonly className?: string | undefined;
 }
 
+const legendId = <M>(h: Html.H<M>, children: unknown) =>
+  autoId(h, "legend", typeof children === "string" ? children : undefined);
+
 const legend = <M>(h: Html.H<M>, className: string | undefined, children: unknown, disabled: boolean) =>
   h.div
     .class(cn("text-base font-medium text-kumo-default", className))
     .attrs({
-      id: autoId(h, "legend", typeof children === "string" ? children : undefined),
+      id: legendId(h, children),
       "data-disabled": flag(disabled),
     })
     .children(children as any);
@@ -342,9 +358,16 @@ export interface SwitchGroupProps<M> {
 const SwitchGroup = <M>(h: Html.H<M>, props: SwitchGroupProps<M>) => {
   const { legend: legendText, error, description, disabled = false, controlFirst = true, className } = props;
   const children = flattenChildren(props.children);
+  const legendChild = children.find((child) => compoundOf(child)?.kind === "Switch.Legend");
+  // Base UI's Fieldset points aria-labelledby at its legend after mount.
+  const labelledBy = legendText
+    ? legendId(h, legendText)
+    : legendChild
+      ? legendId(h, compoundOf(legendChild)!.props.children)
+      : undefined;
   return h.fieldset
     .class(cn("flex flex-col gap-4", className))
-    .attrs({ "data-disabled": flag(disabled) })
+    .attrs({ "aria-labelledby": labelledBy, "data-disabled": flag(disabled) })
     .disabled(disabled)
     .children(
       legendText ? legend(h, undefined, legendText, disabled) : null,

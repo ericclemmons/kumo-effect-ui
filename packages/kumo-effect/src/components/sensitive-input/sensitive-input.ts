@@ -11,7 +11,7 @@ import { EyeSlashIcon } from "../../icons/phosphor/EyeSlash.ts";
 import { cn } from "../../utils/cn.ts";
 import { autoId } from "../../utils/id.ts";
 import { type Children, passThrough, type PassThroughAttributes } from "../../utils/props.ts";
-import { Field, type FieldError, normalizeFieldError } from "../field/field.ts";
+import { Field, type FieldControlAria, type FieldError, normalizeFieldError } from "../field/field.ts";
 import { inputVariants, KUMO_INPUT_VARIANTS, type KumoInputSize, type KumoInputVariant } from "../input/input.ts";
 
 export const KUMO_SENSITIVE_INPUT_VARIANTS = KUMO_INPUT_VARIANTS;
@@ -292,6 +292,9 @@ const KumoSensitiveInput = Html.component({
   },
 });
 
+const definedOnly = (record: object): Record<string, string> =>
+  Object.fromEntries(Object.entries(record).filter(([, v]) => v !== undefined));
+
 /** SensitiveInput props. Mirrors `@cloudflare/kumo`'s `SensitiveInputProps`. */
 export interface SensitiveInputProps<M> extends PassThroughAttributes {
   /** Instance key, needed when a parent draws more than one. */
@@ -334,7 +337,7 @@ export const SensitiveInput = <M>(h: Html.H<M>, props: SensitiveInputProps<M>) =
     if (v !== undefined) attrs[k] = v;
   }
   const key = props.key ?? props.name ?? labelHint ?? rest["aria-label"];
-  const control = (KumoSensitiveInput as any)(h, {
+  const control = (aria: FieldControlAria = {}) => (KumoSensitiveInput as any)(h, {
     ...(key !== undefined ? { key } : {}),
     props: {
       controlled: props.value !== undefined,
@@ -348,7 +351,7 @@ export const SensitiveInput = <M>(h: Html.H<M>, props: SensitiveInputProps<M>) =
       autoComplete: props.autoComplete ?? "off",
       ...(props.className !== undefined ? { className: props.className } : {}),
       ariaLabel: labelHint ?? "Sensitive value",
-      attrs,
+      attrs: { ...attrs, ...definedOnly(aria) },
     },
     onEmit: {
       ValueChanged: ({ value }: { value: string }) => props.onValueChange?.(value),
@@ -363,8 +366,9 @@ export const SensitiveInput = <M>(h: Html.H<M>, props: SensitiveInputProps<M>) =
       description,
       error: normalizeFieldError(error),
       controlId: inputId,
+      filled: (props.value ?? props.defaultValue ?? "") !== "",
       children: control,
     });
   }
-  return control;
+  return control();
 };

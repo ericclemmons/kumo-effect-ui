@@ -84,6 +84,7 @@ export const InputArea = <M>(h: Html.H<M>, props: InputAreaProps<M>) => {
       labelTooltip,
       description,
       error: normalizeFieldError(error),
+      filled: String(props.value ?? props.defaultValue ?? "") !== "",
       children: textarea,
     });
   }

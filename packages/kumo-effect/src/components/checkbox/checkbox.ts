@@ -107,6 +107,8 @@ interface ControlOptions<V> extends ControlState {
   readonly next: (checked: boolean, current: V) => V;
   /** Draw the hidden input inside the root (see the file header). */
   readonly inputInside?: boolean | undefined;
+  /** Base UI's Field filled state, which a labeled checkbox gets after mount. */
+  readonly filled?: boolean | undefined;
 }
 
 const checkboxControl = <M, V>(h: Html.H<M>, o: ControlOptions<V>) => {
@@ -125,6 +127,7 @@ const checkboxControl = <M, V>(h: Html.H<M>, o: ControlOptions<V>) => {
       tabindex: o.disabled ? "-1" : "0",
       ...o.attrs,
       ...state,
+      "data-filled": flag(Boolean(o.filled)),
     } as Record<string, string | undefined>);
   root = o.on(root, "click", toggle, { preventDefault: "always" });
   // Base UI toggles on Space keyup; the kit host only prevents the page
@@ -137,7 +140,7 @@ const checkboxControl = <M, V>(h: Html.H<M>, o: ControlOptions<V>) => {
   );
   const indicator = h.span
     .class("flex items-center justify-center text-kumo-inverse data-[unchecked]:invisible")
-    .attrs(state)
+    .attrs({ ...state, "data-filled": flag(Boolean(o.filled)) })
     .children(Icon(h, o.indeterminate ? MinusIcon : CheckIcon, { weight: "bold", size: 12 }));
 
   let input: any = h.input
@@ -226,7 +229,8 @@ const CheckboxBase = <M>(h: Html.H<M>, props: CheckboxProps<M>) => {
         on,
         next: (next) => next,
         inputInside: !hasLabel && props.checked === undefined,
-        attrs: { "data-kumo-component": "Checkbox", ...attrs },
+        filled: hasLabel && checked,
+        attrs: { "data-kumo-component": "Checkbox", "aria-labelledby": hasLabel ? labelId : undefined, ...attrs },
         className: cn(
           "relative flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border-0 bg-kumo-base ring after:absolute after:-inset-x-3 after:-inset-y-2 focus:outline-hidden",
           hasLabel && "mt-0.5",
@@ -239,7 +243,8 @@ const CheckboxBase = <M>(h: Html.H<M>, props: CheckboxProps<M>) => {
         ),
       });
       if (!hasLabel) return control.length === 1 ? control[0] : control;
-      return h.div.class("inline-flex").children(
+      const filled = flag(checked);
+      return h.div.class("inline-flex").attr("data-filled", filled).children(
         h.label
           .class(
             cn(
@@ -248,7 +253,7 @@ const CheckboxBase = <M>(h: Html.H<M>, props: CheckboxProps<M>) => {
               disabled ? "cursor-not-allowed" : "cursor-pointer",
             ),
           )
-          .attrs({ id: labelId, for: inputId })
+          .attrs({ id: labelId, for: inputId, "data-filled": filled })
           .children(
             ...control,
             h.span
@@ -315,19 +320,22 @@ const drawItem = <M, V>(
   const controlFirst = group?.controlFirst ?? !isCard;
   const isJoined = isCard && groupAppearance === "card" && orientation !== null;
 
+  const hint = [value, name, typeof label === "string" ? label : undefined];
+  // Base UI points the checkbox's aria-labelledby at its wrapping label after mount.
+  const labelId = autoId(h, "item-label", ...hint);
   const control = checkboxControl<M, V>(h, {
     checked,
     indeterminate,
     disabled: Boolean(disabled || group?.disabled),
     readOnly: false,
     required: false,
-    rootId: autoId(h, "checkbox", value, name, typeof label === "string" ? label : undefined),
-    inputId: autoId(h, "checkbox-input", value, name, typeof label === "string" ? label : undefined),
+    rootId: autoId(h, "checkbox", ...hint),
+    inputId: autoId(h, "checkbox-input", ...hint),
     name,
     inputValue: value === undefined ? undefined : group ? (checked && value) || "" : value,
     on,
     next,
-    attrs: { "data-kumo-component": "Checkbox", "data-kumo-part": "item" },
+    attrs: { "data-kumo-component": "Checkbox", "data-kumo-part": "item", "aria-labelledby": labelId },
     className: isCard
       ? cn(
           "relative mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border-0 bg-kumo-base ring focus:ring-kumo-focus focus:outline-hidden focus-visible:ring-2 focus-visible:ring-kumo-brand",
@@ -344,7 +352,7 @@ const drawItem = <M, V>(
         ),
   });
 
-  const labelAttrs = { "data-kumo-component": "Checkbox", "data-kumo-part": "item-label" };
+  const labelAttrs = { id: labelId, "data-kumo-component": "Checkbox", "data-kumo-part": "item-label" };
   if (isCard) {
     return h.label
       .attrs(labelAttrs)
@@ -420,10 +428,13 @@ export interface CheckboxLegendProps<M> {
   readonly className?: string | undefined;
 }
 
+const legendId = <M>(h: Html.H<M>, children: unknown) =>
+  autoId(h, "legend", typeof children === "string" ? children : undefined);
+
 const legend = <M>(h: Html.H<M>, className: string | undefined, children: unknown) =>
   h.div
     .class(cn("text-base font-medium text-kumo-default", className))
-    .id(autoId(h, "legend", typeof children === "string" ? children : undefined))
+    .id(legendId(h, children))
     .children(children as any);
 
 const CheckboxLegend = <M>(h: Html.H<M>, props: CheckboxLegendProps<M>) =>
@@ -463,6 +474,13 @@ const CheckboxGroup = <M>(h: Html.H<M>, props: CheckboxGroupProps<M>) => {
   const children = flattenChildren(props.children);
   const legends = children.filter((child) => compoundOf(child)?.kind === "Checkbox.Legend");
   const items = children.filter((child) => compoundOf(child)?.kind !== "Checkbox.Legend");
+  // Base UI's Fieldset points aria-labelledby at its legend after mount.
+  const [firstLegend] = legends;
+  const labelledBy = legendText
+    ? legendId(h, legendText)
+    : firstLegend
+      ? legendId(h, compoundOf(firstLegend)!.props.children)
+      : undefined;
 
   return controllable<M, ReadonlyArray<string>>(h, {
     key: props.key ?? legendText,
@@ -472,7 +490,10 @@ const CheckboxGroup = <M>(h: Html.H<M>, props: CheckboxGroupProps<M>) => {
     render: (value, on) => {
       const group: GroupContext<M> = { controlFirst, appearance, orientation, value, disabled, on };
       return h.div.attr("role", "group").children(
-        h.fieldset.class(cn("flex flex-col p-0", appearance === "card" ? "gap-2" : "gap-4", className)).children(
+        h.fieldset
+          .attr("aria-labelledby", labelledBy)
+          .class(cn("flex flex-col p-0", appearance === "card" ? "gap-2" : "gap-4", className))
+          .children(
           legendText ? legend(h, undefined, legendText) : null,
           ...legends.map((child) => {
             const { props: legendProps } = compoundOf(child)!;

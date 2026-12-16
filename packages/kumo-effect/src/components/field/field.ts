@@ -1,9 +1,10 @@
 // Field is a view function, not kit `Field`: Kumo styles none of Base UI's
-// field state attributes, and the server markup has no aria-labelledby or
-// aria-describedby on the control (Base UI adds them after mount), so plain
-// markup matches. The control's id comes from the first form control among
-// the children (Base UI's `Field.Control` registration); Field gives it one
-// when it has none, and points the label's `for` at it.
+// field state attributes, so plain markup matches. The control is the first
+// form control among the children (Base UI's `Field.Control` registration):
+// Field gives it an id when it has none, points the label's `for` at it, and
+// adds the aria-labelledby and aria-describedby Base UI sets after mount. A
+// control drawn by a child component gets them through `children` as a
+// function of `FieldControlAria`, with `controlId`.
 //
 // TODO: errors whose `match` is a ValidityState key render nothing, like
 // Base UI on the server; they don't yet appear after native validation.
@@ -66,7 +67,7 @@ export function fieldVariants({ controlFirst = false }: KumoFieldVariantsProps =
 
 /** Field props. Mirrors `@cloudflare/kumo`'s `FieldProps`. */
 export interface FieldProps<M> extends KumoFieldVariantsProps {
-  readonly children?: Children<M> | undefined;
+  readonly children?: Children<M> | ((aria: FieldControlAria) => Children<M>) | undefined;
   readonly label?: Children<M> | undefined;
   /** When explicitly `false`, shows "(optional)" after the label. */
   readonly required?: boolean | undefined;
@@ -81,6 +82,15 @@ export interface FieldProps<M> extends KumoFieldVariantsProps {
    * child component). By default Field finds it among `children`.
    */
   readonly controlId?: string | undefined;
+  /** Base UI's filled state (a value, or a checked switch), set after mount. */
+  readonly filled?: boolean | undefined;
+}
+
+/** What Field adds to its control after mount, in Base UI. */
+export interface FieldControlAria {
+  readonly "aria-labelledby"?: string | undefined;
+  readonly "aria-describedby"?: string | undefined;
+  readonly "data-filled"?: string | undefined;
 }
 
 const rendersNothing = (node: unknown) => node == null || typeof node === "boolean" || node === "";
@@ -111,6 +121,7 @@ const isControl = (b: Builder) => {
 export const registerFieldControl = (
   children: unknown,
   fallbackId: string,
+  aria: FieldControlAria = {},
 ): { readonly children: unknown; readonly controlId: string | undefined } => {
   let controlId: string | undefined;
   const visit = (node: unknown): unknown => {
@@ -119,12 +130,12 @@ export const registerFieldControl = (
     if (!isBuilder(node)) return node;
     if (isControl(node)) {
       const existing = node.elementAttrs?.id;
-      if (typeof existing === "string") {
-        controlId = existing;
-        return node;
+      controlId = typeof existing === "string" ? existing : fallbackId;
+      let control = typeof existing === "string" ? node : node.attr("id", fallbackId);
+      for (const [name, value] of Object.entries(aria)) {
+        if (value !== undefined && node.elementAttrs?.[name] === undefined) control = control.attr(name, value);
       }
-      controlId = fallbackId;
-      return node.attr("id", fallbackId);
+      return control;
     }
     return node;
   };
@@ -152,17 +163,28 @@ export const Field = <M>(h: Html.H<M>, props: FieldProps<M>) => {
   const hasLabelContent = !rendersNothing(label) || showOptional || !rendersNothing(labelTooltip);
   const hint = typeof label === "string" || typeof label === "number" ? label : undefined;
   const labelId = autoId(h, "field-label", hint);
+  const showError = error !== undefined && error.match === true;
+  const showLabel = !hideLabel && hasLabelContent;
+  const showDescription = !error && !rendersNothing(description);
+  const errorId = autoId(h, "field-error", hint);
+  const descriptionId = autoId(h, "field-description", hint);
+  const filled = props.filled ? "" : undefined;
+  const aria: FieldControlAria = {
+    "aria-labelledby": showLabel ? labelId : undefined,
+    "aria-describedby": showError ? errorId : showDescription ? descriptionId : undefined,
+    "data-filled": filled,
+  };
+  const children = typeof props.children === "function" ? props.children(aria) : props.children;
   const registered =
     props.controlId !== undefined
-      ? { children: props.children, controlId: props.controlId }
-      : registerFieldControl(props.children, autoId(h, "field-control", hint));
-  const showError = error !== undefined && error.match === true;
+      ? { children, controlId: props.controlId }
+      : registerFieldControl(children, autoId(h, "field-control", hint), aria);
 
-  return h.div.class(fieldVariants({ controlFirst })).children(
-    !hideLabel && hasLabelContent
+  return h.div.class(fieldVariants({ controlFirst })).attr("data-filled", filled).children(
+    showLabel
       ? h.label
           .class("m-0 text-base font-medium text-kumo-default select-none")
-          .attrs({ id: labelId, for: registered.controlId })
+          .attrs({ id: labelId, for: registered.controlId, "data-filled": filled })
           .children(
             h.span
               .class("inline-flex items-center gap-1")
@@ -174,13 +196,15 @@ export const Field = <M>(h: Html.H<M>, props: FieldProps<M>) => {
       ? showError
         ? h.div
             .class(cn("text-sm leading-snug text-kumo-danger", "col-span-full basis-full"))
-            .id(autoId(h, "field-error", hint))
+            .id(errorId)
+            .attr("data-filled", filled)
             .children(error.message as any)
         : null
-      : !rendersNothing(description)
+      : showDescription
         ? h.p
             .class(cn("text-sm leading-snug text-kumo-subtle", "col-span-full basis-full"))
-            .id(autoId(h, "field-description", hint))
+            .id(descriptionId)
+            .attr("data-filled", filled)
             .children(description as any)
         : null,
   );
