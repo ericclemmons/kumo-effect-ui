@@ -108,14 +108,19 @@ const LinkBase = <M>(h: Html.H<M>, props: LinkProps<M>) => {
         className,
       ),
     )
-    .attrs({
-      href: props.href,
-      target: props.target,
-      rel: props.rel,
-      download: props.download,
-      title: props.title,
-      ...passThrough(props),
-    });
+    // Only defined props, so a `render` element keeps its own attributes.
+    .attrs(
+      Object.fromEntries(
+        Object.entries({
+          href: props.href,
+          target: props.target,
+          rel: props.rel,
+          download: props.download,
+          title: props.title,
+          ...passThrough(props),
+        }).filter(([, value]) => value !== undefined),
+      ),
+    );
   if (style) el = el.style(style);
   if (onClick !== undefined) el = el.on("click", onClick);
   const built = el.children(children ?? null) as typeof h.a;

@@ -134,6 +134,8 @@ export const CollapsibleRootComponent = Html.component({
 });
 
 // A part, as Collapsible.Trigger/Panel return it, for the Root to place.
+type CollapsibleChildren<M> = Children<M> | CollapsiblePart<M> | ReadonlyArray<CollapsibleChildren<M>>;
+
 class CollapsiblePart<M> {
   constructor(
     readonly item: Item,
@@ -178,7 +180,7 @@ export interface CollapsibleRootProps<M> extends PassThroughAttributes {
   readonly id?: string | undefined;
   readonly attrs?: Readonly<Record<string, string | undefined>> | undefined;
   /** `Collapsible.Trigger`/`DefaultTrigger`/`Panel`/`DefaultPanel` and other content. */
-  readonly children?: Children<M> | undefined;
+  readonly children?: CollapsibleChildren<M> | undefined;
   /** Identity among sibling Collapsibles (an accordion's items). */
   readonly key?: string | undefined;
 }

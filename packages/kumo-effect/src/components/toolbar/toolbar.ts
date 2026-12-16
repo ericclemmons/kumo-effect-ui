@@ -34,6 +34,8 @@ export type ToolbarLinkProps<M> = Omit<LinkButtonProps<M>, "size" | "variant">;
 
 // Toolbar.Button and Toolbar.Link return items that the Toolbar draws with
 // the kit's roving-focus parts (React reads the toolbar from context).
+type ToolbarChildren<M> = Children<M> | ToolbarItem<M> | ReadonlyArray<ToolbarChildren<M>>;
+
 class ToolbarItem<M> {
   constructor(
     readonly kind: "button" | "link",
@@ -46,7 +48,7 @@ const ToolbarLink = <M>(_h: Html.H<M>, props: ToolbarLinkProps<M>) => new Toolba
 
 export interface ToolbarProps<M> extends CommonProps {
   /** Toolbar controls (`Toolbar.Button`, `Toolbar.Link`) rendered as one grouped card. */
-  readonly children: Children<M>;
+  readonly children: ToolbarChildren<M>;
   /** @deprecated Omit to use the default base size. */
   readonly size?: ToolbarSize | undefined;
   readonly orientation?: "horizontal" | "vertical" | undefined;
