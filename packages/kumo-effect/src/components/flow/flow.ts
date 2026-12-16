@@ -351,7 +351,17 @@ const LayoutFlow = Mount.makeStream(
           if (root && tree.kind === "list") walk(tree.children, root);
         };
 
-        const resizeObserver = typeof view.ResizeObserver === "undefined" ? null : new view.ResizeObserver(() => layout());
+        // Layout resizes observed elements, so it runs in the next frame, as
+        // React's state update does, not inside the observer's callback.
+        let frame = 0;
+        const scheduleLayout = () => {
+          if (frame) return;
+          frame = view.requestAnimationFrame(() => {
+            frame = 0;
+            layout();
+          });
+        };
+        const resizeObserver = typeof view.ResizeObserver === "undefined" ? null : new view.ResizeObserver(scheduleLayout);
         const observe = () => {
           if (!resizeObserver) return;
           resizeObserver.disconnect();
@@ -377,6 +387,7 @@ const LayoutFlow = Mount.makeStream(
           Effect.sync(() => {
             controller.abort();
             resizeObserver?.disconnect();
+            if (frame) view.cancelAnimationFrame(frame);
             document.body.style.cursor = "";
             document.body.style.userSelect = "";
           }),
