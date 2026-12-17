@@ -4,6 +4,7 @@ import { ArrowsClockwiseIcon } from "../../icons/phosphor/ArrowsClockwise.ts";
 import { Icon, type IconProp, renderIconProp } from "../../icons/icon.ts";
 import { cn } from "../../utils/cn.ts";
 import { autoId } from "../../utils/id.ts";
+import { scopedKey } from "../../utils/scoped-key.ts";
 import {
   type Children,
   type CommonProps,
@@ -232,17 +233,21 @@ const UNAVAILABLE_VARIANT_CLASSES: Record<KumoButtonVariant, string> = {
 };
 
 /**
- * `autoId` hints for a titled button: the explicit `id`, else the title and
- * text children together, so two buttons that differ in either get their
- * own description id and tooltip key.
+ * The key for a titled button's description id and tooltip: the explicit
+ * `id`, else the title and text children joined, made unique among the
+ * render's buttons by `scopedKey`, so buttons with the same title and text
+ * (several "Copy" icon buttons) never collide.
  */
-const titleKeyHints = (
+const titleKey = <M>(
+  h: Html.H<M>,
   id: string | undefined,
   title: string | undefined,
   children: unknown,
 ) =>
-  [
-    id,
+  id ??
+  scopedKey(
+    h,
+    "button-title",
     [
       title,
       typeof children === "string" || typeof children === "number"
@@ -251,7 +256,7 @@ const titleKeyHints = (
     ]
       .filter((part) => part !== undefined && part !== "")
       .join("\u0000"),
-  ] as const;
+  );
 
 const getTitleLabel = (title: unknown) => {
   if (typeof title === "string") return title;
@@ -311,8 +316,10 @@ export const Button = <M>(h: Html.H<M>, props: ButtonProps<M>) => {
   const attrs = passThrough(props);
   const emphasisStyle = getEmphasisStyle(variant);
   const titleLabel = getTitleLabel(title);
-  const titleHints = titleKeyHints(attrs.id, titleLabel, children);
-  const titleDescriptionId = autoId(h, "button-title", ...titleHints);
+  const key = hasTitle(title)
+    ? titleKey(h, attrs.id, titleLabel, children)
+    : undefined;
+  const titleDescriptionId = autoId(h, "button-title", key);
   const titleIsName = Boolean(
     isEmptyChildren(children) &&
     !attrs["aria-label"] &&
@@ -376,12 +383,7 @@ export const Button = <M>(h: Html.H<M>, props: ButtonProps<M>) => {
       : null,
   );
   return hasTitle(title)
-    ? tooltipTrigger(
-        h,
-        built,
-        title!,
-        autoId(h, "button-tooltip", ...titleHints),
-      )
+    ? tooltipTrigger(h, built, title!, autoId(h, "button-tooltip", key))
     : built;
 };
 
@@ -495,11 +497,7 @@ export const LinkButton = <M>(h: Html.H<M>, props: LinkButtonProps<M>) => {
         autoId(
           h,
           "button-tooltip",
-          ...titleKeyHints(
-            passThrough(props).id,
-            getTitleLabel(title),
-            children,
-          ),
+          titleKey(h, passThrough(props).id, getTitleLabel(title), children),
         ),
       )
     : built;
