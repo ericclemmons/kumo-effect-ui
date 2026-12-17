@@ -121,6 +121,8 @@ export interface Doc<M> {
   readonly jsxP: (text: string) => Array<any>;
   /** A fenced Markdown code block. */
   readonly code: (code: Highlighted) => any;
+  /** Lists a heading in the table of contents without rendering one. */
+  readonly toc: (heading: TocHeading) => void;
 }
 
 export const makeDoc = <M>(
@@ -160,6 +162,9 @@ export const makeDoc = <M>(
       p,
       jsxP: (text) => [h.p, p(text), h.p],
       code: (code) => CodeBlock(h, { code, markdown: true }),
+      toc: (heading) => {
+        headings.push(heading);
+      },
     },
   };
 };
