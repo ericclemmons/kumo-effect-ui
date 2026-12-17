@@ -81,7 +81,7 @@ const ControlledMessage = UiSchema.TaggedEnum({
   SelectedTab: { value: Schema.String },
 });
 
-export const TabsControlledDemo = Html.component({
+const TabsControlled = Html.component({
   name: "TabsControlledDemo",
   model: Schema.Struct({ activeTab: Schema.String }),
   message: ControlledMessage,
@@ -105,6 +105,8 @@ export const TabsControlledDemo = Html.component({
     ),
 });
 
+export const TabsControlledDemo = <M>(h: Html.H<M>) => TabsControlled(h, {});
+
 export const TabsManyDemo = <M>(h: Html.H<M>) =>
   h.div
     .class("w-full max-w-md")
@@ -117,7 +119,7 @@ export const TabsOverflowDemo = <M>(h: Html.H<M>) =>
 
 const DynamicCountMessage = UiSchema.TaggedEnum({ ClickedToggle: {} });
 
-export const TabsDynamicCountDemo = Html.component({
+const TabsDynamicCount = Html.component({
   name: "TabsDynamicCountDemo",
   model: Schema.Struct({ showExtraTabs: Schema.Boolean }),
   message: DynamicCountMessage,
@@ -151,6 +153,9 @@ export const TabsDynamicCountDemo = Html.component({
       );
   },
 });
+
+export const TabsDynamicCountDemo = <M>(h: Html.H<M>) =>
+  TabsDynamicCount(h, {});
 
 export const TabsSmDemo = <M>(h: Html.H<M>) =>
   h.div.class("flex flex-col items-start gap-6").children(

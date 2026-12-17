@@ -103,6 +103,18 @@ const canonicalBody = () => {
 
 const settle = async (page: Page) => {
   await page.evaluate(() => document.fonts.ready);
+  // Astro hydrates `client:visible` demos once they scroll into view; the
+  // Effect UI docs hydrate the whole page. Scroll through so both have.
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += innerHeight / 2) {
+      scrollTo(0, y);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    // Astro removes `ssr` from an island once it has hydrated.
+    for (let i = 0; i < 200 && document.querySelector("astro-island[ssr]"); i++)
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    scrollTo(0, 0);
+  });
   await page.waitForTimeout(1500);
   // Playwright's `animations: "disabled"` skips SMIL, so Loader spinners
   // would differ by load time.
