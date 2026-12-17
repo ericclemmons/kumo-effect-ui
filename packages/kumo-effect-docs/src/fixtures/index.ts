@@ -25,6 +25,7 @@ import { popoverFixtures } from "./popover.ts";
 import { sankeyChartFixtures } from "./sankey-chart.ts";
 import { skeletonLineFixtures } from "./skeleton-line.ts";
 import { tableFixtures } from "./table.ts";
+import { tableOfContentsFixtures } from "./table-of-contents.ts";
 import { textFixtures } from "./text.ts";
 import { timeseriesChartFixtures } from "./timeseries-chart.ts";
 import { toastFixtures } from "./toast.ts";
@@ -59,6 +60,7 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...sankeyChartFixtures,
   ...skeletonLineFixtures,
   ...tableFixtures,
+  ...tableOfContentsFixtures,
   ...textFixtures,
   ...timeseriesChartFixtures,
   ...toastFixtures,

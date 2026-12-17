@@ -42,6 +42,7 @@ import { Meter } from "../components/meter/meter.ts";
 import { SkeletonLine } from "../components/skeleton-line/skeleton-line.ts";
 import { Surface } from "../components/surface/surface.ts";
 import { Table } from "../components/table/table.ts";
+import { TableOfContents } from "../components/table-of-contents/table-of-contents.ts";
 import { Text } from "../components/text/text.ts";
 import { Toolbar } from "../components/toolbar/toolbar.ts";
 import { Icon, type IconData, type IconOptions } from "../icons/icon.ts";
@@ -247,6 +248,13 @@ const renderers: Record<string, Renderer> = {
   "Table.Header": (h, props) => Table.Header(h, props as never),
   "Table.ResizeHandle": (h, props) => Table.ResizeHandle(h, props as never),
   "Table.Row": (h, props) => Table.Row(h, props as never),
+  TableOfContents: (h, props) => TableOfContents(h, props as never),
+  "TableOfContents.Group": (h, props) =>
+    TableOfContents.Group(h, props as never),
+  "TableOfContents.Item": (h, props) => TableOfContents.Item(h, props as never),
+  "TableOfContents.List": (h, props) => TableOfContents.List(h, props as never),
+  "TableOfContents.Title": (h, props) =>
+    TableOfContents.Title(h, props as never),
   Text: (h, props) => Text(h, props as never),
   TimeseriesChart: (h, props) => TimeseriesChart(h, props as never),
   ToastDemo: (h, props) => ToastDemo(h, props as never),
