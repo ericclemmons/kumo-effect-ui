@@ -1,0 +1,209 @@
+// Port of kumo-docs-astro/src/pages/components/input-area.mdx.
+import {
+  ComponentExample,
+  ComponentSection,
+} from "../../components/docs/ComponentExample.ts";
+import { PropsTable } from "../../components/docs/PropsTable.ts";
+import {
+  InputAreaAutoResizeDemo,
+  InputAreaBareDemo,
+  InputAreaBasicDemo,
+  InputAreaDisabledDemo,
+  InputAreaErrorObjectDemo,
+  InputAreaErrorStringDemo,
+  InputAreaLabelTooltipDemo,
+  InputAreaOptionalFieldDemo,
+  InputAreaReactNodeLabelDemo,
+  InputAreaRowsDemo,
+  InputAreaSizesDemo,
+  InputAreaWithLabelDemo,
+} from "../../demos/InputAreaDemo.ts";
+import { demoCode, highlight } from "../../lib/highlight.ts";
+import { definePage, inline } from "../../lib/page.ts";
+
+export default definePage({
+  slug: "input-area",
+  title: "InputArea",
+  description:
+    "A multi-line text input for longer content with built-in label, description, and error support.",
+  sourceFile: "components/input",
+  content: (d) => {
+    const { h } = d;
+    return [
+      ComponentSection(h, [
+        ComponentExample(h, {
+          code: demoCode("InputAreaBasicDemo"),
+          children: [InputAreaBasicDemo(h)],
+        }),
+      ]),
+
+      ComponentSection(h, [
+        d.h2("Installation"),
+        d.h3("Barrel"),
+        d.code(
+          highlight("tsx", `import { InputArea } from "@cloudflare/kumo";`),
+        ),
+        d.h3("Granular"),
+        d.code(
+          highlight(
+            "tsx",
+            `import { InputArea } from "@cloudflare/kumo/components/input";`,
+          ),
+        ),
+        d.p(
+          "`Textarea` is also exported as an alias for `InputArea` for discoverability when migrating from other libraries.",
+        ),
+      ]),
+
+      ComponentSection(h, [
+        d.h2("Usage"),
+        d.h3("With Built-in Field (Recommended)"),
+        ...d.jsxP(
+          "Use the `label` prop to enable the built-in Field wrapper with label,\ndescription, and error support.",
+        ),
+        d.code(
+          highlight(
+            "tsx",
+            `import { InputArea } from "@cloudflare/kumo";
+
+export default function Example() {
+  return (
+    <InputArea
+      label="Description"
+      placeholder="Enter a description..."
+      description="Provide details about your project"
+    />
+  );
+}`,
+          ),
+        ),
+        d.h3("Bare InputArea (Custom Layouts)"),
+        ...d.jsxP(
+          "For custom form layouts, use InputArea without `label`. Must provide\n`aria-label` or `aria-labelledby` for accessibility.",
+        ),
+        d.code(
+          highlight(
+            "tsx",
+            `import { InputArea } from "@cloudflare/kumo";
+
+export default function Example() {
+  return <InputArea placeholder="Add notes..." aria-label="Notes" rows={3} />;
+}`,
+          ),
+        ),
+      ]),
+
+      ComponentSection(h, [
+        d.h2("Examples"),
+        d.h3("With Label"),
+        ComponentExample(h, {
+          code: demoCode("InputAreaWithLabelDemo"),
+          children: [InputAreaWithLabelDemo(h)],
+        }),
+        d.h3("Custom Row Count"),
+        d.p("Use the `rows` prop to control the initial height."),
+        ComponentExample(h, {
+          code: demoCode("InputAreaRowsDemo"),
+          children: [InputAreaRowsDemo(h)],
+        }),
+        d.h3("Error State (String)"),
+        d.p(
+          "Error styling is automatically applied when the `error` prop is truthy.",
+        ),
+        ComponentExample(h, {
+          code: demoCode("InputAreaErrorStringDemo"),
+          children: [InputAreaErrorStringDemo(h)],
+        }),
+        d.h3("Error State (Object)"),
+        d.p("Use an error object with `match` for constraint validation."),
+        ComponentExample(h, {
+          code: demoCode("InputAreaErrorObjectDemo"),
+          children: [InputAreaErrorObjectDemo(h)],
+        }),
+        d.h3("Sizes"),
+        d.p("Four sizes available: `xs`, `sm`, `base` (default), `lg`."),
+        ComponentExample(h, {
+          code: demoCode("InputAreaSizesDemo"),
+          children: [InputAreaSizesDemo(h)],
+        }),
+        d.h3("Disabled"),
+        ComponentExample(h, {
+          code: demoCode("InputAreaDisabledDemo"),
+          children: [InputAreaDisabledDemo(h)],
+        }),
+        d.h3("Auto Resize"),
+        ...d.jsxP(
+          "Use `autoResize` to let the textarea grow vertically as users type or paste\nmulti-line content. `minRows` sets the minimum height, and the optional\n`maxRows` caps growth — content beyond the cap scrolls.",
+        ),
+        ComponentExample(h, {
+          code: demoCode("InputAreaAutoResizeDemo"),
+          children: [InputAreaAutoResizeDemo(h)],
+        }),
+        d.h3("Bare InputArea"),
+        ...d.jsxP(
+          "InputArea without `label` renders as a bare textarea. Must provide\n`aria-label` for accessibility.",
+        ),
+        ComponentExample(h, {
+          code: demoCode("InputAreaBareDemo"),
+          children: [InputAreaBareDemo(h)],
+        }),
+        d.h3("Optional Field"),
+        d.p(
+          "Set `required={false}` to show “(optional)” text after the label.",
+        ),
+        ComponentExample(h, {
+          code: demoCode("InputAreaOptionalFieldDemo"),
+          children: [InputAreaOptionalFieldDemo(h)],
+        }),
+        d.h3("Label with Tooltip"),
+        d.p(
+          "Use `labelTooltip` to add an info icon with additional context on hover.",
+        ),
+        ComponentExample(h, {
+          code: demoCode("InputAreaLabelTooltipDemo"),
+          children: [InputAreaLabelTooltipDemo(h)],
+        }),
+        d.h3("React Node Label"),
+        d.p("The `label` prop accepts ReactNode for rich formatting."),
+        ComponentExample(h, {
+          code: demoCode("InputAreaReactNodeLabelDemo"),
+          children: [InputAreaReactNodeLabelDemo(h)],
+        }),
+      ]),
+
+      ComponentSection(h, [
+        d.h2("API Reference"),
+        ...d.jsxP(
+          "InputArea accepts all standard HTML textarea attributes plus the following:",
+        ),
+        PropsTable(h, { component: "InputArea" }),
+      ]),
+
+      ComponentSection(h, [
+        d.h2("Accessibility"),
+        d.h3("Label Requirement"),
+        d.p("InputArea requires an accessible name via one of:"),
+        h.ul
+          .class("ml-4 list-disc space-y-1")
+          .children(
+            h.li.children(...inline(h, "`label` prop (recommended)")),
+            h.li.children(
+              ...inline(h, "`placeholder` + `aria-label` for bare textareas"),
+            ),
+            h.li.children(
+              ...inline(h, "`aria-labelledby` for custom label association"),
+            ),
+          ),
+        h.p.class("mt-2"),
+        d.p(
+          "Missing accessible names trigger console warnings in development.",
+        ),
+        h.p,
+        d.h3("Error Association"),
+        ...d.jsxP(
+          "Error messages are automatically associated with the textarea via ARIA\nattributes for screen reader announcement.",
+        ),
+      ]),
+    ];
+  },
+});
