@@ -42,7 +42,7 @@ Reference: `@cloudflare/kumo@latest` (2.21.0). Score = fixture states identical 
 | blocks     | ResourceListPage                                                                                                                                                        | 6/6                                           | 12/12             | `/blocks/resource-list` identical              | blocks                                                                |
 | blocks     | PageHeader                                                                                                                                                              | 10/10                                         | 20/20             | `/blocks/page-header` within 0.01% (see below) | blocks                                                                |
 
-Forms same-label id fixtures (`*/same-label`, `switch/group-same-label`, `label/same-tooltip`, `input-group/same-unlabelled`, `radio/same-values`, `checkbox/item-same-label`): 13/13. Full DOM run: 651/677, no new failures.
+Forms same-label id fixtures (`*/same-label`, `switch/group-same-label`, `label/same-tooltip`, `input-group/same-unlabelled`, `radio/same-values`, `checkbox/item-same-label`): 13/13. Full DOM run: 758/784, no new failures.
 
 Known gaps (fix when `effect/ui/kit` allows it, not with local focus hacks):
 
