@@ -4,6 +4,7 @@ import type { Html } from "effect/ui/html";
 
 // KumoLocaleProvider isn't ported, so the translated labels pass the
 // translations through `optionalLabel` and `tooltipAriaLabel` instead.
+// TODO(label): every tooltip trigger in one instance gets the same id, h.id("tooltip-trigger").
 export const LabelBasicDemo = <M>(h: Html.H<M>) =>
   h.div.class("flex flex-col gap-4").children(
     Label(h, { children: "Default Label" }),
@@ -57,6 +58,7 @@ export const LabelFormMixedDemo = <M>(h: Html.H<M>) =>
       type: "email",
     }),
     Input(h, { label: "Company", required: false, placeholder: "Acme Inc." }),
+    // TODO(select): the value span has a data-select-value attribute that Kumo's doesn't.
     Select(h, {
       key: "label-form-country",
       label: "Country",
