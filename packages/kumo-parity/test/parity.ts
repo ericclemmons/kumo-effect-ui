@@ -207,6 +207,85 @@ function domDiffs(a: Element, b: Element, path = "root", out: string[] = []) {
 const query = (fixtureId: string, theme: string) =>
   new URLSearchParams({ fixture: fixtureId, theme }).toString();
 
+const SIDES = ["reference", "candidate"] as const;
+
+// Both sides sit at the same spot (0,0) and take turns being visible: an
+// element's paint can depend on where it sits on the page.
+function sideFrame(src: string, viewport: keyof typeof VIEWPORTS) {
+  const iframe = document.createElement("iframe");
+  iframe.style.cssText =
+    "border:0;display:block;position:fixed;left:0;top:0;visibility:hidden";
+  sizeFrame(iframe, VIEWPORTS[viewport]);
+  iframe.src = src;
+  document.body.append(iframe);
+  return iframe;
+}
+
+function sizeFrame(
+  iframe: HTMLIFrameElement,
+  { width, height }: { width: number; height: number },
+) {
+  Object.assign(iframe.style, { width: `${width}px`, height: `${height}px` });
+}
+
+/**
+ * One long-lived frame per side, reused for every state in this file: loading
+ * a side (its CSS and the whole component library) costs far more than a render.
+ * A frame that errored is reloaded, so a broken fixture can't poison the next one.
+ */
+const reused = new Map<(typeof SIDES)[number], HTMLIFrameElement>();
+
+async function renderSides(
+  fixtureId: string,
+  theme: string,
+  viewport: keyof typeof VIEWPORTS,
+) {
+  const frames = await Promise.all(
+    SIDES.map(async (side) => {
+      let iframe = reused.get(side);
+      if (!iframe) {
+        iframe = sideFrame(`/dashboard/render/${side}.html?reuse`, viewport);
+        await waitFrame(iframe);
+        reused.set(side, iframe);
+      }
+      return iframe;
+    }),
+  );
+  if (frames.some((f) => !f.contentWindow?.__parityRender)) {
+    // A side without a test render helper (the stub candidate): one page load per state.
+    dropFrames();
+    const fresh = SIDES.map((side) =>
+      sideFrame(
+        `/dashboard/render/${side}.html?${query(fixtureId, theme)}`,
+        viewport,
+      ),
+    );
+    return {
+      frames: fresh,
+      states: await Promise.all(fresh.map(waitFrame)),
+      done: () => fresh.forEach((f) => f.remove()),
+    };
+  }
+  for (const iframe of frames) sizeFrame(iframe, VIEWPORTS[viewport]);
+  // Let media queries see the new size before anything mounts.
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  const states = await Promise.all(
+    frames.map((f) => f.contentWindow!.__parityRender!(fixtureId, theme)),
+  );
+  return {
+    frames,
+    states,
+    done: () => {
+      if (states.some((s) => s.status === "error")) dropFrames();
+    },
+  };
+}
+
+function dropFrames() {
+  for (const iframe of reused.values()) iframe.remove();
+  reused.clear();
+}
+
 /**
  * Register this shard's tests. Test files run in parallel, so each
  * `parity.shard-<n>.browser.test.ts` takes every `shards`-th state.
@@ -230,17 +309,11 @@ export function parityTests(shard: number, shards: number) {
         status: "error",
       };
       results.push(result);
-      const frames = ["reference", "candidate"].map((side) => {
-        const iframe = document.createElement("iframe");
-        // Both sides sit at the same spot (0,0) and take turns being visible: an
-        // element's paint can depend on where it sits on the page.
-        iframe.style.cssText = `border:0;display:block;position:fixed;left:0;top:0;visibility:hidden;width:${VIEWPORTS[viewport].width}px;height:${VIEWPORTS[viewport].height}px`;
-        iframe.src = `/dashboard/render/${side}.html?${query(fixture.id, theme)}`;
-        document.body.append(iframe);
-        return iframe;
-      }) as [HTMLIFrameElement, HTMLIFrameElement];
+      let sides: Awaited<ReturnType<typeof renderSides>> | undefined;
       try {
-        const [ref, cand] = await Promise.all(frames.map(waitFrame));
+        sides = await renderSides(fixture.id, theme, viewport);
+        const frames = sides.frames as [HTMLIFrameElement, HTMLIFrameElement];
+        const [ref, cand] = sides.states;
         if (ref!.status !== "ready")
           throw new Error(`reference didn't render: ${ref!.message}`);
         if (cand!.status === "missing") {
@@ -305,17 +378,22 @@ export function parityTests(shard: number, shards: number) {
       } catch (error) {
         if (result.status === "missing") throw error;
         result.message ??= (error as Error).message;
+        // Whatever broke may have left a side half-rendered: start fresh.
+        dropFrames();
         throw error;
       } finally {
-        await Promise.all(
-          frames.map(async (f) => f.contentWindow?.__frameCleanup?.()),
-        );
-        for (const iframe of frames) iframe.remove();
+        sides?.done();
       }
     });
   }
 
   afterAll(async () => {
+    await Promise.all(
+      [...reused.values()].map(async (f) =>
+        f.contentWindow?.__frameCleanup?.(),
+      ),
+    );
+    dropFrames();
     const byComponent = new Map<string, VitestParityResult[]>();
     for (const r of results)
       byComponent.set(r.component, [

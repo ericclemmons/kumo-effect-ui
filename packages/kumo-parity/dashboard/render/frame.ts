@@ -24,6 +24,8 @@ declare global {
   interface Window {
     __frame?: FrameState;
     __frameCleanup?: () => Promise<void>;
+    /** Reused frames (`?reuse`): unmount the last fixture, then render this one. */
+    __parityRender?: (fixtureId: string, theme: string) => Promise<FrameState>;
   }
 }
 
@@ -63,6 +65,8 @@ function crop(root: HTMLElement) {
  */
 export async function boot(mount: Mount, render?: RenderSide) {
   const tester = parent as unknown as Record<string, unknown>;
+  const params = new URLSearchParams(location.search);
+  let cleanup: (() => Promise<void>) | undefined;
   if (render && parent !== window && tester.__vitest_browser_runner__) {
     Object.assign(window, {
       __vitest_browser_runner__: tester.__vitest_browser_runner__,
@@ -75,29 +79,75 @@ export async function boot(mount: Mount, render?: RenderSide) {
     page.elementLocator = testerPage.elementLocator.bind(testerPage);
     const side = await render();
     mount = side.render;
+    cleanup = side.cleanup;
     window.__frameCleanup = side.cleanup;
   }
-  const params = new URLSearchParams(location.search);
+  const fixtures = fetch("/fixtures.json").then(
+    async (res) => ((await res.json()) as FixtureFile).fixtures,
+  );
+  if (cleanup && params.has("reuse")) {
+    // The page as loaded, put back before each render so fixtures can't leak
+    // into each other (scroll locks, inert, focus, portals left behind).
+    const pristine = [document.documentElement, document.body].map((el) => ({
+      el,
+      attrs: [...el.attributes].map((a) => [a.name, a.value] as const),
+    }));
+    const keep = new Set(document.body.children);
+    window.__parityRender = async (fixtureId, theme) => {
+      await cleanup!();
+      for (const el of [...document.body.children])
+        if (!keep.has(el) || el.id === "root") el.remove();
+      for (const { el, attrs } of pristine) {
+        for (const name of el.getAttributeNames()) el.removeAttribute(name);
+        for (const [name, value] of attrs) el.setAttribute(name, value);
+      }
+      (document.activeElement as HTMLElement | null)?.blur?.();
+      scrollTo(0, 0);
+      const root = document.createElement("div");
+      root.id = "root";
+      root.className = "isolate";
+      document.body.prepend(root);
+      return renderOnce(mount, root, await fixtures, fixtureId, theme);
+    };
+    post({ ...NOT_RENDERED, status: "ready" });
+    return;
+  }
+  post(
+    await renderOnce(
+      mount,
+      document.getElementById("root")!,
+      await fixtures,
+      params.get("fixture") ?? "",
+      params.get("theme") ?? "light",
+    ),
+  );
+}
+
+const NOT_RENDERED = {
+  width: 0,
+  height: 0,
+  rasterize: () => Promise.reject(new Error("not rendered")),
+};
+
+async function renderOnce(
+  mount: Mount,
+  root: HTMLElement,
+  fixtures: FixtureFile["fixtures"],
+  fixtureId: string,
+  theme: string,
+): Promise<FrameState> {
   document.documentElement.setAttribute(
     "data-mode",
-    params.get("theme") === "dark" ? "dark" : "light",
+    theme === "dark" ? "dark" : "light",
   );
-  const root = document.getElementById("root")!;
-  const idle = window.__parityIdle!;
-  const base = {
-    width: 0,
-    height: 0,
-    rasterize: () => Promise.reject(new Error("not rendered")),
-  };
   try {
-    const file = (await (await fetch("/fixtures.json")).json()) as FixtureFile;
-    const fixture = file.fixtures.find((f) => f.id === params.get("fixture"));
-    if (!fixture) throw new Error(`Unknown fixture ${params.get("fixture")}`);
+    const fixture = fixtures.find((f) => f.id === fixtureId);
+    if (!fixture) throw new Error(`Unknown fixture ${fixtureId}`);
     await mount(root, fixture.tree);
-    await idle(100);
+    await window.__parityIdle!(100);
     const size = crop(root);
     const background = getComputedStyle(document.body).backgroundColor;
-    post({
+    const state: FrameState = {
       status: "ready",
       ...size,
       rasterize: () =>
@@ -107,13 +157,15 @@ export async function boot(mount: Mount, render?: RenderSide) {
           scale: 1,
           backgroundColor: background,
         }),
-    });
+    };
+    window.__frame = state;
+    return state;
   } catch (error) {
     const err = error as Error;
-    post({
-      ...base,
+    return {
+      ...NOT_RENDERED,
       status: err.name === "MissingComponentError" ? "missing" : "error",
       message: err.message,
-    });
+    };
   }
 }
