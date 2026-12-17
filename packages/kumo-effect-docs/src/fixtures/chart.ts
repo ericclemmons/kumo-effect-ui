@@ -15,7 +15,11 @@ const lines = {
   xAxis: { type: "category", data: days },
   yAxis: { type: "value" },
   series: [
-    { name: "Requests", type: "line", data: [820, 932, 901, 934, 1290, 1330, 1320] },
+    {
+      name: "Requests",
+      type: "line",
+      data: [820, 932, 901, 934, 1290, 1330, 1320],
+    },
     { name: "Errors", type: "line", data: [20, 32, 41, 34, 90, 30, 20] },
   ],
 };
@@ -23,9 +27,22 @@ const lines = {
 export const chartFixtures: ReadonlyArray<Fixture> = [
   { id: "chart/bar", component: "Chart", props: { echarts, options: bar } },
   { id: "chart/line", component: "Chart", props: { echarts, options: lines } },
-  { id: "chart/dark", component: "Chart", props: { echarts, options: lines, isDarkMode: true }, themes: ["dark"] },
-  { id: "chart/height", component: "Chart", props: { echarts, options: bar, height: 200, className: "rounded-lg" } },
-  { id: "chart/aspect-ratio", component: "Chart", props: { echarts, options: bar, aspectRatio: "16 / 9" } },
+  {
+    id: "chart/dark",
+    component: "Chart",
+    props: { echarts, options: lines, isDarkMode: true },
+    themes: ["dark"],
+  },
+  {
+    id: "chart/height",
+    component: "Chart",
+    props: { echarts, options: bar, height: 200, className: "rounded-lg" },
+  },
+  {
+    id: "chart/aspect-ratio",
+    component: "Chart",
+    props: { echarts, options: bar, aspectRatio: "16 / 9" },
+  },
   {
     id: "chart/aria",
     component: "Chart",

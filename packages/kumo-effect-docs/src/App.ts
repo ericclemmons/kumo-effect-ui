@@ -4,7 +4,9 @@ import { Html } from "effect/ui/html";
 import { FixturePage } from "./pages/FixturePage.ts";
 import { AppRoute } from "./routes.ts";
 
-export const AppMessage = UiSchema.TaggedEnum({ ChangedRoute: { route: AppRoute } });
+export const AppMessage = UiSchema.TaggedEnum({
+  ChangedRoute: { route: AppRoute },
+});
 
 export const App = Html.component({
   name: "App",
@@ -15,7 +17,9 @@ export const App = Html.component({
   init: ($) => ({ route: $.props.route }),
   update: ($, { route }) => $.set({ route }),
   subscriptions: ({ model }) => [
-    Router.subscription(AppRoute, model.route, (route) => AppMessage.ChangedRoute({ route })),
+    Router.subscription(AppRoute, model.route, (route) =>
+      AppMessage.ChangedRoute({ route }),
+    ),
   ],
   view: (h, { route }) =>
     AppRoute.match(route, {

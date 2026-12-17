@@ -34,3 +34,10 @@ runs:
         else
           vp install --frozen-lockfile
         fi
+
+    # Icons are gitignored and built by the package's `prepare` script, which
+    # pnpm skips when the node_modules cache is already up to date.
+    - name: Generate @kumo-effect/kumo icons
+      if: inputs.filter == ''
+      shell: bash
+      run: vp run --filter @kumo-effect/kumo codegen:icons

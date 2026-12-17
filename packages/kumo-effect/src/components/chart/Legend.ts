@@ -109,24 +109,22 @@ const LargeItem = <M>(h: Html.H<M>, props: LegendItemProps<M>) => {
           .class(cn("text-xs", { "opacity-50": inactive }))
           .children(name ?? ""),
       ),
-    h.div
-      .class("flex items-baseline gap-0.5")
-      .children(
-        h.span
-          .class(
-            cn("text-lg leading-none font-medium", { "opacity-50": inactive }),
-          )
-          .children(value ?? ""),
-        unit
-          ? h.span
-              .class(
-                cn("text-xs leading-none text-kumo-subtle", {
-                  "opacity-50": inactive,
-                }),
-              )
-              .children(unit)
-          : null,
-      ),
+    h.div.class("flex items-baseline gap-0.5").children(
+      h.span
+        .class(
+          cn("text-lg leading-none font-medium", { "opacity-50": inactive }),
+        )
+        .children(value ?? ""),
+      unit
+        ? h.span
+            .class(
+              cn("text-xs leading-none text-kumo-subtle", {
+                "opacity-50": inactive,
+              }),
+            )
+            .children(unit)
+        : null,
+    ),
   );
 };
 
