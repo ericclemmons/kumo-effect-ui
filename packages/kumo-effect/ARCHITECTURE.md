@@ -7,11 +7,11 @@ page; a change lands only if the score doesn't drop.
 
 ## Packages
 
-| Package                   | Path                       | What it is                                                                       |
-| ------------------------- | -------------------------- | -------------------------------------------------------------------------------- |
-| `@kumo-effect/kumo`       | `packages/kumo-effect`     | The component library. Same names, props and variants as `@cloudflare/kumo`.     |
-| `@kumo-effect/docs`       | `packages/kumo-effect-docs`| The docs site (kumo-ui.com) as an Effect UI SSR app, plus the oracle's `/fixture/*` routes. |
-| `@cloudflare/kumo-parity` | `packages/kumo-parity`     | The oracle: fixtures, reference app, Playwright diff, score (owned by the oracle thread). |
+| Package                   | Path                        | What it is                                                                                  |
+| ------------------------- | --------------------------- | ------------------------------------------------------------------------------------------- |
+| `@kumo-effect/kumo`       | `packages/kumo-effect`      | The component library. Same names, props and variants as `@cloudflare/kumo`.                |
+| `@kumo-effect/docs`       | `packages/kumo-effect-docs` | The docs site (kumo-ui.com) as an Effect UI SSR app, plus the oracle's `/fixture/*` routes. |
+| `@cloudflare/kumo-parity` | `packages/kumo-parity`      | The oracle: fixtures, reference app, Playwright diff, score (owned by the oracle thread).   |
 
 Upstream packages (`packages/kumo`, `packages/kumo-docs-astro`, …) stay
 untouched, so syncing `upstream/main` never conflicts.
@@ -44,11 +44,11 @@ Kumo is Tailwind v4 plus semantic tokens. We never restyle anything:
 `effect/ui` has two kinds of building blocks, and each Kumo component maps to
 one of them:
 
-| Kumo component kind                     | Effect UI shape                                     | Examples                                                    |
-| --------------------------------------- | --------------------------------------------------- | ----------------------------------------------------------- |
-| Stateless, presentational               | **View function** `Name(h, props)` returning a builder | Button, LinkButton, Badge, Text, Loader, Surface, Empty, Label, Link, Meter, Banner, Code |
-| Stateful widget the parent controls     | **View function over a kit headless component** (`effect/ui/kit`), keyed | Checkbox, Switch, Radio, Tabs, Collapsible, Slider          |
-| Stateful widget with internal state     | **`Html.component`** with Model/Messages/`update`/`view`, events out via `onEmit` | Dialog, Popover, Tooltip, DropdownMenu, Select, Combobox, Toast, CommandPalette, DatePicker, Pagination, Table (sorting/selection) |
+| Kumo component kind                 | Effect UI shape                                                                   | Examples                                                                                                                           |
+| ----------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Stateless, presentational           | **View function** `Name(h, props)` returning a builder                            | Button, LinkButton, Badge, Text, Loader, Surface, Empty, Label, Link, Meter, Banner, Code                                          |
+| Stateful widget the parent controls | **View function over a kit headless component** (`effect/ui/kit`), keyed          | Checkbox, Switch, Radio, Tabs, Collapsible, Slider                                                                                 |
+| Stateful widget with internal state | **`Html.component`** with Model/Messages/`update`/`view`, events out via `onEmit` | Dialog, Popover, Tooltip, DropdownMenu, Select, Combobox, Toast, CommandPalette, DatePicker, Pagination, Table (sorting/selection) |
 
 ### Props and children
 
@@ -74,33 +74,33 @@ one of them:
 
 ### Base UI → `effect/ui/kit`
 
-| Base UI primitive (used by)                                             | `effect/ui/kit` module                     |
-| ----------------------------------------------------------------------- | ------------------------------------------ |
+| Base UI primitive (used by)                                             | `effect/ui/kit` module                                 |
+| ----------------------------------------------------------------------- | ------------------------------------------------------ |
 | Button (`focusableWhenDisabled`)                                        | `Button` (we keep Kumo's own markup; see Button notes) |
-| Dialog, AlertDialog (Dialog, LayerDialog)                               | `Dialog`, `AlertDialog`                    |
-| Popover (Popover, DatePicker trigger)                                   | `Popover`                                  |
-| Tooltip                                                                 | `Tooltip`                                  |
-| Menu, ContextMenu (DropdownMenu)                                        | `Menu`, `ContextMenu`                      |
-| Menubar                                                                 | `Menubar`                                  |
-| Toast (Toast)                                                           | `Toast`, `Toaster`                         |
-| Select                                                                  | `Select`                                   |
-| Combobox (Combobox, TagInput)                                           | `Combobox`                                 |
-| Autocomplete (Autocomplete, CommandPalette)                             | `Autocomplete`, `Typeahead`, `ListNavigation` |
-| Checkbox, CheckboxGroup                                                 | `Checkbox`, `CheckboxGroup`                |
-| Radio, RadioGroup                                                       | `RadioGroup`                               |
-| Switch                                                                  | `Switch`                                   |
-| Slider                                                                  | `Slider`                                   |
-| Field, Fieldset, Input, Form (Field, Input, InputGroup, SensitiveInput) | `Field`, `Fieldset`, `Input`, `Form`       |
-| Tabs                                                                    | `Tabs`                                     |
-| Collapsible                                                             | `Collapsible`                              |
-| Meter, Progress                                                         | `Meter`, `Progress`                        |
-| Toolbar, Toggle, ToggleGroup (Toolbar, ButtonGroup)                     | `Toolbar`, `Toggle`, `ToggleGroup`         |
-| ScrollArea (Sidebar, CommandPalette)                                    | `ScrollArea`                               |
-| Separator                                                               | `Separator`                                |
-| Floating UI positioning                                                 | `Positioning`                              |
-| Outside press / Escape                                                  | `Dismissal`                                |
-| react-day-picker (DatePicker)                                           | `Calendar`, `RangeCalendar`, `DatePicker`  |
-| Portals (`KumoPortalProvider`)                                          | kit `portal` parts (render into `document.body`) |
+| Dialog, AlertDialog (Dialog, LayerDialog)                               | `Dialog`, `AlertDialog`                                |
+| Popover (Popover, DatePicker trigger)                                   | `Popover`                                              |
+| Tooltip                                                                 | `Tooltip`                                              |
+| Menu, ContextMenu (DropdownMenu)                                        | `Menu`, `ContextMenu`                                  |
+| Menubar                                                                 | `Menubar`                                              |
+| Toast (Toast)                                                           | `Toast`, `Toaster`                                     |
+| Select                                                                  | `Select`                                               |
+| Combobox (Combobox, TagInput)                                           | `Combobox`                                             |
+| Autocomplete (Autocomplete, CommandPalette)                             | `Autocomplete`, `Typeahead`, `ListNavigation`          |
+| Checkbox, CheckboxGroup                                                 | `Checkbox`, `CheckboxGroup`                            |
+| Radio, RadioGroup                                                       | `RadioGroup`                                           |
+| Switch                                                                  | `Switch`                                               |
+| Slider                                                                  | `Slider`                                               |
+| Field, Fieldset, Input, Form (Field, Input, InputGroup, SensitiveInput) | `Field`, `Fieldset`, `Input`, `Form`                   |
+| Tabs                                                                    | `Tabs`                                                 |
+| Collapsible                                                             | `Collapsible`                                          |
+| Meter, Progress                                                         | `Meter`, `Progress`                                    |
+| Toolbar, Toggle, ToggleGroup (Toolbar, ButtonGroup)                     | `Toolbar`, `Toggle`, `ToggleGroup`                     |
+| ScrollArea (Sidebar, CommandPalette)                                    | `ScrollArea`                                           |
+| Separator                                                               | `Separator`                                            |
+| Floating UI positioning                                                 | `Positioning`                                          |
+| Outside press / Escape                                                  | `Dismissal`                                            |
+| react-day-picker (DatePicker)                                           | `Calendar`, `RangeCalendar`, `DatePicker`              |
+| Portals (`KumoPortalProvider`)                                          | kit `portal` parts (render into `document.body`)       |
 
 When a kit module writes different `data-*` attributes or DOM than Base UI,
 the port renames them in its `parts` decorators (`p.part(base, b => …)`) so the
