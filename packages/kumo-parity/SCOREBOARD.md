@@ -53,6 +53,10 @@ Known gaps (fix when `effect/ui/kit` allows it, not with local focus hacks):
 - Toast: the kit's toast data holds strings only, so `content`, `actions` and the update bump aren't supported.
 - Tooltip / MenuBar: the kit's `Positioning.popupSize()` uses integer `offsetWidth`, so a popup with a fractional width can sit 1px off.
 
+Known pixel gaps, data:
+
+- Pagination `pagination--demo-pagination-i18n`: the French "Affichage de 1-10 sur 100" text is 0.03px narrower in Effect (399.406px vs 399.438px), so about 20 px differ around "10 sur". Same markup, text nodes split as JSX does; subpixel text shaping. Parked.
+
 Known DOM diffs, forms (no pixel difference unless noted):
 
 - Select, Combobox, Autocomplete open popups (also `toolbar/select-open`, `toolbar/combobox-open` and `combobox/custom-trigger-open`): Base UI's Dismiss spans, focus guards, `aria-owns` span and outside `aria-hidden` / `data-base-ui-inert` aren't drawn. The kit blocks the page and returns focus without them, as in DropdownMenu.
