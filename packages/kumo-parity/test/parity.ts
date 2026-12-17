@@ -133,12 +133,24 @@ async function toPng(image: ImageData) {
 const TABBABLE =
   "a[href],button,input,select,textarea,summary,iframe,[tabindex],[contenteditable=''],[contenteditable=true]";
 
+/**
+ * Base UI's focus plumbing around an open popup: `aria-hidden` focus guards
+ * that redirect Tab, and the `aria-owns` span placing its <body> portal by the
+ * trigger. The port draws the popup in place and needs neither (as dom-parity).
+ */
+const isFocusPlumbing = (el: Element) =>
+  el.hasAttribute("data-base-ui-focus-guard") ||
+  (el.tagName === "SPAN" &&
+    el.hasAttribute("aria-owns") &&
+    el.attributes.length === 2);
+
 /** The Tab sequence: tabindex > 0 first (ascending), then tabindex 0 in document order. */
 function focusOrder(doc: Document) {
   const view = doc.defaultView!;
   const items = [...doc.body.querySelectorAll<HTMLElement>(TABBABLE)].filter(
     (el) =>
       el.tabIndex >= 0 &&
+      !isFocusPlumbing(el) &&
       !(el as HTMLButtonElement).disabled &&
       !el.closest("[inert]") &&
       view.getComputedStyle(el).visibility !== "hidden" &&
@@ -217,7 +229,7 @@ function domDiffs(a: Element, b: Element, path = "root", out: string[] = []) {
     [...el.children].flatMap((child) =>
       child.hasAttribute("data-kumo-fragment")
         ? children(child)
-        : child.hasAttribute("data-base-ui-portal")
+        : child.hasAttribute("data-base-ui-portal") || isFocusPlumbing(child)
           ? []
           : [child],
     );
