@@ -28,6 +28,7 @@ import { layerCardFixtures } from "./layer-card.ts";
 import { linkFixtures } from "./link.ts";
 import { menuBarFixtures } from "./menubar.ts";
 import { meterFixtures } from "./meter.ts";
+import { pageHeaderFixtures } from "./page-header.ts";
 import { popoverFixtures } from "./popover.ts";
 import { radioFixtures } from "./radio.ts";
 import { resourceListFixtures } from "./resource-list.ts";
@@ -76,6 +77,7 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...linkFixtures,
   ...menuBarFixtures,
   ...meterFixtures,
+  ...pageHeaderFixtures,
   ...popoverFixtures,
   ...radioFixtures,
   ...resourceListFixtures,

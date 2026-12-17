@@ -1,6 +1,7 @@
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { DeleteResource } from "../blocks/delete-resource/delete-resource.ts";
+import { PageHeader } from "../blocks/page-header/page-header.ts";
 import { ResourceListPage } from "../blocks/resource-list/resource-list.ts";
 import { Badge } from "../components/badge/badge.ts";
 import { Banner } from "../components/banner/banner.ts";
@@ -317,6 +318,7 @@ const renderers: Record<string, Renderer> = {
   LinkButton: (h, props) => LinkButton(h, props as never),
   Loader: (h, props) => Loader(h, props as never),
   MenuBar: (h, props) => MenuBar(h, props as never),
+  PageHeader: (h, props) => PageHeader(h, props as never),
   ToastDemo: (h, props) => ToastDemo(h, props as never),
   Toasty: (h, props) => Toasty(h, props as never),
   Tooltip: (h, props) => Tooltip(h, props as never),
