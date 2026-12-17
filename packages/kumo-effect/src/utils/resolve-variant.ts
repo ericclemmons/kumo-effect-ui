@@ -8,7 +8,9 @@ export function resolveVariant<T extends Record<string, unknown>>(
   key: string,
   fallback: keyof T & string,
 ): T[keyof T] {
-  const config = (variants as Record<string, unknown>)[key] as T[keyof T] | undefined;
+  const config = (variants as Record<string, unknown>)[key] as
+    | T[keyof T]
+    | undefined;
   if (config !== undefined) return config;
   return variants[fallback];
 }
