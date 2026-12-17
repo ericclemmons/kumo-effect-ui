@@ -344,19 +344,26 @@ export function parityTests(shard: number, shards: number) {
           { threshold: 0 },
         );
         // Vitest UI shows these on the test: kumo is the baseline, no stored PNGs.
-        await ctx.annotate("kumo (baseline)", "screenshot", {
-          contentType: "image/png",
-          body: a.base64,
-        });
-        await ctx.annotate("Effect UI", "screenshot", {
-          contentType: "image/png",
-          body: b.base64,
-        });
-        if (result.diffPixels)
+        // Identical sides need only one picture.
+        if (!result.diffPixels)
+          await ctx.annotate("kumo = Effect UI", "screenshot", {
+            contentType: "image/png",
+            body: a.base64,
+          });
+        else {
+          await ctx.annotate("kumo (baseline)", "screenshot", {
+            contentType: "image/png",
+            body: a.base64,
+          });
+          await ctx.annotate("Effect UI", "screenshot", {
+            contentType: "image/png",
+            body: b.base64,
+          });
           await ctx.annotate(`diff: ${result.diffPixels} px`, "screenshot", {
             contentType: "image/png",
             body: await toPng(diff),
           });
+        }
         const roots = frames.map((f) =>
           f.contentDocument!.getElementById("root")!,
         );

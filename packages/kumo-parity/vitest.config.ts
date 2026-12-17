@@ -24,6 +24,8 @@ export default defineConfig({
   test: {
     include: ["test/**/*.browser.test.ts"],
     testTimeout: 120_000,
+    // One worker per parity.shard-<n> file, so all 8 run at once.
+    maxWorkers: 8,
     browser: {
       enabled: true,
       headless: true,
