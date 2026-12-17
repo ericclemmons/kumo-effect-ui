@@ -66,6 +66,7 @@ Known DOM diffs, forms (no pixel difference unless noted):
 - Checkbox, Switch uncontrolled without a label: the hidden input sits inside the root, because a headless view returns one node.
 - InputArea `autoResize`: React writes a measured inline height; the port uses `field-sizing-content`.
 - Slider: thumb `--position` and the indicator's `--start-position`/`--relative-size`/`--end-position` are CSS `calc()`s, where Base UI measures after mount and writes percentages; the kit also appends `--slider-thumb-position` and `--slider-indicator-*`. Same layout, different style attributes. Kit gap: the kit appends its style after the consumer's, with no opt-out.
+- Merged text, as in DeleteResource `worker` below: React splits `{a} {b}` and `{x}/{y} …` into separate text nodes that Chromium doesn't kern across, while `View.children` merges them. Select `custom-rendering` (value span 0.016 px narrower), SelectStressTest `render-value-placeholder` (`{" "}` after `<strong>`, 20 px) and DatePicker `disabled-with-footer` (`0/5 days selected`, 33–36 px).
 
 Known diffs, blocks:
 

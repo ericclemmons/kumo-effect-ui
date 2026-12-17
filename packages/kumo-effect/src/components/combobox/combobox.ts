@@ -1040,6 +1040,8 @@ const drawTriggerMultiple = <M>(d: Drawn<M>, props: any) => {
     .children(
       kit
         .chips(h.div.class("flex flex-1 flex-col gap-1"))
+        // Base UI's Chips is a toolbar only while it holds chips.
+        .attr("role", chips.length > 0 ? "toolbar" : undefined)
         .children(
           inputSide === "top"
             ? input("w-full border-0 bg-transparent px-2 py-1 outline-none")
