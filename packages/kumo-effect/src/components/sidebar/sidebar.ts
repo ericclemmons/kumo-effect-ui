@@ -650,7 +650,7 @@ export const SidebarProviderRoot = Html.component({
         ),
       ),
       toggle: p.part("button", (b) => b.on("click", ProviderMessage.Toggled())),
-      closeMobile: p.part("button", (b) =>
+      closeMobile: p.part(["button", "a"], (b) =>
         b.on(
           "click",
           ProviderMessage.RequestedOpenMobile({
@@ -790,7 +790,7 @@ const Provider = <M>(h: Html.H<M>, props: SidebarProviderProps<M>) => {
     mobileBreakpoint = MOBILE_BREAKPOINT,
   } = props;
   return SidebarProviderRoot(h, {
-    ...(props.key !== undefined ? { key: props.key } : {}),
+    key: props.key ?? scopedKey(h, "sidebar-provider", "provider"),
     props: {
       ...(props.open !== undefined ? { open: props.open } : {}),
       defaultOpen,
@@ -847,7 +847,7 @@ const Provider = <M>(h: Html.H<M>, props: SidebarProviderProps<M>) => {
 // Child registry
 // ============================================================================
 
-type PartKind = "footer" | "menu-button" | "menu-sub-button";
+type PartKind = "footer" | "menu-button" | "menu-sub-button" | "collapsible";
 const parts = new WeakMap<
   object,
   { readonly kind: PartKind; readonly bare?: unknown }
@@ -859,6 +859,35 @@ const mark = <B extends object>(
 ): B => {
   parts.set(builder, bare === undefined ? { kind } : { kind, bare });
   return builder;
+};
+
+/**
+ * React's `MenuItemContext` and `MenuSubItemContext`: every `MenuButton`
+ * below a `MenuItem` (and `MenuSubButton` below a `MenuSubItem`) skips its
+ * own `<li>`, however deep. Children are built before their parent here, so
+ * an item tells a `Collapsible` child it is inside one (by building it
+ * again), and the collapsible sets this while it builds its children.
+ */
+interface ItemContext {
+  readonly menuItem: boolean;
+  readonly menuSubItem: boolean;
+}
+let itemContext: ItemContext = { menuItem: false, menuSubItem: false };
+const withItemContext = <A>(context: ItemContext, f: () => A): A => {
+  const previous = itemContext;
+  itemContext = context;
+  try {
+    return f();
+  } finally {
+    itemContext = previous;
+  }
+};
+/** A `Collapsible` child, built again inside an item. */
+const inItem = (child: unknown, patch: Partial<ItemContext>): any => {
+  const part = partOf(child);
+  return part?.kind === "collapsible"
+    ? (part.bare as (patch: Partial<ItemContext>) => unknown)(patch)
+    : child;
 };
 const partOf = (child: unknown) =>
   typeof child === "object" && child !== null ? parts.get(child) : undefined;
@@ -1364,7 +1393,9 @@ const MenuItem = <M>(h: Html.H<M>, props: SidebarMenuItemProps<M> = {}) =>
     )
     .attrs(passThrough(props))
     .children(
-      ...kids(props.children).map((child) => unwrap(child, "menu-button")),
+      ...kids(props.children).map((child) =>
+        inItem(unwrap(child, "menu-button"), { menuItem: true }),
+      ),
     );
 
 const wrapText = <M>(h: Html.H<M>, children: unknown) =>
@@ -1389,6 +1420,11 @@ export interface SidebarMenuButtonProps<M> extends PassThroughAttributes {
   readonly itemId?: string | undefined;
   readonly disabled?: boolean | undefined;
   readonly onClick?: View.Handler<M, Html.PointerPayload> | undefined;
+  /**
+   * A part to apply to the button, such as `sidebar.closeMobile` so a click
+   * also closes the mobile sheet (React's `setOpenMobile(false)` in `onClick`).
+   */
+  readonly part?: ((button: any) => any) | undefined;
   readonly className?: string | undefined;
   readonly children?: Children<M> | undefined;
 }
@@ -1495,8 +1531,9 @@ const MenuButton = <M>(
           .attrs(passThrough(props))
           .attr("disabled", props.disabled ? "" : undefined)
           .children(content);
-    const clickable =
+    const handled =
       onClick !== undefined ? (element as any).on("click", onClick) : element;
+    const clickable = props.part ? props.part(handled) : handled;
     // Always wrap in Tooltip when tooltip text is provided so the DOM stays
     // stable across expand/collapse. The popup only shows when collapsed and
     // peeking is disabled.
@@ -1513,6 +1550,7 @@ const MenuButton = <M>(
 
   // When auto-wrapping, `itemId` lands on the wrapper <li>; inside an explicit
   // MenuItem, on the button.
+  if (itemContext.menuItem) return build(itemId);
   return mark(
     h.li
       .attrs({ "data-sidebar": "menu-item", "data-sidebar-item-id": itemId })
@@ -1566,7 +1604,9 @@ const MenuSubItem = <M>(h: Html.H<M>, props: SidebarSectionProps<M> = {}) =>
     .class(cn("relative", props.className))
     .attrs(passThrough(props))
     .children(
-      ...kids(props.children).map((child) => unwrap(child, "menu-sub-button")),
+      ...kids(props.children).map((child) =>
+        inItem(unwrap(child, "menu-sub-button"), { menuSubItem: true }),
+      ),
     );
 
 export interface SidebarMenuSubButtonProps<M> extends PassThroughAttributes {
@@ -1577,6 +1617,11 @@ export interface SidebarMenuSubButtonProps<M> extends PassThroughAttributes {
   /** Link target — only meaningful when `href` is provided. */
   readonly target?: string | undefined;
   readonly onClick?: View.Handler<M, Html.PointerPayload> | undefined;
+  /**
+   * A part to apply to the button, such as `sidebar.closeMobile` so a click
+   * also closes the mobile sheet (React's `setOpenMobile(false)` in `onClick`).
+   */
+  readonly part?: ((button: any) => any) | undefined;
   readonly className?: string | undefined;
   readonly children?: Children<M> | undefined;
 }
@@ -1623,8 +1668,10 @@ const MenuSubButton = <M>(
         })
         .attrs(passThrough(props))
         .children(content);
-  const button =
+  const handled =
     onClick !== undefined ? (element as any).on("click", onClick) : element;
+  const button = props.part ? props.part(handled) : handled;
+  if (itemContext.menuSubItem) return button;
   return mark(
     h.li
       .attr("data-sidebar", "menu-sub-item")
@@ -2045,9 +2092,25 @@ const Collapsible = <M>(
   h: Html.H<M>,
   sidebar: SidebarParts,
   props: SidebarCollapsibleProps<M>,
+) => {
+  const key = props.key ?? scopedKey(h, "sidebar-collapsible", "collapsible");
+  const build = (context: ItemContext) =>
+    buildCollapsible(h, sidebar, props, key, context);
+  const context = itemContext;
+  return mark(build(context), "collapsible", (patch: Partial<ItemContext>) =>
+    build({ ...context, ...patch }),
+  );
+};
+
+const buildCollapsible = <M>(
+  h: Html.H<M>,
+  sidebar: SidebarParts,
+  props: SidebarCollapsibleProps<M>,
+  key: string,
+  context: ItemContext,
 ) =>
   SidebarCollapsibleRoot(h, {
-    key: props.key ?? scopedKey(h, "sidebar-collapsible", "collapsible"),
+    key,
     props: {
       ...(props.open !== undefined ? { open: props.open } : {}),
       defaultOpen: props.defaultOpen ?? false,
@@ -2069,7 +2132,9 @@ const Collapsible = <M>(
             .class(cn("min-w-0", props.className))
             .attrs(passThrough(props)),
         )
-        .children(...kids(props.children(collapse))),
+        .children(
+          ...kids(withItemContext(context, () => props.children(collapse))),
+        ),
   });
 
 export interface SidebarCollapsibleTriggerProps {

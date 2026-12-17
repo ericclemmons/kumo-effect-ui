@@ -60,6 +60,7 @@ export default definePage({
   description:
     "A composable sidebar navigation component with collapsible groups, icon-only mode, peeking, sliding views, and responsive mobile support.",
   sourceFile: "components/sidebar",
+  astro: true,
   content: (d) => {
     const { h } = d;
     return [
@@ -186,7 +187,11 @@ function AppLayout({ children }) {
           ),
 
           h.div.children(
-            d.h3("Toggle & Collapsed State"),
+            d.h3(
+              "Toggle & Collapsed State",
+              undefined,
+              "toggle-collapsed-state",
+            ),
             prose(
               h,
               "Use `Sidebar.Trigger` in the footer or `useSidebar().toggleSidebar` programmatically. Pass `tooltip` to show labels on hover when collapsed.",
