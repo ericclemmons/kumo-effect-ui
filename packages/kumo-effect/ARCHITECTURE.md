@@ -131,7 +131,7 @@ a component can appear more than once under one parent, use
 `autoId(h, name, ...hints)` (`utils/id.ts`): the first non-empty string or
 number hint (an explicit `id`, a label, text children) keys the id. Key a
 child component the same way. Button's title description and its tooltip
-trigger use `autoId(h, …, props.id, title, text children)`.
+trigger use `autoId(h, …, props.id, title + text children)`: the title and text are joined into one hint, so buttons that differ in either get their own ids.
 
 ### Not React-only concerns
 
