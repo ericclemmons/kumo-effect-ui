@@ -1,5 +1,8 @@
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
+import { DeleteResource } from "../blocks/delete-resource/delete-resource.ts";
+import { PageHeader } from "../blocks/page-header/page-header.ts";
+import { ResourceListPage } from "../blocks/resource-list/resource-list.ts";
 import { Badge } from "../components/badge/badge.ts";
 import { Banner } from "../components/banner/banner.ts";
 import { Breadcrumbs } from "../components/breadcrumbs/breadcrumbs.ts";
@@ -273,6 +276,7 @@ const renderers: Record<string, Renderer> = {
   "Checkbox.Legend": (h, props) => Checkbox.Legend(h, props as never),
   ComboboxDemo: (h, props) => ComboboxDemo(h, props as never),
   DatePicker: (h, props) => DatePicker(h, props as never),
+  DeleteResource: (h, props) => DeleteResource(h, props as never),
   DateRangePicker: (h, props) => DateRangePicker(h, props as never),
   Field: (h, props) => Field(h, props as never),
   Input: (h, props) => Input(h, props as never),
@@ -315,6 +319,7 @@ const renderers: Record<string, Renderer> = {
   LinkButton: (h, props) => LinkButton(h, props as never),
   Loader: (h, props) => Loader(h, props as never),
   MenuBar: (h, props) => MenuBar(h, props as never),
+  PageHeader: (h, props) => PageHeader(h, props as never),
   ToastDemo: (h, props) => ToastDemo(h, props as never),
   ToolbarComboboxDemo: (h, props) => ToolbarComboboxDemo(h, props as never),
   ToolbarSelectDemo: (h, props) => ToolbarSelectDemo(h, props as never),
@@ -334,6 +339,7 @@ const renderers: Record<string, Renderer> = {
   Meter: (h, props) => Meter(h, props as never),
   PoweredByCloudflare: (h, props) => PoweredByCloudflare(h, props as never),
   RefreshButton: (h, props) => RefreshButton(h, props as never),
+  ResourceListPage: (h, props) => ResourceListPage(h, props as never),
   "Sidebar.Content": (h, props) => Sidebar.Content(h, props as never),
   "Sidebar.Footer": (h, props) => Sidebar.Footer(h, props as never),
   "Sidebar.Group": (h, props) => Sidebar.Group(h, props as never),
