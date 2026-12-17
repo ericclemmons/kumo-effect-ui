@@ -7,7 +7,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./blocks/*": "./src/blocks/*/index.ts",
+    "./blocks/artifacts/*": "./src/blocks/artifacts/*.ts",
     "./fixtures": "./src/fixtures/render.ts",
+    "./fixtures/artifacts-mock": "./src/fixtures/artifacts-mock.ts",
     "./styles": "./src/styles/kumo.css",
     "./icons": "./src/icons/phosphor/index.ts",
     "./icons/*": "./src/icons/phosphor/*.ts",
