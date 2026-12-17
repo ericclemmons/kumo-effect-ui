@@ -292,6 +292,50 @@ const Content = <M>(
   );
 };
 
+export interface PopoverPartProps<M> {
+  readonly children?: Children<M> | undefined;
+}
+
+/** Base UI's `Popover.Portal`: renders while open or animating out. */
+const Portal = <M>(
+  h: Html.H<M>,
+  popover: PopoverParts,
+  props: PopoverPartProps<M> = {},
+) => {
+  if (!popover.mounted && !popover.open) return null;
+  return popover.portal(h.div)?.children(props.children as any);
+};
+
+/** Base UI's `Popover.Positioner`. Placement is given on `Popover.Root`. */
+const Positioner = <M>(
+  h: Html.H<M>,
+  popover: PopoverParts,
+  props: PopoverPartProps<M> = {},
+) => popover.positioner(h.div).children(props.children as any);
+
+/** Kumo's `Popover.Popup`, for composing a popup without an arrow. */
+const Popup = <M>(
+  h: Html.H<M>,
+  popover: PopoverParts,
+  props: PopoverTextProps<M> = {},
+) =>
+  popover
+    .popup(
+      h.div
+        .attrs({ "data-kumo-component": "Popover", "data-kumo-part": "popup" })
+        .class(
+          cn(
+            popupBaseClassName,
+            "origin-(--transform-origin) transition-[transform,scale,opacity] duration-150",
+            "data-starting-style:scale-90 data-starting-style:opacity-0",
+            "data-ending-style:scale-90 data-ending-style:opacity-0",
+            "data-instant:duration-0",
+            props.className,
+          ),
+        ),
+    )
+    .children(props.children as any);
+
 export interface PopoverArrowProps<M> {
   readonly className?: string | undefined;
   readonly children?: Children<M> | undefined;
@@ -368,6 +412,9 @@ export const Popover = {
   Root,
   Trigger,
   Content,
+  Portal,
+  Positioner,
+  Popup,
   Arrow,
   Title,
   Description,

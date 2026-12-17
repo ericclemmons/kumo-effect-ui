@@ -8,11 +8,18 @@ import * as KumoRoot from "../../kumo/src/index.ts";
 // Blocks `kumo add` installs; the package root doesn't export them.
 import * as PageHeaderBlock from "../../kumo/src/blocks/page-header/index.ts";
 import * as ResourceListBlock from "../../kumo/src/blocks/resource-list/index.ts";
+import { makeArtifactsFixture } from "./artifacts-fixture.ts";
+import { ArtifactsModules } from "./artifacts-modules.ts";
 import { fixtureById } from "../src/fixtures/index.ts";
 import { makeDemos } from "./demos.ts";
 import { makeNavigationDemos } from "./navigation-demos.ts";
 
-const Kumo = { ...KumoRoot, ...PageHeaderBlock, ...ResourceListBlock };
+const Kumo = {
+  ...KumoRoot,
+  ...ArtifactsModules,
+  ...PageHeaderBlock,
+  ...ResourceListBlock,
+};
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" &&
@@ -60,6 +67,7 @@ const reactNode = (node: any): any => {
         ...Kumo,
         ...makeDemos(React, Kumo),
         ...makeNavigationDemos(React, Kumo),
+        ...makeArtifactsFixture(React),
       });
   const resolved: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(props as object))

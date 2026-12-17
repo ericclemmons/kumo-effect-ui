@@ -269,7 +269,9 @@ export const LayerDialogRoot = Html.component({
         portal: p.part(drawer.portal, (b) =>
           b
             .attrs({ id: portalId, "data-base-ui-portal": "" })
-            .style({ fontFamily: PORTAL_FONT } as Html.Style),
+            .style({ fontFamily: PORTAL_FONT } as Html.Style)
+            // A dialog opened without a Trigger learns the width here.
+            .onMount(TrackDesktop({})),
         ),
         backdrop: p.part(drawer.backdrop, (b) =>
           b.attrs({ role: "presentation" }),
