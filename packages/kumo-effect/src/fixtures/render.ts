@@ -1,11 +1,17 @@
 import * as echarts from "echarts";
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
-import { Button, LinkButton, RefreshButton } from "../components/button/button.ts";
+import {
+  Button,
+  LinkButton,
+  RefreshButton,
+} from "../components/button/button.ts";
 import { Chart } from "../components/chart/EChart.ts";
 import { GlobeMap } from "../components/chart/GlobeMap.ts";
+import { ChartLegend } from "../components/chart/Legend.ts";
 import { BubbleMap, ChoroplethMap } from "../components/chart/Maps.ts";
 import { SankeyChart } from "../components/chart/SankeyChart.ts";
+import { TimeseriesChart } from "../components/chart/TimeseriesChart.ts";
 import { Grid, GridItem } from "../components/grid/grid.ts";
 import { Loader } from "../components/loader/loader.ts";
 import { Table } from "../components/table/table.ts";
@@ -26,6 +32,10 @@ const renderers: Record<string, Renderer> = {
   BubbleMap: (h, props) => BubbleMap(h, props as never),
   Button: (h, props) => Button(h, props as never),
   Chart: (h, props) => Chart(h, props as never),
+  "ChartLegend.LargeItem": (h, props) =>
+    ChartLegend.LargeItem(h, props as never),
+  "ChartLegend.SmallItem": (h, props) =>
+    ChartLegend.SmallItem(h, props as never),
   ChoroplethMap: (h, props) => ChoroplethMap(h, props as never),
   GlobeMap: (h, props) => GlobeMap(h, props as never),
   Grid: (h, props) => Grid(h, props as never),
@@ -41,10 +51,12 @@ const renderers: Record<string, Renderer> = {
   "Table.Header": (h, props) => Table.Header(h, props as never),
   "Table.ResizeHandle": (h, props) => Table.ResizeHandle(h, props as never),
   "Table.Row": (h, props) => Table.Row(h, props as never),
+  TimeseriesChart: (h, props) => TimeseriesChart(h, props as never),
   Loader: (h, props) => Loader(h, props as never),
 };
 
-export const isRendered = (component: string): boolean => component in renderers;
+export const isRendered = (component: string): boolean =>
+  component in renderers;
 
 const iconData = (name: string): IconData | undefined => {
   const icons = Icons as Record<string, IconData>;
@@ -58,17 +70,29 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const modules: Record<string, unknown> = { echarts };
 
 const toProp = <M>(h: Html.H<M>, value: unknown): unknown => {
-  if (isRecord(value) && typeof value.module === "string" && Object.keys(value).length === 1) {
+  if (
+    isRecord(value) &&
+    typeof value.module === "string" &&
+    Object.keys(value).length === 1
+  ) {
     return modules[value.module];
   }
-  if (isRecord(value) && typeof value.icon === "string" && Object.keys(value).length === 1) {
+  if (
+    isRecord(value) &&
+    typeof value.icon === "string" &&
+    Object.keys(value).length === 1
+  ) {
     return iconData(value.icon);
   }
-  if (isRecord(value) && typeof value.component === "string") return renderNode(h, value as FixtureNode);
+  if (isRecord(value) && typeof value.component === "string")
+    return renderNode(h, value as FixtureNode);
   return value;
 };
 
-const renderNode = <M>(h: Html.H<M>, node: FixtureNode | ReadonlyArray<FixtureNode> | undefined): any => {
+const renderNode = <M>(
+  h: Html.H<M>,
+  node: FixtureNode | ReadonlyArray<FixtureNode> | undefined,
+): any => {
   if (node === undefined) return undefined;
   if (Array.isArray(node)) return node.map((child) => renderNode(h, child));
   if (typeof node === "string" || typeof node === "number") return String(node);
@@ -76,17 +100,25 @@ const renderNode = <M>(h: Html.H<M>, node: FixtureNode | ReadonlyArray<FixtureNo
     const data = iconData(node.icon);
     return data ? Icon(h, data) : null;
   }
-  const { component, props = {}, children } = node as Exclude<FixtureNode, string | number | { icon: string }>;
+  const {
+    component,
+    props = {},
+    children,
+  } = node as Exclude<FixtureNode, string | number | { icon: string }>;
   const renderer = renderers[component];
   if (!renderer) throw new Error(`kumo-effect: ${component} isn't ported yet`);
   const resolved: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(props)) resolved[key] = toProp(h, value);
+  for (const [key, value] of Object.entries(props))
+    resolved[key] = toProp(h, value);
   if (children !== undefined) resolved.children = renderNode(h, children);
   return renderer(h, resolved);
 };
 
 /** Renders one oracle fixture. Throws when its component isn't ported. */
-export const renderFixture = <M>(h: Html.H<M>, fixture: Fixture): View.Input<M, never> =>
+export const renderFixture = <M>(
+  h: Html.H<M>,
+  fixture: Fixture,
+): View.Input<M, never> =>
   renderNode(h, {
     component: fixture.component,
     ...(fixture.props ? { props: fixture.props } : {}),

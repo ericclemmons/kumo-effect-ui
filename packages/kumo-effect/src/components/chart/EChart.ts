@@ -4,7 +4,11 @@
 // options change, events bound by name, and a ResizeObserver that skips its
 // first callback. Mounts don't run on the server, so SSR sends the empty
 // container, as React's SSR does.
-import type { EChartsOption, SetOptionOpts, TooltipComponentOption } from "echarts";
+import type {
+  EChartsOption,
+  SetOptionOpts,
+  TooltipComponentOption,
+} from "echarts";
 import type * as echarts from "echarts/core";
 import { Effect, Queue, Schema, Stream } from "effect";
 import { Component, Mount } from "effect/ui";
@@ -81,7 +85,12 @@ export interface ChartEventParams {
   brush: any;
   brushselected: any;
   brushend: {
-    areas: Array<{ coordRange: any; brushType?: string; panelId?: string; range?: any }>;
+    areas: Array<{
+      coordRange: any;
+      brushType?: string;
+      panelId?: string;
+      range?: any;
+    }>;
   };
 }
 
@@ -90,7 +99,9 @@ export interface ChartEventParams {
  * message to send (or `undefined` for none), like a React callback.
  */
 export type ChartEvents<M> = {
-  readonly [K in keyof ChartEventParams]: (params: ChartEventParams[K]) => M | undefined;
+  readonly [K in keyof ChartEventParams]: (
+    params: ChartEventParams[K],
+  ) => M | undefined;
 };
 
 /** Props for the low-level `Chart` wrapper around Apache ECharts */
@@ -140,15 +151,155 @@ export const prepareChartOptions = ({
   return {
     ...withDefaults,
     tooltip: Array.isArray(withDefaults.tooltip)
-      ? withDefaults.tooltip.map((t) => transformTooltip(t as SafeTooltipOption))
+      ? withDefaults.tooltip.map((t) =>
+          transformTooltip(t as SafeTooltipOption),
+        )
       : transformTooltip(withDefaults.tooltip as SafeTooltipOption),
   } as EChartsOption;
 };
 
-interface ChartEvent {
+export interface ChartEvent {
   readonly event: string;
   readonly params: unknown;
 }
+
+/** The args `runEChart` follows. */
+export interface EChartArgs {
+  readonly echarts: unknown;
+  readonly options: any;
+  readonly optionUpdateBehavior: any;
+  readonly isDarkMode: boolean;
+  readonly events: ReadonlyArray<string>;
+  readonly onInstance: any;
+}
+
+/** Hooks for a wrapper (such as `TimeseriesChart`) that drives the instance itself. */
+export interface EChartHooks<Args extends EChartArgs> {
+  /** After init (and re-init), with the options already set. */
+  readonly onInit?: ((chart: echarts.ECharts, args: Args) => void) | undefined;
+  /** After a `setOption` on an args change. */
+  readonly onOptions?:
+    | ((chart: echarts.ECharts, args: Args) => void)
+    | undefined;
+  /** Each bound event, before it's reported. */
+  readonly onEvent?:
+    | ((event: string, params: unknown, chart: echarts.ECharts) => void)
+    | undefined;
+  /** Every args change, after the chart follows it. */
+  readonly onArgs?: ((args: Args) => void) | undefined;
+}
+
+/**
+ * The body of `RunEChart`, shared with wrappers: init (re-created when
+ * `isDarkMode` or `echarts` changes), `setOption` on each options change,
+ * events bound by name, and a ResizeObserver that skips its first callback.
+ */
+export const runEChart = <Args extends EChartArgs>(
+  node: HTMLElement,
+  initial: Args,
+  changes: Stream.Stream<Args>,
+  hooks: EChartHooks<Args> = {},
+) =>
+  Stream.callback<ChartEvent>(
+    Effect.fnUntraced(function* (queue) {
+      let args = initial;
+      let chart: echarts.ECharts | null = null;
+      const wrappers = new Map<string, (params: unknown) => void>();
+      const bound = new Set<string>();
+      const wrapper = (event: string) => {
+        let fn = wrappers.get(event);
+        if (!fn) {
+          fn = (params) => {
+            if (chart) hooks.onEvent?.(event, params, chart);
+            Queue.offerUnsafe(queue, { event, params });
+          };
+          wrappers.set(event, fn);
+        }
+        return fn;
+      };
+      const bind = (events: ReadonlyArray<string>) => {
+        if (!chart) return;
+        const next = new Set(events);
+        for (const event of next)
+          if (!bound.has(event)) chart.on(event, wrapper(event));
+        for (const event of bound)
+          if (!next.has(event)) chart.off(event, wrapper(event));
+        bound.clear();
+        for (const event of next) bound.add(event);
+      };
+      const setOption = () =>
+        chart?.setOption(
+          prepareChartOptions({
+            options: args.options,
+            isDarkMode: args.isDarkMode,
+          }),
+          {
+            notMerge: false,
+            lazyUpdate: true,
+            ...args.optionUpdateBehavior,
+          },
+        );
+      const dispose = () => {
+        if (!chart) return;
+        for (const event of bound) chart.off(event, wrapper(event));
+        bound.clear();
+        args.onInstance?.(null);
+        chart.dispose();
+        chart = null;
+      };
+      const init = () => {
+        chart = (args.echarts as typeof echarts).init(
+          node,
+          args.isDarkMode ? "dark" : undefined,
+        );
+        args.onInstance?.(chart);
+        setOption();
+        bind(args.events);
+        hooks.onInit?.(chart, args);
+      };
+
+      yield* Effect.acquireRelease(Effect.sync(init), () =>
+        Effect.sync(dispose),
+      );
+
+      let isInitial = true;
+      const observer = new ResizeObserver(() => {
+        if (isInitial) {
+          isInitial = false;
+          return;
+        }
+        chart?.resize();
+      });
+      observer.observe(node);
+      yield* Effect.addFinalizer(() =>
+        Effect.sync(() => observer.disconnect()),
+      );
+
+      yield* Stream.runForEach(changes, (next) =>
+        Effect.sync(() => {
+          const previous = args;
+          args = next;
+          if (
+            next.echarts !== previous.echarts ||
+            next.isDarkMode !== previous.isDarkMode
+          ) {
+            dispose();
+            init();
+          } else {
+            if (
+              next.options !== previous.options ||
+              next.optionUpdateBehavior !== previous.optionUpdateBehavior
+            ) {
+              setOption();
+              if (chart) hooks.onOptions?.(chart, next);
+            }
+            bind(next.events);
+          }
+          hooks.onArgs?.(next);
+        }),
+      ).pipe(Effect.forkScoped);
+    }),
+  );
 
 /** Hands an element to ECharts and reports the bound events. */
 export const RunEChart = Mount.makeStream(
@@ -163,80 +314,7 @@ export const RunEChart = Mount.makeStream(
       onInstance: Schema.Any,
     },
   },
-  (node: HTMLElement, initial, changes) =>
-    Stream.callback<ChartEvent>(
-      Effect.fnUntraced(function* (queue) {
-        let args = initial;
-        let chart: echarts.ECharts | null = null;
-        const wrappers = new Map<string, (params: unknown) => void>();
-        const bound = new Set<string>();
-        const wrapper = (event: string) => {
-          let fn = wrappers.get(event);
-          if (!fn) {
-            fn = (params) => Queue.offerUnsafe(queue, { event, params });
-            wrappers.set(event, fn);
-          }
-          return fn;
-        };
-        const bind = (events: ReadonlyArray<string>) => {
-          if (!chart) return;
-          const next = new Set(events);
-          for (const event of next) if (!bound.has(event)) chart.on(event, wrapper(event));
-          for (const event of bound) if (!next.has(event)) chart.off(event, wrapper(event));
-          bound.clear();
-          for (const event of next) bound.add(event);
-        };
-        const setOption = () =>
-          chart?.setOption(prepareChartOptions({ options: args.options, isDarkMode: args.isDarkMode }), {
-            notMerge: false,
-            lazyUpdate: true,
-            ...args.optionUpdateBehavior,
-          });
-        const dispose = () => {
-          if (!chart) return;
-          for (const event of bound) chart.off(event, wrapper(event));
-          bound.clear();
-          args.onInstance?.(null);
-          chart.dispose();
-          chart = null;
-        };
-        const init = () => {
-          chart = (args.echarts as typeof echarts).init(node, args.isDarkMode ? "dark" : undefined);
-          args.onInstance?.(chart);
-          setOption();
-          bind(args.events);
-        };
-
-        yield* Effect.acquireRelease(Effect.sync(init), () => Effect.sync(dispose));
-
-        let isInitial = true;
-        const observer = new ResizeObserver(() => {
-          if (isInitial) {
-            isInitial = false;
-            return;
-          }
-          chart?.resize();
-        });
-        observer.observe(node);
-        yield* Effect.addFinalizer(() => Effect.sync(() => observer.disconnect()));
-
-        yield* Stream.runForEach(changes, (next) =>
-          Effect.sync(() => {
-            const previous = args;
-            args = next;
-            if (next.echarts !== previous.echarts || next.isDarkMode !== previous.isDarkMode) {
-              dispose();
-              init();
-              return;
-            }
-            if (next.options !== previous.options || next.optionUpdateBehavior !== previous.optionUpdateBehavior) {
-              setOption();
-            }
-            bind(next.events);
-          }),
-        ).pipe(Effect.forkScoped);
-      }),
-    ),
+  (node: HTMLElement, initial, changes) => runEChart(node, initial, changes),
 );
 
 /**
@@ -252,15 +330,33 @@ export const RunEChart = Mount.makeStream(
  * ```
  */
 export const Chart = <M>(h: Html.H<M>, props: ChartProps<M>) => {
-  const { echarts, options, optionUpdateBehavior, className, isDarkMode, height = 350, aspectRatio, onEvents } = props;
+  const {
+    echarts,
+    options,
+    optionUpdateBehavior,
+    className,
+    isDarkMode,
+    height = 350,
+    aspectRatio,
+    onEvents,
+  } = props;
   const events = Object.entries(onEvents ?? {})
     .filter(([, handler]) => typeof handler === "function")
     .map(([event]) => event);
-  const ariaEnabled = Boolean((options.aria as { enabled?: boolean } | undefined)?.enabled);
+  const ariaEnabled = Boolean(
+    (options.aria as { enabled?: boolean } | undefined)?.enabled,
+  );
   return h.div
     .class(cn("w-full", className))
-    .style((aspectRatio !== undefined ? { aspectRatio: String(aspectRatio) } : { height: `${height}px` }) as Html.Style)
-    .attrs({ tabindex: ariaEnabled ? "0" : undefined, role: ariaEnabled ? "img" : undefined })
+    .style(
+      (aspectRatio !== undefined
+        ? { aspectRatio: String(aspectRatio) }
+        : { height: `${height}px` }) as Html.Style,
+    )
+    .attrs({
+      tabindex: ariaEnabled ? "0" : undefined,
+      role: ariaEnabled ? "img" : undefined,
+    })
     .onMount(
       RunEChart({
         echarts,
@@ -271,9 +367,11 @@ export const Chart = <M>(h: Html.H<M>, props: ChartProps<M>) => {
         onInstance: props.onInstance,
       }).pipe(
         Mount.map(({ event, params }: ChartEvent) => {
-          const handler = (onEvents as Record<string, ((p: unknown) => M | undefined) | undefined> | undefined)?.[
-            event
-          ];
+          const handler = (
+            onEvents as
+              | Record<string, ((p: unknown) => M | undefined) | undefined>
+              | undefined
+          )?.[event];
           return handler?.(params) ?? Component.noop;
         }),
       ),
