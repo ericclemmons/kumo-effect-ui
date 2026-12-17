@@ -1,5 +1,6 @@
 export * from "./components/button/button.ts";
 export * from "./components/loader/loader.ts";
+export * from "./components/tabs/tabs.ts";
 export {
   Icon,
   type IconData,
