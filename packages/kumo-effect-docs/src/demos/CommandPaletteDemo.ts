@@ -145,7 +145,7 @@ const sharedUpdate = {
   FinishedLoading: ($: any) => $.evolve({ loading: false }),
 };
 
-export const CommandPaletteBasicDemo = Html.component({
+const CommandPaletteBasic = Html.component({
   name: "CommandPaletteBasicDemo",
   model: PaletteModel,
   message: PaletteMessage,
@@ -203,6 +203,9 @@ export const CommandPaletteBasicDemo = Html.component({
   },
 });
 
+export const CommandPaletteBasicDemo = <M>(h: Html.H<M>, key?: string) =>
+  CommandPaletteBasic(h, key === undefined ? {} : { key });
+
 interface SimpleItem {
   readonly id: string;
   readonly title: string;
@@ -216,7 +219,7 @@ const simpleItems: ReadonlyArray<SimpleItem> = [
   { id: "5", title: "Select All" },
 ];
 
-export const CommandPaletteSimpleDemo = Html.component({
+const CommandPaletteSimple = Html.component({
   name: "CommandPaletteSimpleDemo",
   model: PaletteModel,
   message: PaletteMessage,
@@ -266,12 +269,15 @@ export const CommandPaletteSimpleDemo = Html.component({
     ),
 });
 
+export const CommandPaletteSimpleDemo = <M>(h: Html.H<M>, key?: string) =>
+  CommandPaletteSimple(h, key === undefined ? {} : { key });
+
 // The demo's `setTimeout(() => setLoading(false), 1500)`.
 const SimulateLoading = Command.make("demos/SimulateLoading", {}, () =>
   Effect.sleep("1500 millis").pipe(Effect.as(PaletteMessage.FinishedLoading())),
 );
 
-export const CommandPaletteLoadingDemo = Html.component({
+const CommandPaletteLoading = Html.component({
   name: "CommandPaletteLoadingDemo",
   model: PaletteModel,
   message: PaletteMessage,
@@ -318,8 +324,11 @@ export const CommandPaletteLoadingDemo = Html.component({
     ),
 });
 
+export const CommandPaletteLoadingDemo = <M>(h: Html.H<M>, key?: string) =>
+  CommandPaletteLoading(h, key === undefined ? {} : { key });
+
 /** Demonstrates disabling browser autocomplete and spellcheck on the command palette input. */
-export const CommandPaletteNoAutocompleteDemo = Html.component({
+const CommandPaletteNoAutocomplete = Html.component({
   name: "CommandPaletteNoAutocompleteDemo",
   model: PaletteModel,
   message: PaletteMessage,
@@ -373,6 +382,11 @@ export const CommandPaletteNoAutocompleteDemo = Html.component({
     ),
 });
 
+export const CommandPaletteNoAutocompleteDemo = <M>(
+  h: Html.H<M>,
+  key?: string,
+) => CommandPaletteNoAutocomplete(h, key === undefined ? {} : { key });
+
 interface SearchResult {
   readonly id: string;
   readonly title: string;
@@ -385,7 +399,7 @@ const searchResults: ReadonlyArray<SearchResult> = [
   { id: "3", title: "Page Header", breadcrumbs: ["Blocks"] },
 ];
 
-export const CommandPaletteResultItemDemo = Html.component({
+const CommandPaletteResultItem = Html.component({
   name: "CommandPaletteResultItemDemo",
   model: PaletteModel,
   message: PaletteMessage,
@@ -439,3 +453,6 @@ export const CommandPaletteResultItemDemo = Html.component({
       }),
     ),
 });
+
+export const CommandPaletteResultItemDemo = <M>(h: Html.H<M>, key?: string) =>
+  CommandPaletteResultItem(h, key === undefined ? {} : { key });

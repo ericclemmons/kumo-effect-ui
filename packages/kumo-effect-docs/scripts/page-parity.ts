@@ -113,6 +113,8 @@ const settle = async (page: Page) => {
     // Astro removes `ssr` from an island once it has hydrated.
     for (let i = 0; i < 200 && document.querySelector("astro-island[ssr]"); i++)
       await new Promise((resolve) => setTimeout(resolve, 100));
+    // Let the table of contents' scroll spy settle on both sides.
+    await new Promise((resolve) => setTimeout(resolve, 500));
     scrollTo(0, 0);
   });
   await page.waitForTimeout(1500);
