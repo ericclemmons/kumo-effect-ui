@@ -440,11 +440,14 @@ const IconClose = <M>(h: Html.H<M>, dialog: LayerDialogParts, label: string) =>
     (
       Button(h, {
         "aria-label": label,
-        className: "-mt-1.5 -mr-1.5 rounded-lg",
+        className: dialog.desktop
+          ? "-mt-1.5 -mr-1.5 rounded-lg"
+          : "-my-2 -mr-2",
         disabled: dialog.dismissDisabled,
-        icon: (h: Html.H<M>) => Icon(h, XIcon, { size: 15 }),
+        icon: (h: Html.H<M>) =>
+          Icon(h, XIcon, { size: dialog.desktop ? 15 : 18 }),
         shape: "square",
-        size: "sm",
+        size: dialog.desktop ? "sm" : "lg",
         variant: "ghost",
       }) as any
     ).attr("tabindex", "0"),
@@ -751,13 +754,13 @@ const Content = <M>(
               // so the card keeps its plain surface classes.
               layered: false,
               className:
-                "flex max-h-[85dvh] min-h-0 w-full flex-col overflow-hidden rounded-none bg-kumo-elevated p-1.5 shadow-[0_20px_25px_-5px_rgb(0_0_0/0.03),0_8px_10px_-6px_rgb(0_0_0/0.03)] max-sm:border-t max-sm:border-kumo-hairline max-sm:shadow-xs max-sm:ring-0 sm:max-h-full sm:rounded-xl",
+                "flex max-h-[85dvh] min-h-0 w-full flex-col overflow-hidden rounded-none bg-kumo-elevated p-1.5 shadow-[0_20px_25px_-5px_rgb(0_0_0/0.03),0_8px_10px_-6px_rgb(0_0_0/0.03)] max-sm:border-t max-sm:border-kumo-hairline max-sm:pb-[calc(0.375rem+env(safe-area-inset-bottom,0px))] max-sm:shadow-xs max-sm:ring-0 sm:max-h-full sm:rounded-xl",
               children: [
                 !dialog.desktop && !dialog.alert
                   ? h.div
                       .attrs({
                         "aria-hidden": "true",
-                        class: "flex justify-center pt-1.5 pb-3",
+                        class: "flex shrink-0 justify-center pt-1.5 pb-3",
                       })
                       .children(
                         h.div.class("h-1 w-10 rounded-full bg-kumo-fill"),
