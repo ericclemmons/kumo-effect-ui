@@ -125,6 +125,7 @@ interface GroupContext {
   readonly inputId: string;
   readonly inAddon: boolean;
   readonly aria?: FieldControlAria | undefined;
+  readonly wrapInput?: ((input: any, props: any) => any) | undefined;
 }
 
 const COMPACT_BUTTON_SIZE: Record<KumoInputSize, KumoInputSize> = {
@@ -151,7 +152,7 @@ const drawInput = <M>(
   const isIndividual = context?.focusMode === "individual";
   const hasError = Boolean(context?.error);
   const extra = props as InputProps<M>;
-  return KumoInput(h, {
+  const input = KumoInput(h, {
     ...props,
     size: context?.size,
     disabled: context?.disabled || extra.disabled,
@@ -174,6 +175,7 @@ const drawInput = <M>(
       props.className,
     ),
   });
+  return context?.wrapInput ? context.wrapInput(input, props) : input;
 };
 
 const Input = <M>(h: Html.H<M>, props: InputGroupInputProps<M>) =>
@@ -438,6 +440,11 @@ export interface InputGroupProps<M> extends CommonProps {
   readonly required?: boolean | undefined;
   readonly labelTooltip?: string | number | undefined;
   readonly children?: Children<M> | undefined;
+  /**
+   * @internal Wraps each `InputGroup.Input` once drawn, with its props.
+   * `Toolbar.InputGroup` makes it a toolbar item, as React's clones it.
+   */
+  readonly wrapInput?: ((input: any, props: any) => any) | undefined;
 }
 
 const Root = <M>(h: Html.H<M>, props: InputGroupProps<M>) => {
@@ -503,6 +510,7 @@ const Root = <M>(h: Html.H<M>, props: InputGroupProps<M>) => {
       inputId,
       inAddon: false,
       aria,
+      wrapInput: props.wrapInput,
     };
     return focusMode === "hybrid" ? drawHybrid(context) : drawFlat(context);
   };

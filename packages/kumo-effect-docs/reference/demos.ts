@@ -28,11 +28,16 @@ export const makeDemos = (React: ReactLike, Kumo: Record<string, any>) => {
   interface ComboboxDemoProps {
     /** `input`: TriggerInput; `value`: TriggerValue with a search Input in the popup; `multiple`: chips. */
     readonly trigger: "input" | "value" | "multiple";
-    readonly items: ReadonlyArray<string | { readonly value: string; readonly label: string }>;
+    readonly items: ReadonlyArray<
+      string | { readonly value: string; readonly label: string }
+    >;
     /** Item groups, drawn with Group and GroupLabel instead of `items`. */
     readonly groups?: ReadonlyArray<{
       readonly value: string;
-      readonly items: ReadonlyArray<{ readonly value: string; readonly label: string }>;
+      readonly items: ReadonlyArray<{
+        readonly value: string;
+        readonly label: string;
+      }>;
     }>;
     readonly placeholder?: string;
     readonly empty?: string;
@@ -41,9 +46,17 @@ export const makeDemos = (React: ReactLike, Kumo: Record<string, any>) => {
   const labelOf = (item: any) => (typeof item === "string" ? item : item.label);
   const keyOf = (item: any) => (typeof item === "string" ? item : item.value);
   /** A Combobox in one of Kumo's documented compositions. */
-  const ComboboxDemo = ({ trigger, items, groups, placeholder, empty, root = {} }: ComboboxDemoProps) => {
+  const ComboboxDemo = ({
+    trigger,
+    items,
+    groups,
+    placeholder,
+    empty,
+    root = {},
+  }: ComboboxDemoProps) => {
     const C = Kumo.Combobox;
-    const item = (it: any) => React.createElement(C.Item, { key: keyOf(it), value: it }, labelOf(it));
+    const item = (it: any) =>
+      React.createElement(C.Item, { key: keyOf(it), value: it }, labelOf(it));
     const triggerNode =
       trigger === "input"
         ? React.createElement(C.TriggerInput, { placeholder })
@@ -51,7 +64,8 @@ export const makeDemos = (React: ReactLike, Kumo: Record<string, any>) => {
           ? React.createElement(C.TriggerValue, { placeholder })
           : React.createElement(C.TriggerMultipleWithInput, {
               placeholder,
-              renderItem: (it: any) => React.createElement(C.Chip, { key: keyOf(it) }, labelOf(it)),
+              renderItem: (it: any) =>
+                React.createElement(C.Chip, { key: keyOf(it) }, labelOf(it)),
             });
     return React.createElement(
       C,
@@ -60,7 +74,9 @@ export const makeDemos = (React: ReactLike, Kumo: Record<string, any>) => {
       React.createElement(
         C.Content,
         null,
-        trigger === "value" ? React.createElement(C.Input, { placeholder: "Search" }) : null,
+        trigger === "value"
+          ? React.createElement(C.Input, { placeholder: "Search" })
+          : null,
         React.createElement(C.Empty, null, empty),
         React.createElement(
           C.List,
@@ -79,7 +95,9 @@ export const makeDemos = (React: ReactLike, Kumo: Record<string, any>) => {
     );
   };
   interface AutocompleteDemoProps {
-    readonly items: ReadonlyArray<string | { readonly value: string; readonly label: string }>;
+    readonly items: ReadonlyArray<
+      string | { readonly value: string; readonly label: string }
+    >;
     /** Item groups, drawn with Group, GroupLabel and Collection instead of `items`. */
     readonly groups?: ComboboxDemoProps["groups"];
     readonly placeholder?: string;
@@ -89,9 +107,17 @@ export const makeDemos = (React: ReactLike, Kumo: Record<string, any>) => {
     readonly root?: Record<string, unknown>;
   }
   /** An Autocomplete as Kumo's docs compose it. */
-  const AutocompleteDemo = ({ items, groups, placeholder, empty, size, root = {} }: AutocompleteDemoProps) => {
+  const AutocompleteDemo = ({
+    items,
+    groups,
+    placeholder,
+    empty,
+    size,
+    root = {},
+  }: AutocompleteDemoProps) => {
     const A = Kumo.Autocomplete;
-    const item = (it: any) => React.createElement(A.Item, { key: keyOf(it), value: it }, labelOf(it));
+    const item = (it: any) =>
+      React.createElement(A.Item, { key: keyOf(it), value: it }, labelOf(it));
     return React.createElement(
       A,
       { items: groups ?? items, ...root },

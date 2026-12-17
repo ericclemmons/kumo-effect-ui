@@ -285,6 +285,8 @@ const renderers: Record<string, Renderer> = {
   Surface: (h, props) => Surface(h, props as never),
   Text: (h, props) => Text(h, props as never),
   "Toolbar.Button": (h, props) => Toolbar.Button(h, props as never),
+  "Toolbar.Input": (h, props) => Toolbar.Input(h, props as never),
+  "Toolbar.InputGroup": (h, props) => Toolbar.InputGroup(h, props as never),
   "Toolbar.Link": (h, props) => Toolbar.Link(h, props as never),
   Toolbar: (h, props) => Toolbar(h, props as never),
 };

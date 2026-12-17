@@ -1,5 +1,5 @@
 // Port of kumo-docs-astro/src/components/demos/LabelDemo.tsx.
-import { Checkbox, Input, Label } from "@kumo-effect/kumo";
+import { Checkbox, Input, Label, Select } from "@kumo-effect/kumo";
 import type { Html } from "effect/ui/html";
 
 // KumoLocaleProvider isn't ported, so the translated labels pass the
@@ -47,7 +47,27 @@ export const LabelReactNodeDemo = <M>(h: Html.H<M>) =>
     ),
   });
 
-// TODO: LabelFormMixedDemo needs Select (not ported yet)
+export const LabelFormMixedDemo = <M>(h: Html.H<M>) =>
+  h.div.class("flex max-w-md flex-col gap-4").children(
+    Input(h, { label: "Full Name", placeholder: "John Doe" }),
+    Input(h, {
+      label: "Email",
+      labelTooltip: "We'll send your receipt here",
+      placeholder: "john@example.com",
+      type: "email",
+    }),
+    Input(h, { label: "Company", required: false, placeholder: "Acme Inc." }),
+    Select(h, {
+      key: "label-form-country",
+      label: "Country",
+      placeholder: "Select a country",
+      children: (select) => [
+        Select.Option(h, select, { value: "us", children: "United States" }),
+        Select.Option(h, select, { value: "uk", children: "United Kingdom" }),
+        Select.Option(h, select, { value: "ca", children: "Canada" }),
+      ],
+    }),
+  );
 
 export const LabelStandaloneDemo = <M>(h: Html.H<M>) =>
   h.div

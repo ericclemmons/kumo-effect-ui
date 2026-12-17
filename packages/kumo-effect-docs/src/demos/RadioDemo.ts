@@ -2,7 +2,7 @@
 // The React demos keep the value in useState; these use the uncontrolled mode
 // (defaultValue), which looks and behaves the same. Each group has a key so
 // groups on one page don't share state.
-import { Radio } from "@kumo-effect/kumo";
+import { Badge, Radio } from "@kumo-effect/kumo";
 import type { Html } from "effect/ui/html";
 
 const durationItems = <M>(h: Html.H<M>) => [
@@ -364,7 +364,32 @@ export const RadioTypedValueDemo = <M>(h: Html.H<M>) =>
     }),
   );
 
-// TODO: RadioRichLabelDemo needs Badge (not ported yet)
+export const RadioRichLabelDemo = <M>(h: Html.H<M>) =>
+  Radio.Group(h, {
+    key: "radio-rich-label",
+    legend: "Choose a plan",
+    appearance: "card",
+    defaultValue: "pro",
+    children: [
+      Radio.Item(h, {
+        label: h.span
+          .class("flex items-center gap-2")
+          .children("Free", Badge(h, { variant: "neutral", children: "$0" })),
+        description: "For personal or hobby projects.",
+        value: "free",
+      }),
+      Radio.Item(h, {
+        label: h.span
+          .class("flex items-center gap-2")
+          .children(
+            "Pro",
+            Badge(h, { variant: "primary", children: "Popular" }),
+          ),
+        description: "For professional websites.",
+        value: "pro",
+      }),
+    ],
+  });
 
 /** Shows radio card appearance in horizontal layout */
 export const RadioCardHorizontalDemo = <M>(h: Html.H<M>) =>

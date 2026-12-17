@@ -45,6 +45,7 @@ import { buttonVariants } from "../button/button.ts";
 import { Field, type FieldErrorMatch } from "../field/field.ts";
 import { KUMO_INPUT_VARIANTS, type KumoInputSize } from "../input/input.ts";
 import { Label } from "../label/label.ts";
+import { SkeletonLine } from "../skeleton-line/skeleton-line.ts";
 import { PORTAL_STYLE } from "../tooltip/tooltip.ts";
 
 export const KUMO_SELECT_VARIANTS = {
@@ -505,12 +506,7 @@ const drawSelect = <M>(
       .onMount(PointerFocus({}))
       .children(
         loading
-          ? // SkeletonLine's default variant (not ported yet).
-            h.div.class("skeleton-line w-32").style({
-              "--skeleton-width": `${Math.floor(Math.random() * 71 + 30)}%`,
-              "--shimmer-duration": `${(Math.random() * 0.4 + 1.3).toFixed(2)}s`,
-              "--shimmer-delay": `${(Math.random() * 0.5).toFixed(2)}s`,
-            } as Html.Style)
+          ? SkeletonLine(h, { className: "w-32" })
           : select
               .value(
                 h.span.class(
