@@ -258,6 +258,20 @@ const FROZEN_CLOCK = `(() => {
     static now() { return fixed; }
   }
   globalThis.Date = FrozenDate;
+  // rAF callbacks see a still clock too: animations driven by the frame
+  // timestamp delta (GlobeMap's autoRotate) would otherwise turn by however
+  // long each side took to render.
+  const raf = globalThis.requestAnimationFrame.bind(globalThis);
+  globalThis.requestAnimationFrame = (callback) => raf(() => callback(0));
+  // One Math.random sequence per fixture, reseeded before each render (frame.ts).
+  // The capture script's per-call-site streams can't match here: React and Effect
+  // UI call from different stacks, so each side drew from different streams.
+  let seed = 42;
+  globalThis.__parityReseed = () => { seed = 42; };
+  Math.random = () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  };
 })();`;
 
 function renderSides(): Plugin {
@@ -377,9 +391,21 @@ export const renderConfig: UserConfig = {
       "@cloudflare/kumo",
       "@phosphor-icons/react",
       "react",
+      "react-dom",
       "react-dom/client",
-      // `$demo` imports, found only once a demo loads (which would reload a test).
+      // `$demo` imports, found only once a demo loads. A dep discovered mid-run
+      // re-optimizes and reloads, and a page caught in it gets a second React
+      // ("Cannot read properties of null (reading 'useState')").
+      "react/jsx-runtime",
       "react/jsx-dev-runtime",
+      "@cloudflare/kumo/code",
+      "@phosphor-icons/react/dist/ssr",
+      "echarts",
+      "echarts/charts",
+      "echarts/components",
+      "echarts/core",
+      "echarts/features",
+      "echarts/renderers",
       ...[
         "cn",
         "d3-geo",
