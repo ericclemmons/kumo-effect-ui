@@ -646,7 +646,7 @@ const Actions = <M>(
 
 export interface LayerDialogContentProps {
   /** `Title`, `Body`, and optionally `Description` and `Actions` (required for `Alert`). */
-  readonly children: ReadonlyArray<unknown> | unknown;
+  readonly children: unknown;
   /** @default "base" */
   readonly size?: KumoLayerDialogSize | undefined;
   /** @default "center" */
