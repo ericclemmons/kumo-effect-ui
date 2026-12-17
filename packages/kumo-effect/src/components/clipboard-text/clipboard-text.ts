@@ -84,7 +84,10 @@ const inputVariants = (size: keyof typeof INPUT_SIZE_CLASSES) =>
     "border-0 bg-kumo-control text-kumo-default ring ring-kumo-line outline-none focus:outline-hidden",
     "kumo-input-placeholder disabled:text-kumo-inactive",
     INPUT_SIZE_CLASSES[size],
-    "focus:ring-[1.5px] focus:ring-kumo-focus/50",
+    // Kept apart so the formatter's class sort can't reorder them: Kumo's
+    // order is color, then width.
+    "focus:ring-kumo-focus/50",
+    "focus:ring-[1.5px]",
   );
 
 const Message = UiSchema.TaggedEnum({

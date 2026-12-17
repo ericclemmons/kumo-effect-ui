@@ -198,6 +198,13 @@ const canonical = (html: string): string => {
       .filter((a: any) => !kitWiring.has(a.name) && !ignored.has(a.name))
       .map((a: any) => {
         let value: string = a.value;
+        if (a.name === "style") {
+          // Round-trip through the DOM, so longhands and their shorthand
+          // (`padding-top…` vs `padding`) compare equal.
+          const probe = window.document.createElement("div");
+          probe.setAttribute("style", value);
+          value = probe.style.cssText || value;
+        }
         if (a.name === "style")
           value = value
             .replace(/\s*([:;,])\s*/g, "$1")
