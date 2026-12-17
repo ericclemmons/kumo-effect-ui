@@ -49,7 +49,7 @@ run(
   "vp",
   [
     "test",
-    ...(ui ? [] : ["run"]),
+    ...(ui ? ["--watch"] : ["run"]),
     "--config",
     "vitest.config.ts",
     ...vitestArgs,
