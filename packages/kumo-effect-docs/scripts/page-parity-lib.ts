@@ -228,6 +228,11 @@ export const open = async (page: Page, url: string, theme: string) => {
     }
   });
   await page.evaluate(() => scrollTo(0, 0));
+  // `astro dev` pins its toolbar to the viewport's bottom; the DOM compare
+  // skips it, and the screenshots must too.
+  await page.addStyleTag({
+    content: "astro-dev-toolbar { display: none !important; }",
+  });
   if (!hydrated)
     console.warn(`${url}: some client:visible demos never hydrated`);
   await settle(page);
