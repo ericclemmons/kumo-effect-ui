@@ -14,7 +14,7 @@ import { Effect, Schema } from "effect";
 import { Html, HtmlServer } from "effect/ui/html";
 import { Window } from "happy-dom";
 import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { fixtures } from "../../kumo-effect-docs/src/fixtures/index.ts";
 import {
   renderFixture,
@@ -84,17 +84,23 @@ const reactHtml = async (element: any): Promise<string> => {
   container.remove();
   return html;
 };
-const Phosphor = kumoRequire("@phosphor-icons/react") as Record<
-  string,
-  unknown
->;
+// The ESM build, the one Kumo's source imports, so IconContext is shared.
+const Phosphor = (await import(
+  pathToFileURL(kumoRequire.resolve("@phosphor-icons/react")).href.replace(
+    /\/dist\/.*$/,
+    "/dist/index.es.js",
+  )
+)) as Record<string, unknown>;
 const Kumo = (await import("../../kumo/src/index.ts")) as unknown as Record<
   string,
   unknown
 >;
+const { makeDemos } = await import("../../kumo-effect-docs/reference/demos.ts");
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
+  typeof v === "object" &&
+  v !== null &&
+  [Object.prototype, null].includes(Object.getPrototypeOf(v));
 
 const modules: Record<string, unknown> = { echarts: kumoRequire("echarts") };
 
@@ -106,6 +112,18 @@ const reactProp = (value: unknown): unknown => {
   ) {
     return modules[value.module];
   }
+  // `{ node }`: a rendered node, such as an icon element; arrays and plain
+  // records are walked, for props like MenuBar's `options`.
+  if (isRecord(value) && "node" in value) return reactNode(value.node as any);
+  if (Array.isArray(value)) return value.map(reactProp);
+  if (
+    isRecord(value) &&
+    typeof value.icon !== "string" &&
+    typeof value.component !== "string"
+  )
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, reactProp(v)]),
+    );
   if (isRecord(value) && typeof value.icon === "string") {
     const name = value.icon.endsWith("Icon") ? value.icon : `${value.icon}Icon`;
     return Phosphor[name];
@@ -123,7 +141,10 @@ const reactNode = (
   if (typeof node === "string" || typeof node === "number") return node;
   if ("icon" in node) return React.createElement(reactProp(node) as any);
   const { component, props = {}, children } = node as any;
-  const type = component.split(".").reduce((o: any, k: string) => o?.[k], Kumo);
+  const type = component.split(".").reduce((o: any, k: string) => o?.[k], {
+    ...Kumo,
+    ...makeDemos(React as never, Kumo),
+  });
   if (!type) throw new Error(`@cloudflare/kumo has no ${component}`);
   const resolved: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(props as object))
@@ -159,6 +180,14 @@ const idLike = new Set([
   "htmlFor",
 ]);
 
+// Attributes effect/ui/kit writes to find its own elements again. Kumo's
+// CSS never selects on them.
+const kitWiring = new Set([
+  "data-tooltip-trigger",
+  "data-dialog-trigger",
+  "data-menu-trigger",
+  "data-select-value",
+]);
 // DOM_PARITY_IGNORE=tabindex,… drops attributes a port sets as Base UI does
 // after hydration (the server markup differs), to check the rest.
 const ignored = new Set(
@@ -176,8 +205,21 @@ const canonical = (html: string): string => {
     if (node.nodeType === 3)
       return node.textContent.trim() ? `${pad}"${node.textContent}"\n` : "";
     if (node.nodeType !== 1) return "";
+    // Effect UI views return one node, so overlays wrap their trigger and
+    // portal in a `display: contents` span (see components/tooltip). React
+    // renders them as siblings.
+    if (node.hasAttribute("data-kumo-fragment"))
+      return [...node.childNodes].map((c) => walk(c, depth)).join("");
+    // React's server render draws no portals; compare.mjs --dom checks them
+    // in the browser.
+    if (node.hasAttribute("data-base-ui-portal")) return "";
     const attrs = [...node.attributes]
-      .filter((a: any) => !ignored.has(a.name))
+      .filter(
+        (a: any) =>
+          !kitWiring.has(a.name) &&
+          !a.name.startsWith("data-combobox-") &&
+          !ignored.has(a.name),
+      )
       .map((a: any) => {
         let value: string = a.value;
         if (a.name === "style")

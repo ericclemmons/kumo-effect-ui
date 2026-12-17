@@ -100,7 +100,7 @@ one of them:
 | Floating UI positioning                                                 | `Positioning`                                          |
 | Outside press / Escape                                                  | `Dismissal`                                            |
 | react-day-picker (DatePicker)                                           | `Calendar`, `RangeCalendar`, `DatePicker`              |
-| Portals (`KumoPortalProvider`)                                          | kit `portal` parts (render into `document.body`)       |
+| Portals (`KumoPortalProvider`)                                          | kit `portal` parts, drawn in place (see Portals)       |
 
 When a kit module writes different `data-*` attributes or DOM than Base UI,
 the port renames them in its `parts` decorators (`p.part(base, b => …)`) so the
@@ -108,12 +108,42 @@ DOM matches Base UI. If the kit can't produce Base UI's DOM, write the
 behavior in our own headless component under `src/primitives/` and note it in
 the component's file header.
 
+### Portals
+
+Effect UI has no body portals. A Base UI portal becomes a manual popover in
+the top layer, drawn in place next to its trigger. It keeps Base UI's `id` and
+`data-base-ui-portal`. A positioned overlay's portal gets `PORTAL_STYLE`
+(`components/tooltip/tooltip.ts`), an empty box at the document origin. The
+kit gives a popover the browser's own box, so reset `padding`, `border`,
+`background`, `color` and `overflow` on parts that are popovers themselves.
+Don't use `z-index`: the top layer already stacks them.
+
+Effect UI views return one node, while React renders the trigger and its
+portal as siblings. Wrap them in
+`span[data-kumo-fragment][style=display:contents]` with `fragment(h, …)`
+(`utils/overlay.ts`). `scripts/dom-parity.ts` unwraps the span, and skips
+`data-base-ui-portal` subtrees; check those in the browser instead.
+
+### Ids
+
+`h.id(name)` is the same for every call with one name in one instance. When
+a component can appear more than once under one parent, use
+`autoId(h, name, ...hints)` (`utils/id.ts`): the first non-empty string or
+number hint (an explicit `id`, a label, text children) keys the id. Key a
+child component the same way. Button's title description and its tooltip
+trigger use the explicit `id`, else the title and text joined, passed through
+`scopedKey(h, scope, key)` (`utils/scoped-key.ts`). That suffixes `~2`, `~3`…
+when an earlier call in the same render took the key, so repeated buttons
+(several "Copy" icon buttons) never collide, as React's `useId`. Call
+`scopedKey` once per instance; `autoId` stays idempotent for ids that must
+match across calls.
+
 ### Not React-only concerns
 
 - `LinkProvider` → `Link` uses a plain `<a href>`; the docs app's router
   intercepts same-origin clicks (`BrowserRouter`).
 - `KumoPortalProvider`, `TooltipProvider` → kit portals and providers.
-- `useId` → `h.id(name)`.
+- `useId` → `h.id(name, key)` (see Ids).
 - Charts (ECharts) → a `Mount` that hands the element to ECharts, same options.
 - Shiki (`@cloudflare/kumo/code`) → Shiki runs on the server at render time
   (SSR), so the highlighted HTML is identical.

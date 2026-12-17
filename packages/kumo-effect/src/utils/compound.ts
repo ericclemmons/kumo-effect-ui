@@ -11,22 +11,20 @@ interface Tagged {
 
 /** Tags `builder` as a compound child of `kind` drawn from `props`. */
 export const tagCompound = <B>(builder: B, kind: string, props: unknown): B => {
-  if (typeof builder === "object" && builder !== null) {
-    Object.defineProperty(builder, tag, {
-      value: { kind, props },
-      enumerable: false,
-    });
+  // A bare tag builder such as `h.div` is a shared function: tag a fresh copy.
+  const target =
+    typeof builder === "function" && "attrs" in builder
+      ? (builder as unknown as { attrs: (attrs: object) => B }).attrs({})
+      : builder;
+  if ((typeof target === "object" || typeof target === "function") && target !== null) {
+    Object.defineProperty(target, tag, { value: { kind, props }, enumerable: false });
   }
-  return builder;
+  return target;
 };
 
 /** The kind and props of a tagged compound child, if `node` is one. */
-export const compoundOf = (
-  node: unknown,
-): { readonly kind: string; readonly props: any } | undefined =>
-  typeof node === "object" && node !== null && tag in node
-    ? (node as Tagged)[tag]
-    : undefined;
+export const compoundOf = (node: unknown): { readonly kind: string; readonly props: any } | undefined =>
+  typeof node === "object" && node !== null && tag in node ? (node as Tagged)[tag] : undefined;
 
 /** Flattens nested children arrays and drops what React renders as nothing. */
 export const flattenChildren = (children: unknown): ReadonlyArray<unknown> => {
