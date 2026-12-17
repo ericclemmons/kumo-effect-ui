@@ -43,14 +43,14 @@ export const LinkRenderDemo = <M>(h: Html.H<M>) =>
   h.div.class("flex flex-col gap-x-6 gap-y-4 text-base md:flex-row").children(
     Link(h, {
       render: h.a
-        .attr("data-custom-router-link", "")
+        .attr("data-custom-router-link", "true")
         .attr("href", "/dashboard"),
       variant: "inline",
       children: "Dashboard (via render)",
     }),
     Link(h, {
       render: h.a.attrs({
-        "data-custom-router-link": "",
+        "data-custom-router-link": "true",
         href: "https://developers.cloudflare.com",
         target: "_blank",
         rel: "noopener noreferrer",

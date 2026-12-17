@@ -45,6 +45,7 @@ Known gaps (fix when `effect/ui/kit` allows it, not with local focus hacks):
 - Popover: Tab past the end of the document. Base UI moves focus back to the trigger; the kit doesn't.
 - Dialog `role: "alertdialog"`: after a backdrop press, the kit keeps focus on the popup; Base UI blurs to body.
 - Toast: F6 after Escape closes the focused toast. Base UI returns to the viewport; the kit goes to the page.
+- Toast: the kit's viewport is a manual popover in the top layer, not a `<body>` portal, so it adds `popover="manual"` and popover-box resets to the viewport's `style`, a visually hidden `aria-live="assertive"` region, and `data-toast-root` plus `touch-action: none` on each root. Kept as is: a modal Dialog would otherwise cover and block toasts. Classes, ids and every other attribute match.
 - Toast: the kit's toast data holds strings only, so `content`, `actions` and the update bump aren't supported.
 - Menu: the kit's `radioItemIndicator` writes `aria-checked` on the indicator `<span>`; Base UI writes it on the radio item only. DropdownMenu removes it (#14); the kit should stop writing it.
 - Tooltip / MenuBar: the kit's `Positioning.popupSize()` uses integer `offsetWidth`, so a popup with a fractional width can sit 1px off.
