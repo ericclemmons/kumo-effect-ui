@@ -199,7 +199,8 @@ const drawButton = <M>(h: Html.H<M>, props: InputGroupButtonProps<M>, context: G
       className,
     ),
   });
-  return tooltip ? tooltipTrigger(h, button, tooltip) : button;
+  // `Button` without a `title` is always the builder.
+  return tooltip ? tooltipTrigger(h, button as Parameters<typeof tooltipTrigger>[1], tooltip) : button;
 };
 
 const Button = <M>(h: Html.H<M>, props: InputGroupButtonProps<M>) =>

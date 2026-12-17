@@ -55,10 +55,10 @@ export const labelContent = <M>(h: Html.H<M>, props: LabelProps<M>): ReadonlyArr
           shape: "square",
           "aria-label": tooltipAriaLabel ?? "More information",
           className: "cursor-default",
+          id: h.id("tooltip-trigger"),
+          attrs: { "data-base-ui-tooltip-trigger": "" },
           children: Icon(h, InfoIcon, { className: "size-4" }),
         })
-          .attr("id", h.id("tooltip-trigger"))
-          .attr("data-base-ui-tooltip-trigger", "")
       : null,
   ];
 };

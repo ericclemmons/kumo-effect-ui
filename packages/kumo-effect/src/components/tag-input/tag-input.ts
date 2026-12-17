@@ -212,7 +212,8 @@ const KumoTagInput = Html.component({
           ...values.map((item) =>
             h.span.class(cn(chipClassName, "text-kumo-default")).children(
               h.span.class("truncate").children(item),
-              Button(h, {
+              // `Button` without a `title` is always the builder.
+              (Button(h, {
                 "aria-label": labels.removeValue(item),
                 icon: (hh) => Icon(hh, XIcon, { size: 10 }),
                 shape: "square",
@@ -220,7 +221,7 @@ const KumoTagInput = Html.component({
                 variant: "ghost",
                 disabled: p.disabled || p.readOnly,
                 onClick: () => Message.Removed({ item }),
-              }).on("mousedown", () => undefined, { preventDefault: "always" }),
+              }) as typeof h.button).on("mousedown", () => undefined, { preventDefault: "always" }),
               p.name
                 ? h.input
                     .attrs({ type: "hidden", name: p.name, form: p.form })

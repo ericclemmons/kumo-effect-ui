@@ -14,9 +14,13 @@ import { Effect, Schema } from "effect";
 import { Html, HtmlServer } from "effect/ui/html";
 import { Window } from "happy-dom";
 import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { fixtures } from "../../kumo-effect-docs/src/fixtures/index.ts";
-import { renderFixture, type Fixture, type FixtureNode } from "../src/fixtures/render.ts";
+import {
+  renderFixture,
+  type Fixture,
+  type FixtureNode,
+} from "../src/fixtures/render.ts";
 
 const window = new Window({ url: "http://localhost/" });
 for (const key of Object.getOwnPropertyNames(window)) {
@@ -26,12 +30,22 @@ for (const key of Object.getOwnPropertyNames(window)) {
     } catch {}
   }
 }
-Object.assign(globalThis, { window, document: window.document, IS_REACT_ACT_ENVIRONMENT: true });
+Object.assign(globalThis, {
+  window,
+  document: window.document,
+  IS_REACT_ACT_ENVIRONMENT: true,
+});
 
-const kumoRequire = createRequire(fileURLToPath(new URL("../../kumo/package.json", import.meta.url)));
+const kumoRequire = createRequire(
+  fileURLToPath(new URL("../../kumo/package.json", import.meta.url)),
+);
 const React = kumoRequire("react") as typeof import("react");
-const { renderToStaticMarkup } = kumoRequire("react-dom/server") as typeof import("react-dom/server");
-const { createRoot } = kumoRequire("react-dom/client") as typeof import("react-dom/client");
+const { renderToStaticMarkup } = kumoRequire(
+  "react-dom/server",
+) as typeof import("react-dom/server");
+const { createRoot } = kumoRequire(
+  "react-dom/client",
+) as typeof import("react-dom/client");
 const reactMode = process.env.DOM_PARITY_REACT ?? "client";
 
 const reactHtml = async (element: any): Promise<string> => {
@@ -46,36 +60,76 @@ const reactHtml = async (element: any): Promise<string> => {
   container.remove();
   return html;
 };
-const Phosphor = kumoRequire("@phosphor-icons/react") as Record<string, unknown>;
-const Kumo = (await import("../../kumo/src/index.ts")) as unknown as Record<string, unknown>;
+// The ESM build, the one Kumo's source imports, so IconContext is shared.
+const Phosphor = (await import(
+  pathToFileURL(kumoRequire.resolve("@phosphor-icons/react")).href.replace(
+    /\/dist\/.*$/,
+    "/dist/index.es.js",
+  )
+)) as Record<string, unknown>;
+const Kumo = (await import("../../kumo/src/index.ts")) as unknown as Record<
+  string,
+  unknown
+>;
+const { makeDemos } = await import("../../kumo-effect-docs/reference/demos.ts");
 
+// Plain objects only: a Date (DatePicker's props) passes through as is.
 const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
+  typeof v === "object" && v !== null && [Object.prototype, null].includes(Object.getPrototypeOf(v));
 
 const reactProp = (value: unknown): unknown => {
+  // `{ node }`: a rendered node, such as an icon element; arrays and plain
+  // records are walked, for props like MenuBar's `options`.
+  if (isRecord(value) && "node" in value) return reactNode(value.node as any);
+  if (Array.isArray(value)) return value.map(reactProp);
+  if (
+    isRecord(value) &&
+    typeof value.icon !== "string" &&
+    typeof value.component !== "string"
+  )
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, reactProp(v)]),
+    );
   if (isRecord(value) && typeof value.icon === "string") {
     const name = value.icon.endsWith("Icon") ? value.icon : `${value.icon}Icon`;
     return Phosphor[name];
   }
-  if (isRecord(value) && typeof value.component === "string") return reactNode(value as FixtureNode);
+  if (isRecord(value) && typeof value.component === "string")
+    return reactNode(value as FixtureNode);
   return value;
 };
 
-const reactNode = (node: FixtureNode | ReadonlyArray<FixtureNode> | undefined): any => {
+const reactNode = (
+  node: FixtureNode | ReadonlyArray<FixtureNode> | undefined,
+): any => {
   if (node === undefined) return undefined;
   if (Array.isArray(node)) return node.map(reactNode);
   if (typeof node === "string" || typeof node === "number") return node;
   if ("icon" in node) return React.createElement(reactProp(node) as any);
   const { component, props = {}, children } = node as any;
-  const type = component.split(".").reduce((o: any, k: string) => o?.[k], Kumo);
+  const type = component
+    .split(".")
+    .reduce((o: any, k: string) => o?.[k], {
+      ...Kumo,
+      ...makeDemos(React as never, Kumo),
+    });
   if (!type) throw new Error(`@cloudflare/kumo has no ${component}`);
   const resolved: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(props as object)) resolved[k] = reactProp(v);
-  return React.createElement(type, resolved, ...([] as any[]).concat(reactNode(children) ?? []));
+  for (const [k, v] of Object.entries(props as object))
+    resolved[k] = reactProp(v);
+  return React.createElement(
+    type,
+    resolved,
+    ...([] as any[]).concat(reactNode(children) ?? []),
+  );
 };
 
 const effectHtml = async (fixture: Fixture) => {
-  const Root = Html.component({ name: "Root", model: Schema.Null, message: Schema.Never }).make({
+  const Root = Html.component({
+    name: "Root",
+    model: Schema.Null,
+    message: Schema.Never,
+  }).make({
     init: () => null,
     update: ($) => $,
     view: (h) => h.div(renderFixture(h, fixture)),
@@ -85,11 +139,27 @@ const effectHtml = async (fixture: Fixture) => {
 };
 
 // Ids are generated differently by React and Effect UI; compare their shape.
-const idLike = new Set(["id", "aria-describedby", "aria-labelledby", "aria-controls", "for", "htmlFor"]);
+const idLike = new Set([
+  "id",
+  "aria-describedby",
+  "aria-labelledby",
+  "aria-controls",
+  "for",
+  "htmlFor",
+]);
 
+// Attributes effect/ui/kit writes to find its own elements again. Kumo's
+// CSS never selects on them.
+const kitWiring = new Set([
+  "data-tooltip-trigger",
+  "data-dialog-trigger",
+  "data-menu-trigger",
+]);
 // DOM_PARITY_IGNORE=tabindex,… drops attributes a port sets as Base UI does
 // after hydration (the server markup differs), to check the rest.
-const ignored = new Set((process.env.DOM_PARITY_IGNORE ?? "").split(",").filter(Boolean));
+const ignored = new Set(
+  (process.env.DOM_PARITY_IGNORE ?? "").split(",").filter(Boolean),
+);
 
 const canonical = (html: string): string => {
   const container = window.document.createElement("div");
@@ -97,10 +167,19 @@ const canonical = (html: string): string => {
   const ids = new Map<string, string>();
   const walk = (node: any, depth: number): string => {
     const pad = "  ".repeat(depth);
-    if (node.nodeType === 3) return node.textContent.trim() ? `${pad}"${node.textContent}"\n` : "";
+    if (node.nodeType === 3)
+      return node.textContent.trim() ? `${pad}"${node.textContent}"\n` : "";
     if (node.nodeType !== 1) return "";
+    // Effect UI views return one node, so overlays wrap their trigger and
+    // portal in a `display: contents` span (see components/tooltip). React
+    // renders them as siblings.
+    if (node.hasAttribute("data-kumo-fragment"))
+      return [...node.childNodes].map((c) => walk(c, depth)).join("");
+    // React's server render draws no portals; compare.mjs --dom checks them
+    // in the browser.
+    if (node.hasAttribute("data-base-ui-portal")) return "";
     const attrs = [...node.attributes]
-      .filter((a: any) => !ignored.has(a.name))
+      .filter((a: any) => !kitWiring.has(a.name) && !ignored.has(a.name))
       .map((a: any) => {
         let value: string = a.value;
         if (a.name === "style")
@@ -112,12 +191,18 @@ const canonical = (html: string): string => {
         if (idLike.has(a.name))
           value = value
             .split(" ")
-            .map((v) => ids.get(v) ?? (ids.set(v, `id${ids.size}`), `id${ids.size - 1}`))
+            .map(
+              (v) =>
+                ids.get(v) ??
+                (ids.set(v, `id${ids.size}`), `id${ids.size - 1}`),
+            )
             .join(" ");
         return `${a.name}="${value}"`;
       })
       .sort();
-    const children = [...node.childNodes].map((c) => walk(c, depth + 1)).join("");
+    const children = [...node.childNodes]
+      .map((c) => walk(c, depth + 1))
+      .join("");
     return `${pad}<${node.tagName.toLowerCase()} ${attrs.join(" ")}>\n${children}`;
   };
   return [...container.childNodes].map((c: any) => walk(c, 0)).join("");
@@ -127,8 +212,15 @@ const filter = process.argv[2]?.toLowerCase();
 let pass = 0;
 const failures: string[] = [];
 for (const fixture of fixtures) {
-  if (filter && !fixture.id.includes(filter) && fixture.component.toLowerCase() !== filter) continue;
-  const reference = await reactHtml(React.createElement("div", null, reactNode(fixture)));
+  if (
+    filter &&
+    !fixture.id.includes(filter) &&
+    fixture.component.toLowerCase() !== filter
+  )
+    continue;
+  const reference = await reactHtml(
+    React.createElement("div", null, reactNode(fixture)),
+  );
   let ours: string;
   try {
     ours = await effectHtml(fixture);
@@ -138,7 +230,8 @@ for (const fixture of fixtures) {
   }
   const a = canonical(reference);
   const b = canonical(ours.replace(/<!--[^>]*-->/g, ""));
-  if (process.env.DOM_PARITY_SHOW) console.log(`# ${fixture.id}\n## react\n${a}## effect\n${b}`);
+  if (process.env.DOM_PARITY_SHOW)
+    console.log(`# ${fixture.id}\n## react\n${a}## effect\n${b}`);
   if (a === b) {
     pass++;
     continue;
@@ -147,7 +240,8 @@ for (const fixture of fixtures) {
   const bl = b.split("\n");
   const lines: string[] = [];
   for (let i = 0; i < Math.max(al.length, bl.length); i++) {
-    if (al[i] !== bl[i]) lines.push(`  - react:  ${al[i] ?? ""}`, `  + effect: ${bl[i] ?? ""}`);
+    if (al[i] !== bl[i])
+      lines.push(`  - react:  ${al[i] ?? ""}`, `  + effect: ${bl[i] ?? ""}`);
     if (lines.length > 12) break;
   }
   failures.push(`✗ ${fixture.id}\n${lines.join("\n")}`);
