@@ -117,10 +117,6 @@ function writeSideCss() {
 function renderSides(): Plugin {
   return {
     name: "parity-render-sides",
-    resolveId: (id) =>
-      id === "virtual:kumo-parity-candidate" && !bundledCandidate
-        ? (candidate?.module ?? path.join(here, "../apps/candidate/stub.ts"))
-        : undefined,
     configureServer(server) {
       if (!bundledCandidate) return;
       // The pre-bundled port doesn't hot-reload: re-bundle when its source changes.
@@ -128,7 +124,10 @@ function renderSides(): Plugin {
       server.watcher.add(src);
       let timer: NodeJS.Timeout | undefined;
       server.watcher.on("change", (file) => {
-        if (!file.startsWith(src)) return;
+        if (!path.resolve(file).startsWith(src)) return;
+        server.config.logger.info(
+          `Effect UI changed (${path.relative(src, file)}): re-bundling`,
+        );
         clearTimeout(timer);
         timer = setTimeout(() => void server.restart(true), 300);
       });
@@ -203,9 +202,13 @@ export default defineConfig({
   root: here,
   plugins: [parityData(), renderSides(), tailwindcss()],
   resolve: {
+    // PARITY_CANDIDATE (or no port at all) swaps in another module, unbundled.
     alias: bundledCandidate
-      ? { "virtual:kumo-parity-candidate": "@kumo-effect/kumo/parity" }
-      : {},
+      ? {}
+      : {
+          "@kumo-effect/kumo/parity":
+            candidate?.module ?? path.join(here, "../apps/candidate/stub.ts"),
+        },
   },
   optimizeDeps: {
     entries: ["index.html", "render/*.html"],
