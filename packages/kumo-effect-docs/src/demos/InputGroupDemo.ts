@@ -18,8 +18,13 @@ const SubdomainMessage = UiSchema.TaggedEnum({
 });
 
 // React's `setTimeout(() => setStatus("success"), 1500)`; a newer edit makes the older timer stale.
-const Settle = Command.make("InputGroupDemo.settle", { args: { attempt: Schema.Number } }, ({ attempt }) =>
-  Effect.sleep("1500 millis").pipe(Effect.as(SubdomainMessage.Settled({ attempt }))),
+const Settle = Command.make(
+  "InputGroupDemo.settle",
+  { args: { attempt: Schema.Number } },
+  ({ attempt }) =>
+    Effect.sleep("1500 millis").pipe(
+      Effect.as(SubdomainMessage.Settled({ attempt })),
+    ),
 );
 
 const Subdomain = Html.component({
@@ -36,10 +41,16 @@ const Subdomain = Html.component({
     SubdomainMessage.match(message, {
       Changed: ({ value }) => {
         const attempt = $.model.attempt + 1;
-        if (value.length === 0) return $.evolve({ value, attempt, status: "idle" });
-        return $.evolve({ value, attempt, status: "loading" }).run(Settle.make({ attempt }));
+        if (value.length === 0)
+          return $.evolve({ value, attempt, status: "idle" });
+        return $.evolve({ value, attempt, status: "loading" }).run(
+          Settle.make({ attempt }),
+        );
       },
-      Settled: ({ attempt }) => (attempt === $.model.attempt ? $.evolve({ status: "success" }) : $.set($.model)),
+      Settled: ({ attempt }) =>
+        attempt === $.model.attempt
+          ? $.evolve({ status: "success" })
+          : $.set($.model),
     }),
   view: (h, { status, value }) =>
     h.div.class("w-full max-w-2xs").children(
@@ -57,7 +68,10 @@ const Subdomain = Html.component({
                 children:
                   status === "loading"
                     ? Loader(h)
-                    : Icon(h, CheckCircleIcon, { weight: "duotone", className: "text-kumo-success" }),
+                    : Icon(h, CheckCircleIcon, {
+                        weight: "duotone",
+                        className: "text-kumo-success",
+                      }),
               })
             : null,
         ],
@@ -72,7 +86,10 @@ export const InputGroupIconsDemo = <M>(h: Html.H<M>) =>
     className: "w-full max-w-3xs",
     children: [
       InputGroup.Addon(h, { children: Icon(h, LinkIcon) }),
-      InputGroup.Input(h, { placeholder: "Paste a link...", "aria-label": "Link" }),
+      InputGroup.Input(h, {
+        placeholder: "Paste a link...",
+        "aria-label": "Link",
+      }),
     ],
   });
 
@@ -82,7 +99,10 @@ export const InputGroupTextDemo = <M>(h: Html.H<M>) =>
       className: "w-full max-w-3xs",
       children: [
         InputGroup.Addon(h, { children: "@" }),
-        InputGroup.Input(h, { placeholder: "username", "aria-label": "Username" }),
+        InputGroup.Input(h, {
+          placeholder: "username",
+          "aria-label": "Username",
+        }),
       ],
     }),
     InputGroup(h, {
@@ -96,7 +116,10 @@ export const InputGroupTextDemo = <M>(h: Html.H<M>) =>
       className: "w-full max-w-3xs",
       children: [
         InputGroup.Addon(h, { children: "/api/" }),
-        InputGroup.Input(h, { placeholder: "endpoint", "aria-label": "API path" }),
+        InputGroup.Input(h, {
+          placeholder: "endpoint",
+          "aria-label": "API path",
+        }),
         InputGroup.Addon(h, { align: "end", children: ".json" }),
       ],
     }),
@@ -125,7 +148,11 @@ const Buttons = Html.component({
       InputGroup(h, {
         className: "w-full max-w-3xs",
         children: [
-          InputGroup.Input(h, { type: show ? "text" : "password", defaultValue: "password", "aria-label": "Password" }),
+          InputGroup.Input(h, {
+            type: show ? "text" : "password",
+            defaultValue: "password",
+            "aria-label": "Password",
+          }),
           InputGroup.Addon(h, {
             align: "end",
             children: InputGroup.Button(h, {
@@ -167,14 +194,18 @@ const Buttons = Html.component({
     ),
 });
 
-export const InputGroupButtonsDemo = <M>(h: Html.H<M>) => (Buttons as any)(h, {});
+export const InputGroupButtonsDemo = <M>(h: Html.H<M>) =>
+  (Buttons as any)(h, {});
 
 export const InputGroupTooltipButtonDemo = <M>(h: Html.H<M>) =>
   InputGroup(h, {
     className: "w-full max-w-2xs",
     children: [
       InputGroup.Addon(h, { children: Icon(h, MagnifyingGlassIcon) }),
-      InputGroup.Input(h, { placeholder: "Search with query language...", "aria-label": "Search" }),
+      InputGroup.Input(h, {
+        placeholder: "Search with query language...",
+        "aria-label": "Search",
+      }),
       InputGroup.Addon(h, {
         align: "end",
         children: InputGroup.Button(h, {
@@ -194,7 +225,10 @@ export const InputGroupKbdDemo = <M>(h: Html.H<M>) =>
     children: [
       InputGroup.Addon(h, { children: Icon(h, MagnifyingGlassIcon) }),
       InputGroup.Input(h, { placeholder: "Search...", "aria-label": "Search" }),
-      InputGroup.Addon(h, { align: "end", children: h.kbd.class("border-none! bg-none!").children("⌘K") }),
+      InputGroup.Addon(h, {
+        align: "end",
+        children: h.kbd.class("border-none! bg-none!").children("⌘K"),
+      }),
     ],
   });
 
@@ -212,11 +246,18 @@ export const InputGroupSuffixDemo = <M>(h: Html.H<M>) =>
     InputGroup(h, {
       label: "Subdomain",
       children: [
-        InputGroup.Input(h, { "aria-label": "Subdomain", defaultValue: "kumo", maxLength: 20 }),
+        InputGroup.Input(h, {
+          "aria-label": "Subdomain",
+          defaultValue: "kumo",
+          maxLength: 20,
+        }),
         InputGroup.Suffix(h, { children: ".workers.dev" }),
         InputGroup.Addon(h, {
           align: "end",
-          children: Icon(h, CheckCircleIcon, { weight: "duotone", className: "text-kumo-success" }),
+          children: Icon(h, CheckCircleIcon, {
+            weight: "duotone",
+            className: "text-kumo-success",
+          }),
         }),
       ],
     }),
@@ -224,17 +265,29 @@ export const InputGroupSuffixDemo = <M>(h: Html.H<M>) =>
       label: "Subdomain",
       error: { message: "This subdomain is unavailable", match: true },
       children: [
-        InputGroup.Input(h, { "aria-label": "Subdomain", defaultValue: "kumo", maxLength: 20 }),
+        InputGroup.Input(h, {
+          "aria-label": "Subdomain",
+          defaultValue: "kumo",
+          maxLength: 20,
+        }),
         InputGroup.Suffix(h, { children: ".workers.dev" }),
         InputGroup.Addon(h, {
           align: "end",
-          children: Icon(h, XCircleIcon, { weight: "duotone", className: "text-kumo-danger" }),
+          children: Icon(h, XCircleIcon, {
+            weight: "duotone",
+            className: "text-kumo-danger",
+          }),
         }),
       ],
     }),
   );
 
-const sizedGroup = <M>(h: Html.H<M>, size: "xs" | "sm" | "base" | "lg", label: string, placeholder: string) =>
+const sizedGroup = <M>(
+  h: Html.H<M>,
+  size: "xs" | "sm" | "base" | "lg",
+  label: string,
+  placeholder: string,
+) =>
   InputGroup(h, {
     size,
     label,
@@ -254,12 +307,14 @@ const sizedGroup = <M>(h: Html.H<M>, size: "xs" | "sm" | "base" | "lg", label: s
   });
 
 export const InputGroupSizesDemo = <M>(h: Html.H<M>) =>
-  h.div.class("flex w-full max-w-3xs flex-col gap-4").children(
-    sizedGroup(h, "xs", "Extra Small", "Extra small input"),
-    sizedGroup(h, "sm", "Small", "Small input"),
-    sizedGroup(h, "base", "Base (default)", "Base input"),
-    sizedGroup(h, "lg", "Large", "Large input"),
-  );
+  h.div
+    .class("flex w-full max-w-3xs flex-col gap-4")
+    .children(
+      sizedGroup(h, "xs", "Extra Small", "Extra small input"),
+      sizedGroup(h, "sm", "Small", "Small input"),
+      sizedGroup(h, "base", "Base (default)", "Base input"),
+      sizedGroup(h, "lg", "Large", "Large input"),
+    );
 
 const StatesMessage = UiSchema.TaggedEnum({ ToggledShow: {} });
 
@@ -269,7 +324,10 @@ const States = Html.component({
   message: StatesMessage,
 }).make({
   init: () => ({ show: false }),
-  update: ($, message) => StatesMessage.match(message, { ToggledShow: () => $.evolve({ show: !$.model.show }) }),
+  update: ($, message) =>
+    StatesMessage.match(message, {
+      ToggledShow: () => $.evolve({ show: !$.model.show }),
+    }),
   view: (h, { show }) =>
     h.div.class("flex w-full max-w-3xs flex-col gap-4").children(
       InputGroup(h, {
@@ -291,14 +349,20 @@ const States = Html.component({
       InputGroup(h, {
         label: "Optional Field",
         required: false,
-        children: [InputGroup.Addon(h, { children: "$" }), InputGroup.Input(h, { placeholder: "0.00" })],
+        children: [
+          InputGroup.Addon(h, { children: "$" }),
+          InputGroup.Input(h, { placeholder: "0.00" }),
+        ],
       }),
       InputGroup(h, {
         label: "With Description",
         description: "Must be at least 8 characters",
         labelTooltip: "Your password is stored securely",
         children: [
-          InputGroup.Input(h, { type: show ? "text" : "password", placeholder: "Password" }),
+          InputGroup.Input(h, {
+            type: show ? "text" : "password",
+            placeholder: "Password",
+          }),
           InputGroup.Addon(h, {
             align: "end",
             children: InputGroup.Button(h, {

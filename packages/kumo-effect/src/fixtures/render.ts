@@ -24,7 +24,7 @@ import { InputArea } from "../components/input/input-area.ts";
 import { Input } from "../components/input/input.ts";
 import { Label } from "../components/label/label.ts";
 import { Radio } from "../components/radio/radio.ts";
-import { Select } from "../components/select/select.ts";
+import { Select, type SelectParts } from "../components/select/select.ts";
 import { SensitiveInput } from "../components/sensitive-input/sensitive-input.ts";
 import { Slider } from "../components/slider/slider.ts";
 import { Switch } from "../components/switch/switch.ts";
@@ -150,6 +150,20 @@ const compounds: Record<string, CompoundRenderer> = {
           "Dialog.Close": (h, props) => Dialog.Close(h, dialog, props as never),
         }),
     } as never),
+  Select: (h, props, children, render) =>
+    Select(h, {
+      ...(props as object),
+      children: (select: SelectParts) =>
+        render(h, children, {
+          "Select.Option": (h, props) =>
+            Select.Option(h, select, props as never),
+          "Select.Group": (h, props) => Select.Group(h, select, props as never),
+          "Select.GroupLabel": (h, props) =>
+            Select.GroupLabel(h, select, props as never),
+          "Select.Separator": (h, props) =>
+            Select.Separator(h, select, props as never),
+        }),
+    } as never),
   Popover: (h, props, children, render) =>
     Popover.Root(h, {
       ...(props as object),
@@ -193,7 +207,8 @@ const renderers: Record<string, Renderer> = {
   InputGroup: (h, props) => InputGroup(h, props as never),
   "InputGroup.Addon": (h, props) => InputGroup.Addon(h, props as never),
   "InputGroup.Button": (h, props) => InputGroup.Button(h, props as never),
-  "InputGroup.Description": (h, props) => InputGroup.Description(h, props as never),
+  "InputGroup.Description": (h, props) =>
+    InputGroup.Description(h, props as never),
   "InputGroup.Input": (h, props) => InputGroup.Input(h, props as never),
   "InputGroup.Label": (h, props) => InputGroup.Label(h, props as never),
   "InputGroup.Suffix": (h, props) => InputGroup.Suffix(h, props as never),
@@ -209,7 +224,6 @@ const renderers: Record<string, Renderer> = {
   "Radio.Group": (h, props) => Radio.Group(h, props as never),
   "Radio.Item": (h, props) => Radio.Item(h, props as never),
   "Radio.Legend": (h, props) => Radio.Legend(h, props as never),
-  Select: (h, props) => Select(h, props as never),
   SensitiveInput: (h, props) => SensitiveInput(h, props as never),
   Slider: (h, props) => Slider(h, props as never),
   Switch: (h, props) => Switch(h, props as never),

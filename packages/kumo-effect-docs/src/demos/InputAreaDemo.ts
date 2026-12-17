@@ -10,7 +10,11 @@ export const InputAreaBasicDemo = <M>(h: Html.H<M>) =>
   });
 
 export const InputAreaWithLabelDemo = <M>(h: Html.H<M>) =>
-  InputArea(h, { label: "Bio", placeholder: "Tell us about yourself", description: "Max 500 characters" });
+  InputArea(h, {
+    label: "Bio",
+    placeholder: "Tell us about yourself",
+    description: "Max 500 characters",
+  });
 
 export const InputAreaErrorStringDemo = <M>(h: Html.H<M>) =>
   InputArea(h, {
@@ -24,20 +28,39 @@ export const InputAreaErrorObjectDemo = <M>(h: Html.H<M>) =>
   InputArea(h, {
     label: "Feedback",
     value: "Bad",
-    error: { message: "Feedback must be at least 20 characters", match: "tooShort" },
+    error: {
+      message: "Feedback must be at least 20 characters",
+      match: "tooShort",
+    },
     minLength: 20,
   });
 
 export const InputAreaSizesDemo = <M>(h: Html.H<M>) =>
   h.div.class("flex flex-col gap-4").children(
-    InputArea(h, { size: "xs", label: "Extra Small", placeholder: "Extra small textarea" }),
-    InputArea(h, { size: "sm", label: "Small", placeholder: "Small textarea" }),
+    InputArea(h, {
+      size: "xs",
+      label: "Extra Small",
+      placeholder: "Extra small textarea",
+    }),
+    InputArea(h, {
+      size: "sm",
+      label: "Small",
+      placeholder: "Small textarea",
+    }),
     InputArea(h, { label: "Base", placeholder: "Base textarea (default)" }),
-    InputArea(h, { size: "lg", label: "Large", placeholder: "Large textarea" }),
+    InputArea(h, {
+      size: "lg",
+      label: "Large",
+      placeholder: "Large textarea",
+    }),
   );
 
 export const InputAreaDisabledDemo = <M>(h: Html.H<M>) =>
-  InputArea(h, { label: "Disabled field", placeholder: "Cannot edit", disabled: true });
+  InputArea(h, {
+    label: "Disabled field",
+    placeholder: "Cannot edit",
+    disabled: true,
+  });
 
 export const InputAreaBareDemo = <M>(h: Html.H<M>) =>
   InputArea(h, { placeholder: "Add notes...", "aria-label": "Notes", rows: 3 });
@@ -45,14 +68,19 @@ export const InputAreaBareDemo = <M>(h: Html.H<M>) =>
 export const InputAreaRowsDemo = <M>(h: Html.H<M>) =>
   h.div.class("flex flex-col gap-4").children(
     InputArea(h, { label: "2 rows", placeholder: "Small area", rows: 2 }),
-    InputArea(h, { label: "4 rows (default)", placeholder: "Medium area", rows: 4 }),
+    InputArea(h, {
+      label: "4 rows (default)",
+      placeholder: "Medium area",
+      rows: 4,
+    }),
     InputArea(h, { label: "8 rows", placeholder: "Large area", rows: 8 }),
   );
 
 export const InputAreaAutoResizeDemo = <M>(h: Html.H<M>) =>
   InputArea(h, {
     label: "Configuration value",
-    defaultValue: "Review the configuration changes.\n\nAdd follow-up notes here.\n\n",
+    defaultValue:
+      "Review the configuration changes.\n\nAdd follow-up notes here.\n\n",
     autoResize: true,
     minRows: 2,
     maxRows: 8,
@@ -60,7 +88,11 @@ export const InputAreaAutoResizeDemo = <M>(h: Html.H<M>) =>
   });
 
 export const InputAreaOptionalFieldDemo = <M>(h: Html.H<M>) =>
-  InputArea(h, { label: "Additional Notes", required: false, placeholder: "Any additional information..." });
+  InputArea(h, {
+    label: "Additional Notes",
+    required: false,
+    placeholder: "Any additional information...",
+  });
 
 export const InputAreaLabelTooltipDemo = <M>(h: Html.H<M>) =>
   InputArea(h, {

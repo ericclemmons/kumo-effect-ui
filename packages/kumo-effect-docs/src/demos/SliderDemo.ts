@@ -4,7 +4,8 @@ import { Schema } from "effect";
 import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 
-export const SliderBasicDemo = <M>(h: Html.H<M>) => Slider(h, { label: "Volume", defaultValue: 40, className: "w-72" });
+export const SliderBasicDemo = <M>(h: Html.H<M>) =>
+  Slider(h, { label: "Volume", defaultValue: 40, className: "w-72" });
 
 export const SliderRangeDemo = <M>(h: Html.H<M>) =>
   Slider(h, {
@@ -15,7 +16,12 @@ export const SliderRangeDemo = <M>(h: Html.H<M>) =>
   });
 
 export const SliderStepDemo = <M>(h: Html.H<M>) =>
-  Slider(h, { label: "Match count", defaultValue: 2, max: 5, className: "w-72" });
+  Slider(h, {
+    label: "Match count",
+    defaultValue: 2,
+    max: 5,
+    className: "w-72",
+  });
 
 export const SliderFormatDemo = <M>(h: Html.H<M>) =>
   Slider(h, {
@@ -29,12 +35,16 @@ export const SliderFormatDemo = <M>(h: Html.H<M>) =>
   });
 
 export const SliderSizesDemo = <M>(h: Html.H<M>) =>
-  h.div.class("flex w-72 flex-col gap-6").children(
-    Slider(h, { key: "small", label: "Small", size: "sm", defaultValue: 30 }),
-    Slider(h, { key: "base", label: "Base", defaultValue: 30 }),
-  );
+  h.div
+    .class("flex w-72 flex-col gap-6")
+    .children(
+      Slider(h, { key: "small", label: "Small", size: "sm", defaultValue: 30 }),
+      Slider(h, { key: "base", label: "Base", defaultValue: 30 }),
+    );
 
-const ControlledMessage = UiSchema.TaggedEnum({ Changed: { value: Schema.Number } });
+const ControlledMessage = UiSchema.TaggedEnum({
+  Changed: { value: Schema.Number },
+});
 
 const SliderControlled = Html.component({
   name: "SliderControlledDemo",
@@ -52,13 +62,22 @@ const SliderControlled = Html.component({
       Slider(h, {
         label: "Brightness",
         value: model.value,
-        onValueChange: (next) => ControlledMessage.Changed({ value: next as number }),
+        onValueChange: (next) =>
+          ControlledMessage.Changed({ value: next as number }),
       }),
-      h.p.class("text-sm text-kumo-subtle").children(`Brightness: ${model.value}%`),
+      h.p
+        .class("text-sm text-kumo-subtle")
+        .children(`Brightness: ${model.value}%`),
     ),
 });
 
-export const SliderControlledDemo = <M>(h: Html.H<M>) => (SliderControlled as any)(h, {});
+export const SliderControlledDemo = <M>(h: Html.H<M>) =>
+  (SliderControlled as any)(h, {});
 
 export const SliderDisabledDemo = <M>(h: Html.H<M>) =>
-  Slider(h, { label: "Locked", defaultValue: 70, disabled: true, className: "w-72" });
+  Slider(h, {
+    label: "Locked",
+    defaultValue: 70,
+    disabled: true,
+    className: "w-72",
+  });

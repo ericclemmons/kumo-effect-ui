@@ -5,14 +5,23 @@ import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 
 export const SensitiveInputDemo = <M>(h: Html.H<M>) =>
-  h.div.class("w-80").children(SensitiveInput(h, { label: "API Key", defaultValue: "sk_live_abc123xyz789" }));
+  h.div.class("w-80").children(
+    SensitiveInput(h, {
+      label: "API Key",
+      defaultValue: "sk_live_abc123xyz789",
+    }),
+  );
 
 export const SensitiveInputSizesDemo = <M>(h: Html.H<M>) =>
   h.div.class("flex flex-col gap-4").children(
     ...(["xs", "sm", "base", "lg"] as const).map((size) =>
       h.div.class("flex items-center gap-2").children(
         h.span.class("w-12 text-sm text-kumo-subtle").children(size),
-        SensitiveInput(h, { label: `${size} size`, size, defaultValue: "secret-api-key-123" }),
+        SensitiveInput(h, {
+          label: `${size} size`,
+          size,
+          defaultValue: "secret-api-key-123",
+        }),
       ),
     ),
   );
@@ -42,15 +51,31 @@ const Controlled = Html.component({
         value,
         onValueChange: (next) => ControlledMessage.Changed({ value: next }),
       }),
-      h.div.class("text-sm text-kumo-subtle").children("Current value: ", h.code.class("text-kumo-default").children(value)),
+      h.div
+        .class("text-sm text-kumo-subtle")
+        .children(
+          "Current value: ",
+          h.code.class("text-kumo-default").children(value),
+        ),
       h.div.class("flex gap-2").children(
-        Button(h, { onClick: ControlledMessage.ClickedChange(), variant: "primary", size: "sm", children: "Change value" }),
-        Button(h, { onClick: ControlledMessage.ClickedClear(), variant: "secondary", size: "sm", children: "Clear" }),
+        Button(h, {
+          onClick: ControlledMessage.ClickedChange(),
+          variant: "primary",
+          size: "sm",
+          children: "Change value",
+        }),
+        Button(h, {
+          onClick: ControlledMessage.ClickedClear(),
+          variant: "secondary",
+          size: "sm",
+          children: "Clear",
+        }),
       ),
     ),
 });
 
-export const SensitiveInputControlledDemo = <M>(h: Html.H<M>) => (Controlled as any)(h, {});
+export const SensitiveInputControlledDemo = <M>(h: Html.H<M>) =>
+  (Controlled as any)(h, {});
 
 export const SensitiveInputStatesDemo = <M>(h: Html.H<M>) =>
   h.div.class("flex w-80 flex-col gap-4").children(
@@ -60,8 +85,16 @@ export const SensitiveInputStatesDemo = <M>(h: Html.H<M>) =>
       defaultValue: "invalid-key",
       error: "This API key is not valid",
     }),
-    SensitiveInput(h, { label: "Disabled", defaultValue: "cannot-edit", disabled: true }),
-    SensitiveInput(h, { label: "Read-only", defaultValue: "view-only-secret-key", readOnly: true }),
+    SensitiveInput(h, {
+      label: "Disabled",
+      defaultValue: "cannot-edit",
+      disabled: true,
+    }),
+    SensitiveInput(h, {
+      label: "Read-only",
+      defaultValue: "view-only-secret-key",
+      readOnly: true,
+    }),
     SensitiveInput(h, {
       label: "With Description",
       defaultValue: "my-secret-value",

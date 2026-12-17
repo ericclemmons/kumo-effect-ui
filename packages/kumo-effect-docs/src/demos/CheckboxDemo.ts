@@ -4,11 +4,14 @@
 import { Checkbox } from "@kumo-effect/kumo";
 import type { Html } from "effect/ui/html";
 
-export const CheckboxBasicDemo = <M>(h: Html.H<M>) => Checkbox(h, { label: "Accept terms and conditions" });
+export const CheckboxBasicDemo = <M>(h: Html.H<M>) =>
+  Checkbox(h, { label: "Accept terms and conditions" });
 
-export const CheckboxDefaultDemo = <M>(h: Html.H<M>) => Checkbox(h, { label: "Enable notifications" });
+export const CheckboxDefaultDemo = <M>(h: Html.H<M>) =>
+  Checkbox(h, { label: "Enable notifications" });
 
-export const CheckboxCheckedDemo = <M>(h: Html.H<M>) => Checkbox(h, { label: "I agree", defaultChecked: true });
+export const CheckboxCheckedDemo = <M>(h: Html.H<M>) =>
+  Checkbox(h, { label: "I agree", defaultChecked: true });
 
 export const CheckboxIndeterminateDemo = <M>(h: Html.H<M>) =>
   Checkbox(h, { label: "Select all", indeterminate: true });
@@ -16,9 +19,11 @@ export const CheckboxIndeterminateDemo = <M>(h: Html.H<M>) =>
 export const CheckboxLabelFirstDemo = <M>(h: Html.H<M>) =>
   Checkbox(h, { label: "Remember me", controlFirst: false });
 
-export const CheckboxDisabledDemo = <M>(h: Html.H<M>) => Checkbox(h, { label: "Disabled option", disabled: true });
+export const CheckboxDisabledDemo = <M>(h: Html.H<M>) =>
+  Checkbox(h, { label: "Disabled option", disabled: true });
 
-export const CheckboxErrorDemo = <M>(h: Html.H<M>) => Checkbox(h, { label: "Invalid option", variant: "error" });
+export const CheckboxErrorDemo = <M>(h: Html.H<M>) =>
+  Checkbox(h, { label: "Invalid option", variant: "error" });
 
 const notificationItems = <M>(h: Html.H<M>) => [
   Checkbox.Item(h, { value: "email", label: "Email notifications" }),
@@ -41,7 +46,10 @@ export const CheckboxLegendSrOnlyDemo = <M>(h: Html.H<M>) =>
     key: "checkbox-legend-sr-only",
     defaultValue: ["email"],
     children: [
-      Checkbox.Legend(h, { className: "sr-only", children: "Notification preferences" }),
+      Checkbox.Legend(h, {
+        className: "sr-only",
+        children: "Notification preferences",
+      }),
       ...notificationItems(h),
     ],
   });
@@ -52,7 +60,10 @@ export const CheckboxLegendCustomDemo = <M>(h: Html.H<M>) =>
     key: "checkbox-legend-custom",
     defaultValue: ["email"],
     children: [
-      Checkbox.Legend(h, { className: "text-sm font-normal text-kumo-subtle", children: "Notification preferences" }),
+      Checkbox.Legend(h, {
+        className: "text-sm font-normal text-kumo-subtle",
+        children: "Notification preferences",
+      }),
       ...notificationItems(h),
     ],
   });
@@ -84,7 +95,11 @@ const productItems = <M>(h: Html.H<M>) => [
     label: "SaaS and cloud storage",
     description: "Files stored in connected apps and cloud accounts.",
   }),
-  Checkbox.Item(h, { value: "email", label: "Outbound email", description: "Email leaving your organization." }),
+  Checkbox.Item(h, {
+    value: "email",
+    label: "Outbound email",
+    description: "Email leaving your organization.",
+  }),
 ];
 
 export const CheckboxCardDemo = <M>(h: Html.H<M>) =>

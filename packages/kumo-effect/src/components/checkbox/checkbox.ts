@@ -15,17 +15,29 @@ import { CheckIcon } from "../../icons/phosphor/Check.ts";
 import { MinusIcon } from "../../icons/phosphor/Minus.ts";
 import { cn } from "../../utils/cn.ts";
 import { autoId } from "../../utils/id.ts";
-import { compoundOf, flattenChildren, tagCompound } from "../../utils/compound.ts";
-import { type Children, passThrough, type PassThroughAttributes } from "../../utils/props.ts";
+import {
+  compoundOf,
+  flattenChildren,
+  tagCompound,
+} from "../../utils/compound.ts";
+import {
+  type Children,
+  passThrough,
+  type PassThroughAttributes,
+} from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
-import { visuallyHidden, visuallyHiddenInput } from "../../utils/visually-hidden.ts";
+import {
+  visuallyHidden,
+  visuallyHiddenInput,
+} from "../../utils/visually-hidden.ts";
 import { controllable, NoChange, type On } from "../../primitives/state.ts";
 import { labelContent } from "../label/label.ts";
 
 export const KUMO_CHECKBOX_VARIANTS = {
   variant: {
     default: {
-      classes: "[&:focus-within>span]:ring-kumo-focus [&:hover>span]:ring-kumo-hairline",
+      classes:
+        "[&:focus-within>span]:ring-kumo-focus [&:hover>span]:ring-kumo-hairline",
       description: "Default checkbox appearance",
     },
     error: {
@@ -41,7 +53,8 @@ export const KUMO_CHECKBOX_VARIANTS = {
     card: {
       classes:
         "rounded-lg border border-kumo-hairline bg-kumo-base p-3 hover:not-has-[[data-checked]]:bg-kumo-elevated has-[[data-checked]]:border-kumo-interact has-[[data-checked]]:bg-kumo-tint",
-      description: "Choice card appearance with border, padding, and highlighted selection state",
+      description:
+        "Choice card appearance with border, padding, and highlighted selection state",
     },
   },
 } as const;
@@ -52,7 +65,8 @@ export const KUMO_CHECKBOX_DEFAULT_VARIANTS = {
 } as const;
 
 export type KumoCheckboxVariant = keyof typeof KUMO_CHECKBOX_VARIANTS.variant;
-export type KumoCheckboxAppearance = keyof typeof KUMO_CHECKBOX_VARIANTS.appearance;
+export type KumoCheckboxAppearance =
+  keyof typeof KUMO_CHECKBOX_VARIANTS.appearance;
 
 export interface KumoCheckboxVariantsProps {
   readonly variant?: KumoCheckboxVariant | undefined;
@@ -64,9 +78,16 @@ export function checkboxVariants({
   appearance = KUMO_CHECKBOX_DEFAULT_VARIANTS.appearance,
 }: KumoCheckboxVariantsProps = {}) {
   return cn(
-    resolveVariant(KUMO_CHECKBOX_VARIANTS.variant, variant, KUMO_CHECKBOX_DEFAULT_VARIANTS.variant).classes,
-    resolveVariant(KUMO_CHECKBOX_VARIANTS.appearance, appearance, KUMO_CHECKBOX_DEFAULT_VARIANTS.appearance)
-      .classes,
+    resolveVariant(
+      KUMO_CHECKBOX_VARIANTS.variant,
+      variant,
+      KUMO_CHECKBOX_DEFAULT_VARIANTS.variant,
+    ).classes,
+    resolveVariant(
+      KUMO_CHECKBOX_VARIANTS.appearance,
+      appearance,
+      KUMO_CHECKBOX_DEFAULT_VARIANTS.appearance,
+    ).classes,
   );
 }
 
@@ -114,34 +135,41 @@ interface ControlOptions<V> extends ControlState {
 const checkboxControl = <M, V>(h: Html.H<M>, o: ControlOptions<V>) => {
   const state = stateAttrs(o);
   const interactive = !o.disabled && !o.readOnly;
-  const toggle = (_: unknown, current: V) => (interactive ? o.next(!o.checked, current) : NoChange);
-  let root: any = h.span
-    .class(o.className)
-    .attrs({
-      id: o.rootId,
-      role: "checkbox",
-      "aria-checked": o.indeterminate ? "mixed" : String(o.checked),
-      "aria-readonly": o.readOnly ? "true" : undefined,
-      "aria-required": o.required ? "true" : undefined,
-      "aria-disabled": o.disabled ? "true" : undefined,
-      tabindex: o.disabled ? "-1" : "0",
-      ...o.attrs,
-      ...state,
-      "data-filled": flag(Boolean(o.filled)),
-    } as Record<string, string | undefined>);
+  const toggle = (_: unknown, current: V) =>
+    interactive ? o.next(!o.checked, current) : NoChange;
+  let root: any = h.span.class(o.className).attrs({
+    id: o.rootId,
+    role: "checkbox",
+    "aria-checked": o.indeterminate ? "mixed" : String(o.checked),
+    "aria-readonly": o.readOnly ? "true" : undefined,
+    "aria-required": o.required ? "true" : undefined,
+    "aria-disabled": o.disabled ? "true" : undefined,
+    tabindex: o.disabled ? "-1" : "0",
+    ...o.attrs,
+    ...state,
+    "data-filled": flag(Boolean(o.filled)),
+  } as Record<string, string | undefined>);
   root = o.on(root, "click", toggle, { preventDefault: "always" });
   // Base UI toggles on Space keyup; the kit host only prevents the page
   // scroll from a handler that returns a message, so this toggles on keydown.
   root = o.on(
     root,
     "keydown",
-    (payload: Html.KeyPayload, current: V) => (payload.key === " " ? toggle(payload, current) : NoChange),
+    (payload: Html.KeyPayload, current: V) =>
+      payload.key === " " ? toggle(payload, current) : NoChange,
     { preventDefault: true },
   );
   const indicator = h.span
-    .class("flex items-center justify-center text-kumo-inverse data-[unchecked]:invisible")
+    .class(
+      "flex items-center justify-center text-kumo-inverse data-[unchecked]:invisible",
+    )
     .attrs({ ...state, "data-filled": flag(Boolean(o.filled)) })
-    .children(Icon(h, o.indeterminate ? MinusIcon : CheckIcon, { weight: "bold", size: 12 }));
+    .children(
+      Icon(h, o.indeterminate ? MinusIcon : CheckIcon, {
+        weight: "bold",
+        size: 12,
+      }),
+    );
 
   let input: any = h.input
     .attrs({
@@ -203,14 +231,23 @@ const CheckboxBase = <M>(h: Html.H<M>, props: CheckboxProps<M>) => {
     name,
   } = props;
   const { id: _id, ...attrs } = passThrough(props);
-  const hint = [name, props.value, typeof label === "string" ? label : undefined, attrs["aria-label"]];
+  const hint = [
+    name,
+    props.value,
+    typeof label === "string" ? label : undefined,
+    attrs["aria-label"],
+  ];
   const rootId = autoId(h, "checkbox", ...hint);
   const inputId = props.id ?? autoId(h, "checkbox-input", ...hint);
   const labelId = autoId(h, "field-label", ...hint);
   const hasLabel = Boolean(label);
 
   return controllable<M, boolean>(h, {
-    key: props.key ?? name ?? props.value ?? (typeof label === "string" ? label : attrs["aria-label"]),
+    key:
+      props.key ??
+      name ??
+      props.value ??
+      (typeof label === "string" ? label : attrs["aria-label"]),
     value: props.checked,
     defaultValue: props.defaultChecked ?? false,
     onChange: props.onCheckedChange,
@@ -230,7 +267,11 @@ const CheckboxBase = <M>(h: Html.H<M>, props: CheckboxProps<M>) => {
         next: (next) => next,
         inputInside: !hasLabel && props.checked === undefined,
         filled: hasLabel && checked,
-        attrs: { "data-kumo-component": "Checkbox", "aria-labelledby": hasLabel ? labelId : undefined, ...attrs },
+        attrs: {
+          "data-kumo-component": "Checkbox",
+          "aria-labelledby": hasLabel ? labelId : undefined,
+          ...attrs,
+        },
         className: cn(
           "relative flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border-0 bg-kumo-base ring after:absolute after:-inset-x-3 after:-inset-y-2 focus:outline-hidden",
           hasLabel && "mt-0.5",
@@ -244,23 +285,30 @@ const CheckboxBase = <M>(h: Html.H<M>, props: CheckboxProps<M>) => {
       });
       if (!hasLabel) return control.length === 1 ? control[0] : control;
       const filled = flag(checked);
-      return h.div.class("inline-flex").attr("data-filled", filled).children(
-        h.label
-          .class(
-            cn(
-              "!m-0 inline-flex !min-h-0 items-start gap-2 !text-base",
-              controlFirst ? "flex-row" : "flex-row-reverse justify-end",
-              disabled ? "cursor-not-allowed" : "cursor-pointer",
+      return h.div
+        .class("inline-flex")
+        .attr("data-filled", filled)
+        .children(
+          h.label
+            .class(
+              cn(
+                "!m-0 inline-flex !min-h-0 items-start gap-2 !text-base",
+                controlFirst ? "flex-row" : "flex-row-reverse justify-end",
+                disabled ? "cursor-not-allowed" : "cursor-pointer",
+              ),
+            )
+            .attrs({ id: labelId, for: inputId, "data-filled": filled })
+            .children(
+              ...control,
+              h.span.class("inline-flex items-center gap-1").children(
+                ...labelContent(h, {
+                  showOptional: required === false,
+                  tooltip: labelTooltip,
+                  children: label,
+                }),
+              ),
             ),
-          )
-          .attrs({ id: labelId, for: inputId, "data-filled": filled })
-          .children(
-            ...control,
-            h.span
-              .class("inline-flex items-center gap-1")
-              .children(...labelContent(h, { showOptional: required === false, tooltip: labelTooltip, children: label })),
-          ),
-      );
+        );
     },
   });
 };
@@ -291,7 +339,9 @@ interface GroupContext<M> {
   readonly value: ReadonlyArray<string>;
   readonly disabled: boolean;
   readonly on: On;
-  readonly onValueChange?: ((value: ReadonlyArray<string>) => M | undefined) | undefined;
+  readonly onValueChange?:
+    | ((value: ReadonlyArray<string>) => M | undefined)
+    | undefined;
 }
 
 const drawItem = <M, V>(
@@ -332,10 +382,19 @@ const drawItem = <M, V>(
     rootId: autoId(h, "checkbox", ...hint),
     inputId: autoId(h, "checkbox-input", ...hint),
     name,
-    inputValue: value === undefined ? undefined : group ? (checked && value) || "" : value,
+    inputValue:
+      value === undefined
+        ? undefined
+        : group
+          ? (checked && value) || ""
+          : value,
     on,
     next,
-    attrs: { "data-kumo-component": "Checkbox", "data-kumo-part": "item", "aria-labelledby": labelId },
+    attrs: {
+      "data-kumo-component": "Checkbox",
+      "data-kumo-part": "item",
+      "aria-labelledby": labelId,
+    },
     className: isCard
       ? cn(
           "relative mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border-0 bg-kumo-base ring focus:ring-kumo-focus focus:outline-hidden focus-visible:ring-2 focus-visible:ring-kumo-brand",
@@ -352,7 +411,11 @@ const drawItem = <M, V>(
         ),
   });
 
-  const labelAttrs = { id: labelId, "data-kumo-component": "Checkbox", "data-kumo-part": "item-label" };
+  const labelAttrs = {
+    id: labelId,
+    "data-kumo-component": "Checkbox",
+    "data-kumo-part": "item-label",
+  };
   if (isCard) {
     return h.label
       .attrs(labelAttrs)
@@ -368,21 +431,34 @@ const drawItem = <M, V>(
             : "rounded-lg border border-kumo-hairline has-[[data-checked]]:border-kumo-interact",
           controlFirst && "flex-row-reverse",
           variant === "error" &&
-            cn("has-[[data-checked]]:bg-kumo-base", !isJoined && "border-kumo-danger has-[[data-checked]]:border-kumo-danger"),
+            cn(
+              "has-[[data-checked]]:bg-kumo-base",
+              !isJoined &&
+                "border-kumo-danger has-[[data-checked]]:border-kumo-danger",
+            ),
           disabled
             ? "cursor-not-allowed opacity-50"
             : cn(
                 "cursor-pointer has-[[data-disabled]]:cursor-not-allowed has-[[data-disabled]]:opacity-50",
-                variant !== "error" && "hover:not-has-[[data-disabled]]:not-has-[[data-checked]]:bg-kumo-elevated",
+                variant !== "error" &&
+                  "hover:not-has-[[data-disabled]]:not-has-[[data-checked]]:bg-kumo-elevated",
               ),
           className,
         ),
       )
       .children(
-        h.div.class("flex min-w-0 flex-1 flex-col gap-0.5").children(
-          h.span.class("text-base font-medium text-kumo-default").children(label as any),
-          description ? h.span.class("text-sm leading-snug text-pretty text-kumo-subtle").children(description as any) : null,
-        ),
+        h.div
+          .class("flex min-w-0 flex-1 flex-col gap-0.5")
+          .children(
+            h.span
+              .class("text-base font-medium text-kumo-default")
+              .children(label as any),
+            description
+              ? h.span
+                  .class("text-sm leading-snug text-pretty text-kumo-subtle")
+                  .children(description as any)
+              : null,
+          ),
         ...control,
       );
   }
@@ -396,29 +472,51 @@ const drawItem = <M, V>(
         className,
       ),
     )
-    .children(...control, h.span.class("text-base text-kumo-default").children(label as any));
+    .children(
+      ...control,
+      h.span.class("text-base text-kumo-default").children(label as any),
+    );
 };
 
 const CheckboxItem = <M>(h: Html.H<M>, props: CheckboxItemProps<M>) =>
   tagCompound(
     controllable<M, boolean>(h, {
-      key: props.key ?? props.value ?? props.name ?? (typeof props.label === "string" ? props.label : undefined),
+      key:
+        props.key ??
+        props.value ??
+        props.name ??
+        (typeof props.label === "string" ? props.label : undefined),
       value: props.checked,
       defaultValue: props.defaultChecked ?? false,
       onChange: props.onCheckedChange,
-      render: (checked, on) => drawItem<M, boolean>(h, props, undefined, checked, on, (next) => next),
+      render: (checked, on) =>
+        drawItem<M, boolean>(h, props, undefined, checked, on, (next) => next),
     }),
     "Checkbox.Item",
     props,
   );
 
-const drawGroupItem = <M>(h: Html.H<M>, props: CheckboxItemProps<M>, group: GroupContext<M>) => {
+const drawGroupItem = <M>(
+  h: Html.H<M>,
+  props: CheckboxItemProps<M>,
+  group: GroupContext<M>,
+) => {
   const { value } = props;
-  const checked = value !== undefined ? group.value.includes(value) : Boolean(props.checked);
-  return drawItem<M, ReadonlyArray<string>>(h, props, group, checked, group.on, (next, current) => {
-    if (value === undefined) return current;
-    return next ? [...current.filter((v) => v !== value), value] : current.filter((v) => v !== value);
-  });
+  const checked =
+    value !== undefined ? group.value.includes(value) : Boolean(props.checked);
+  return drawItem<M, ReadonlyArray<string>>(
+    h,
+    props,
+    group,
+    checked,
+    group.on,
+    (next, current) => {
+      if (value === undefined) return current;
+      return next
+        ? [...current.filter((v) => v !== value), value]
+        : current.filter((v) => v !== value);
+    },
+  );
 };
 
 // --- Checkbox.Legend / Checkbox.Group ---------------------------------------
@@ -431,14 +529,22 @@ export interface CheckboxLegendProps<M> {
 const legendId = <M>(h: Html.H<M>, children: unknown) =>
   autoId(h, "legend", typeof children === "string" ? children : undefined);
 
-const legend = <M>(h: Html.H<M>, className: string | undefined, children: unknown) =>
+const legend = <M>(
+  h: Html.H<M>,
+  className: string | undefined,
+  children: unknown,
+) =>
   h.div
     .class(cn("text-base font-medium text-kumo-default", className))
     .id(legendId(h, children))
     .children(children as any);
 
 const CheckboxLegend = <M>(h: Html.H<M>, props: CheckboxLegendProps<M>) =>
-  tagCompound(legend(h, props.className, props.children), "Checkbox.Legend", props);
+  tagCompound(
+    legend(h, props.className, props.children),
+    "Checkbox.Legend",
+    props,
+  );
 
 /** Checkbox.Group props. Mirrors `@cloudflare/kumo`'s `CheckboxGroupProps`. */
 export interface CheckboxGroupProps<M> {
@@ -449,7 +555,9 @@ export interface CheckboxGroupProps<M> {
   readonly description?: Children<M> | undefined;
   readonly defaultValue?: ReadonlyArray<string> | undefined;
   readonly value?: ReadonlyArray<string> | undefined;
-  readonly onValueChange?: ((value: ReadonlyArray<string>) => M | undefined) | undefined;
+  readonly onValueChange?:
+    | ((value: ReadonlyArray<string>) => M | undefined)
+    | undefined;
   readonly allValues?: ReadonlyArray<string> | undefined;
   readonly disabled?: boolean | undefined;
   /** @default "vertical" */
@@ -472,8 +580,12 @@ const CheckboxGroup = <M>(h: Html.H<M>, props: CheckboxGroupProps<M>) => {
     className,
   } = props;
   const children = flattenChildren(props.children);
-  const legends = children.filter((child) => compoundOf(child)?.kind === "Checkbox.Legend");
-  const items = children.filter((child) => compoundOf(child)?.kind !== "Checkbox.Legend");
+  const legends = children.filter(
+    (child) => compoundOf(child)?.kind === "Checkbox.Legend",
+  );
+  const items = children.filter(
+    (child) => compoundOf(child)?.kind !== "Checkbox.Legend",
+  );
   // Base UI's Fieldset points aria-labelledby at its legend after mount.
   const [firstLegend] = legends;
   const labelledBy = legendText
@@ -488,39 +600,63 @@ const CheckboxGroup = <M>(h: Html.H<M>, props: CheckboxGroupProps<M>) => {
     defaultValue: props.defaultValue ?? [],
     onChange: props.onValueChange,
     render: (value, on) => {
-      const group: GroupContext<M> = { controlFirst, appearance, orientation, value, disabled, on };
+      const group: GroupContext<M> = {
+        controlFirst,
+        appearance,
+        orientation,
+        value,
+        disabled,
+        on,
+      };
       return h.div.attr("role", "group").children(
         h.fieldset
           .attr("aria-labelledby", labelledBy)
-          .class(cn("flex flex-col p-0", appearance === "card" ? "gap-2" : "gap-4", className))
-          .children(
-          legendText ? legend(h, undefined, legendText) : null,
-          ...legends.map((child) => {
-            const { props: legendProps } = compoundOf(child)!;
-            return legend(h, legendProps.className, legendProps.children);
-          }),
-          h.div
-            .attrs({ "data-kumo-component": "Checkbox", "data-kumo-part": "items" })
-            .class(
-              cn(
-                orientation === "vertical"
-                  ? appearance === "card"
-                    ? "flex flex-col overflow-hidden rounded-lg ring ring-kumo-line"
-                    : "flex flex-col gap-2"
-                  : appearance === "card"
-                    ? "grid grid-cols-2 overflow-hidden rounded-lg bg-kumo-base ring ring-kumo-line"
-                    : "flex flex-row flex-wrap gap-2",
-              ),
-            )
-            .children(
-              ...items.map((child) => {
-                const compound = compoundOf(child);
-                return compound?.kind === "Checkbox.Item" ? drawGroupItem(h, compound.props, group) : (child as any);
-              }),
+          .class(
+            cn(
+              "flex flex-col p-0",
+              appearance === "card" ? "gap-2" : "gap-4",
+              className,
             ),
-          error ? h.p.class("text-sm text-kumo-danger").children(error) : null,
-          description ? h.p.class("text-sm leading-snug text-pretty text-kumo-subtle").children(description as any) : null,
-        ),
+          )
+          .children(
+            legendText ? legend(h, undefined, legendText) : null,
+            ...legends.map((child) => {
+              const { props: legendProps } = compoundOf(child)!;
+              return legend(h, legendProps.className, legendProps.children);
+            }),
+            h.div
+              .attrs({
+                "data-kumo-component": "Checkbox",
+                "data-kumo-part": "items",
+              })
+              .class(
+                cn(
+                  orientation === "vertical"
+                    ? appearance === "card"
+                      ? "flex flex-col overflow-hidden rounded-lg ring ring-kumo-line"
+                      : "flex flex-col gap-2"
+                    : appearance === "card"
+                      ? "grid grid-cols-2 overflow-hidden rounded-lg bg-kumo-base ring ring-kumo-line"
+                      : "flex flex-row flex-wrap gap-2",
+                ),
+              )
+              .children(
+                ...items.map((child) => {
+                  const compound = compoundOf(child);
+                  return compound?.kind === "Checkbox.Item"
+                    ? drawGroupItem(h, compound.props, group)
+                    : (child as any);
+                }),
+              ),
+            error
+              ? h.p.class("text-sm text-kumo-danger").children(error)
+              : null,
+            description
+              ? h.p
+                  .class("text-sm leading-snug text-pretty text-kumo-subtle")
+                  .children(description as any)
+              : null,
+          ),
       );
     },
   });

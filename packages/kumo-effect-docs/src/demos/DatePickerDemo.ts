@@ -5,7 +5,8 @@ import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 
 const NullableTime = Schema.NullOr(Schema.Number);
-const toDate = (time: number | null) => (time === null ? undefined : new Date(time));
+const toDate = (time: number | null) =>
+  time === null ? undefined : new Date(time);
 
 const SingleMessage = UiSchema.TaggedEnum({ Picked: { time: Schema.Number } });
 
@@ -27,9 +28,12 @@ const DatePickerSingle = Html.component({
         className: "p-3",
         mode: "single",
         selected: date,
-        onChange: (d) => (d ? SingleMessage.Picked({ time: d.getTime() }) : undefined),
+        onChange: (d) =>
+          d ? SingleMessage.Picked({ time: d.getTime() }) : undefined,
       }),
-      h.p.class("text-sm text-kumo-subtle").children(`Selected: ${date ? date.toLocaleDateString() : "None"}`),
+      h.p
+        .class("text-sm text-kumo-subtle")
+        .children(`Selected: ${date ? date.toLocaleDateString() : "None"}`),
     );
   },
 });
@@ -37,9 +41,12 @@ const DatePickerSingle = Html.component({
 /**
  * Single date selection.
  */
-export const DatePickerSingleDemo = <M>(h: Html.H<M>) => (DatePickerSingle as any)(h, {});
+export const DatePickerSingleDemo = <M>(h: Html.H<M>) =>
+  (DatePickerSingle as any)(h, {});
 
-const MultipleMessage = UiSchema.TaggedEnum({ Picked: { times: Schema.NullOr(Schema.Array(Schema.Number)) } });
+const MultipleMessage = UiSchema.TaggedEnum({
+  Picked: { times: Schema.NullOr(Schema.Array(Schema.Number)) },
+});
 
 const DatePickerMultiple = Html.component({
   name: "DatePickerMultipleDemo",
@@ -58,19 +65,27 @@ const DatePickerMultiple = Html.component({
         className: "p-3",
         mode: "multiple",
         selected: model.dates?.map((time) => new Date(time)),
-        onChange: (dates) => MultipleMessage.Picked({ times: dates ? dates.map((d) => d.getTime()) : null }),
+        onChange: (dates) =>
+          MultipleMessage.Picked({
+            times: dates ? dates.map((d) => d.getTime()) : null,
+          }),
         max: 5,
       }),
-      h.p.class("text-sm text-kumo-subtle").children(`Selected: ${model.dates?.length ?? 0} date(s)`),
+      h.p
+        .class("text-sm text-kumo-subtle")
+        .children(`Selected: ${model.dates?.length ?? 0} date(s)`),
     ),
 });
 
 /**
  * Multiple date selection with a maximum of 5 dates.
  */
-export const DatePickerMultipleDemo = <M>(h: Html.H<M>) => (DatePickerMultiple as any)(h, {});
+export const DatePickerMultipleDemo = <M>(h: Html.H<M>) =>
+  (DatePickerMultiple as any)(h, {});
 
-const RangeMessage = UiSchema.TaggedEnum({ Picked: { from: NullableTime, to: NullableTime } });
+const RangeMessage = UiSchema.TaggedEnum({
+  Picked: { from: NullableTime, to: NullableTime },
+});
 
 const DatePickerRange = Html.component({
   name: "DatePickerRangeDemo",
@@ -92,14 +107,19 @@ const DatePickerRange = Html.component({
         mode: "range",
         selected: from || to ? { from, to } : undefined,
         onChange: (range) =>
-          RangeMessage.Picked({ from: range?.from?.getTime() ?? null, to: range?.to?.getTime() ?? null }),
+          RangeMessage.Picked({
+            from: range?.from?.getTime() ?? null,
+            to: range?.to?.getTime() ?? null,
+          }),
         numberOfMonths: 2,
       }),
       h.p
         .class("text-sm text-kumo-subtle")
         .children(
           "Range: ",
-          from ? `${from.toLocaleDateString()} - ${to?.toLocaleDateString() ?? "..."}` : "None",
+          from
+            ? `${from.toLocaleDateString()} - ${to?.toLocaleDateString() ?? "..."}`
+            : "None",
         ),
     );
   },
@@ -108,14 +128,21 @@ const DatePickerRange = Html.component({
 /**
  * Date range selection with two months displayed.
  */
-export const DatePickerRangeDemo = <M>(h: Html.H<M>) => (DatePickerRange as any)(h, {});
+export const DatePickerRangeDemo = <M>(h: Html.H<M>) =>
+  (DatePickerRange as any)(h, {});
 
 /**
  * Date range with minimum 3 nights and maximum 7 nights.
  */
 export const DatePickerRangeMinMaxDemo = <M>(h: Html.H<M>) =>
   h.div.class("flex flex-col gap-4").children(
-    DatePicker(h, { className: "p-3", mode: "range", min: 3, max: 7, footer: "Select 3-7 nights" }),
+    DatePicker(h, {
+      className: "p-3",
+      mode: "range",
+      min: 3,
+      max: 7,
+      footer: "Select 3-7 nights",
+    }),
   );
 
 /**
@@ -135,7 +162,9 @@ export const DatePickerDropdownCaptionDemo = <M>(h: Html.H<M>) =>
 
 // TODO: DatePickerRangeWithPresetsDemo needs Popover (not ported yet)
 
-const DisabledMessage = UiSchema.TaggedEnum({ Picked: { times: Schema.NullOr(Schema.Array(Schema.Number)) } });
+const DisabledMessage = UiSchema.TaggedEnum({
+  Picked: { times: Schema.NullOr(Schema.Array(Schema.Number)) },
+});
 
 const DatePickerDisabledWithFooter = Html.component({
   name: "DatePickerDisabledWithFooterDemo",
@@ -166,7 +195,10 @@ const DatePickerDisabledWithFooter = Html.component({
       className: "p-3",
       mode: "multiple",
       selected: model.dates?.map((time) => new Date(time)),
-      onChange: (dates) => DisabledMessage.Picked({ times: dates ? dates.map((d) => d.getTime()) : null }),
+      onChange: (dates) =>
+        DisabledMessage.Picked({
+          times: dates ? dates.map((d) => d.getTime()) : null,
+        }),
       max: maxDays,
       disabled: unavailableDates,
       fixedWeeks: true,
@@ -178,4 +210,5 @@ const DatePickerDisabledWithFooter = Html.component({
 /**
  * Date picker with disabled dates and a footer showing usage limits.
  */
-export const DatePickerDisabledWithFooterDemo = <M>(h: Html.H<M>) => (DatePickerDisabledWithFooter as any)(h, {});
+export const DatePickerDisabledWithFooterDemo = <M>(h: Html.H<M>) =>
+  (DatePickerDisabledWithFooter as any)(h, {});

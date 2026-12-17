@@ -11,5 +11,10 @@ export const FieldSwitchDemo = <M>(h: Html.H<M>) =>
     // An uncontrolled Switch draws inside a state instance, where Field can't
     // find it, so the label is pointed at it through an explicit id.
     controlId: "field-switch-email-notifications",
-    children: (aria) => Switch(h, { id: "field-switch-email-notifications", name: "emailNotifications", ...aria }),
+    children: (aria) =>
+      Switch(h, {
+        id: "field-switch-email-notifications",
+        name: "emailNotifications",
+        ...aria,
+      }),
   });

@@ -21,24 +21,33 @@ const KumoState = Html.component({
   events: StateEvents,
 }).make({
   init: ($) => ({ value: $.props.initial }),
-  update: ($, { value }) => $.evolve({ value }).emit(StateEvents.Changed({ value })),
+  update: ($, { value }) =>
+    $.evolve({ value }).emit(StateEvents.Changed({ value })),
   parts: (p, model) => ({
     value: model.value,
-    on: p.part((b, event: string, next: (payload: any, current: unknown) => unknown, options?: View.EventOptions) =>
-      (b as any).on(
-        event,
-        (payload: unknown) => {
-          const value = next(payload, model.value);
-          return value === NoChange ? undefined : StateMessage.Set({ value });
-        },
-        options,
-      ),
+    on: p.part(
+      (
+        b,
+        event: string,
+        next: (payload: any, current: unknown) => unknown,
+        options?: View.EventOptions,
+      ) =>
+        (b as any).on(
+          event,
+          (payload: unknown) => {
+            const value = next(payload, model.value);
+            return value === NoChange ? undefined : StateMessage.Set({ value });
+          },
+          options,
+        ),
     ),
   }),
 });
 
 /** Returned by a `next` function to leave the value as it is. */
-export const NoChange: unique symbol = Symbol.for("kumo-effect/NoChange") as never;
+export const NoChange: unique symbol = Symbol.for(
+  "kumo-effect/NoChange",
+) as never;
 
 /**
  * Attaches a handler that computes the next value from the event payload and
@@ -62,7 +71,10 @@ export interface ControllableOptions<M, T> {
 }
 
 /** Renders `render` with the current value, owning it when uncontrolled. */
-export const controllable = <M, T>(h: Html.H<M>, options: ControllableOptions<M, T>): any => {
+export const controllable = <M, T>(
+  h: Html.H<M>,
+  options: ControllableOptions<M, T>,
+): any => {
   const { value, onChange, render } = options;
   if (value !== undefined) {
     const on: On = (builder, event, next, eventOptions) =>
@@ -71,7 +83,9 @@ export const controllable = <M, T>(h: Html.H<M>, options: ControllableOptions<M,
             event,
             (payload: unknown) => {
               const nextValue = next(payload, value);
-              return nextValue === NoChange ? undefined : onChange(nextValue as T);
+              return nextValue === NoChange
+                ? undefined
+                : onChange(nextValue as T);
             },
             eventOptions,
           )

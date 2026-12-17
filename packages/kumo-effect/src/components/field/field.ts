@@ -52,7 +52,9 @@ export interface KumoFieldVariantsProps {
   readonly controlFirst?: boolean | undefined;
 }
 
-export function fieldVariants({ controlFirst = false }: KumoFieldVariantsProps = {}) {
+export function fieldVariants({
+  controlFirst = false,
+}: KumoFieldVariantsProps = {}) {
   return cn(
     "grid gap-2",
     "has-[input[type=checkbox]]:grid-cols-[auto_1fr] has-[input[type=checkbox]]:items-center",
@@ -67,7 +69,10 @@ export function fieldVariants({ controlFirst = false }: KumoFieldVariantsProps =
 
 /** Field props. Mirrors `@cloudflare/kumo`'s `FieldProps`. */
 export interface FieldProps<M> extends KumoFieldVariantsProps {
-  readonly children?: Children<M> | ((aria: FieldControlAria) => Children<M>) | undefined;
+  readonly children?:
+    | Children<M>
+    | ((aria: FieldControlAria) => Children<M>)
+    | undefined;
   readonly label?: Children<M> | undefined;
   /** When explicitly `false`, shows "(optional)" after the label. */
   readonly required?: boolean | undefined;
@@ -93,7 +98,8 @@ export interface FieldControlAria {
   readonly "data-filled"?: string | undefined;
 }
 
-const rendersNothing = (node: unknown) => node == null || typeof node === "boolean" || node === "";
+const rendersNothing = (node: unknown) =>
+  node == null || typeof node === "boolean" || node === "";
 
 interface Builder {
   readonly tag?: string;
@@ -103,14 +109,24 @@ interface Builder {
 }
 
 const isBuilder = (value: unknown): value is Builder =>
-  typeof value === "object" && value !== null && typeof (value as Builder).attr === "function" && "tag" in value;
+  typeof value === "object" &&
+  value !== null &&
+  typeof (value as Builder).attr === "function" &&
+  "tag" in value;
 
-const controlRoles = new Set(["switch", "checkbox", "combobox", "slider", "radiogroup"]);
+const controlRoles = new Set([
+  "switch",
+  "checkbox",
+  "combobox",
+  "slider",
+  "radiogroup",
+]);
 
 const isControl = (b: Builder) => {
   const attrs = b.elementAttrs ?? {};
   if (attrs["aria-hidden"] === "true") return false;
-  if (typeof attrs.role === "string" && controlRoles.has(attrs.role)) return true;
+  if (typeof attrs.role === "string" && controlRoles.has(attrs.role))
+    return true;
   return b.tag === "input" || b.tag === "textarea" || b.tag === "select";
 };
 
@@ -131,9 +147,11 @@ export const registerFieldControl = (
     if (isControl(node)) {
       const existing = node.elementAttrs?.id;
       controlId = typeof existing === "string" ? existing : fallbackId;
-      let control = typeof existing === "string" ? node : node.attr("id", fallbackId);
+      let control =
+        typeof existing === "string" ? node : node.attr("id", fallbackId);
       for (const [name, value] of Object.entries(aria)) {
-        if (value !== undefined && node.elementAttrs?.[name] === undefined) control = control.attr(name, value);
+        if (value !== undefined && node.elementAttrs?.[name] === undefined)
+          control = control.attr(name, value);
       }
       return control;
     }
@@ -160,8 +178,10 @@ export const Field = <M>(h: Html.H<M>, props: FieldProps<M>) => {
     hideLabel = false,
   } = props;
   const showOptional = required === false;
-  const hasLabelContent = !rendersNothing(label) || showOptional || !rendersNothing(labelTooltip);
-  const hint = typeof label === "string" || typeof label === "number" ? label : undefined;
+  const hasLabelContent =
+    !rendersNothing(label) || showOptional || !rendersNothing(labelTooltip);
+  const hint =
+    typeof label === "string" || typeof label === "number" ? label : undefined;
   const labelId = autoId(h, "field-label", hint);
   const showError = error !== undefined && error.match === true;
   const showLabel = !hideLabel && hasLabelContent;
@@ -171,41 +191,69 @@ export const Field = <M>(h: Html.H<M>, props: FieldProps<M>) => {
   const filled = props.filled ? "" : undefined;
   const aria: FieldControlAria = {
     "aria-labelledby": showLabel ? labelId : undefined,
-    "aria-describedby": showError ? errorId : showDescription ? descriptionId : undefined,
+    "aria-describedby": showError
+      ? errorId
+      : showDescription
+        ? descriptionId
+        : undefined,
     "data-filled": filled,
   };
-  const children = typeof props.children === "function" ? props.children(aria) : props.children;
+  const children =
+    typeof props.children === "function"
+      ? props.children(aria)
+      : props.children;
   const registered =
     props.controlId !== undefined
       ? { children, controlId: props.controlId }
       : registerFieldControl(children, autoId(h, "field-control", hint), aria);
 
-  return h.div.class(fieldVariants({ controlFirst })).attr("data-filled", filled).children(
-    showLabel
-      ? h.label
-          .class("m-0 text-base font-medium text-kumo-default select-none")
-          .attrs({ id: labelId, for: registered.controlId, "data-filled": filled })
-          .children(
-            h.span
-              .class("inline-flex items-center gap-1")
-              .children(...labelContent(h, { showOptional, tooltip: labelTooltip, children: label })),
-          )
-      : null,
-    registered.children as any,
-    error
-      ? showError
-        ? h.div
-            .class(cn("text-sm leading-snug text-kumo-danger", "col-span-full basis-full"))
-            .id(errorId)
-            .attr("data-filled", filled)
-            .children(error.message as any)
-        : null
-      : showDescription
-        ? h.p
-            .class(cn("text-sm leading-snug text-kumo-subtle", "col-span-full basis-full"))
-            .id(descriptionId)
-            .attr("data-filled", filled)
-            .children(description as any)
+  return h.div
+    .class(fieldVariants({ controlFirst }))
+    .attr("data-filled", filled)
+    .children(
+      showLabel
+        ? h.label
+            .class("m-0 text-base font-medium text-kumo-default select-none")
+            .attrs({
+              id: labelId,
+              for: registered.controlId,
+              "data-filled": filled,
+            })
+            .children(
+              h.span.class("inline-flex items-center gap-1").children(
+                ...labelContent(h, {
+                  showOptional,
+                  tooltip: labelTooltip,
+                  children: label,
+                }),
+              ),
+            )
         : null,
-  );
+      registered.children as any,
+      error
+        ? showError
+          ? h.div
+              .class(
+                cn(
+                  "text-sm leading-snug text-kumo-danger",
+                  "col-span-full basis-full",
+                ),
+              )
+              .id(errorId)
+              .attr("data-filled", filled)
+              .children(error.message as any)
+          : null
+        : showDescription
+          ? h.p
+              .class(
+                cn(
+                  "text-sm leading-snug text-kumo-subtle",
+                  "col-span-full basis-full",
+                ),
+              )
+              .id(descriptionId)
+              .attr("data-filled", filled)
+              .children(description as any)
+          : null,
+    );
 };

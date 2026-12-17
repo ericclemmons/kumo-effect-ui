@@ -16,15 +16,25 @@ export const tagCompound = <B>(builder: B, kind: string, props: unknown): B => {
     typeof builder === "function" && "attrs" in builder
       ? (builder as unknown as { attrs: (attrs: object) => B }).attrs({})
       : builder;
-  if ((typeof target === "object" || typeof target === "function") && target !== null) {
-    Object.defineProperty(target, tag, { value: { kind, props }, enumerable: false });
+  if (
+    (typeof target === "object" || typeof target === "function") &&
+    target !== null
+  ) {
+    Object.defineProperty(target, tag, {
+      value: { kind, props },
+      enumerable: false,
+    });
   }
   return target;
 };
 
 /** The kind and props of a tagged compound child, if `node` is one. */
-export const compoundOf = (node: unknown): { readonly kind: string; readonly props: any } | undefined =>
-  typeof node === "object" && node !== null && tag in node ? (node as Tagged)[tag] : undefined;
+export const compoundOf = (
+  node: unknown,
+): { readonly kind: string; readonly props: any } | undefined =>
+  typeof node === "object" && node !== null && tag in node
+    ? (node as Tagged)[tag]
+    : undefined;
 
 /** Flattens nested children arrays and drops what React renders as nothing. */
 export const flattenChildren = (children: unknown): ReadonlyArray<unknown> => {

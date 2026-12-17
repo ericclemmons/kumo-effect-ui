@@ -4,23 +4,24 @@
  * ```ts
  * Autocomplete(h, {
  *   items: ["Apple", "Banana"],
- *   children: [
- *     Autocomplete.InputGroup(h, { placeholder: "Search fruits…" }),
- *     Autocomplete.Content(h, {
- *       children: Autocomplete.List(h, {
- *         children: (item) => Autocomplete.Item(h, { value: item, children: item }),
+ *   children: (autocomplete) => [
+ *     Autocomplete.InputGroup(h, autocomplete, { placeholder: "Search fruits…" }),
+ *     Autocomplete.Content(h, autocomplete, {
+ *       children: Autocomplete.List(h, autocomplete, {
+ *         children: (item) => Autocomplete.Item(h, autocomplete, { value: item, children: item }),
  *       }),
  *     }),
  *   ],
  * })
  * ```
  *
- * As in Combobox, compound parts are tagged children that the root draws
- * again with the kit's parts, and `List` and `Collection` take a function of
- * an item. Items are strings, `{ value, label }` objects, or groups
- * `{ value, items }`. The text is the value: `onValueChange` receives it. A
- * `KumoAutocomplete` instance holds Base UI's uncontrolled state
- * (`defaultOpen`, `defaultValue`).
+ * As in Combobox, compound parts are functions of the root's parts. The root
+ * calls `children` once with recording parts, for `Content`'s placement,
+ * then again with the kit's parts; `children` must be pure. `List` and
+ * `Collection` take a function of an item. Items are strings,
+ * `{ value, label }` objects, or groups `{ value, items }`. The text is the
+ * value: `onValueChange` receives it. A `KumoAutocomplete` instance holds
+ * Base UI's uncontrolled state (`defaultOpen`, `defaultValue`).
  *
  * DOM differences from Base UI:
  * - the portal is drawn inside the root as a top-layer popover, in a
@@ -40,7 +41,6 @@ import { Autocomplete as KitAutocomplete } from "effect/ui/kit";
 import { Icon } from "../../icons/icon.ts";
 import { CheckIcon } from "../../icons/phosphor/Check.ts";
 import { cn } from "../../utils/cn.ts";
-import { compoundOf, flattenChildren, tagCompound } from "../../utils/compound.ts";
 import { autoId } from "../../utils/id.ts";
 import { fragment } from "../../utils/overlay.ts";
 import type { Children } from "../../utils/props.ts";
@@ -63,8 +63,16 @@ export interface KumoAutocompleteVariantsProps {
   readonly size?: KumoAutocompleteSize | undefined;
 }
 
-export function autocompleteVariants({ size = KUMO_AUTOCOMPLETE_DEFAULT_VARIANTS.size }: KumoAutocompleteVariantsProps = {}) {
-  return cn(resolveVariant(KUMO_INPUT_VARIANTS.size, size, KUMO_AUTOCOMPLETE_DEFAULT_VARIANTS.size).classes);
+export function autocompleteVariants({
+  size = KUMO_AUTOCOMPLETE_DEFAULT_VARIANTS.size,
+}: KumoAutocompleteVariantsProps = {}) {
+  return cn(
+    resolveVariant(
+      KUMO_INPUT_VARIANTS.size,
+      size,
+      KUMO_AUTOCOMPLETE_DEFAULT_VARIANTS.size,
+    ).classes,
+  );
 }
 
 // Base UI's visually hidden input.
@@ -80,14 +88,26 @@ interface Known {
   readonly group?: string | undefined;
 }
 
-const isGroup = (item: unknown): item is { readonly value: unknown; readonly items: ReadonlyArray<unknown> } =>
-  typeof item === "object" && item !== null && Array.isArray((item as { items?: unknown }).items);
+const isGroup = (
+  item: unknown,
+): item is {
+  readonly value: unknown;
+  readonly items: ReadonlyArray<unknown>;
+} =>
+  typeof item === "object" &&
+  item !== null &&
+  Array.isArray((item as { items?: unknown }).items);
 
 const known = (item: unknown, group?: string): Known => {
   if (typeof item === "object" && item !== null) {
     const record = item as { value?: unknown; label?: unknown };
     const value = String(record.value ?? record.label ?? "");
-    return { value, label: String(record.label ?? record.value ?? ""), original: item, group };
+    return {
+      value,
+      label: String(record.label ?? record.value ?? ""),
+      original: item,
+      group,
+    };
   }
   return { value: String(item), label: String(item), original: item, group };
 };
@@ -135,20 +155,23 @@ const KumoAutocompleteRoot = Html.component({
   events: AutocompleteEvents,
   restore: false,
 }).make({
-  init: ($) => ({ open: $.props.open ?? $.props.defaultOpen, value: $.props.value ?? $.props.defaultValue }),
+  init: ($) => ({
+    open: $.props.open ?? $.props.defaultOpen,
+    value: $.props.value ?? $.props.defaultValue,
+  }),
   update: {
     RequestedOpen: ($) =>
       $.evolve({ open: $.props.open === undefined ? true : $.model.open }).emit(
         AutocompleteEvents.ChangedOpen({ open: true }),
       ),
     RequestedClose: ($) =>
-      $.evolve({ open: $.props.open === undefined ? false : $.model.open }).emit(
-        AutocompleteEvents.ChangedOpen({ open: false }),
-      ),
+      $.evolve({
+        open: $.props.open === undefined ? false : $.model.open,
+      }).emit(AutocompleteEvents.ChangedOpen({ open: false })),
     Updated: ($, { value }) =>
-      $.evolve({ value: $.props.value === undefined ? value : $.model.value }).emit(
-        AutocompleteEvents.ChangedValue({ value }),
-      ),
+      $.evolve({
+        value: $.props.value === undefined ? value : $.model.value,
+      }).emit(AutocompleteEvents.ChangedValue({ value })),
   },
   parts: (p, model) => {
     const props = p.props;
@@ -173,12 +196,17 @@ const KumoAutocompleteRoot = Html.component({
         Settled: () => undefined,
       },
       // The kit's `value` is the value-span part; the hidden input needs the text.
-      parts: (autocomplete) => ({ ...autocomplete, text: props.value ?? model.value }),
+      parts: (autocomplete) => ({
+        ...autocomplete,
+        text: props.value ?? model.value,
+      }),
     });
   },
 });
 
-type KitParts = Parameters<NonNullable<Parameters<typeof KumoAutocompleteRoot>[1]["view"]>>[0];
+type KitParts = Parameters<
+  NonNullable<Parameters<typeof KumoAutocompleteRoot>[1]["view"]>
+>[0];
 
 // --- Public API -------------------------------------------------------------
 
@@ -198,38 +226,113 @@ export interface AutocompleteProps<M> {
   readonly name?: string | undefined;
   readonly form?: string | undefined;
   readonly id?: string | undefined;
-  readonly children: Children<M>;
+  /** `Autocomplete.InputGroup` and `Autocomplete.Content`, drawn with the autocomplete's parts. Must be pure. */
+  readonly children: (autocomplete: AutocompleteParts) => Children<M>;
   readonly className?: string | undefined;
   readonly label?: string | undefined;
   readonly required?: boolean | undefined;
   readonly labelTooltip?: string | undefined;
   readonly description?: Children<M> | undefined;
-  readonly error?: string | { readonly message: Children<M>; readonly match: FieldErrorMatch } | undefined;
+  readonly error?:
+    | string
+    | { readonly message: Children<M>; readonly match: FieldErrorMatch }
+    | undefined;
 }
 
-interface Drawn<M> {
-  readonly h: Html.H<M>;
-  readonly kit: KitParts;
+/**
+ * What the parts draw with. `kit` is null while the root records `Content`'s
+ * placement; `current` is the group being drawn, set by `List` before it
+ * calls the consumer's function, so the parts it returns find it.
+ */
+export interface AutocompleteParts {
+  readonly kit: KitParts | null;
   readonly hasError: boolean;
   readonly byValue: ReadonlyMap<string, Known>;
   readonly groups: ReadonlyMap<string, unknown>;
   readonly aria: Record<string, string | undefined>;
+  readonly id: string;
+  readonly recorded: { content: ContentProps };
+  readonly current: {
+    group?:
+      | {
+          readonly key: string;
+          readonly items: ReadonlyArray<{ readonly value: string }>;
+        }
+      | undefined;
+  };
 }
 
-const childrenOf = (children: unknown) =>
-  flattenChildren(children).flatMap((child) => {
-    const compound = compoundOf(child);
-    return compound ? [compound] : [];
-  });
+const flatten = (children: unknown): ReadonlyArray<any> =>
+  Array.isArray(children)
+    ? children.flatMap(flatten)
+    : children == null || typeof children === "boolean"
+      ? []
+      : [children];
 
-const drawItem = <M>(d: Drawn<M>, node: unknown, value: string): View.Input<M, any> => {
-  const compound = compoundOf(node);
-  const props = compound?.kind === "Autocomplete.Item" ? compound.props : { children: d.byValue.get(value)?.label };
-  const { h, kit } = d;
+const toValue = (item: unknown): string =>
+  typeof item === "object" && item !== null
+    ? String(
+        (item as { value?: unknown; label?: unknown }).value ??
+          (item as { label?: unknown }).label ??
+          "",
+      )
+    : String(item);
+
+const originalOf = (ac: AutocompleteParts, value: string) =>
+  ac.byValue.get(value)?.original ?? value;
+
+/** The input. */
+const InputGroup = <M>(
+  h: Html.H<M>,
+  ac: AutocompleteParts,
+  props: InputGroupProps = {},
+) => {
+  const { kit, aria } = ac;
+  if (!kit) return null;
+  return kit
+    .input(
+      h.input
+        .attrs({
+          placeholder: props.placeholder,
+          "aria-label": props["aria-label"],
+        })
+        .class(
+          cn(
+            inputVariants({
+              size: props.size ?? KUMO_AUTOCOMPLETE_DEFAULT_VARIANTS.size,
+              variant: ac.hasError ? "error" : "default",
+              focusIndicator: true,
+            }),
+            "w-full",
+            props.className,
+          ),
+        ),
+    )
+    .attrs({
+      "aria-labelledby": aria["aria-labelledby"],
+      "aria-describedby": aria["aria-describedby"],
+    });
+};
+
+/** One suggestion; `value` is the item it stands for. */
+const Item = <M>(
+  h: Html.H<M>,
+  ac: AutocompleteParts,
+  props: {
+    readonly value: unknown;
+    readonly children?: unknown;
+    readonly className?: string | undefined;
+  },
+): View.Input<M, any> => {
+  const { kit } = ac;
+  if (!kit) return null;
   return kit
     .item({
       element: h.div
-        .attrs({ "data-kumo-component": "Autocomplete", "data-kumo-part": "item" })
+        .attrs({
+          "data-kumo-component": "Autocomplete",
+          "data-kumo-part": "item",
+        })
         .class(
           cn(
             "group mx-1.5 grid cursor-pointer grid-cols-[1fr_16px] gap-2 rounded px-2 py-1.5 text-base",
@@ -237,81 +340,138 @@ const drawItem = <M>(d: Drawn<M>, node: unknown, value: string): View.Input<M, a
             props.className,
           ),
         ),
-      value,
+      value: toValue(props.value),
     })
     .children(
       h.div.class("col-start-1").children(props.children as any),
-      h.span.class("col-start-2 hidden items-center group-data-selected:flex").children(Icon(h, CheckIcon, { size: 14 })),
+      h.span
+        .class("col-start-2 hidden items-center group-data-selected:flex")
+        .children(Icon(h, CheckIcon, { size: 14 })),
     );
 };
 
-const drawList = <M>(d: Drawn<M>, props: { readonly children?: (item: any) => unknown; readonly className?: string }) => {
-  const { h, kit } = d;
+/** The filtered suggestions: `children` draws one item, or one group `{ value, items }`. */
+const List = <M>(
+  h: Html.H<M>,
+  ac: AutocompleteParts,
+  props: {
+    readonly children?: (item: any) => unknown;
+    readonly className?: string | undefined;
+  },
+) => {
+  const { kit } = ac;
+  if (!kit) return null;
   const render = props.children;
-  const rows = kit.groups.flatMap((group): ReadonlyArray<View.Input<M, any>> => {
-    const original = group.key === undefined ? undefined : d.groups.get(group.key);
+  const rows = kit.groups.flatMap((group): ReadonlyArray<unknown> => {
+    const original =
+      group.key === undefined ? undefined : ac.groups.get(group.key);
     if (group.key === undefined || original === undefined) {
-      return group.items.map((item) =>
-        drawItem(d, render?.(d.byValue.get(item.value)?.original ?? item.value), item.value),
-      );
+      return group.items.map((item) => render?.(originalOf(ac, item.value)));
     }
-    const drawnGroup = compoundOf(render?.(original));
-    const parts = drawnGroup?.kind === "Autocomplete.Group" ? childrenOf(drawnGroup.props.children) : [];
-    return [
-      kit
-        .group({
-          element: h.div.class("mt-2 border-t border-kumo-line pt-2 first:mt-0 first:border-t-0 first:pt-0"),
-          group: group.key,
-        })
-        .children(
-          ...parts.flatMap((part): ReadonlyArray<View.Input<M, any>> => {
-            if (part.kind === "Autocomplete.GroupLabel") {
-              return [
-                kit
-                  .groupLabel({
-                    element: h.div.class(cn("mx-1.5 px-2 py-1.5 text-sm text-kumo-strong", part.props.className)),
-                    group: group.key!,
-                  })
-                  .children(part.props.children),
-              ];
-            }
-            if (part.kind === "Autocomplete.Collection") {
-              return group.items.map((item) =>
-                drawItem(d, part.props.children?.(d.byValue.get(item.value)?.original), item.value),
-              );
-            }
-            if (part.kind === "Autocomplete.Separator") {
-              return [kit.separator(h.div.class(cn("mx-0 my-1 h-px bg-kumo-line", part.props.className)))];
-            }
-            return [];
-          }),
-        ),
-    ];
+    ac.current.group = { key: group.key, items: group.items };
+    const drawn = render?.(original);
+    ac.current.group = undefined;
+    return [drawn];
   });
   return kit
-    .list(h.div.class(cn("min-h-0 flex-1 scroll-pt-2 scroll-pb-2 overflow-y-auto overscroll-contain", props.className)))
-    .children(...rows);
+    .list(
+      h.div.class(
+        cn(
+          "min-h-0 flex-1 scroll-pt-2 scroll-pb-2 overflow-y-auto overscroll-contain",
+          props.className,
+        ),
+      ),
+    )
+    .children(...(rows as Array<View.Input<M, any>>));
 };
 
-const drawContentChild = <M>(d: Drawn<M>, part: { kind: string; props: any }): View.Input<M, any> => {
-  const { h, kit } = d;
-  switch (part.kind) {
-    case "Autocomplete.Empty":
-      return kit.empty(h.div.class(part.props.className)).children(part.props.children as any);
-    case "Autocomplete.List":
-      return drawList(d, part.props);
-    case "Autocomplete.Separator":
-      return kit.separator(h.div.class(cn("mx-0 my-1 h-px bg-kumo-line", part.props.className)));
-    default:
-      return null;
+/** A group, drawn by `List`'s function for a group item. */
+const Group = <M>(
+  h: Html.H<M>,
+  ac: AutocompleteParts,
+  props: { readonly children?: unknown },
+) => {
+  const { kit, current } = ac;
+  if (!kit || !current.group) return null;
+  return kit
+    .group({
+      element: h.div.class(
+        "mt-2 border-t border-kumo-line pt-2 first:mt-0 first:border-t-0 first:pt-0",
+      ),
+      group: current.group.key,
+    })
+    .children(...flatten(props.children));
+};
+
+const GroupLabel = <M>(
+  h: Html.H<M>,
+  ac: AutocompleteParts,
+  props: {
+    readonly children?: unknown;
+    readonly className?: string | undefined;
+  },
+) => {
+  const { kit, current } = ac;
+  if (!kit || !current.group) return null;
+  return kit
+    .groupLabel({
+      element: h.div.class(
+        cn("mx-1.5 px-2 py-1.5 text-sm text-kumo-strong", props.className),
+      ),
+      group: current.group.key,
+    })
+    .children(props.children as any);
+};
+
+/** The group's filtered suggestions: `children` draws one. */
+const Collection = <M>(
+  _h: Html.H<M>,
+  ac: AutocompleteParts,
+  props: { readonly children: (item: any) => unknown },
+) =>
+  ac.kit && ac.current.group
+    ? (ac.current.group.items.map((item) =>
+        props.children(originalOf(ac, item.value)),
+      ) as Array<View.Input<M, any>>)
+    : null;
+
+const Separator = <M>(
+  h: Html.H<M>,
+  ac: AutocompleteParts,
+  props: { readonly className?: string | undefined } = {},
+) =>
+  ac.kit
+    ? ac.kit.separator(
+        h.div.class(cn("mx-0 my-1 h-px bg-kumo-line", props.className)),
+      )
+    : null;
+
+const Empty = <M>(
+  h: Html.H<M>,
+  ac: AutocompleteParts,
+  props: {
+    readonly children?: unknown;
+    readonly className?: string | undefined;
+  } = {},
+) =>
+  ac.kit
+    ? ac.kit.empty(h.div.class(props.className)).children(props.children as any)
+    : null;
+
+/** The popup. */
+const Content = <M>(
+  h: Html.H<M>,
+  ac: AutocompleteParts,
+  props: ContentProps = {},
+) => {
+  const { kit } = ac;
+  if (!kit) {
+    ac.recorded.content = props;
+    return null;
   }
-};
-
-const drawContent = <M>(d: Drawn<M>, props: any, id: string) => {
-  const { h, kit } = d;
   if (!kit.open && !kit.mounted) return null;
   return h.div
-    .attrs({ id: `${id}-portal`, "data-base-ui-portal": "" })
+    .attrs({ id: `${ac.id}-portal`, "data-base-ui-portal": "" })
     .attr("style", PORTAL_STYLE)
     .children(
       kit
@@ -339,17 +499,12 @@ const drawContent = <M>(d: Drawn<M>, props: any, id: string) => {
                 ),
               ),
             )
-            .children(...childrenOf(props.children).map((part) => drawContentChild(d, part))),
+            .children(...flatten(props.children)),
         ),
     );
 };
 
 const Root = <M>(h: Html.H<M>, props: AutocompleteProps<M>) => {
-  const parts = childrenOf(props.children);
-  const inputGroup = parts.find((part) => part.kind === "Autocomplete.InputGroup");
-  const content = parts.find((part) => part.kind === "Autocomplete.Content");
-  const contentProps = content?.props ?? {};
-
   const knownItems: Array<Known> = [];
   const groups = new Map<string, unknown>();
   for (const item of props.items) {
@@ -364,6 +519,22 @@ const Root = <M>(h: Html.H<M>, props: AutocompleteProps<M>) => {
   const hint = props.name ?? props.label;
   const id = props.id ?? autoId(h, "autocomplete-input", hint);
   const hasError = Boolean(props.error);
+  const makeParts = (
+    kit: KitParts | null,
+    aria: Record<string, string | undefined>,
+  ): AutocompleteParts => ({
+    kit,
+    hasError,
+    byValue,
+    groups,
+    aria,
+    id,
+    recorded: { content: {} },
+    current: {},
+  });
+  const recording = makeParts(null, {});
+  props.children(recording);
+  const contentProps = recording.recorded.content;
   const error = props.error
     ? typeof props.error === "string"
       ? { message: props.error, match: true as const }
@@ -371,28 +542,8 @@ const Root = <M>(h: Html.H<M>, props: AutocompleteProps<M>) => {
     : undefined;
 
   const draw = (kit: KitParts, aria: Record<string, string | undefined>) => {
-    const d: Drawn<M> = { h, kit, hasError, byValue, groups, aria };
-    const inputProps = inputGroup?.props ?? {};
     return [
-      inputGroup
-        ? kit
-            .input(
-              h.input
-                .attrs({ placeholder: inputProps.placeholder, "aria-label": inputProps["aria-label"] })
-                .class(
-                  cn(
-                    inputVariants({
-                      size: inputProps.size ?? KUMO_AUTOCOMPLETE_DEFAULT_VARIANTS.size,
-                      variant: hasError ? "error" : "default",
-                      focusIndicator: true,
-                    }),
-                    "w-full",
-                    inputProps.className,
-                  ),
-                ),
-            )
-            .attrs({ "aria-labelledby": aria["aria-labelledby"], "aria-describedby": aria["aria-describedby"] })
-        : null,
+      ...flatten(props.children(makeParts(kit, aria))),
       h.input
         .attrs({
           id: props.name ? undefined : `${id}-hidden-input`,
@@ -406,7 +557,6 @@ const Root = <M>(h: Html.H<M>, props: AutocompleteProps<M>) => {
           "aria-describedby": aria["aria-describedby"],
         })
         .value(kit.text),
-      drawContent(d, contentProps, id),
     ];
   };
 
@@ -432,8 +582,10 @@ const Root = <M>(h: Html.H<M>, props: AutocompleteProps<M>) => {
         alignOffset: contentProps.alignOffset ?? 0,
       },
       onEmit: {
-        ChangedOpen: ({ open }: { open: boolean }) => props.onOpenChange?.(open),
-        ChangedValue: ({ value }: { value: string }) => props.onValueChange?.(value),
+        ChangedOpen: ({ open }: { open: boolean }) =>
+          props.onOpenChange?.(open),
+        ChangedValue: ({ value }: { value: string }) =>
+          props.onValueChange?.(value),
       },
       view: (kit) => fragment(h, ...draw(kit, aria)),
     });
@@ -451,12 +603,6 @@ const Root = <M>(h: Html.H<M>, props: AutocompleteProps<M>) => {
   }
   return control({});
 };
-
-type Compound<P> = <M>(h: Html.H<M>, props?: P) => Html.H<M>["div"];
-const compound =
-  <P>(kind: string): Compound<P> =>
-  (h, props) =>
-    tagCompound(h.div, kind, props ?? {});
 
 interface InputGroupProps extends KumoAutocompleteVariantsProps {
   readonly placeholder?: string | undefined;
@@ -477,19 +623,13 @@ interface ContentProps {
 
 /** An input that suggests completions from a list as the user types. */
 export const Autocomplete = Object.assign(Root, {
-  InputGroup: compound<InputGroupProps>("Autocomplete.InputGroup"),
-  Content: compound<ContentProps>("Autocomplete.Content"),
-  Item: compound<{ readonly value: unknown; readonly children?: unknown; readonly className?: string | undefined }>(
-    "Autocomplete.Item",
-  ),
-  GroupLabel: compound<{ readonly children?: unknown; readonly className?: string | undefined }>(
-    "Autocomplete.GroupLabel",
-  ),
-  Group: compound<{ readonly items?: ReadonlyArray<unknown>; readonly children?: unknown }>("Autocomplete.Group"),
-  Separator: compound<{ readonly className?: string | undefined }>("Autocomplete.Separator"),
-  List: compound<{ readonly children?: (item: any) => unknown; readonly className?: string | undefined }>(
-    "Autocomplete.List",
-  ),
-  Empty: compound<{ readonly children?: unknown; readonly className?: string | undefined }>("Autocomplete.Empty"),
-  Collection: compound<{ readonly children: (item: any) => unknown }>("Autocomplete.Collection"),
+  InputGroup,
+  Content,
+  Item,
+  GroupLabel,
+  Group,
+  Separator,
+  List,
+  Empty,
+  Collection,
 });

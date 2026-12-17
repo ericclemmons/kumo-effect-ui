@@ -4,24 +4,29 @@
  * ```ts
  * Combobox(h, {
  *   items: ["Apple", "Banana"],
- *   children: [
- *     Combobox.TriggerInput(h, { placeholder: "Please select" }),
- *     Combobox.Content(h, {
+ *   children: (combobox) => [
+ *     Combobox.TriggerInput(h, combobox, { placeholder: "Please select" }),
+ *     Combobox.Content(h, combobox, {
  *       children: [
- *         Combobox.Empty(h),
- *         Combobox.List(h, { children: (item) => Combobox.Item(h, { value: item, children: item }) }),
+ *         Combobox.Empty(h, combobox),
+ *         Combobox.List(h, combobox, {
+ *           children: (item) => Combobox.Item(h, combobox, { value: item, children: item }),
+ *         }),
  *       ],
  *     }),
  *   ],
  * })
  * ```
  *
- * React's compound parts become tagged children that the root draws again
- * with the kit's parts (see utils/compound.ts); `List` and `Collection` take
- * a function of an item, as in Kumo. Items are strings, `{ value, label }`
- * objects, or groups `{ value, items }`; `onValueChange` receives the items
- * themselves. A `KumoCombobox` instance holds Base UI's uncontrolled state
- * (`defaultOpen`, `defaultValue`, the input's text).
+ * As in DropdownMenu, React's compound parts become functions of the root's
+ * parts. The root calls `children` once with recording parts, to learn the
+ * trigger (`TriggerValue` puts the input in the popup) and `Content`'s
+ * placement, then again with the kit's parts; `children` must be pure.
+ * `List` and `Collection` take a function of an item, as in Kumo. Items are
+ * strings, `{ value, label }` objects, or groups `{ value, items }`;
+ * `onValueChange` receives the items themselves. A `KumoCombobox` instance
+ * holds Base UI's uncontrolled state (`defaultOpen`, `defaultValue`, the
+ * input's text).
  *
  * DOM differences from Base UI:
  * - the portal is drawn inside the root as a top-layer popover, in a
@@ -41,7 +46,6 @@ import { CaretUpDownIcon } from "../../icons/phosphor/CaretUpDown.ts";
 import { CheckIcon } from "../../icons/phosphor/Check.ts";
 import { XIcon } from "../../icons/phosphor/X.ts";
 import { cn } from "../../utils/cn.ts";
-import { compoundOf, flattenChildren, tagCompound } from "../../utils/compound.ts";
 import { autoId } from "../../utils/id.ts";
 import { fragment } from "../../utils/overlay.ts";
 import type { Children } from "../../utils/props.ts";
@@ -53,7 +57,10 @@ import { PORTAL_STYLE } from "../tooltip/tooltip.ts";
 export const KUMO_COMBOBOX_VARIANTS = {
   size: KUMO_INPUT_VARIANTS.size,
   inputSide: {
-    right: { classes: "", description: "Input positioned inline to the right of chips" },
+    right: {
+      classes: "",
+      description: "Input positioned inline to the right of chips",
+    },
     top: { classes: "", description: "Input positioned above chips" },
   },
 } as const;
@@ -64,23 +71,33 @@ export const KUMO_COMBOBOX_DEFAULT_VARIANTS = {
 } as const;
 
 export type KumoComboboxSize = keyof typeof KUMO_COMBOBOX_VARIANTS.size;
-export type KumoComboboxInputSide = keyof typeof KUMO_COMBOBOX_VARIANTS.inputSide;
+export type KumoComboboxInputSide =
+  keyof typeof KUMO_COMBOBOX_VARIANTS.inputSide;
 
 export interface KumoComboboxVariantsProps {
   readonly size?: KumoComboboxSize | undefined;
   readonly inputSide?: KumoComboboxInputSide | undefined;
 }
 
-export function comboboxVariants({ inputSide = KUMO_COMBOBOX_DEFAULT_VARIANTS.inputSide }: KumoComboboxVariantsProps = {}) {
+export function comboboxVariants({
+  inputSide = KUMO_COMBOBOX_DEFAULT_VARIANTS.inputSide,
+}: KumoComboboxVariantsProps = {}) {
   return cn(
-    resolveVariant(KUMO_COMBOBOX_VARIANTS.inputSide, inputSide, KUMO_COMBOBOX_DEFAULT_VARIANTS.inputSide).classes,
+    resolveVariant(
+      KUMO_COMBOBOX_VARIANTS.inputSide,
+      inputSide,
+      KUMO_COMBOBOX_DEFAULT_VARIANTS.inputSide,
+    ).classes,
   );
 }
 
 export type ComboboxInputSide = KumoComboboxInputSide;
 export type ComboboxSize = KumoComboboxSize;
 
-const triggerValueIconStyles: Record<KumoComboboxSize, { padding: string; iconSize: number; iconRight: string }> = {
+const triggerValueIconStyles: Record<
+  KumoComboboxSize,
+  { padding: string; iconSize: number; iconRight: string }
+> = {
   xs: { padding: "pr-5", iconSize: 12, iconRight: "right-1" },
   sm: { padding: "pr-6", iconSize: 14, iconRight: "right-1.5" },
   base: { padding: "pr-8", iconSize: 16, iconRight: "right-2" },
@@ -91,10 +108,30 @@ const triggerInputIconStyles: Record<
   KumoComboboxSize,
   { padding: string; iconSize: number; clearRight: string; caretRight: string }
 > = {
-  xs: { padding: "pr-7", iconSize: 12, clearRight: "right-5", caretRight: "right-1" },
-  sm: { padding: "pr-9", iconSize: 14, clearRight: "right-6", caretRight: "right-1.5" },
-  base: { padding: "pr-12", iconSize: 16, clearRight: "right-8", caretRight: "right-2" },
-  lg: { padding: "pr-14", iconSize: 18, clearRight: "right-9", caretRight: "right-3" },
+  xs: {
+    padding: "pr-7",
+    iconSize: 12,
+    clearRight: "right-5",
+    caretRight: "right-1",
+  },
+  sm: {
+    padding: "pr-9",
+    iconSize: 14,
+    clearRight: "right-6",
+    caretRight: "right-1.5",
+  },
+  base: {
+    padding: "pr-12",
+    iconSize: 16,
+    clearRight: "right-8",
+    caretRight: "right-2",
+  },
+  lg: {
+    padding: "pr-14",
+    iconSize: 18,
+    clearRight: "right-9",
+    caretRight: "right-3",
+  },
 };
 
 const sizeToMinHeight: Record<KumoComboboxSize, string> = {
@@ -111,7 +148,13 @@ const HIDDEN_INPUT_STYLE =
 // --- Items ------------------------------------------------------------------
 
 /** An item: a string, or an object with a `value` and a `label`. */
-export type ComboboxItemValue = string | { readonly value: unknown; readonly label?: string | undefined; readonly [key: string]: unknown };
+export type ComboboxItemValue =
+  | string
+  | {
+      readonly value: unknown;
+      readonly label?: string | undefined;
+      readonly [key: string]: unknown;
+    };
 
 interface Known {
   readonly value: string;
@@ -120,27 +163,43 @@ interface Known {
   readonly group?: string | undefined;
 }
 
-const isGroup = (item: unknown): item is { readonly value: unknown; readonly items: ReadonlyArray<unknown> } =>
-  typeof item === "object" && item !== null && Array.isArray((item as { items?: unknown }).items);
+const isGroup = (
+  item: unknown,
+): item is {
+  readonly value: unknown;
+  readonly items: ReadonlyArray<unknown>;
+} =>
+  typeof item === "object" &&
+  item !== null &&
+  Array.isArray((item as { items?: unknown }).items);
 
 const known = (item: unknown, group?: string): Known => {
   if (typeof item === "object" && item !== null) {
     const record = item as { value?: unknown; label?: unknown };
     const value = String(record.value ?? record.label ?? "");
-    return { value, label: String(record.label ?? record.value ?? ""), original: item, group };
+    return {
+      value,
+      label: String(record.label ?? record.value ?? ""),
+      original: item,
+      group,
+    };
   }
   return { value: String(item), label: String(item), original: item, group };
 };
 
 // Base UI compares an object item by reference, then by `value`.
 const toValue = (item: unknown): string =>
-  typeof item === "object" && item !== null ? String((item as { value?: unknown }).value ?? "") : String(item);
+  typeof item === "object" && item !== null
+    ? String((item as { value?: unknown }).value ?? "")
+    : String(item);
 
 // --- Root -------------------------------------------------------------------
 
 const Side = Schema.Literals(["top", "bottom", "left", "right"]);
 const Align = Schema.Literals(["start", "center", "end"]);
-const Value = Schema.NullOr(Schema.Union([Schema.String, Schema.Array(Schema.String)]));
+const Value = Schema.NullOr(
+  Schema.Union([Schema.String, Schema.Array(Schema.String)]),
+);
 
 const ComboboxMessage = UiSchema.TaggedEnum({
   RequestedOpen: {},
@@ -182,7 +241,11 @@ const KumoComboboxRoot = Html.component({
     sideOffset: Schema.Number,
     alignOffset: Schema.Number,
   }),
-  model: Schema.Struct({ open: Schema.Boolean, value: Value, inputValue: Schema.String }),
+  model: Schema.Struct({
+    open: Schema.Boolean,
+    value: Value,
+    inputValue: Schema.String,
+  }),
   message: ComboboxMessage,
   events: ComboboxEvents,
   restore: false,
@@ -194,17 +257,22 @@ const KumoComboboxRoot = Html.component({
   }),
   update: {
     RequestedOpen: ($) =>
-      $.evolve({ open: $.props.open === undefined ? true : $.model.open }).emit(ComboboxEvents.ChangedOpen({ open: true })),
+      $.evolve({ open: $.props.open === undefined ? true : $.model.open }).emit(
+        ComboboxEvents.ChangedOpen({ open: true }),
+      ),
     RequestedClose: ($) =>
-      $.evolve({ open: $.props.open === undefined ? false : $.model.open }).emit(
-        ComboboxEvents.ChangedOpen({ open: false }),
-      ),
+      $.evolve({
+        open: $.props.open === undefined ? false : $.model.open,
+      }).emit(ComboboxEvents.ChangedOpen({ open: false })),
     Picked: ($, { value }) =>
-      $.evolve({ value: $.props.controlled ? $.model.value : value }).emit(ComboboxEvents.ChangedValue({ value })),
-    RequestedInputValue: ($, { inputValue }) =>
-      $.evolve({ inputValue: $.props.inputValue === undefined ? inputValue : $.model.inputValue }).emit(
-        ComboboxEvents.ChangedInputValue({ inputValue }),
+      $.evolve({ value: $.props.controlled ? $.model.value : value }).emit(
+        ComboboxEvents.ChangedValue({ value }),
       ),
+    RequestedInputValue: ($, { inputValue }) =>
+      $.evolve({
+        inputValue:
+          $.props.inputValue === undefined ? inputValue : $.model.inputValue,
+      }).emit(ComboboxEvents.ChangedInputValue({ inputValue })),
   },
   parts: (p, model) => {
     const props = p.props;
@@ -227,8 +295,10 @@ const KumoComboboxRoot = Html.component({
       onEmit: {
         RequestedOpen: () => ComboboxMessage.RequestedOpen(),
         RequestedClose: () => ComboboxMessage.RequestedClose(),
-        Picked: ({ value }) => ComboboxMessage.Picked({ value: value as typeof Value.Type }),
-        RequestedInputValue: ({ inputValue }) => ComboboxMessage.RequestedInputValue({ inputValue }),
+        Picked: ({ value }) =>
+          ComboboxMessage.Picked({ value: value as typeof Value.Type }),
+        RequestedInputValue: ({ inputValue }) =>
+          ComboboxMessage.RequestedInputValue({ inputValue }),
         Highlighted: () => undefined,
         Settled: () => undefined,
       },
@@ -237,7 +307,9 @@ const KumoComboboxRoot = Html.component({
   },
 });
 
-type KitParts = Parameters<NonNullable<Parameters<typeof KumoComboboxRoot>[1]["view"]>>[0];
+type KitParts = Parameters<
+  NonNullable<Parameters<typeof KumoComboboxRoot>[1]["view"]>
+>[0];
 
 /**
  * The kit cancels the `mousedown` on the trigger, so the press doesn't take
@@ -246,28 +318,35 @@ type KitParts = Parameters<NonNullable<Parameters<typeof KumoComboboxRoot>[1]["v
  * and DropdownMenu's `PointerFocus` do, this moves it again without the
  * ring on `mouseup`. TODO: share once the forms and overlays PRs land.
  */
-const PointerFocus = Mount.makeStream("KumoComboboxPointerFocus", { args: {} }, (node: HTMLElement) =>
-  Stream.callback<never>(() =>
-    Effect.acquireRelease(
-      Effect.sync(() => {
-        const controller = new AbortController();
-        node.addEventListener(
-          "mouseup",
-          () => {
-            const id = node.getAttribute("aria-controls");
-            const popup = id ? node.ownerDocument.getElementById(id) : null;
-            const active = node.ownerDocument.activeElement as HTMLElement | null;
-            if (popup && active && popup.contains(active)) {
-              active.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
-            }
-          },
-          { signal: controller.signal },
-        );
-        return controller;
-      }),
-      (controller) => Effect.sync(() => controller.abort()),
+const PointerFocus = Mount.makeStream(
+  "KumoComboboxPointerFocus",
+  { args: {} },
+  (node: HTMLElement) =>
+    Stream.callback<never>(() =>
+      Effect.acquireRelease(
+        Effect.sync(() => {
+          const controller = new AbortController();
+          node.addEventListener(
+            "mouseup",
+            () => {
+              const id = node.getAttribute("aria-controls");
+              const popup = id ? node.ownerDocument.getElementById(id) : null;
+              const active = node.ownerDocument
+                .activeElement as HTMLElement | null;
+              if (popup && active && popup.contains(active)) {
+                active.focus({
+                  preventScroll: true,
+                  focusVisible: false,
+                } as FocusOptions);
+              }
+            },
+            { signal: controller.signal },
+          );
+          return controller;
+        }),
+        (controller) => Effect.sync(() => controller.abort()),
+      ),
     ),
-  ),
 );
 
 // --- Public API -------------------------------------------------------------
@@ -292,35 +371,73 @@ export interface ComboboxProps<M> extends KumoComboboxVariantsProps {
   readonly name?: string | undefined;
   readonly form?: string | undefined;
   readonly id?: string | undefined;
-  readonly children: Children<M>;
+  /** The trigger and `Combobox.Content`, drawn with the combobox's parts. Must be pure. */
+  readonly children: (combobox: ComboboxParts) => Children<M>;
   readonly className?: string | undefined;
   readonly label?: string | undefined;
   readonly required?: boolean | undefined;
   readonly labelTooltip?: string | undefined;
   readonly description?: Children<M> | undefined;
-  readonly error?: string | { readonly message: Children<M>; readonly match: FieldErrorMatch } | undefined;
+  readonly error?:
+    | string
+    | { readonly message: Children<M>; readonly match: FieldErrorMatch }
+    | undefined;
 }
 
-interface Drawn<M> {
-  readonly h: Html.H<M>;
-  readonly kit: KitParts;
+/**
+ * What the parts draw with. `kit` is null while the root records which
+ * trigger and placement its children use; `current` is the group or chip
+ * being drawn, set by `List` and `TriggerMultipleWithInput` before they call
+ * the consumer's function, so the parts it returns find it.
+ */
+export interface ComboboxParts {
+  readonly kit: KitParts | null;
   readonly size: KumoComboboxSize;
   readonly hasError: boolean;
   readonly byValue: ReadonlyMap<string, Known>;
   readonly groups: ReadonlyMap<string, unknown>;
   readonly aria: Record<string, string | undefined>;
+  readonly id: string;
+  readonly recorded: { inputInPopup: boolean; content: ContentProps };
+  readonly current: {
+    group?:
+      | {
+          readonly key: string;
+          readonly items: ReadonlyArray<{ readonly value: string }>;
+        }
+      | undefined;
+    chip?: string | undefined;
+  };
 }
 
-const childrenOf = (children: unknown) =>
-  flattenChildren(children).flatMap((child) => {
-    const compound = compoundOf(child);
-    return compound ? [compound] : [];
-  });
+interface Drawn<M> extends ComboboxParts {
+  readonly h: Html.H<M>;
+  readonly kit: KitParts;
+}
 
-const drawItem = <M>(d: Drawn<M>, node: unknown, value: string): View.Input<M, any> => {
-  const compound = compoundOf(node);
-  const props = compound?.kind === "Combobox.Item" ? compound.props : { children: d.byValue.get(value)?.label };
-  const { h, kit } = d;
+const flatten = (children: unknown): ReadonlyArray<any> =>
+  Array.isArray(children)
+    ? children.flatMap(flatten)
+    : children == null || typeof children === "boolean"
+      ? []
+      : [children];
+
+const originalOf = (cb: ComboboxParts, value: string) =>
+  cb.byValue.get(value)?.original ?? value;
+
+/** One option; `value` is the item it stands for. */
+const Item = <M>(
+  h: Html.H<M>,
+  cb: ComboboxParts,
+  props: {
+    readonly value: unknown;
+    readonly children?: unknown;
+    readonly className?: string | undefined;
+  },
+): View.Input<M, any> => {
+  const { kit } = cb;
+  if (!kit) return null;
+  const value = toValue(props.value);
   return kit
     .item({
       element: h.div
@@ -338,85 +455,205 @@ const drawItem = <M>(d: Drawn<M>, node: unknown, value: string): View.Input<M, a
     .children(
       h.div.class("col-start-1").children(props.children as any),
       kit
-        .itemIndicator({ element: h.span.class("col-start-2 flex items-center"), value })
+        .itemIndicator({
+          element: h.span.class("col-start-2 flex items-center"),
+          value,
+        })
         ?.children(Icon(h, CheckIcon, { size: "1em" as never })),
     );
 };
 
-const drawList = <M>(d: Drawn<M>, props: { readonly children?: (item: any) => unknown; readonly className?: string }) => {
-  const { h, kit } = d;
+/** The filtered items: `children` draws one item, or one group `{ value, items }`. */
+const List = <M>(
+  h: Html.H<M>,
+  cb: ComboboxParts,
+  props: {
+    readonly children?: (item: any) => unknown;
+    readonly className?: string | undefined;
+  },
+) => {
+  const { kit } = cb;
+  if (!kit) return null;
   const render = props.children;
-  const rows = kit.groups.flatMap((group): ReadonlyArray<View.Input<M, any>> => {
-    const original = group.key === undefined ? undefined : d.groups.get(group.key);
+  const rows = kit.groups.flatMap((group): ReadonlyArray<unknown> => {
+    const original =
+      group.key === undefined ? undefined : cb.groups.get(group.key);
     if (group.key === undefined || original === undefined) {
-      return group.items.map((item) =>
-        drawItem(d, render?.(d.byValue.get(item.value)?.original ?? item.value), item.value),
-      );
+      return group.items.map((item) => render?.(originalOf(cb, item.value)));
     }
-    const drawnGroup = compoundOf(render?.(original));
-    const parts = drawnGroup?.kind === "Combobox.Group" ? childrenOf(drawnGroup.props.children) : [];
-    return [
-      kit
-        .group({
-          element: h.div.class("mt-2 border-t border-kumo-hairline pt-2 first:mt-0 first:border-t-0 first:pt-0"),
-          group: group.key,
-        })
-        .children(
-          ...parts.flatMap((part): ReadonlyArray<View.Input<M, any>> => {
-            if (part.kind === "Combobox.GroupLabel") {
-              return [
-                kit
-                  .groupLabel({
-                    element: h.div.class(cn("mx-1.5 px-2 py-1.5 text-sm text-kumo-subtle", part.props.className)),
-                    group: group.key!,
-                  })
-                  .children(part.props.children),
-              ];
-            }
-            if (part.kind === "Combobox.Collection") {
-              return group.items.map((item) =>
-                drawItem(d, part.props.children?.(d.byValue.get(item.value)?.original), item.value),
-              );
-            }
-            return [];
-          }),
-        ),
-    ];
+    cb.current.group = { key: group.key, items: group.items };
+    const drawn = render?.(original);
+    cb.current.group = undefined;
+    return [drawn];
   });
   return kit
-    .list(h.div.class(cn("min-h-0 flex-1 scroll-pt-2 scroll-pb-2 overflow-y-auto overscroll-contain", props.className)))
-    .children(...rows);
+    .list(
+      h.div.class(
+        cn(
+          "min-h-0 flex-1 scroll-pt-2 scroll-pb-2 overflow-y-auto overscroll-contain",
+          props.className,
+        ),
+      ),
+    )
+    .children(...(rows as Array<View.Input<M, any>>));
 };
 
-const drawContentChild = <M>(d: Drawn<M>, part: { kind: string; props: any }): View.Input<M, any> => {
-  const { h, kit } = d;
-  switch (part.kind) {
-    case "Combobox.Input":
-      return kit.input(
+/** A group, drawn by `List`'s function for a group item. */
+const Group = <M>(
+  h: Html.H<M>,
+  cb: ComboboxParts,
+  props: { readonly children?: unknown },
+) => {
+  const { kit, current } = cb;
+  if (!kit || !current.group) return null;
+  return kit
+    .group({
+      element: h.div.class(
+        "mt-2 border-t border-kumo-hairline pt-2 first:mt-0 first:border-t-0 first:pt-0",
+      ),
+      group: current.group.key,
+    })
+    .children(...flatten(props.children));
+};
+
+const GroupLabel = <M>(
+  h: Html.H<M>,
+  cb: ComboboxParts,
+  props: {
+    readonly children?: unknown;
+    readonly className?: string | undefined;
+  },
+) => {
+  const { kit, current } = cb;
+  if (!kit || !current.group) return null;
+  return kit
+    .groupLabel({
+      element: h.div.class(
+        cn("mx-1.5 px-2 py-1.5 text-sm text-kumo-subtle", props.className),
+      ),
+      group: current.group.key,
+    })
+    .children(props.children as any);
+};
+
+/** The group's filtered items: `children` draws one. */
+const Collection = <M>(
+  _h: Html.H<M>,
+  cb: ComboboxParts,
+  props: { readonly children: (item: any) => unknown },
+) =>
+  cb.kit && cb.current.group
+    ? (cb.current.group.items.map((item) =>
+        props.children(originalOf(cb, item.value)),
+      ) as Array<View.Input<M, any>>)
+    : null;
+
+/** The search input inside the popup, with `TriggerValue`. */
+const Input = <M>(
+  h: Html.H<M>,
+  cb: ComboboxParts,
+  props: {
+    readonly placeholder?: string | undefined;
+    readonly className?: string | undefined;
+    readonly "aria-label"?: string | undefined;
+  } = {},
+) =>
+  cb.kit
+    ? cb.kit.input(
         h.input
-          .attrs({ placeholder: part.props.placeholder, "aria-label": part.props["aria-label"] })
-          .class(cn(inputVariants(), "mx-0 -mt-1.5 w-full shrink-0 rounded-b-none first:mb-2", part.props.className)),
-      );
-    case "Combobox.Empty":
-      return kit
+          .attrs({
+            placeholder: props.placeholder,
+            "aria-label": props["aria-label"],
+          })
+          .class(
+            cn(
+              inputVariants(),
+              "mx-0 -mt-1.5 w-full shrink-0 rounded-b-none first:mb-2",
+              props.className,
+            ),
+          ),
+      )
+    : null;
+
+const Empty = <M>(
+  h: Html.H<M>,
+  cb: ComboboxParts,
+  props: { readonly children?: unknown } = {},
+) =>
+  cb.kit
+    ? cb.kit
         .empty(
           h.div.class(
-            cn("mx-1.5 shrink-0 px-4 py-2 text-[0.925rem] leading-4 text-kumo-subtle empty:m-0 empty:p-0"),
+            cn(
+              "mx-1.5 shrink-0 px-4 py-2 text-[0.925rem] leading-4 text-kumo-subtle empty:m-0 empty:p-0",
+            ),
           ),
         )
-        .children((part.props.children ?? "No labels found.") as any);
-    case "Combobox.List":
-      return drawList(d, part.props);
-    default:
-      return null;
-  }
+        .children((props.children ?? "No labels found.") as any)
+    : null;
+
+/** A selected item's chip, drawn by `TriggerMultipleWithInput`'s `renderItem`. */
+const Chip = <M>(
+  h: Html.H<M>,
+  cb: ComboboxParts,
+  props: {
+    readonly children?: unknown;
+    readonly removeLabel?: string | undefined;
+  } = {},
+) => {
+  const { kit, current } = cb;
+  if (!kit || current.chip === undefined) return null;
+  const value = current.chip;
+  return kit
+    .chip({
+      element: h.div.class(
+        cn(
+          "flex items-center gap-2.5",
+          "h-6 pr-[3px] pl-2",
+          "rounded-sm ring-1 ring-kumo-hairline",
+          "bg-kumo-overlay",
+          "text-sm",
+        ),
+      ),
+      value,
+    })
+    .children(
+      props.children as any,
+      kit
+        .chipRemove({
+          element: h.button
+            .attrs({
+              "data-kumo-component": "Combobox",
+              "data-kumo-part": "chip-remove",
+              "aria-label": props.removeLabel ?? "Remove",
+            })
+            .class(
+              cn(
+                "cursor-pointer rounded-md p-1 hover:bg-kumo-fill-hover",
+                "flex bg-transparent",
+              ),
+            ),
+          value,
+        })
+        .attr("aria-disabled", kit.disabled ? "true" : "false")
+        .children(Icon(h, XIcon, { size: 10 })),
+    );
 };
 
-const drawContent = <M>(d: Drawn<M>, props: any, id: string) => {
-  const { h, kit } = d;
+/** The popup. */
+const Content = <M>(
+  h: Html.H<M>,
+  cb: ComboboxParts,
+  props: ContentProps = {},
+) => {
+  const { kit } = cb;
+  if (!kit) {
+    cb.recorded.content = props;
+    return null;
+  }
   if (!kit.open && !kit.mounted) return null;
   return h.div
-    .attrs({ id: `${id}-portal`, "data-base-ui-portal": "" })
+    .attrs({ id: `${cb.id}-portal`, "data-base-ui-portal": "" })
     .attr("style", PORTAL_STYLE)
     .children(
       kit
@@ -444,7 +681,7 @@ const drawContent = <M>(d: Drawn<M>, props: any, id: string) => {
                 ),
               ),
             )
-            .children(...childrenOf(props.children).map((part) => drawContentChild(d, part))),
+            .children(...flatten(props.children)),
         ),
     );
 };
@@ -453,22 +690,37 @@ const drawTriggerInput = <M>(d: Drawn<M>, props: any) => {
   const { h, kit, size, hasError, aria } = d;
   const styles = triggerInputIconStyles[size];
   return h.div
-    .class(cn("relative inline-block w-full", "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50", props.className))
+    .class(
+      cn(
+        "relative inline-block w-full",
+        "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50",
+        props.className,
+      ),
+    )
     .children(
       kit
         .input(
           h.input
-            .attrs({ placeholder: props.placeholder, "aria-label": props["aria-label"] })
+            .attrs({
+              placeholder: props.placeholder,
+              "aria-label": props["aria-label"],
+            })
             .class(
               cn(
-                inputVariants({ size, variant: hasError ? "error" : "default" }),
+                inputVariants({
+                  size,
+                  variant: hasError ? "error" : "default",
+                }),
                 "w-full",
                 styles.padding,
                 "disabled:cursor-not-allowed",
               ),
             ),
         )
-        .attrs({ "aria-labelledby": aria["aria-labelledby"], "aria-describedby": aria["aria-describedby"] }),
+        .attrs({
+          "aria-labelledby": aria["aria-labelledby"],
+          "aria-describedby": aria["aria-describedby"],
+        }),
       kit
         .clear({
           element: h.button
@@ -502,11 +754,17 @@ const drawTriggerInput = <M>(d: Drawn<M>, props: any) => {
               ),
             ),
         )
-        .attrs({ "aria-labelledby": aria["aria-labelledby"], "aria-describedby": aria["aria-describedby"] })
+        .attrs({
+          "aria-labelledby": aria["aria-labelledby"],
+          "aria-describedby": aria["aria-describedby"],
+        })
         .children(
-          kit
-            .icon(h.span.class("flex items-center"))
-            .children(Icon(h, CaretUpDownIcon, { size: styles.iconSize, className: "fill-current" })),
+          kit.icon(h.span.class("flex items-center")).children(
+            Icon(h, CaretUpDownIcon, {
+              size: styles.iconSize,
+              className: "fill-current",
+            }),
+          ),
         ),
     );
 };
@@ -514,14 +772,17 @@ const drawTriggerInput = <M>(d: Drawn<M>, props: any) => {
 const drawTriggerValue = <M>(d: Drawn<M>, props: any) => {
   const { h, kit, size, hasError, aria } = d;
   const styles = triggerValueIconStyles[size];
-  const selected = kit.selectedItems.map((item) => d.byValue.get(item.value)?.original ?? item.value);
+  const selected = kit.selectedItems.map(
+    (item) => d.byValue.get(item.value)?.original ?? item.value,
+  );
   const [first] = selected;
   const content =
     selected.length === 0
       ? props.placeholder
       : typeof props.children === "function"
         ? props.children(kit.multiple ? selected : first)
-        : (props.children ?? kit.selectedItems.map((item) => item.label).join(", "));
+        : (props.children ??
+          kit.selectedItems.map((item) => item.label).join(", "));
   return kit
     .trigger(
       h.button
@@ -542,13 +803,28 @@ const drawTriggerValue = <M>(d: Drawn<M>, props: any) => {
           ),
         ),
     )
-    .attrs({ "aria-labelledby": aria["aria-labelledby"], "aria-describedby": aria["aria-describedby"] })
+    .attrs({
+      "aria-labelledby": aria["aria-labelledby"],
+      "aria-describedby": aria["aria-describedby"],
+    })
     .onMount(PointerFocus({}))
     .children(
       content as any,
       kit
-        .icon(h.span.class(cn("absolute top-1/2 flex -translate-y-1/2 items-center text-kumo-subtle", styles.iconRight)))
-        .children(Icon(h, CaretUpDownIcon, { size: styles.iconSize, className: "fill-current" })),
+        .icon(
+          h.span.class(
+            cn(
+              "absolute top-1/2 flex -translate-y-1/2 items-center text-kumo-subtle",
+              styles.iconRight,
+            ),
+          ),
+        )
+        .children(
+          Icon(h, CaretUpDownIcon, {
+            size: styles.iconSize,
+            className: "fill-current",
+          }),
+        ),
     );
 };
 
@@ -557,51 +833,39 @@ const drawTriggerMultiple = <M>(d: Drawn<M>, props: any) => {
   const inputSide = props.inputSide ?? "right";
   const input = (className: string) =>
     kit
-      .input(h.input.attrs({ placeholder: props.placeholder, "aria-label": props["aria-label"] }).class(className))
+      .input(
+        h.input
+          .attrs({
+            placeholder: props.placeholder,
+            "aria-label": props["aria-label"],
+          })
+          .class(className),
+      )
       .attrs({
         "aria-labelledby": props["aria-labelledby"] ?? aria["aria-labelledby"],
-        "aria-describedby": props["aria-describedby"] ?? aria["aria-describedby"],
+        "aria-describedby":
+          props["aria-describedby"] ?? aria["aria-describedby"],
       });
   const chips = kit.selectedItems.map((item) => {
-    const chip = compoundOf(props.renderItem?.(d.byValue.get(item.value)?.original ?? item.value));
-    const chipProps = chip?.kind === "Combobox.Chip" ? chip.props : { children: item.label };
-    return kit
-      .chip({
-        element: h.div.class(
-          cn(
-            "flex items-center gap-2.5",
-            "h-6 pr-[3px] pl-2",
-            "rounded-sm ring-1 ring-kumo-hairline",
-            "bg-kumo-overlay",
-            "text-sm",
-          ),
-        ),
-        value: item.value,
-      })
-      .children(
-        chipProps.children,
-        kit
-          .chipRemove({
-            element: h.button
-              .attrs({
-                "data-kumo-component": "Combobox",
-                "data-kumo-part": "chip-remove",
-                "aria-label": chipProps.removeLabel ?? "Remove",
-              })
-              .class(cn("cursor-pointer rounded-md p-1 hover:bg-kumo-fill-hover", "flex bg-transparent")),
-            value: item.value,
-          })
-          .attr("aria-disabled", kit.disabled ? "true" : "false")
-          .children(Icon(h, XIcon, { size: 10 })),
-      );
+    d.current.chip = item.value;
+    const chip = props.renderItem?.(originalOf(d, item.value));
+    d.current.chip = undefined;
+    return chip as View.Input<M, any>;
   });
   return kit
     .inputGroup(
       h.div
-        .attrs({ "data-kumo-component": "Combobox", "data-kumo-part": "trigger-multiple" })
+        .attrs({
+          "data-kumo-component": "Combobox",
+          "data-kumo-part": "trigger-multiple",
+        })
         .class(
           cn(
-            inputVariants({ size, variant: hasError ? "error" : "default", parentFocusIndicator: true }),
+            inputVariants({
+              size,
+              variant: hasError ? "error" : "default",
+              parentFocusIndicator: true,
+            }),
             "flex cursor-text flex-col",
             "px-1.5 py-1",
             sizeToMinHeight[size],
@@ -615,25 +879,38 @@ const drawTriggerMultiple = <M>(d: Drawn<M>, props: any) => {
       kit
         .chips(h.div.class("flex flex-1 flex-col gap-1"))
         .children(
-          inputSide === "top" ? input("w-full border-0 bg-transparent px-2 py-1 outline-none") : null,
+          inputSide === "top"
+            ? input("w-full border-0 bg-transparent px-2 py-1 outline-none")
+            : null,
           h.div
             .class("flex flex-1 flex-wrap items-center gap-1.5")
             .children(
               ...chips,
               inputSide === "right"
-                ? input("min-w-[100px] flex-1 border-0 bg-transparent px-2 py-1 outline-none")
+                ? input(
+                    "min-w-[100px] flex-1 border-0 bg-transparent px-2 py-1 outline-none",
+                  )
                 : null,
             ),
         ),
     );
 };
 
+const part =
+  <P>(
+    draw: <M>(d: Drawn<M>, props: P) => unknown,
+    record?: (cb: ComboboxParts) => void,
+  ) =>
+  <M>(h: Html.H<M>, cb: ComboboxParts, props: P) => {
+    if (!cb.kit) {
+      record?.(cb);
+      return null;
+    }
+    return draw({ ...cb, h, kit: cb.kit }, props) as View.Input<M, any>;
+  };
+
 const Root = <M>(h: Html.H<M>, props: ComboboxProps<M>) => {
   const size = props.size ?? KUMO_COMBOBOX_DEFAULT_VARIANTS.size;
-  const parts = childrenOf(props.children);
-  const content = parts.find((part) => part.kind === "Combobox.Content");
-  const contentProps = content?.props ?? {};
-  const inputInPopup = parts.some((part) => part.kind === "Combobox.TriggerValue");
 
   const knownItems: Array<Known> = [];
   const groups = new Map<string, unknown>();
@@ -656,14 +933,34 @@ const Root = <M>(h: Html.H<M>, props: ComboboxProps<M>) => {
     return value.map((v) => byValue.get(v)?.original ?? v);
   };
 
+  const hasError = Boolean(props.error);
+  const hint = props.name ?? props.label;
+  const id = props.id ?? autoId(h, "combobox-input", hint);
+  const makeParts = (
+    kit: KitParts | null,
+    aria: Record<string, string | undefined>,
+  ): ComboboxParts => ({
+    kit,
+    size,
+    hasError,
+    byValue,
+    groups,
+    aria,
+    id,
+    recorded: { inputInPopup: false, content: {} },
+    current: {},
+  });
+  const { recorded } = makeParts(null, {});
+  props.children({ ...makeParts(null, {}), recorded });
+  const { inputInPopup } = recorded;
+  const contentProps = recorded.content;
   const controlled = props.value !== undefined;
   const initial = toKit(controlled ? props.value : props.defaultValue);
   const defaultInputValue =
     props.defaultInputValue ??
-    (!props.multiple && !inputInPopup && typeof initial === "string" ? (byValue.get(initial)?.label ?? initial) : "");
-  const hint = props.name ?? props.label;
-  const id = props.id ?? autoId(h, "combobox-input", hint);
-  const hasError = Boolean(props.error);
+    (!props.multiple && !inputInPopup && typeof initial === "string"
+      ? (byValue.get(initial)?.label ?? initial)
+      : "");
   const error = props.error
     ? typeof props.error === "string"
       ? { message: props.error, match: true as const }
@@ -671,21 +968,9 @@ const Root = <M>(h: Html.H<M>, props: ComboboxProps<M>) => {
     : undefined;
 
   const draw = (kit: KitParts, aria: Record<string, string | undefined>) => {
-    const d: Drawn<M> = { h, kit, size, hasError, byValue, groups, aria };
     const selected = kit.selected;
     return [
-      ...parts.map((part) => {
-        switch (part.kind) {
-          case "Combobox.TriggerInput":
-            return drawTriggerInput(d, part.props);
-          case "Combobox.TriggerValue":
-            return drawTriggerValue(d, part.props);
-          case "Combobox.TriggerMultipleWithInput":
-            return drawTriggerMultiple(d, part.props);
-          default:
-            return null;
-        }
-      }),
+      ...flatten(props.children(makeParts(kit, aria))),
       h.input
         .attrs({
           id: props.name ? undefined : `${id}-hidden-input`,
@@ -699,8 +984,13 @@ const Root = <M>(h: Html.H<M>, props: ComboboxProps<M>) => {
           "aria-describedby": aria["aria-describedby"],
         })
         // Base UI leaves a multiple combobox's hidden input empty without a `name`.
-        .value(typeof selected === "string" ? selected : props.name ? (selected ?? []).join(",") : ""),
-      drawContent(d, contentProps, id),
+        .value(
+          typeof selected === "string"
+            ? selected
+            : props.name
+              ? (selected ?? []).join(",")
+              : "",
+        ),
     ];
   };
 
@@ -712,7 +1002,9 @@ const Root = <M>(h: Html.H<M>, props: ComboboxProps<M>) => {
         defaultOpen: Boolean(props.defaultOpen),
         controlled,
         value: initial,
-        ...(props.inputValue !== undefined ? { inputValue: props.inputValue } : {}),
+        ...(props.inputValue !== undefined
+          ? { inputValue: props.inputValue }
+          : {}),
         defaultInputValue,
         multiple: Boolean(props.multiple),
         items: knownItems.map((item) => ({
@@ -730,9 +1022,12 @@ const Root = <M>(h: Html.H<M>, props: ComboboxProps<M>) => {
         alignOffset: contentProps.alignOffset ?? 0,
       },
       onEmit: {
-        ChangedOpen: ({ open }: { open: boolean }) => props.onOpenChange?.(open),
-        ChangedValue: ({ value }: { value: typeof Value.Type }) => props.onValueChange?.(fromKit(value)),
-        ChangedInputValue: ({ inputValue }: { inputValue: string }) => props.onInputValueChange?.(inputValue),
+        ChangedOpen: ({ open }: { open: boolean }) =>
+          props.onOpenChange?.(open),
+        ChangedValue: ({ value }: { value: typeof Value.Type }) =>
+          props.onValueChange?.(fromKit(value)),
+        ChangedInputValue: ({ inputValue }: { inputValue: string }) =>
+          props.onInputValueChange?.(inputValue),
       },
       view: (kit) => fragment(h, ...draw(kit, aria)),
     });
@@ -750,12 +1045,6 @@ const Root = <M>(h: Html.H<M>, props: ComboboxProps<M>) => {
   }
   return control({});
 };
-
-type Compound<P> = <M>(h: Html.H<M>, props?: P) => Html.H<M>["div"];
-const compound =
-  <P>(kind: string): Compound<P> =>
-  (h, props) =>
-    tagCompound(h.div, kind, props ?? {});
 
 interface TriggerInputProps {
   readonly placeholder?: string | undefined;
@@ -800,22 +1089,19 @@ interface ContentProps {
 
 /** A combobox: an input that filters a list of options. */
 export const Combobox = Object.assign(Root, {
-  Content: compound<ContentProps>("Combobox.Content"),
-  TriggerValue: compound<TriggerValueProps>("Combobox.TriggerValue"),
-  TriggerInput: compound<TriggerInputProps>("Combobox.TriggerInput"),
-  TriggerMultipleWithInput: compound<TriggerMultipleWithInputProps>("Combobox.TriggerMultipleWithInput"),
-  Chip: compound<{ readonly children?: unknown; readonly removeLabel?: string | undefined }>("Combobox.Chip"),
-  Item: compound<{ readonly value: unknown; readonly children?: unknown; readonly className?: string | undefined }>(
-    "Combobox.Item",
-  ),
-  Input: compound<{ readonly placeholder?: string | undefined; readonly className?: string | undefined }>(
-    "Combobox.Input",
-  ),
-  Empty: compound<{ readonly children?: unknown }>("Combobox.Empty"),
-  GroupLabel: compound<{ readonly children?: unknown; readonly className?: string | undefined }>("Combobox.GroupLabel"),
-  Group: compound<{ readonly items?: ReadonlyArray<unknown>; readonly children?: unknown }>("Combobox.Group"),
-  List: compound<{ readonly children?: (item: any) => unknown; readonly className?: string | undefined }>(
-    "Combobox.List",
-  ),
-  Collection: compound<{ readonly children: (item: any) => unknown }>("Combobox.Collection"),
+  Content,
+  TriggerValue: part<TriggerValueProps>(drawTriggerValue, (cb) => {
+    cb.recorded.inputInPopup = true;
+  }),
+  TriggerInput: part<TriggerInputProps>(drawTriggerInput),
+  TriggerMultipleWithInput:
+    part<TriggerMultipleWithInputProps>(drawTriggerMultiple),
+  Chip,
+  Item,
+  Input,
+  Empty,
+  GroupLabel,
+  Group,
+  List,
+  Collection,
 });

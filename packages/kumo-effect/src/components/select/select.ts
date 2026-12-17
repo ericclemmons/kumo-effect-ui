@@ -5,9 +5,17 @@
  * Select(h, { label: "Fruit", items: { apple: "Apple", banana: "Banana" }, value, onValueChange })
  * Select(h, {
  *   "aria-label": "Fruit",
- *   children: [Select.Option(h, { value: "apple", children: "Apple" }), Select.Separator(h)],
+ *   children: (select) => [
+ *     Select.Option(h, select, { value: "apple", children: "Apple" }),
+ *     Select.Separator(h, select),
+ *   ],
  * })
  * ```
+ *
+ * As in DropdownMenu, React's compound parts become functions of the root's
+ * parts. The kit needs every option up front, so the root calls `children`
+ * once with recording parts to list the options, then again with the kit's
+ * parts. `children` must be a pure function of its argument.
  *
  * A `KumoSelect` instance holds Base UI's uncontrolled state (`defaultOpen`,
  * `defaultValue`) and hands the kit its `open` and `value`. Values are
@@ -30,7 +38,6 @@ import { Icon } from "../../icons/icon.ts";
 import { CaretUpDownIcon } from "../../icons/phosphor/CaretUpDown.ts";
 import { CheckIcon } from "../../icons/phosphor/Check.ts";
 import { cn } from "../../utils/cn.ts";
-import { compoundOf, flattenChildren, tagCompound } from "../../utils/compound.ts";
 import { autoId } from "../../utils/id.ts";
 import { fragment } from "../../utils/overlay.ts";
 import type { Children } from "../../utils/props.ts";
@@ -55,7 +62,9 @@ export interface KumoSelectVariantsProps {
   readonly size?: KumoSelectSize | undefined;
 }
 
-export function selectVariants({ size = KUMO_SELECT_DEFAULT_VARIANTS.size }: KumoSelectVariantsProps = {}) {
+export function selectVariants({
+  size = KUMO_SELECT_DEFAULT_VARIANTS.size,
+}: KumoSelectVariantsProps = {}) {
   return cn(
     buttonVariants({ size }),
     "bg-kumo-control disabled:bg-kumo-control/50 data-[state=open]:bg-kumo-control",
@@ -64,7 +73,10 @@ export function selectVariants({ size = KUMO_SELECT_DEFAULT_VARIANTS.size }: Kum
   );
 }
 
-const triggerIconStyles: Record<KumoInputSize, { iconSize: number; className: string }> = {
+const triggerIconStyles: Record<
+  KumoInputSize,
+  { iconSize: number; className: string }
+> = {
   xs: { iconSize: 12, className: "text-kumo-subtle" },
   sm: { iconSize: 14, className: "text-kumo-subtle" },
   base: { iconSize: 16, className: "text-kumo-subtle" },
@@ -90,68 +102,74 @@ export interface SelectItemDescriptor {
 
 export type SelectItems =
   | Readonly<Record<string, string | SelectItemDescriptor>>
-  | ReadonlyArray<{ readonly label: string; readonly value: string; readonly disabled?: boolean | undefined }>;
+  | ReadonlyArray<{
+      readonly label: string;
+      readonly value: string;
+      readonly disabled?: boolean | undefined;
+    }>;
 
 type Entry =
-  | { readonly kind: "option"; readonly value: string; readonly label: string; readonly disabled: boolean; readonly className?: string | undefined }
-  | { readonly kind: "group"; readonly key: string; readonly className?: string | undefined; readonly entries: ReadonlyArray<Entry> }
-  | { readonly kind: "groupLabel"; readonly label: string; readonly className?: string | undefined }
+  | {
+      readonly kind: "option";
+      readonly value: string;
+      readonly label: string;
+      readonly disabled: boolean;
+      readonly className?: string | undefined;
+    }
+  | {
+      readonly kind: "group";
+      readonly key: string;
+      readonly className?: string | undefined;
+      readonly entries: ReadonlyArray<Entry>;
+    }
+  | {
+      readonly kind: "groupLabel";
+      readonly label: string;
+      readonly className?: string | undefined;
+    }
   | { readonly kind: "separator"; readonly className?: string | undefined };
 
 const entriesOfItems = (items: SelectItems): ReadonlyArray<Entry> =>
   Array.isArray(items)
-    ? (items as ReadonlyArray<{ label: string; value: string; disabled?: boolean }>).map((item) => ({
+    ? (
+        items as ReadonlyArray<{
+          label: string;
+          value: string;
+          disabled?: boolean;
+        }>
+      ).map((item) => ({
         kind: "option",
         value: item.value,
         label: item.label,
         disabled: Boolean(item.disabled),
       }))
-    : Object.entries(items as Record<string, string | SelectItemDescriptor>).map(([value, entry]) => ({
+    : Object.entries(
+        items as Record<string, string | SelectItemDescriptor>,
+      ).map(([value, entry]) => ({
         kind: "option",
         value,
         label: typeof entry === "string" ? entry : entry.label,
         disabled: typeof entry === "string" ? false : Boolean(entry.disabled),
       }));
 
-const entriesOfChildren = (children: unknown, path: string): ReadonlyArray<Entry> =>
-  flattenChildren(children).flatMap((child, index): ReadonlyArray<Entry> => {
-    const compound = compoundOf(child);
-    if (!compound) return [];
-    const props = compound.props;
-    switch (compound.kind) {
-      case "Select.Option":
-        return [
-          {
-            kind: "option",
-            value: props.value,
-            label: String(props.children ?? ""),
-            disabled: Boolean(props.disabled),
-            className: props.className,
-          },
-        ];
-      case "Select.Group": {
-        const key = `${path}${index}`;
-        return [{ kind: "group", key, className: props.className, entries: entriesOfChildren(props.children, `${key}-`) }];
-      }
-      case "Select.GroupLabel":
-        return [{ kind: "groupLabel", label: String(props.children ?? ""), className: props.className }];
-      case "Select.Separator":
-        return [{ kind: "separator", className: props.className }];
-      default:
-        return [];
-    }
-  });
-
-const optionsOf = (entries: ReadonlyArray<Entry>): Array<Extract<Entry, { kind: "option" }>> =>
+const optionsOf = (
+  entries: ReadonlyArray<Entry>,
+): Array<Extract<Entry, { kind: "option" }>> =>
   entries.flatMap((entry) =>
-    entry.kind === "option" ? [entry] : entry.kind === "group" ? optionsOf(entry.entries) : [],
+    entry.kind === "option"
+      ? [entry]
+      : entry.kind === "group"
+        ? optionsOf(entry.entries)
+        : [],
   );
 
 // --- Root -------------------------------------------------------------------
 
 const Side = Schema.Literals(["top", "bottom", "left", "right"]);
 const Align = Schema.Literals(["start", "center", "end"]);
-const Value = Schema.NullOr(Schema.Union([Schema.String, Schema.Array(Schema.String)]));
+const Value = Schema.NullOr(
+  Schema.Union([Schema.String, Schema.Array(Schema.String)]),
+);
 
 const SelectMessage = UiSchema.TaggedEnum({
   RequestedOpen: {},
@@ -172,7 +190,13 @@ const KumoSelectRoot = Html.component({
     controlled: Schema.Boolean,
     value: Value,
     multiple: Schema.Boolean,
-    items: Schema.Array(Schema.Struct({ value: Schema.String, label: Schema.String, disabled: Schema.optional(Schema.Boolean) })),
+    items: Schema.Array(
+      Schema.Struct({
+        value: Schema.String,
+        label: Schema.String,
+        disabled: Schema.optional(Schema.Boolean),
+      }),
+    ),
     disabled: Schema.Boolean,
     readOnly: Schema.Boolean,
     placeholder: Schema.optional(Schema.String),
@@ -189,16 +213,23 @@ const KumoSelectRoot = Html.component({
   events: SelectEvents,
   restore: false,
 }).make({
-  init: ($) => ({ open: $.props.open ?? $.props.defaultOpen, value: $.props.value }),
+  init: ($) => ({
+    open: $.props.open ?? $.props.defaultOpen,
+    value: $.props.value,
+  }),
   update: {
     RequestedOpen: ($) =>
-      $.evolve({ open: $.props.open === undefined ? true : $.model.open }).emit(SelectEvents.ChangedOpen({ open: true })),
-    RequestedClose: ($) =>
-      $.evolve({ open: $.props.open === undefined ? false : $.model.open }).emit(
-        SelectEvents.ChangedOpen({ open: false }),
+      $.evolve({ open: $.props.open === undefined ? true : $.model.open }).emit(
+        SelectEvents.ChangedOpen({ open: true }),
       ),
+    RequestedClose: ($) =>
+      $.evolve({
+        open: $.props.open === undefined ? false : $.model.open,
+      }).emit(SelectEvents.ChangedOpen({ open: false })),
     Picked: ($, { value }) =>
-      $.evolve({ value: $.props.controlled ? $.model.value : value }).emit(SelectEvents.ChangedValue({ value })),
+      $.evolve({ value: $.props.controlled ? $.model.value : value }).emit(
+        SelectEvents.ChangedValue({ value }),
+      ),
   },
   parts: (p, model) => {
     const props = p.props;
@@ -219,13 +250,16 @@ const KumoSelectRoot = Html.component({
         sideOffset: props.sideOffset,
         alignOffset: props.alignOffset,
         alignItemWithTrigger: props.alignItemWithTrigger,
-        ...(props.placeholder !== undefined ? { placeholder: props.placeholder } : {}),
+        ...(props.placeholder !== undefined
+          ? { placeholder: props.placeholder }
+          : {}),
         ...(props.modal !== undefined ? { modal: props.modal } : {}),
       },
       onEmit: {
         RequestedOpen: () => SelectMessage.RequestedOpen(),
         RequestedClose: () => SelectMessage.RequestedClose(),
-        Picked: ({ value }) => SelectMessage.Picked({ value: value as typeof Value.Type }),
+        Picked: ({ value }) =>
+          SelectMessage.Picked({ value: value as typeof Value.Type }),
         Settled: () => undefined,
       },
       parts: (select) => select,
@@ -233,7 +267,9 @@ const KumoSelectRoot = Html.component({
   },
 });
 
-type KitParts = Parameters<NonNullable<Parameters<typeof KumoSelectRoot>[1]["view"]>>[0];
+type KitParts = Parameters<
+  NonNullable<Parameters<typeof KumoSelectRoot>[1]["view"]>
+>[0];
 
 /**
  * The kit cancels the trigger's `mousedown` that opens the popup, so the
@@ -245,43 +281,54 @@ type KitParts = Parameters<NonNullable<Parameters<typeof KumoSelectRoot>[1]["vie
  * the kit focused, without the ring, on `mouseup`.
  * TODO: share with dropdown.ts once the forms and overlays PRs land.
  */
-const PointerFocus = Mount.makeStream("KumoSelectPointerFocus", { args: {} }, (node: HTMLElement) =>
-  Stream.callback<never>(() =>
-    Effect.acquireRelease(
-      Effect.sync(() => {
-        const controller = new AbortController();
-        let pressedFocus: HTMLElement | null = null;
-        const controlled = () => {
-          const id = node.getAttribute("aria-controls");
-          return id ? node.ownerDocument.getElementById(id) : null;
-        };
-        node.addEventListener(
-          "mousedown",
-          (event) => {
-            if (event.button !== 0) return;
-            event.stopImmediatePropagation();
-            // The kit opens the popup before this runs and focuses an item;
-            // the press's default action then focuses the trigger.
-            const active = node.ownerDocument.activeElement as HTMLElement | null;
-            pressedFocus = active && controlled()?.contains(active) ? active : null;
-          },
-          { capture: true, signal: controller.signal },
-        );
-        node.addEventListener(
-          "mouseup",
-          () => {
-            if (pressedFocus?.isConnected && node.getAttribute("aria-expanded") === "true") {
-              pressedFocus.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
-            }
-            pressedFocus = null;
-          },
-          { signal: controller.signal },
-        );
-        return controller;
-      }),
-      (controller) => Effect.sync(() => controller.abort()),
+const PointerFocus = Mount.makeStream(
+  "KumoSelectPointerFocus",
+  { args: {} },
+  (node: HTMLElement) =>
+    Stream.callback<never>(() =>
+      Effect.acquireRelease(
+        Effect.sync(() => {
+          const controller = new AbortController();
+          let pressedFocus: HTMLElement | null = null;
+          const controlled = () => {
+            const id = node.getAttribute("aria-controls");
+            return id ? node.ownerDocument.getElementById(id) : null;
+          };
+          node.addEventListener(
+            "mousedown",
+            (event) => {
+              if (event.button !== 0) return;
+              event.stopImmediatePropagation();
+              // The kit opens the popup before this runs and focuses an item;
+              // the press's default action then focuses the trigger.
+              const active = node.ownerDocument
+                .activeElement as HTMLElement | null;
+              pressedFocus =
+                active && controlled()?.contains(active) ? active : null;
+            },
+            { capture: true, signal: controller.signal },
+          );
+          node.addEventListener(
+            "mouseup",
+            () => {
+              if (
+                pressedFocus?.isConnected &&
+                node.getAttribute("aria-expanded") === "true"
+              ) {
+                pressedFocus.focus({
+                  preventScroll: true,
+                  focusVisible: false,
+                } as FocusOptions);
+              }
+              pressedFocus = null;
+            },
+            { signal: controller.signal },
+          );
+          return controller;
+        }),
+        (controller) => Effect.sync(() => controller.abort()),
+      ),
     ),
-  ),
 );
 
 // --- Public API -------------------------------------------------------------
@@ -291,8 +338,8 @@ export interface SelectProps<M> extends KumoSelectVariantsProps {
   /** Instance key, needed when a parent draws more than one. */
   readonly key?: string | undefined;
   readonly items?: SelectItems | undefined;
-  /** `Select.Option`, `Select.Group`, `Select.GroupLabel` and `Select.Separator`. */
-  readonly children?: Children<M> | undefined;
+  /** `Select.Option`, `Select.Group`, `Select.GroupLabel` and `Select.Separator`, drawn with the select's parts. Must be pure. */
+  readonly children?: ((select: SelectParts) => Children<M>) | undefined;
   readonly value?: string | ReadonlyArray<string> | null | undefined;
   readonly defaultValue?: string | ReadonlyArray<string> | null | undefined;
   readonly onValueChange?: ((value: any) => M | undefined) | undefined;
@@ -315,7 +362,10 @@ export interface SelectProps<M> extends KumoSelectVariantsProps {
   readonly form?: string | undefined;
   readonly labelTooltip?: string | undefined;
   readonly description?: Children<M> | undefined;
-  readonly error?: string | { readonly message: Children<M>; readonly match: FieldErrorMatch } | undefined;
+  readonly error?:
+    | string
+    | { readonly message: Children<M>; readonly match: FieldErrorMatch }
+    | undefined;
   readonly modal?: boolean | undefined;
   /** @default "bottom" */
   readonly side?: "top" | "bottom" | "left" | "right" | undefined;
@@ -334,6 +384,37 @@ export interface SelectProps<M> extends KumoSelectVariantsProps {
 const textOf = (entries: ReadonlyArray<Entry>, value: string) =>
   optionsOf(entries).find((option) => option.value === value)?.label;
 
+const groupLabelClass = "px-3.5 py-1.5 text-sm font-semibold text-kumo-subtle";
+
+const drawOption = <M>(
+  h: Html.H<M>,
+  select: KitParts,
+  value: string,
+  label: string,
+  className?: string,
+) =>
+  select
+    .item({
+      element: h.div
+        .attrs({ "data-kumo-component": "Select", "data-kumo-part": "option" })
+        .class(
+          cn(
+            optionClassName,
+            "focus-visible:z-50 focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:ring-inset",
+            "data-highlighted:bg-kumo-tint",
+            "data-[disabled]:pointer-events-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
+            className,
+          ),
+        ),
+      value,
+    })
+    .children(
+      select.itemText(h.div).children(label),
+      select
+        .itemIndicator({ element: h.span, value })
+        ?.children(Icon(h, CheckIcon, { size: "1em" as never })),
+    );
+
 const drawSelect = <M>(
   h: Html.H<M>,
   props: SelectProps<M>,
@@ -342,26 +423,55 @@ const drawSelect = <M>(
   ids: { readonly trigger: string; readonly label: string },
 ) => {
   const size = props.size ?? KUMO_SELECT_DEFAULT_VARIANTS.size;
-  const { label, hideLabel, placeholder, loading, labelTooltip, description, error, required } = props;
+  const {
+    label,
+    hideLabel,
+    placeholder,
+    loading,
+    labelTooltip,
+    description,
+    error,
+    required,
+  } = props;
   const ariaLabel = props["aria-label"];
   const ariaLabelledby = props["aria-labelledby"];
   const useFieldWrapper = Boolean(label) && hideLabel !== true;
-  const triggerLabelledBy = ariaLabelledby ?? (label && !useFieldWrapper ? ids.label : undefined);
-  const triggerAriaLabel = ariaLabel ?? (!label && !triggerLabelledBy ? placeholder : undefined);
-  const normalizedError = error ? (typeof error === "string" ? { message: error, match: true as const } : error) : undefined;
+  const triggerLabelledBy =
+    ariaLabelledby ?? (label && !useFieldWrapper ? ids.label : undefined);
+  const triggerAriaLabel =
+    ariaLabel ?? (!label && !triggerLabelledBy ? placeholder : undefined);
+  const normalizedError = error
+    ? typeof error === "string"
+      ? { message: error, match: true as const }
+      : error
+    : undefined;
   const selected = select.selected as typeof Value.Type;
-  const filled = selected !== null && selected !== "" && !(Array.isArray(selected) && selected.length === 0);
+  const filled =
+    selected !== null &&
+    selected !== "" &&
+    !(Array.isArray(selected) && selected.length === 0);
 
   const valueChildren = (): Children<M> => {
     if (!props.renderValue) return undefined;
-    if (!filled) return placeholder != null ? h.span.class("text-kumo-placeholder").children(placeholder) : null;
-    return props.renderValue(selected) ?? (placeholder != null ? h.span.class("text-kumo-placeholder").children(placeholder) : null);
+    if (!filled)
+      return placeholder != null
+        ? h.span.class("text-kumo-placeholder").children(placeholder)
+        : null;
+    return (
+      props.renderValue(selected) ??
+      (placeholder != null
+        ? h.span.class("text-kumo-placeholder").children(placeholder)
+        : null)
+    );
   };
-  // Without `renderValue`, Base UI shows the selected labels.
+  // Without `renderValue`, Base UI shows the selected labels, or with
+  // options given as children (no `items`), the values themselves.
+  const labelOf = (value: string) =>
+    props.items ? (textOf(entries, value) ?? value) : value;
   const valueText = Array.isArray(selected)
-    ? selected.map((value) => textOf(entries, value) ?? value).join(", ")
+    ? selected.map(labelOf).join(", ")
     : typeof selected === "string" && selected !== ""
-      ? (textOf(entries, selected) ?? selected)
+      ? labelOf(selected)
       : undefined;
 
   const drawTrigger = (aria: Record<string, string | undefined>) =>
@@ -373,7 +483,9 @@ const drawSelect = <M>(
             "data-kumo-component": "Select",
             "data-kumo-part": "trigger",
             "aria-label": triggerAriaLabel,
-            ...(useFieldWrapper && ariaLabel === undefined && ariaLabelledby === undefined
+            ...(useFieldWrapper &&
+            ariaLabel === undefined &&
+            ariaLabelledby === undefined
               ? {}
               : { "aria-labelledby": triggerLabelledBy }),
           })
@@ -381,7 +493,8 @@ const drawSelect = <M>(
             cn(
               selectVariants({ size }),
               props.disabled && "cursor-not-allowed opacity-50",
-              error && "!ring-kumo-danger focus:ring-[1.5px] focus:ring-kumo-danger/50",
+              error &&
+                "!ring-kumo-danger focus:ring-[1.5px] focus:ring-kumo-danger/50",
               props.className,
             ),
           ),
@@ -399,13 +512,33 @@ const drawSelect = <M>(
               "--shimmer-delay": `${(Math.random() * 0.5).toFixed(2)}s`,
             } as Html.Style)
           : select
-              .value(h.span.class("min-w-0 truncate data-[placeholder]:text-kumo-placeholder"))
+              .value(
+                h.span.class(
+                  "min-w-0 truncate data-[placeholder]:text-kumo-placeholder",
+                ),
+              )
               .children(
-                (props.renderValue ? valueChildren() : filled ? valueText : placeholder) as any,
+                (props.renderValue
+                  ? valueChildren()
+                  : filled
+                    ? valueText
+                    : placeholder) as any,
               ),
         select
-          .icon(h.span.class(cn("flex shrink-0 items-center", triggerIconStyles[size].className)))
-          .children(Icon(h, CaretUpDownIcon, { size: triggerIconStyles[size].iconSize, className: "fill-current" })),
+          .icon(
+            h.span.class(
+              cn(
+                "flex shrink-0 items-center",
+                triggerIconStyles[size].className,
+              ),
+            ),
+          )
+          .children(
+            Icon(h, CaretUpDownIcon, {
+              size: triggerIconStyles[size].iconSize,
+              className: "fill-current",
+            }),
+          ),
       );
 
   const hiddenInput = (aria: Record<string, string | undefined>) =>
@@ -421,43 +554,46 @@ const drawSelect = <M>(
         "aria-hidden": "true",
         "aria-describedby": aria["aria-describedby"],
       })
-      .value(typeof selected === "string" ? selected : (selected ?? []).join(","));
+      .value(
+        typeof selected === "string" ? selected : (selected ?? []).join(","),
+      );
 
   const drawEntry = (entry: Entry): View.Input<M, any> => {
     switch (entry.kind) {
       case "option":
-        return select
-          .item({
-            element: h.div
-              .attrs({ "data-kumo-component": "Select", "data-kumo-part": "option" })
-              .class(
-                cn(
-                  optionClassName,
-                  "focus-visible:z-50 focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:ring-inset",
-                  "data-highlighted:bg-kumo-tint",
-                  "data-[disabled]:pointer-events-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
-                  entry.className,
-                ),
-              ),
-            value: entry.value,
-          })
-          .children(
-            select.itemText(h.div).children(entry.label),
-            select.itemIndicator({ element: h.span, value: entry.value })?.children(Icon(h, CheckIcon, { size: "1em" as never })),
-          );
+        return drawOption(h, select, entry.value, entry.label, entry.className);
       case "group":
         return select
-          .group({ element: h.div.class(cn(entry.className)), group: entry.key })
-          .children(...entry.entries.map((child) => (child.kind === "groupLabel" ? drawGroupLabel(child, entry.key) : drawEntry(child))));
+          .group({
+            element: h.div.class(cn(entry.className)),
+            group: entry.key,
+          })
+          .children(
+            ...entry.entries.map((child) =>
+              child.kind === "groupLabel"
+                ? drawGroupLabel(child, entry.key)
+                : drawEntry(child),
+            ),
+          );
       case "groupLabel":
-        return h.div.class(cn("px-3.5 py-1.5 text-sm font-semibold text-kumo-subtle", entry.className)).children(entry.label);
+        return h.div
+          .class(cn(groupLabelClass, entry.className))
+          .children(entry.label);
       case "separator":
-        return select.separator(h.div.class(cn("my-1 h-px bg-kumo-hairline", entry.className)));
+        return select.separator(
+          h.div.class(cn("my-1 h-px bg-kumo-hairline", entry.className)),
+        );
     }
   };
-  const drawGroupLabel = (entry: Extract<Entry, { kind: "groupLabel" }>, group: string) =>
+  const drawGroupLabel = (
+    entry: Extract<Entry, { kind: "groupLabel" }>,
+    group: string,
+  ) =>
     select
-      .groupLabel({ element: h.div.class(cn("px-3.5 py-1.5 text-sm font-semibold text-kumo-subtle", entry.className)), group })
+      .groupLabel({
+        element: h.div.class(cn(groupLabelClass, entry.className)),
+        group,
+      })
       .children(entry.label);
 
   const portal =
@@ -493,8 +629,18 @@ const drawSelect = <M>(
                   )
                   .children(
                     select
-                      .list(h.div.class("min-h-0 flex-1 scroll-pt-2 scroll-pb-2 overflow-y-auto overscroll-none"))
-                      .children(...entries.map(drawEntry)),
+                      .list(
+                        h.div.class(
+                          "min-h-0 flex-1 scroll-pt-2 scroll-pb-2 overflow-y-auto overscroll-none",
+                        ),
+                      )
+                      .children(
+                        ...(props.items || !props.children
+                          ? entries.map(drawEntry)
+                          : flattenChildren(
+                              props.children(makeParts(select, [])),
+                            )),
+                      ),
                   ),
               ),
           );
@@ -504,7 +650,11 @@ const drawSelect = <M>(
       h,
       label
         ? select
-            .label(h.div.class("m-0 text-base font-medium text-kumo-default select-none"))
+            .label(
+              h.div.class(
+                "m-0 text-base font-medium text-kumo-default select-none",
+              ),
+            )
             .children(
               Label(h, {
                 showOptional: required === false,
@@ -528,24 +678,34 @@ const drawSelect = <M>(
       error: normalizedError,
       hideLabel: true,
       controlId: ids.trigger,
-      children: (aria) => control({ "aria-describedby": aria["aria-describedby"] }),
+      children: (aria) =>
+        control({ "aria-describedby": aria["aria-describedby"] }),
     });
   }
 
-  return h.div.class("grid gap-2").children(
-    label ? h.span.id(ids.label).class("sr-only").children(label) : null,
-    control({}),
-    normalizedError
-      ? h.span.class("text-sm text-kumo-danger").children(normalizedError.message as any)
-      : description
-        ? h.span.class("text-sm leading-snug text-kumo-subtle").children(description as any)
-        : null,
-  );
+  return h.div
+    .class("grid gap-2")
+    .children(
+      label ? h.span.id(ids.label).class("sr-only").children(label) : null,
+      control({}),
+      normalizedError
+        ? h.span
+            .class("text-sm text-kumo-danger")
+            .children(normalizedError.message as any)
+        : description
+          ? h.span
+              .class("text-sm leading-snug text-kumo-subtle")
+              .children(description as any)
+          : null,
+    );
 };
 
 const SelectRoot = <M>(h: Html.H<M>, props: SelectProps<M>) => {
-  const entries = props.items ? entriesOfItems(props.items) : entriesOfChildren(props.children, "");
-  const hint = props.name ?? props.label ?? props["aria-label"] ?? props.placeholder;
+  const recorded: Array<Entry> = [];
+  if (!props.items) props.children?.(makeParts(null, recorded));
+  const entries = props.items ? entriesOfItems(props.items) : recorded;
+  const hint =
+    props.name ?? props.label ?? props["aria-label"] ?? props.placeholder;
   const ids = {
     trigger: props.id ?? autoId(h, "select-trigger", hint),
     label: autoId(h, "select-label", hint),
@@ -557,7 +717,8 @@ const SelectRoot = <M>(h: Html.H<M>, props: SelectProps<M>) => {
       ...(props.open !== undefined ? { open: props.open } : {}),
       defaultOpen: Boolean(props.defaultOpen),
       controlled,
-      value: ((controlled ? props.value : props.defaultValue) ?? null) as typeof Value.Type,
+      value: ((controlled ? props.value : props.defaultValue) ??
+        null) as typeof Value.Type,
       multiple: Boolean(props.multiple),
       items: optionsOf(entries).map((option) => ({
         value: option.value,
@@ -566,7 +727,9 @@ const SelectRoot = <M>(h: Html.H<M>, props: SelectProps<M>) => {
       })),
       disabled: Boolean(props.loading || props.disabled),
       readOnly: Boolean(props.readOnly),
-      ...(props.placeholder !== undefined ? { placeholder: props.placeholder } : {}),
+      ...(props.placeholder !== undefined
+        ? { placeholder: props.placeholder }
+        : {}),
       id: ids.trigger,
       ...(props.modal !== undefined ? { modal: props.modal } : {}),
       side: props.side ?? "bottom",
@@ -577,11 +740,36 @@ const SelectRoot = <M>(h: Html.H<M>, props: SelectProps<M>) => {
     },
     onEmit: {
       ChangedOpen: ({ open }: { open: boolean }) => props.onOpenChange?.(open),
-      ChangedValue: ({ value }: { value: typeof Value.Type }) => props.onValueChange?.(value),
+      ChangedValue: ({ value }: { value: typeof Value.Type }) =>
+        props.onValueChange?.(value),
     },
     view: (select) => drawSelect(h, props, select, entries, ids),
   });
 };
+
+/** What `Select.Option` and the other parts draw with; `kit` is null while the root lists the options. */
+export interface SelectParts {
+  readonly kit: KitParts | null;
+  readonly record: (entry: Entry) => void;
+  /** The group key a `Select.GroupLabel` took, for the `Select.Group` around it. */
+  readonly groups: { next: number; pending: string | undefined };
+}
+
+const makeParts = (
+  kit: KitParts | null,
+  recorded: Array<Entry>,
+): SelectParts => ({
+  kit,
+  record: (entry) => recorded.push(entry),
+  groups: { next: 0, pending: undefined },
+});
+
+const flattenChildren = (children: unknown): ReadonlyArray<any> =>
+  Array.isArray(children)
+    ? children.flatMap(flattenChildren)
+    : children == null
+      ? []
+      : [children];
 
 export interface SelectOptionProps<M> {
   readonly value: string;
@@ -592,20 +780,81 @@ export interface SelectOptionProps<M> {
   readonly _m?: M;
 }
 
-/** One option; the Select draws it. */
-const Option = <M>(h: Html.H<M>, props: SelectOptionProps<M>) => tagCompound(h.div, "Select.Option", props);
+/** One option. */
+const Option = <M>(
+  h: Html.H<M>,
+  select: SelectParts,
+  props: SelectOptionProps<M>,
+) => {
+  const { kit } = select;
+  if (!kit) {
+    select.record({
+      kind: "option",
+      value: props.value,
+      label: String(props.children ?? ""),
+      disabled: Boolean(props.disabled),
+      className: props.className,
+    });
+    return null;
+  }
+  return drawOption(h, kit, props.value, props.children, props.className);
+};
 
-/** A group of options; the Select draws it. */
-const Group = <M>(h: Html.H<M>, props: { readonly children: Children<M>; readonly className?: string | undefined }) =>
-  tagCompound(h.div, "Select.Group", props);
+/**
+ * A group of options. Its children are built before it runs, so a
+ * `Select.GroupLabel` inside takes the group's key and leaves it here.
+ */
+const Group = <M>(
+  h: Html.H<M>,
+  select: SelectParts,
+  props: {
+    readonly children: Children<M>;
+    readonly className?: string | undefined;
+  },
+) => {
+  const key = select.groups.pending ?? `group-${select.groups.next++}`;
+  select.groups.pending = undefined;
+  const { kit } = select;
+  if (!kit) return null;
+  return kit
+    .group({ element: h.div.class(cn(props.className)), group: key })
+    .children(...flattenChildren(props.children));
+};
 
-/** A group's label; the Select draws it. */
-const GroupLabel = <M>(h: Html.H<M>, props: { readonly children: string; readonly className?: string | undefined }) =>
-  tagCompound(h.div, "Select.GroupLabel", props);
+/** A group's label. */
+const GroupLabel = <M>(
+  h: Html.H<M>,
+  select: SelectParts,
+  props: { readonly children: string; readonly className?: string | undefined },
+) => {
+  const key = `group-${select.groups.next++}`;
+  select.groups.pending = key;
+  const { kit } = select;
+  if (!kit) return null;
+  return kit
+    .groupLabel({
+      element: h.div.class(cn(groupLabelClass, props.className)),
+      group: key,
+    })
+    .children(props.children);
+};
 
-/** A line between options; the Select draws it. */
-const Separator = <M>(h: Html.H<M>, props: { readonly className?: string | undefined } = {}) =>
-  tagCompound(h.div, "Select.Separator", props);
+/** A line between options. */
+const Separator = <M>(
+  h: Html.H<M>,
+  select: SelectParts,
+  props: { readonly className?: string | undefined } = {},
+) =>
+  select.kit
+    ? select.kit.separator(
+        h.div.class(cn("my-1 h-px bg-kumo-hairline", props.className)),
+      )
+    : null;
 
 /** A button that opens a list of options. */
-export const Select = Object.assign(SelectRoot, { Option, Group, GroupLabel, Separator });
+export const Select = Object.assign(SelectRoot, {
+  Option,
+  Group,
+  GroupLabel,
+  Separator,
+});

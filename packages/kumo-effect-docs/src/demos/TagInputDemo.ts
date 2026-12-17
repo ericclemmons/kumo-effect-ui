@@ -4,7 +4,9 @@ import { Schema } from "effect";
 import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 
-const RecipientsMessage = UiSchema.TaggedEnum({ Changed: { value: Schema.Array(Schema.String) } });
+const RecipientsMessage = UiSchema.TaggedEnum({
+  Changed: { value: Schema.Array(Schema.String) },
+});
 
 const Recipients = Html.component({
   name: "TagInputDemo",
@@ -13,7 +15,9 @@ const Recipients = Html.component({
 }).make({
   init: () => ({ recipients: ["ava@cloudflare.com"] }),
   update: ($, message) =>
-    RecipientsMessage.match(message, { Changed: ({ value }) => $.evolve({ recipients: value }) }),
+    RecipientsMessage.match(message, {
+      Changed: ({ value }) => $.evolve({ recipients: value }),
+    }),
   view: (h, { recipients }) =>
     TagInput(h, {
       label: "Recipients",
@@ -45,20 +49,31 @@ export const TagInputLimitedDemo = <M>(h: Html.H<M>) =>
     placeholder: "Type a group name",
   });
 
-const FormMessage = UiSchema.TaggedEnum({ Submitted: { topics: Schema.Array(Schema.String) } });
+const FormMessage = UiSchema.TaggedEnum({
+  Submitted: { topics: Schema.Array(Schema.String) },
+});
 
 const Form = Html.component({
   name: "TagInputFormDemo",
-  model: Schema.Struct({ submitted: Schema.NullOr(Schema.Array(Schema.String)) }),
+  model: Schema.Struct({
+    submitted: Schema.NullOr(Schema.Array(Schema.String)),
+  }),
   message: FormMessage,
 }).make({
   init: () => ({ submitted: null }),
-  update: ($, message) => FormMessage.match(message, { Submitted: ({ topics }) => $.evolve({ submitted: topics }) }),
+  update: ($, message) =>
+    FormMessage.match(message, {
+      Submitted: ({ topics }) => $.evolve({ submitted: topics }),
+    }),
   view: (h, { submitted }) =>
     h.form
       .class("flex w-full max-w-md flex-col gap-3")
       .on("submit", ({ entries }) =>
-        FormMessage.Submitted({ topics: entries.filter(([name]) => name === "topics").map(([, value]) => value) }),
+        FormMessage.Submitted({
+          topics: entries
+            .filter(([name]) => name === "topics")
+            .map(([, value]) => value),
+        }),
       )
       .children(
         TagInput(h, {
@@ -69,9 +84,15 @@ const Form = Html.component({
           placeholder: "Add a topic",
         }),
         h.div.class("flex items-center gap-3").children(
-          Button(h, { type: "submit", variant: "primary", children: "Submit" }),
+          Button(h, {
+            type: "submit",
+            variant: "primary",
+            children: "Submit",
+          }),
           submitted
-            ? h.code.class("text-sm text-kumo-subtle").children(`topics: ${JSON.stringify(submitted)}`)
+            ? h.code
+                .class("text-sm text-kumo-subtle")
+                .children(`topics: ${JSON.stringify(submitted)}`)
             : null,
         ),
       ),

@@ -34,30 +34,49 @@ const MONTHS = [
   "November",
   "December",
 ];
-const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const WEEKDAYS = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
 
 const pad = (n: number) => String(n).padStart(2, "0");
-const toIso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const toIso = (d: Date) =>
+  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const fromIso = (iso: string) => {
   const [y = 1970, m = 1, d = 1] = iso.split("-").map(Number);
   return new Date(y, m - 1, d);
 };
 const startOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
 const endOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth() + 1, 0);
-const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const addDays = (d: Date, n: number) =>
+  new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const addMonths = (d: Date, n: number) => {
   const target = new Date(d.getFullYear(), d.getMonth() + n, 1);
   const last = endOfMonth(target).getDate();
-  return new Date(target.getFullYear(), target.getMonth(), Math.min(d.getDate(), last));
+  return new Date(
+    target.getFullYear(),
+    target.getMonth(),
+    Math.min(d.getDate(), last),
+  );
 };
-const startOfWeek = (d: Date, weekStartsOn: number) => addDays(d, -((d.getDay() - weekStartsOn + 7) % 7));
-const endOfWeek = (d: Date, weekStartsOn: number) => addDays(startOfWeek(d, weekStartsOn), 6);
-const dayNumber = (d: Date) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY_MS);
-const differenceInCalendarDays = (a: Date, b: Date) => dayNumber(a) - dayNumber(b);
+const startOfWeek = (d: Date, weekStartsOn: number) =>
+  addDays(d, -((d.getDay() - weekStartsOn + 7) % 7));
+const endOfWeek = (d: Date, weekStartsOn: number) =>
+  addDays(startOfWeek(d, weekStartsOn), 6);
+const dayNumber = (d: Date) =>
+  Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY_MS);
+const differenceInCalendarDays = (a: Date, b: Date) =>
+  dayNumber(a) - dayNumber(b);
 const differenceInCalendarMonths = (a: Date, b: Date) =>
   (a.getFullYear() - b.getFullYear()) * 12 + a.getMonth() - b.getMonth();
 const isSameDay = (a: Date, b: Date) => differenceInCalendarDays(a, b) === 0;
-const isSameMonth = (a: Date, b: Date) => differenceInCalendarMonths(a, b) === 0;
+const isSameMonth = (a: Date, b: Date) =>
+  differenceInCalendarMonths(a, b) === 0;
 
 const ordinal = (n: number) => {
   const tens = n % 100;
@@ -88,7 +107,11 @@ export interface DateRange {
   readonly to?: Date | undefined;
 }
 
-const rangeIncludesDate = (range: DateRange, date: Date, excludeEnds: boolean) => {
+const rangeIncludesDate = (
+  range: DateRange,
+  date: Date,
+  excludeEnds: boolean,
+) => {
   let { from, to } = range;
   if (from && to) {
     if (differenceInCalendarDays(to, from) < 0) [from, to] = [to, from];
@@ -102,13 +125,19 @@ const rangeIncludesDate = (range: DateRange, date: Date, excludeEnds: boolean) =
   return false;
 };
 
-const matches = (date: Date, matchers: Matcher | ReadonlyArray<Matcher> | undefined): boolean => {
+const matches = (
+  date: Date,
+  matchers: Matcher | ReadonlyArray<Matcher> | undefined,
+): boolean => {
   if (matchers === undefined) return false;
-  const list: ReadonlyArray<unknown> = Array.isArray(matchers) ? matchers : [matchers];
+  const list: ReadonlyArray<unknown> = Array.isArray(matchers)
+    ? matchers
+    : [matchers];
   return list.some((matcher: any) => {
     if (typeof matcher === "boolean") return matcher;
     if (matcher instanceof Date) return isSameDay(date, matcher);
-    if (Array.isArray(matcher)) return matcher.some((d: Date) => isSameDay(date, d));
+    if (Array.isArray(matcher))
+      return matcher.some((d: Date) => isSameDay(date, d));
     if (typeof matcher === "function") return matcher(date);
     if (typeof matcher !== "object" || matcher === null) return false;
     if ("from" in matcher) return rangeIncludesDate(matcher, date, false);
@@ -120,10 +149,14 @@ const matches = (date: Date, matchers: Matcher | ReadonlyArray<Matcher> | undefi
     if ("before" in matcher && "after" in matcher) {
       const isDayBefore = differenceInCalendarDays(matcher.before, date) > 0;
       const isDayAfter = differenceInCalendarDays(matcher.after, date) < 0;
-      return matcher.before > matcher.after ? isDayAfter && isDayBefore : isDayBefore || isDayAfter;
+      return matcher.before > matcher.after
+        ? isDayAfter && isDayBefore
+        : isDayBefore || isDayAfter;
     }
-    if ("after" in matcher) return differenceInCalendarDays(date, matcher.after) > 0;
-    if ("before" in matcher) return differenceInCalendarDays(matcher.before, date) > 0;
+    if ("after" in matcher)
+      return differenceInCalendarDays(date, matcher.after) > 0;
+    if ("before" in matcher)
+      return differenceInCalendarDays(matcher.before, date) > 0;
     return false;
   });
 };
@@ -132,9 +165,16 @@ const matches = (date: Date, matchers: Matcher | ReadonlyArray<Matcher> | undefi
 
 type Mode = "single" | "multiple" | "range";
 // The selection as the instance keeps it: an ISO day, ISO days, or an ISO range.
-type IsoSelection = string | ReadonlyArray<string> | { readonly from?: string; readonly to?: string } | null;
+type IsoSelection =
+  | string
+  | ReadonlyArray<string>
+  | { readonly from?: string; readonly to?: string }
+  | null;
 
-const toIsoSelection = (mode: Mode | undefined, selected: unknown): IsoSelection => {
+const toIsoSelection = (
+  mode: Mode | undefined,
+  selected: unknown,
+): IsoSelection => {
   if (selected == null) return null;
   if (mode === "multiple") return (selected as ReadonlyArray<Date>).map(toIso);
   if (mode === "range") {
@@ -147,12 +187,19 @@ const toIsoSelection = (mode: Mode | undefined, selected: unknown): IsoSelection
   return toIso(selected as Date);
 };
 
-const fromIsoSelection = (mode: Mode | undefined, selection: IsoSelection): unknown => {
+const fromIsoSelection = (
+  mode: Mode | undefined,
+  selection: IsoSelection,
+): unknown => {
   if (selection === null) return undefined;
-  if (mode === "multiple") return (selection as ReadonlyArray<string>).map(fromIso);
+  if (mode === "multiple")
+    return (selection as ReadonlyArray<string>).map(fromIso);
   if (mode === "range") {
     const range = selection as { from?: string; to?: string };
-    return { from: range.from ? fromIso(range.from) : undefined, to: range.to ? fromIso(range.to) : undefined };
+    return {
+      from: range.from ? fromIso(range.from) : undefined,
+      to: range.to ? fromIso(range.to) : undefined,
+    };
   }
   return fromIso(selection as string);
 };
@@ -168,10 +215,17 @@ interface SelectOptions {
 
 // react-day-picker's `useSingle`, `useMulti` and `useRange` with `addToRange`.
 // Returns `undefined` when the click changes nothing.
-const select = (o: SelectOptions, selected: unknown, date: Date): { value: unknown } | undefined => {
+const select = (
+  o: SelectOptions,
+  selected: unknown,
+  date: Date,
+): { value: unknown } | undefined => {
   if (o.mode === "single") {
     const current = selected as Date | undefined;
-    return { value: !o.required && current && isSameDay(date, current) ? undefined : date };
+    return {
+      value:
+        !o.required && current && isSameDay(date, current) ? undefined : date,
+    };
   }
   if (o.mode === "multiple") {
     const current = (selected as ReadonlyArray<Date> | undefined) ?? [];
@@ -186,23 +240,36 @@ const select = (o: SelectOptions, selected: unknown, date: Date): { value: unkno
   if (o.mode === "range") {
     const min = o.min ?? 0;
     const max = o.max ?? 0;
-    const { from, to } = (selected as DateRange | undefined) ?? { from: undefined, to: undefined };
+    const { from, to } = (selected as DateRange | undefined) ?? {
+      from: undefined,
+      to: undefined,
+    };
     let range: DateRange | undefined;
     if (!from && !to) range = { from: date, to: min > 0 ? undefined : date };
     else if (from && !to) {
-      if (isSameDay(from, date)) range = min === 0 ? { from, to: date } : o.required ? { from, to: undefined } : undefined;
+      if (isSameDay(from, date))
+        range =
+          min === 0
+            ? { from, to: date }
+            : o.required
+              ? { from, to: undefined }
+              : undefined;
       else if (date < from) range = { from: date, to: from };
       else range = { from, to: date };
     } else if (from && to) {
-      if (isSameDay(from, date) && isSameDay(to, date)) range = o.required ? { from, to } : undefined;
-      else if (isSameDay(from, date)) range = { from, to: min > 0 ? undefined : date };
-      else if (isSameDay(to, date)) range = { from: date, to: min > 0 ? undefined : date };
+      if (isSameDay(from, date) && isSameDay(to, date))
+        range = o.required ? { from, to } : undefined;
+      else if (isSameDay(from, date))
+        range = { from, to: min > 0 ? undefined : date };
+      else if (isSameDay(to, date))
+        range = { from: date, to: min > 0 ? undefined : date };
       else if (date < from) range = { from: date, to };
       else range = { from, to: date };
     } else range = { from: date, to: min > 0 ? undefined : date };
     if (range?.from && range.to) {
       const diff = differenceInCalendarDays(range.to, range.from);
-      if ((max > 0 && diff > max) || (min > 1 && diff < min)) range = { from: date, to: undefined };
+      if ((max > 0 && diff > max) || (min > 1 && diff < min))
+        range = { from: date, to: undefined };
     }
     if (o.excludeDisabled && o.disabled && range?.from && range.to) {
       for (let d = range.from; d <= range.to; d = addDays(d, 1)) {
@@ -217,10 +284,16 @@ const select = (o: SelectOptions, selected: unknown, date: Date): { value: unkno
   return undefined;
 };
 
-const isSelectedIn = (mode: Mode | undefined, selected: unknown, date: Date) => {
+const isSelectedIn = (
+  mode: Mode | undefined,
+  selected: unknown,
+  date: Date,
+) => {
   if (selected == null) return false;
-  if (mode === "multiple") return (selected as ReadonlyArray<Date>).some((d) => isSameDay(d, date));
-  if (mode === "range") return rangeIncludesDate(selected as DateRange, date, false);
+  if (mode === "multiple")
+    return (selected as ReadonlyArray<Date>).some((d) => isSameDay(d, date));
+  if (mode === "range")
+    return rangeIncludesDate(selected as DateRange, date, false);
   return isSameDay(selected as Date, date);
 };
 
@@ -248,21 +321,38 @@ const dayButtonClassName = cn(
 /** react-day-picker's `ClassNames` keys Kumo styles. */
 export type DatePickerClassNames = Partial<Record<string, string>>;
 
-const kumoClassNames = (navLayout: string | undefined, classNames: DatePickerClassNames | undefined) => {
+const kumoClassNames = (
+  navLayout: string | undefined,
+  classNames: DatePickerClassNames | undefined,
+) => {
   const hasNavAround = navLayout === "around";
   const d = (key: string) => `rdp-${key}`;
   return {
     months: cn(d("months"), "relative isolate flex flex-col gap-4 sm:flex-row"),
     month: cn(d("month"), "flex flex-col gap-3", navLayout && "relative"),
-    nav: cn(d("nav"), "absolute end-0.5 top-0 z-1 flex items-center gap-1 rtl:[&_svg]:rotate-180"),
-    button_previous: cn(d("button_previous"), navButtonClassName, hasNavAround && "absolute start-0.5 top-0 z-1"),
-    button_next: cn(d("button_next"), navButtonClassName, hasNavAround && "absolute end-0.5 top-0 z-1"),
+    nav: cn(
+      d("nav"),
+      "absolute end-0.5 top-0 z-1 flex items-center gap-1 rtl:[&_svg]:rotate-180",
+    ),
+    button_previous: cn(
+      d("button_previous"),
+      navButtonClassName,
+      hasNavAround && "absolute start-0.5 top-0 z-1",
+    ),
+    button_next: cn(
+      d("button_next"),
+      navButtonClassName,
+      hasNavAround && "absolute end-0.5 top-0 z-1",
+    ),
     month_caption: cn(
       d("month_caption"),
       "flex h-(--cell-size) items-center px-0.5",
       hasNavAround && "justify-center px-(--cell-size)",
     ),
-    caption_label: cn(d("caption_label"), "text-base font-medium text-kumo-default"),
+    caption_label: cn(
+      d("caption_label"),
+      "text-base font-medium text-kumo-default",
+    ),
     month_grid: cn(d("month_grid"), "border-collapse [&_thead]:bg-transparent"),
     weekdays: cn(d("weekdays"), "flex"),
     weekday: cn(
@@ -358,13 +448,22 @@ const KumoDatePicker = Html.component({
   message: Message,
   events: Events,
 }).make({
-  init: ($) => ({ month: $.props.initialMonth, selection: $.props.selection, focused: null, lastFocused: null }),
+  init: ($) => ({
+    month: $.props.initialMonth,
+    selection: $.props.selection,
+    focused: null,
+    lastFocused: null,
+  }),
   update: ($, message) => {
     const p = $.props;
     const firstMonth = fromIso(p.month ?? $.model.month);
-    const navStart = p.startMonth ? startOfMonth(fromIso(p.startMonth)) : undefined;
+    const navStart = p.startMonth
+      ? startOfMonth(fromIso(p.startMonth))
+      : undefined;
     const navEnd = p.endMonth ? startOfMonth(fromIso(p.endMonth)) : undefined;
-    const selection = (p.controlled ? p.selection : $.model.selection) as IsoSelection;
+    const selection = (
+      p.controlled ? p.selection : $.model.selection
+    ) as IsoSelection;
     const goToMonth = (date: Date) => {
       if (p.disableNavigation) return { month: $.model.month, iso: undefined };
       let next = startOfMonth(date);
@@ -398,12 +497,14 @@ const KumoDatePicker = Html.component({
         );
         if (!result) return focus;
         const next = toIsoSelection(p.mode, result.value);
-        return $.evolve({ focused: iso, selection: p.controlled ? $.model.selection : next }).emit(
-          Events.Selected({ value: result.value }),
-        );
+        return $.evolve({
+          focused: iso,
+          selection: p.controlled ? $.model.selection : next,
+        }).emit(Events.Selected({ value: result.value }));
       },
       FocusedDay: ({ iso }) => $.evolve({ focused: iso }),
-      BlurredDay: () => $.evolve({ focused: null, lastFocused: $.model.focused }),
+      BlurredDay: () =>
+        $.evolve({ focused: null, lastFocused: $.model.focused }),
       PressedDayKey: ({ key, shift }) => {
         if ($.model.focused === null) return $.set($.model);
         const moves: Record<string, (d: Date) => Date> = {
@@ -418,48 +519,85 @@ const KumoDatePicker = Html.component({
         };
         const move = moves[key];
         if (!move) return $.set($.model);
-        const after = ["ArrowRight", "ArrowDown", "PageDown", "End"].includes(key);
+        const after = ["ArrowRight", "ArrowDown", "PageDown", "End"].includes(
+          key,
+        );
         const clamp = (d: Date) => {
           if (!after && navStart && d < navStart) return navStart;
-          if (after && navEnd && d > endOfMonth(navEnd)) return endOfMonth(navEnd);
+          if (after && navEnd && d > endOfMonth(navEnd))
+            return endOfMonth(navEnd);
           return d;
         };
         // react-day-picker's `getNextFocus`: keeps moving past disabled and hidden days.
         let next = clamp(move(fromIso($.model.focused)));
         for (let attempt = 0; attempt < 365; attempt += 1) {
-          if (!matches(next, p.disabled as Matcher) && !matches(next, p.hidden as Matcher)) break;
+          if (
+            !matches(next, p.disabled as Matcher) &&
+            !matches(next, p.hidden as Matcher)
+          )
+            break;
           next = clamp(move(next));
         }
         const lastShown = addMonths(firstMonth, p.numberOfMonths - 1);
-        const inCalendar = next >= startOfWeek(firstMonth, p.weekStartsOn) && next <= endOfWeek(endOfMonth(lastShown), p.weekStartsOn);
+        const inCalendar =
+          next >= startOfWeek(firstMonth, p.weekStartsOn) &&
+          next <= endOfWeek(endOfMonth(lastShown), p.weekStartsOn);
         if (p.disableNavigation && !inCalendar) return $.set($.model);
         const iso = toIso(next);
         const visible =
           inCalendar &&
           (p.numberOfMonths === 1 ||
-            (differenceInCalendarMonths(next, firstMonth) >= 0 && differenceInCalendarMonths(next, lastShown) <= 0));
+            (differenceInCalendarMonths(next, firstMonth) >= 0 &&
+              differenceInCalendarMonths(next, lastShown) <= 0));
         const moved = visible ? goToMonthNoop($.model.month) : goToMonth(next);
         const step = $.evolve({ focused: iso, month: moved.month });
-        return (moved.iso ? step.emit(Events.MonthChanged({ iso: moved.iso })) : step).run(
-          HtmlCommand.focus(DayRef.at(iso), silent),
-        );
+        return (
+          moved.iso ? step.emit(Events.MonthChanged({ iso: moved.iso })) : step
+        ).run(HtmlCommand.focus(DayRef.at(iso), silent));
       },
-      ClickedPrevious: () => changeMonth(previousMonthOf(firstMonth, navStart, p.disableNavigation, offset)),
+      ClickedPrevious: () =>
+        changeMonth(
+          previousMonthOf(firstMonth, navStart, p.disableNavigation, offset),
+        ),
       ClickedNext: () =>
-        changeMonth(nextMonthOf(firstMonth, navEnd, p.disableNavigation, offset, p.numberOfMonths)),
+        changeMonth(
+          nextMonthOf(
+            firstMonth,
+            navEnd,
+            p.disableNavigation,
+            offset,
+            p.numberOfMonths,
+          ),
+        ),
     });
   },
   view: (h, model) => {
     const p = h.props;
     const c = kumoClassNames(p.navLayout, p.classNames);
     const firstMonth = fromIso(p.month ?? model.month);
-    const navStart = p.startMonth ? startOfMonth(fromIso(p.startMonth)) : undefined;
+    const navStart = p.startMonth
+      ? startOfMonth(fromIso(p.startMonth))
+      : undefined;
     const navEnd = p.endMonth ? startOfMonth(fromIso(p.endMonth)) : undefined;
     const offset = p.pagedNavigation ? p.numberOfMonths : 1;
-    const previousMonth = previousMonthOf(firstMonth, navStart, p.disableNavigation, offset);
-    const nextMonth = nextMonthOf(firstMonth, navEnd, p.disableNavigation, offset, p.numberOfMonths);
+    const previousMonth = previousMonthOf(
+      firstMonth,
+      navStart,
+      p.disableNavigation,
+      offset,
+    );
+    const nextMonth = nextMonthOf(
+      firstMonth,
+      navEnd,
+      p.disableNavigation,
+      offset,
+      p.numberOfMonths,
+    );
     const today = fromIso(p.today);
-    const selected = fromIsoSelection(p.mode, (p.controlled ? p.selection : model.selection) as IsoSelection);
+    const selected = fromIsoSelection(
+      p.mode,
+      (p.controlled ? p.selection : model.selection) as IsoSelection,
+    );
     const disabledMatcher = p.disabled as Matcher | undefined;
     const hiddenMatcher = p.hidden as Matcher | undefined;
     const isInteractive = p.mode !== undefined;
@@ -509,7 +647,8 @@ const KumoDatePicker = Html.component({
 
     // react-day-picker's `calculateFocusTarget`.
     const allDays = monthWeeks.flat(2);
-    const focusable = (day: Day) => !day.disabled && !day.hidden && !day.outside;
+    const focusable = (day: Day) =>
+      !day.disabled && !day.hidden && !day.outside;
     let focusTarget: Day | undefined;
     let priority = -1;
     for (const day of allDays) {
@@ -532,7 +671,10 @@ const KumoDatePicker = Html.component({
     focusTarget ??= allDays.find(focusable);
 
     const chevron = (icon: typeof CaretLeftIcon) =>
-      Icon(h, icon, { size: 16, className: c.chevron }).attr("aria-hidden", "true");
+      Icon(h, icon, { size: 16, className: c.chevron }).attr(
+        "aria-hidden",
+        "true",
+      );
     const previousButton = (extra: Record<string, string | undefined> = {}) =>
       h.button
         .attrs({
@@ -543,7 +685,9 @@ const KumoDatePicker = Html.component({
           ...extra,
         })
         .class(c.button_previous!)
-        .on("click", () => (previousMonth ? Message.ClickedPrevious() : undefined))
+        .on("click", () =>
+          previousMonth ? Message.ClickedPrevious() : undefined,
+        )
         .children(chevron(CaretLeftIcon));
     const nextButton = (extra: Record<string, string | undefined> = {}) =>
       h.button
@@ -563,17 +707,26 @@ const KumoDatePicker = Html.component({
         .class(c.nav!)
         .children(previousButton(), nextButton());
 
-    const range = p.mode === "range" ? (selected as DateRange | undefined) : undefined;
+    const range =
+      p.mode === "range" ? (selected as DateRange | undefined) : undefined;
     const weekdayStart = startOfWeek(firstMonth, p.weekStartsOn);
-    const weekdays = Array.from({ length: 7 }, (_, i) => addDays(weekdayStart, i));
+    const weekdays = Array.from({ length: 7 }, (_, i) =>
+      addDays(weekdayStart, i),
+    );
 
     const drawDay = (day: Day) => {
       const iso = toIso(day.date);
       const focused = !day.hidden && model.focused === iso;
       const isSelected = isSelectedIn(p.mode, selected, day.date);
-      const rangeStart = Boolean(range?.from && range.to && isSameDay(day.date, range.from));
-      const rangeEnd = Boolean(range?.from && range.to && isSameDay(day.date, range.to));
-      const rangeMiddle = Boolean(range && rangeIncludesDate(range, day.date, true));
+      const rangeStart = Boolean(
+        range?.from && range.to && isSameDay(day.date, range.from),
+      );
+      const rangeEnd = Boolean(
+        range?.from && range.to && isSameDay(day.date, range.to),
+      );
+      const rangeMiddle = Boolean(
+        range && rangeIncludesDate(range, day.date, true),
+      );
       const modifierClasses = [
         focused && c.focused,
         day.disabled && c.disabled,
@@ -615,19 +768,36 @@ const KumoDatePicker = Html.component({
                   .ref(DayRef.at(iso))
                   .attrs({
                     type: "button",
-                    "aria-disabled": focused && day.disabled ? "true" : undefined,
-                    tabindex: focusTarget && toIso(focusTarget.date) === iso && focusTarget.displayMonth === day.displayMonth ? "0" : "-1",
+                    "aria-disabled":
+                      focused && day.disabled ? "true" : undefined,
+                    tabindex:
+                      focusTarget &&
+                      toIso(focusTarget.date) === iso &&
+                      focusTarget.displayMonth === day.displayMonth
+                        ? "0"
+                        : "-1",
                     "aria-label": label,
                   })
                   .disabled(!focused && day.disabled)
                   .class(c.day_button!)
-                  .on("click", Message.ClickedDay({ iso }), { preventDefault: "always" })
+                  .on("click", Message.ClickedDay({ iso }), {
+                    preventDefault: "always",
+                  })
                   .on("focus", Message.FocusedDay({ iso }))
                   .on("blur", Message.BlurredDay())
                   .on(
                     "keydown",
                     ({ key, shift }) =>
-                      ["ArrowLeft", "ArrowRight", "ArrowDown", "ArrowUp", "PageUp", "PageDown", "Home", "End"].includes(key)
+                      [
+                        "ArrowLeft",
+                        "ArrowRight",
+                        "ArrowDown",
+                        "ArrowUp",
+                        "PageUp",
+                        "PageDown",
+                        "Home",
+                        "End",
+                      ].includes(key)
                         ? Message.PressedDayKey({ key, shift })
                         : undefined,
                     { preventDefault: true },
@@ -649,15 +819,27 @@ const KumoDatePicker = Html.component({
           h.div
             .attr("data-animated-caption", "true")
             .class(c.month_caption!)
-            .children(h.span.attrs({ role: "status", "aria-live": "polite" }).class(c.caption_label!).children(caption)),
-          p.navLayout === "around" && !p.hideNavigation && displayIndex === p.numberOfMonths - 1
+            .children(
+              h.span
+                .attrs({ role: "status", "aria-live": "polite" })
+                .class(c.caption_label!)
+                .children(caption),
+            ),
+          p.navLayout === "around" &&
+            !p.hideNavigation &&
+            displayIndex === p.numberOfMonths - 1
             ? nextButton({ "data-animated-button": "true" })
             : null,
-          displayIndex === p.numberOfMonths - 1 && p.navLayout === "after" && !p.hideNavigation ? nav() : null,
+          displayIndex === p.numberOfMonths - 1 &&
+            p.navLayout === "after" &&
+            !p.hideNavigation
+            ? nav()
+            : null,
           h.table
             .attrs({
               role: "grid",
-              "aria-multiselectable": p.mode === "multiple" || p.mode === "range" ? "true" : "false",
+              "aria-multiselectable":
+                p.mode === "multiple" || p.mode === "range" ? "true" : "false",
               "aria-label": caption,
             })
             .class(c.month_grid!)
@@ -681,7 +863,11 @@ const KumoDatePicker = Html.component({
               h.tbody
                 .attr("data-animated-weeks", "true")
                 .class(c.weeks!)
-                .children(...monthWeeks[displayIndex]!.map((week) => h.tr.class(c.week!).children(...week.map(drawDay)))),
+                .children(
+                  ...monthWeeks[displayIndex]!.map((week) =>
+                    h.tr.class(c.week!).children(...week.map(drawDay)),
+                  ),
+                ),
             ),
         );
     });
@@ -690,7 +876,8 @@ const KumoDatePicker = Html.component({
       .attrs({
         ...p.attrs,
         "data-mode": p.mode,
-        "data-required": p.required === undefined ? undefined : String(p.required),
+        "data-required":
+          p.required === undefined ? undefined : String(p.required),
         "data-multiple-months": p.numberOfMonths > 1 ? "true" : undefined,
         "data-nav-layout": p.navLayout,
       })
@@ -703,15 +890,33 @@ const KumoDatePicker = Html.component({
         ),
       )
       .children(
-        h.div.class(c.months!).children(!p.hideNavigation && !p.navLayout ? nav() : null, ...monthViews),
-        p.footer ? h.div.attrs({ role: "status", "aria-live": "polite" }).class(c.footer!).children(p.footer) : null,
+        h.div
+          .class(c.months!)
+          .children(
+            !p.hideNavigation && !p.navLayout ? nav() : null,
+            ...monthViews,
+          ),
+        p.footer
+          ? h.div
+              .attrs({ role: "status", "aria-live": "polite" })
+              .class(c.footer!)
+              .children(p.footer)
+          : null,
       );
   },
 });
 
-const goToMonthNoop = (month: string) => ({ month, iso: undefined as string | undefined });
+const goToMonthNoop = (month: string) => ({
+  month,
+  iso: undefined as string | undefined,
+});
 
-const previousMonthOf = (firstMonth: Date, navStart: Date | undefined, disableNavigation: boolean, offset: number) => {
+const previousMonthOf = (
+  firstMonth: Date,
+  navStart: Date | undefined,
+  disableNavigation: boolean,
+  offset: number,
+) => {
   if (disableNavigation) return undefined;
   const month = startOfMonth(firstMonth);
   if (!navStart) return addMonths(month, -offset);
@@ -729,7 +934,8 @@ const nextMonthOf = (
   if (disableNavigation) return undefined;
   const month = startOfMonth(firstMonth);
   if (!navEnd) return addMonths(month, offset);
-  if (differenceInCalendarMonths(navEnd, firstMonth) < numberOfMonths) return undefined;
+  if (differenceInCalendarMonths(navEnd, firstMonth) < numberOfMonths)
+    return undefined;
   return addMonths(month, offset);
 };
 
@@ -778,7 +984,9 @@ export type DatePickerProps<M> = BaseProps<M> &
         readonly mode: "single";
         readonly required?: boolean | undefined;
         readonly selected?: Date | undefined;
-        readonly onChange?: ((value: Date | undefined) => M | undefined) | undefined;
+        readonly onChange?:
+          | ((value: Date | undefined) => M | undefined)
+          | undefined;
       }
     | {
         readonly mode: "multiple";
@@ -786,7 +994,9 @@ export type DatePickerProps<M> = BaseProps<M> &
         readonly min?: number | undefined;
         readonly max?: number | undefined;
         readonly selected?: ReadonlyArray<Date> | undefined;
-        readonly onChange?: ((value: ReadonlyArray<Date> | undefined) => M | undefined) | undefined;
+        readonly onChange?:
+          | ((value: ReadonlyArray<Date> | undefined) => M | undefined)
+          | undefined;
       }
     | {
         readonly mode: "range";
@@ -794,7 +1004,9 @@ export type DatePickerProps<M> = BaseProps<M> &
         readonly min?: number | undefined;
         readonly max?: number | undefined;
         readonly selected?: DateRange | undefined;
-        readonly onChange?: ((value: DateRange | undefined) => M | undefined) | undefined;
+        readonly onChange?:
+          | ((value: DateRange | undefined) => M | undefined)
+          | undefined;
       }
   );
 
@@ -817,10 +1029,14 @@ export const DatePicker = <M>(h: Html.H<M>, props: DatePickerProps<M>) => {
   const navEnd = props.endMonth && startOfMonth(props.endMonth);
   const navStart = props.startMonth && startOfMonth(props.startMonth);
   let initialMonth = startOfMonth(initial);
-  if (navEnd && differenceInCalendarMonths(navEnd, initialMonth) < numberOfMonths - 1) {
+  if (
+    navEnd &&
+    differenceInCalendarMonths(navEnd, initialMonth) < numberOfMonths - 1
+  ) {
     initialMonth = addMonths(navEnd, -(numberOfMonths - 1));
   }
-  if (navStart && differenceInCalendarMonths(initialMonth, navStart) < 0) initialMonth = navStart;
+  if (navStart && differenceInCalendarMonths(initialMonth, navStart) < 0)
+    initialMonth = navStart;
   const range = props as { min?: number; max?: number };
   return (KumoDatePicker as any)(h, {
     ...(props.key !== undefined ? { key: props.key } : {}),
@@ -834,7 +1050,9 @@ export const DatePicker = <M>(h: Html.H<M>, props: DatePickerProps<M>) => {
       excludeDisabled: Boolean(props.excludeDisabled),
       ...(props.disabled !== undefined ? { disabled: props.disabled } : {}),
       ...(props.hidden !== undefined ? { hidden: props.hidden } : {}),
-      ...(props.month !== undefined ? { month: toIso(startOfMonth(props.month)) } : {}),
+      ...(props.month !== undefined
+        ? { month: toIso(startOfMonth(props.month)) }
+        : {}),
       initialMonth: toIso(initialMonth),
       ...(navStart ? { startMonth: toIso(navStart) } : {}),
       ...(navEnd ? { endMonth: toIso(navEnd) } : {}),
@@ -850,12 +1068,18 @@ export const DatePicker = <M>(h: Html.H<M>, props: DatePickerProps<M>) => {
       disableNavigation: Boolean(props.disableNavigation),
       ...(props.footer !== undefined ? { footer: props.footer } : {}),
       ...(props.className !== undefined ? { className: props.className } : {}),
-      ...(props.classNames !== undefined ? { classNames: props.classNames } : {}),
+      ...(props.classNames !== undefined
+        ? { classNames: props.classNames }
+        : {}),
       attrs,
     },
     onEmit: {
-      Selected: ({ value }: { value: unknown }) => (props.onChange as ((value: unknown) => M | undefined) | undefined)?.(value),
-      MonthChanged: ({ iso }: { iso: string }) => props.onMonthChange?.(fromIso(iso)),
+      Selected: ({ value }: { value: unknown }) =>
+        (props.onChange as ((value: unknown) => M | undefined) | undefined)?.(
+          value,
+        ),
+      MonthChanged: ({ iso }: { iso: string }) =>
+        props.onMonthChange?.(fromIso(iso)),
     },
   });
 };
