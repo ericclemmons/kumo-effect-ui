@@ -57,6 +57,9 @@ export const ThemeToggleMessage = UiSchema.TaggedEnum({
  * ported. Until then the trigger renders Base UI's closed `Menu.Trigger`
  * attributes and the "d" key switches themes.
  */
+// Button returns a Tooltip only when given a `title`; these never are.
+const untitled = <B>(button: B) => button as Extract<B, { onMount: unknown }>;
+
 export const ThemeToggle = Html.component({
   name: "ThemeToggle",
   model: Schema.Struct({ theme: ThemePreference, mounted: Schema.Boolean }),
@@ -71,22 +74,26 @@ export const ThemeToggle = Html.component({
       Mount.map((theme) => ThemeToggleMessage.ChangedTheme({ theme })),
     );
     if (!mounted) {
-      return Button(h, {
+      return untitled(
+        Button(h, {
+          variant: "ghost",
+          shape: "square",
+          "aria-label": "Select theme",
+          children: Icon(h, DesktopIcon, { size: 20 }),
+        }),
+      ).onMount(follow);
+    }
+    return untitled(
+      Button(h, {
         variant: "ghost",
         shape: "square",
-        "aria-label": "Select theme",
-        children: Icon(h, DesktopIcon, { size: 20 }),
-      }).onMount(follow);
-    }
-    return Button(h, {
-      variant: "ghost",
-      shape: "square",
-      "aria-label": `Select theme, current theme is ${theme}`,
-      tabIndex: 0,
-      "aria-haspopup": "menu",
-      "aria-expanded": "false",
-      id: h.id("theme-menu-trigger"),
-      children: Icon(h, themeIcons[theme], { size: 20 }),
-    }).onMount(follow);
+        "aria-label": `Select theme, current theme is ${theme}`,
+        tabIndex: 0,
+        "aria-haspopup": "menu",
+        "aria-expanded": "false",
+        id: h.id("theme-menu-trigger"),
+        children: Icon(h, themeIcons[theme], { size: 20 }),
+      }),
+    ).onMount(follow);
   },
 });
