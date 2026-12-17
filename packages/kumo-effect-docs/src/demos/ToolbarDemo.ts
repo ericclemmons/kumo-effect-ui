@@ -28,6 +28,7 @@ export const ToolbarSizesDemo = <M>(h: Html.H<M>) =>
       h.div.class("flex items-center gap-3").children(
         h.span.class("w-10 text-sm text-kumo-subtle").children(size),
         Toolbar(h, {
+          key: size,
           size,
           className: "w-fit",
           children: [
