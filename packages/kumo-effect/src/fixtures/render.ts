@@ -3,6 +3,9 @@ import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { Button, LinkButton, RefreshButton } from "../components/button/button.ts";
 import { Chart } from "../components/chart/EChart.ts";
+import { GlobeMap } from "../components/chart/GlobeMap.ts";
+import { BubbleMap, ChoroplethMap } from "../components/chart/Maps.ts";
+import { SankeyChart } from "../components/chart/SankeyChart.ts";
 import { Grid, GridItem } from "../components/grid/grid.ts";
 import { Loader } from "../components/loader/loader.ts";
 import { Table } from "../components/table/table.ts";
@@ -20,12 +23,16 @@ type Renderer = <M>(h: Html.H<M>, props: Record<string, unknown>) => unknown;
  * component is missing.
  */
 const renderers: Record<string, Renderer> = {
+  BubbleMap: (h, props) => BubbleMap(h, props as never),
   Button: (h, props) => Button(h, props as never),
   Chart: (h, props) => Chart(h, props as never),
+  ChoroplethMap: (h, props) => ChoroplethMap(h, props as never),
+  GlobeMap: (h, props) => GlobeMap(h, props as never),
   Grid: (h, props) => Grid(h, props as never),
   GridItem: (h, props) => GridItem(h, props as never),
   LinkButton: (h, props) => LinkButton(h, props as never),
   RefreshButton: (h, props) => RefreshButton(h, props as never),
+  SankeyChart: (h, props) => SankeyChart(h, props as never),
   Table: (h, props) => Table(h, props as never),
   "Table.Body": (h, props) => Table.Body(h, props as never),
   "Table.Cell": (h, props) => Table.Cell(h, props as never),
