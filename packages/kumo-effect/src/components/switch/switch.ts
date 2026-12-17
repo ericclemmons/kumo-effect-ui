@@ -2,7 +2,7 @@
 // `<button role="switch">` followed by a visually hidden checkbox). State
 // works like Checkbox (see checkbox.ts): `checked` makes it a view function,
 // otherwise `primitives/state.ts` keeps the value, and an uncontrolled switch
-// without a label draws its hidden input inside the button.
+// without a label (and outside a Field) draws its hidden input inside the button.
 import type { Html } from "effect/ui/html";
 import { cn } from "../../utils/cn.ts";
 import {
@@ -23,7 +23,7 @@ import {
   visuallyHiddenInput,
 } from "../../utils/visually-hidden.ts";
 import { controllable, NoChange, type On } from "../../primitives/state.ts";
-import { Field } from "../field/field.ts";
+import { Field, isDrawingFieldControl } from "../field/field.ts";
 
 export const KUMO_SWITCH_VARIANTS = {
   size: {
@@ -279,7 +279,11 @@ const SwitchBase = <M>(h: Html.H<M>, props: SwitchProps<M>) => {
             "data-filled": hasLabel && checked ? "" : undefined,
           },
           on,
-          inputInside: !hasLabel && props.checked === undefined,
+          // Inside a Field, Base UI draws the hidden input after the button.
+          inputInside:
+            !hasLabel &&
+            props.checked === undefined &&
+            !isDrawingFieldControl(),
         });
       if (!hasLabel) {
         const drawn = control();

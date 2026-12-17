@@ -14,6 +14,7 @@ import { autoId } from "../../utils/id.ts";
 import type { Children } from "../../utils/props.ts";
 import { scopedHint } from "../../utils/scoped-key.ts";
 import { labelContent } from "../label/label.ts";
+import { fragment } from "../../utils/overlay.ts";
 
 export type FieldErrorMatch =
   | boolean
@@ -139,11 +140,16 @@ const isControl = (b: Builder) => {
   return b.tag === "input" || b.tag === "textarea" || b.tag === "select";
 };
 
+let drawingFieldControl = false;
+/** True while a Field draws a stateful child control's view (Base UI's `useFieldRootContext`). */
+export const isDrawingFieldControl = () => drawingFieldControl;
+
 /**
  * Finds the field's control among `children` (depth-first through builders
  * and arrays) and returns its id, giving it `fallbackId` when it has none.
  */
-export const registerFieldControl = (
+export const registerFieldControl = <M>(
+  h: Html.H<M>,
   children: unknown,
   fallbackId: string,
   aria: FieldControlAria = {},
@@ -163,7 +169,15 @@ export const registerFieldControl = (
         ...node,
         view: (parts: unknown) => {
           found = false;
-          return visit(view(parts), true);
+          const previous = drawingFieldControl;
+          drawingFieldControl = true;
+          try {
+            const drawn = visit(view(parts), true);
+            // A view draws one root; Base UI's control and hidden input are siblings.
+            return Array.isArray(drawn) ? fragment(h, ...drawn) : drawn;
+          } finally {
+            drawingFieldControl = previous;
+          }
         },
       };
     }
@@ -243,7 +257,12 @@ export const Field = <M>(h: Html.H<M>, props: FieldProps<M>) => {
   const registered =
     props.controlId !== undefined
       ? { children, controlId: props.controlId }
-      : registerFieldControl(children, autoId(h, "field-control", hint), aria);
+      : registerFieldControl(
+          h,
+          children,
+          autoId(h, "field-control", hint),
+          aria,
+        );
 
   return h.div
     .class(fieldVariants({ controlFirst }))
