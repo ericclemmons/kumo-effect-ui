@@ -1,4 +1,4 @@
-// Shard 1 of 8 of the parity tests (see parity.ts).
+// Shard 1 of 6 of the parity tests (see parity.ts).
 import { parityTests } from "./parity.ts";
 
-parityTests(1, 8);
+parityTests(1, 6);
