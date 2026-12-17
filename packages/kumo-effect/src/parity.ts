@@ -11,8 +11,9 @@ import {
   isRendered,
   renderFixture,
   type FixtureNode,
+  type FixtureScope,
 } from "./fixtures/render.ts";
-import { Icon, type IconData } from "./icons/icon.ts";
+import type { IconData } from "./icons/icon.ts";
 import * as Icons from "./icons/phosphor/index.ts";
 
 class MissingComponentError extends Error {
@@ -23,7 +24,11 @@ class MissingComponentError extends Error {
 const iconData = (name: string): IconData | undefined =>
   name.endsWith("Icon") ? (Icons as Record<string, IconData>)[name] : undefined;
 
-const isIntrinsic = (type: string) => /^[a-z]/.test(type);
+const isIntrinsic = (type: string) =>
+  /^[a-z]/.test(type) || type === "Fragment";
+
+/** Intrinsic elements and fragments get this type prefix and render through `intrinsicScope`. */
+const INTRINSIC = "$intrinsic:";
 
 /** Convert a spec value to the shape `renderFixture` takes. */
 const toProp = (value: PropValue): unknown => {
@@ -42,16 +47,13 @@ const toProp = (value: PropValue): unknown => {
   return value;
 };
 
-/** A spec subtree made only of Kumo components, icons and text. */
+/**
+ * Convert a spec tree to the port's fixture shape. Intrinsic elements and
+ * fragments can sit anywhere, including inside compound components.
+ */
 const toNode = (node: SpecNode | string): FixtureNode => {
   if (typeof node === "string") return node;
   if (iconData(node.type) && !isRendered(node.type)) return { icon: node.type };
-  if (
-    isIntrinsic(node.type) ||
-    node.type === "Fragment" ||
-    !isRendered(node.type)
-  )
-    throw new MissingComponentError(node.type);
   const props = Object.fromEntries(
     Object.entries(node.props ?? {}).map(([key, value]) => [
       key,
@@ -60,7 +62,7 @@ const toNode = (node: SpecNode | string): FixtureNode => {
   );
   const children = (node.children ?? []).map(toNode);
   return {
-    component: node.type,
+    component: isIntrinsic(node.type) ? INTRINSIC + node.type : node.type,
     props,
     ...(children.length
       ? { children: children.length === 1 ? children[0]! : children }
@@ -74,14 +76,14 @@ const ATTRIBUTE_NAMES: Record<string, string> = {
 };
 
 /** A string for scalar prop values; objects and arrays are not valid attributes. */
-const scalar = (value: PropValue): string | undefined =>
+const scalar = (value: unknown): string | undefined =>
   typeof value === "string" ||
   typeof value === "number" ||
   typeof value === "boolean"
     ? String(value)
     : undefined;
 
-const styleText = (style: Record<string, PropValue>) =>
+const styleText = (style: Record<string, unknown>) =>
   Object.entries(style)
     .map(([key, value]) => {
       const css =
@@ -90,38 +92,53 @@ const styleText = (style: Record<string, PropValue>) =>
     })
     .join(";");
 
-const renderSpec = <M>(h: Html.H<M>, node: SpecNode | string): any => {
-  if (typeof node === "string") return node;
-  if (node.type === "Fragment")
-    return (node.children ?? []).map((child) => renderSpec(h, child));
-  if (!isIntrinsic(node.type)) {
-    const data = iconData(node.type);
-    if (data && !isRendered(node.type)) return Icon(h, data);
-    const fixture = toNode(node) as Exclude<
-      FixtureNode,
-      string | number | { icon: string }
-    >;
-    return renderFixture(h, {
-      id: "parity",
-      component: fixture.component,
-      ...(fixture.props && { props: fixture.props }),
-      ...(fixture.children !== undefined && { children: fixture.children }),
-    });
-  }
+const renderIntrinsic = <M>(
+  h: Html.H<M>,
+  tag: string,
+  props: Record<string, unknown>,
+): any => {
+  const { children, ...rest } = props;
+  const kids =
+    children === undefined
+      ? []
+      : Array.isArray(children)
+        ? children
+        : [children];
+  if (tag === "Fragment") return kids;
   const attrs: Record<string, string> = {};
-  for (const [key, value] of Object.entries(node.props ?? {})) {
+  for (const [key, value] of Object.entries(rest)) {
     const text = scalar(value);
     if (key === "style" && value && typeof value === "object")
-      attrs.style = styleText(value as Record<string, PropValue>);
+      attrs.style = styleText(value as Record<string, unknown>);
     else if (key === "className") attrs.class = text ?? "";
     else if (value === true) attrs[ATTRIBUTE_NAMES[key] ?? key] = "";
     else if (value !== false && text !== undefined)
       attrs[ATTRIBUTE_NAMES[key] ?? key] = text;
   }
   return h
-    .el(node.type as never)
+    .el(tag as never)
     .attrs(attrs as never)
-    .children(...(node.children ?? []).map((child) => renderSpec(h, child)));
+    .children(...kids);
+};
+
+const intrinsicScope: FixtureScope = new Proxy(
+  {},
+  {
+    get: (_, key) =>
+      typeof key === "string" && key.startsWith(INTRINSIC)
+        ? <M>(h: Html.H<M>, props: Record<string, unknown>) =>
+            renderIntrinsic(h, key.slice(INTRINSIC.length), props)
+        : undefined,
+    has: (_, key) => typeof key === "string" && key.startsWith(INTRINSIC),
+  },
+);
+
+/** `Dialog.Trigger` counts as rendered when its family's compound (`Dialog.Root`) is. */
+const familyRendered = (type: string) => {
+  const [family] = type.split(".");
+  return ["Root", "Provider", ""].some((part) =>
+    isRendered(part ? `${family}.${part}` : family!),
+  );
 };
 
 /** Throw `MissingComponentError` for the first node type the port does not render. */
@@ -129,8 +146,8 @@ const validate = (node: SpecNode | string): void => {
   if (typeof node === "string") return;
   if (
     !isIntrinsic(node.type) &&
-    node.type !== "Fragment" &&
     !isRendered(node.type) &&
+    !familyRendered(node.type) &&
     !iconData(node.type)
   )
     throw new MissingComponentError(node.type);
@@ -149,6 +166,11 @@ const scope = Effect.runSync(Scope.make());
 
 export function mount(root: HTMLElement, tree: SpecNode): Promise<void> {
   validate(tree);
+  const node = toNode(tree);
+  const top =
+    typeof node === "object" && "component" in node
+      ? node
+      : { component: `${INTRINSIC}Fragment`, children: node };
   const Root = Html.component({
     name: "ParityRoot",
     model: Schema.Null,
@@ -156,7 +178,17 @@ export function mount(root: HTMLElement, tree: SpecNode): Promise<void> {
   }).make({
     init: () => null,
     update: ($) => $,
-    view: (h) => renderSpec(h, tree),
+    view: (h): any =>
+      renderFixture(
+        h,
+        {
+          id: "parity",
+          component: top.component,
+          ...("props" in top && top.props && { props: top.props }),
+          ...(top.children !== undefined && { children: top.children }),
+        },
+        intrinsicScope,
+      ),
   });
   return Effect.runPromise(
     BrowserHost.mountEffect(Root, {}, root).pipe(
