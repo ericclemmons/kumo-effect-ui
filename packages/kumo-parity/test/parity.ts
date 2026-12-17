@@ -53,14 +53,16 @@ const STYLE_PROPS = [
   "cursor",
 ];
 
+// `docs` and `/route` entries pick docs pages (test/docs.ts), not components.
 const wanted = String(import.meta.env.PARITY_COMPONENTS ?? "")
   .split(",")
   .map((name) => name.trim().toLowerCase())
-  .filter(Boolean);
+  .filter((name) => name && name !== "docs" && !name.startsWith("/"));
+const docsOnly = !wanted.length && Boolean(import.meta.env.PARITY_COMPONENTS);
 const file = (await (await fetch("/fixtures.json")).json()) as FixtureFile;
 const fixtures = file.fixtures.filter(
   (f) =>
-    !wanted.length ||
+    (!wanted.length && !docsOnly) ||
     wanted.includes(f.component.toLowerCase()) ||
     wanted.includes(f.id.split("--")[0]!),
 );
@@ -292,12 +294,15 @@ function dropFrames() {
  */
 export function parityTests(shard: number, shards: number) {
   const mine = cases.filter((_, i) => i % shards === shard);
-  test.skipIf(shard !== 0)("the component filter matches fixtures", () => {
-    expect(
-      cases.length,
-      `no fixtures for ${wanted.join(", ")}`,
-    ).toBeGreaterThan(0);
-  });
+  test.skipIf(shard !== 0 || docsOnly)(
+    "the component filter matches fixtures",
+    () => {
+      expect(
+        cases.length,
+        `no fixtures for ${wanted.join(", ")}`,
+      ).toBeGreaterThan(0);
+    },
+  );
 
   for (const { fixture, theme, viewport } of mine) {
     test(`${fixture.component} ${fixture.id} ${theme} ${viewport}`, async (ctx) => {
@@ -344,19 +349,26 @@ export function parityTests(shard: number, shards: number) {
           { threshold: 0 },
         );
         // Vitest UI shows these on the test: kumo is the baseline, no stored PNGs.
-        await ctx.annotate("kumo (baseline)", "screenshot", {
-          contentType: "image/png",
-          body: a.base64,
-        });
-        await ctx.annotate("Effect UI", "screenshot", {
-          contentType: "image/png",
-          body: b.base64,
-        });
-        if (result.diffPixels)
+        // Identical sides need only one picture.
+        if (!result.diffPixels)
+          await ctx.annotate("kumo = Effect UI", "screenshot", {
+            contentType: "image/png",
+            body: a.base64,
+          });
+        else {
+          await ctx.annotate("kumo (baseline)", "screenshot", {
+            contentType: "image/png",
+            body: a.base64,
+          });
+          await ctx.annotate("Effect UI", "screenshot", {
+            contentType: "image/png",
+            body: b.base64,
+          });
           await ctx.annotate(`diff: ${result.diffPixels} px`, "screenshot", {
             contentType: "image/png",
             body: await toPng(diff),
           });
+        }
         const roots = frames.map((f) =>
           f.contentDocument!.getElementById("root")!,
         );

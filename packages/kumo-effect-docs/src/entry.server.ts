@@ -9,6 +9,8 @@ import {
   chartPages,
   componentPageBySlug,
   componentPages,
+  guidePageBySlug,
+  guidePages,
 } from "./pages/registry.ts";
 import { AppRoute } from "./routes.ts";
 
@@ -28,6 +30,7 @@ export default layerHttp(App, {
         route.params.name !== "index" && chartPageBySlug.has(route.params.name)
           ? 200
           : 404,
+      Guide: (route) => (guidePageBySlug.has(route.params.name) ? 200 : 404),
       NotFound: () => 404,
     }),
 });
@@ -44,6 +47,9 @@ export const prerender = [
     page.slug === "index"
       ? AppRoute.Charts.href()
       : AppRoute.Chart.href({ params: { name: page.slug } }),
+  ),
+  ...guidePages.map((page) =>
+    AppRoute.Guide.href({ params: { name: page.slug } }),
   ),
   // Written to 404.html.
   "/404",

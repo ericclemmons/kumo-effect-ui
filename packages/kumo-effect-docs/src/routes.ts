@@ -20,5 +20,9 @@ export const AppRoute = Route.union({
   Chart: Route.make("/charts/:name", {
     params: { name: Schema.String },
   }),
+  // kumo-docs-astro's top-level pages, such as `/installation`.
+  Guide: Route.make("/:name", {
+    params: { name: Schema.String },
+  }),
   NotFound: Route.make("/*"),
 });

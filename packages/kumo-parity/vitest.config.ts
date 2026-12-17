@@ -4,15 +4,21 @@
 //   pnpm parity:test               # every component
 //
 //   pnpm parity:test --ui Button   # Vitest UI in watch mode: the parity dashboard
+//   pnpm parity:test docs          # docs pages only (or one: /components/button)
 //
 // Each test renders one fixture state twice, in two iframes so the two Tailwind
 // builds never share a document: @cloudflare/kumo through vitest-browser-react and
 // the Effect UI port through vitest-browser-effect-ui. It compares a screenshot of
 // each (kumo is the baseline), their DOM, ARIA and computed styles, and their
 // focus order. Score = passing / total. A summary goes to .vitest-parity/.
+//
+// Docs-page tests (test/docs.ts, named `docs: <route> <theme> <width>`) compare
+// kumo-docs-astro with the Effect UI docs, as page-parity does. They are not
+// part of the component score.
 import { playwright } from "vite-plus/test/browser-playwright";
 import { defineConfig } from "vite-plus";
 import { renderConfig } from "./dashboard/vite.config.ts";
+import { docsCommands } from "./src/docs-parity.ts";
 
 export default defineConfig({
   ...renderConfig,
@@ -24,6 +30,10 @@ export default defineConfig({
   test: {
     include: ["test/**/*.browser.test.ts"],
     testTimeout: 120_000,
+    // One worker per test file: 8 component shards and 4 docs-page shards.
+    maxWorkers: 12,
+    // Starts both docs sites for test/docs.ts (skipped for a components-only filter).
+    globalSetup: ["./src/docs-parity.ts"],
     browser: {
       enabled: true,
       headless: true,
@@ -31,6 +41,7 @@ export default defineConfig({
         launchOptions: { args: ["--disable-partial-raster"] },
       }),
       instances: [{ browser: "chromium" }],
+      commands: docsCommands,
       viewport: { width: 1280, height: 900 },
       // Failures keep a Playwright trace (open it from Vitest UI or `npx playwright show-trace`).
       trace: { mode: "retain-on-failure", tracesDir: ".vitest-traces" },
