@@ -540,8 +540,7 @@ const LoadingToggle = Html.component({
 /**
  * Timeseries chart with a switch that toggles its loading state.
  */
-export const LoadingToggleChartDemo = <M>(h: Html.H<M>) =>
-  LoadingToggle(h, {});
+export const LoadingToggleChartDemo = <M>(h: Html.H<M>) => LoadingToggle(h, {});
 
 const percentileData = perMode((isDarkMode) => [
   {
@@ -950,6 +949,9 @@ const TooltipFollowCursor = Html.component({
     island(model, TooltipFollowCursorMessage).subscriptions,
   view: (h, model) => {
     const { hydrated, isDarkMode, selected } = model;
+    // React's useMemo runs before Select renders: draw the series' random
+    // noise first, in the same order.
+    const data = followCursorData(isDarkMode);
     return island(model, TooltipFollowCursorMessage).root(
       h.div.class("flex w-full flex-col gap-4").children(
         Select(h, {
@@ -973,7 +975,7 @@ const TooltipFollowCursor = Html.component({
         TimeseriesSlot(h, hydrated, {
           echarts,
           isDarkMode,
-          data: followCursorData(isDarkMode),
+          data,
           xAxisName: "Time (UTC)",
           yAxisName: "Latency (ms)",
           tooltipFollowCursor: selected,
