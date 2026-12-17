@@ -211,6 +211,37 @@ const scrollTabIntoList = (
   }
 };
 
+/** Base UI's `scrollIntoViewIfNeeded` for a horizontal composite (`offsetLeft` up to `list`). */
+const scrollActiveTabIntoView = (list: HTMLElement, isRtl: boolean) => {
+  const tab = list.querySelector<HTMLElement>("[data-composite-item-active]");
+  if (!tab || list.clientWidth >= list.scrollWidth) return;
+  let offset = 0;
+  let element: HTMLElement | null = tab;
+  while (element?.offsetParent) {
+    offset += element.offsetLeft;
+    if (element.offsetParent === list) break;
+    element = element.offsetParent as HTMLElement;
+  }
+  const listStyle = getComputedStyle(list);
+  const tabStyle = getComputedStyle(tab);
+  const padLeft = parseFloat(listStyle.scrollPaddingLeft) || 0;
+  const padRight = parseFloat(listStyle.scrollPaddingRight) || 0;
+  const marginLeft = parseFloat(tabStyle.scrollMarginLeft) || 0;
+  const marginRight = parseFloat(tabStyle.scrollMarginRight) || 0;
+  const end = offset + tab.offsetWidth + marginRight;
+  const overEnd = end > list.scrollLeft + list.clientWidth - padRight;
+  const overStart = offset - marginLeft < list.scrollLeft + padLeft;
+  const toEnd = end - list.clientWidth + padRight;
+  const toStart = offset - marginLeft - padLeft;
+  let left = list.scrollLeft;
+  if (isRtl) {
+    if (overStart) left = toStart;
+    else if (overEnd) left = toEnd;
+  } else if (overEnd) left = toEnd;
+  else if (overStart) left = toStart;
+  list.scrollTo({ left, top: list.scrollTop, behavior: "auto" });
+};
+
 /**
  * Kumo's `useOverflowDetect`, `useHorizontalDragScroll`, `scrollTabs` and the
  * tabs' `scrollTabIntoList` on click, on the root so the kit keeps the list's
@@ -333,6 +364,8 @@ const WatchTabsOverflow = Mount.makeStream(
           list.addEventListener("pointercancel", onPointerCancel, true);
           list.addEventListener("click", onClickCapture, true);
           node.addEventListener("click", onClick);
+          // Base UI's CompositeRoot scrolls the active tab into view on mount.
+          scrollActiveTabIntoView(list, isRightToLeft(list));
           check();
           return () => {
             ro.disconnect();
