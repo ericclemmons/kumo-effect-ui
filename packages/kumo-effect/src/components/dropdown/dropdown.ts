@@ -483,8 +483,15 @@ const Trigger = <M>(
   menu: DropdownMenuParts,
   props: DropdownMenuTriggerProps<M> = {},
 ) => {
-  const element = props.render
-    ? renderAs(props.render, props.className)
+  // Kumo promotes a single child element to `render`, so a child button isn't nested in another.
+  const child = props.children as any;
+  const render =
+    props.render ??
+    (child && typeof child === "object" && "elementAttrs" in child
+      ? child
+      : undefined);
+  const element = render
+    ? renderAs(render, props.className)
     : h.button
         .attr("type", "button")
         .class(props.className ?? "")

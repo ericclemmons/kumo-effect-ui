@@ -1,5 +1,5 @@
 import { Schema } from "effect";
-import { UiSchema } from "effect/ui";
+import { UiSchema, type View } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Collapsible as KitCollapsible } from "effect/ui/kit";
 import { CaretDownIcon } from "../../icons/phosphor/CaretDown.ts";
@@ -45,6 +45,8 @@ const Item = Schema.Struct({
     "content",
   ]),
   className: Schema.optional(Schema.String),
+  /** The trigger takes a `render` element's attributes; `className` is already merged. */
+  rendered: Schema.optional(Schema.Boolean),
   attrs: Schema.Record(Schema.String, Schema.UndefinedOr(Schema.String)),
   keepMounted: Schema.optional(Schema.Boolean),
   hiddenUntilFound: Schema.optional(Schema.Boolean),
@@ -116,7 +118,11 @@ export const CollapsibleRootComponent = Html.component({
                       "data-kumo-component": "Collapsible",
                       "data-kumo-part": "trigger",
                     })
-                    .class(cn("cursor-pointer", item.className)),
+                    .class(
+                      item.rendered
+                        ? (item.className ?? "")
+                        : cn("cursor-pointer", item.className),
+                    ),
                 )
                 .children(slot(i));
             case "default-trigger":
@@ -189,12 +195,21 @@ class CollapsiblePart<M> {
 const partOf = <M>(
   kind: Item["kind"],
   props: CollapsiblePartProps<M> & CollapsiblePanelProps,
-) =>
-  new CollapsiblePart<M>(
+) => {
+  // Base UI merges a `render` element's props under the part's, classes through `cn`.
+  const { class: renderClass, ...renderAttrs } =
+    ((props.render as any)?.elementAttrs as
+      | Record<string, string>
+      | undefined) ?? {};
+  const className = props.render
+    ? cn(renderClass, "cursor-pointer", props.className)
+    : props.className;
+  return new CollapsiblePart<M>(
     {
       kind,
-      ...(props.className !== undefined ? { className: props.className } : {}),
-      attrs: passThrough(props),
+      ...(className !== undefined ? { className } : {}),
+      ...(props.render ? { rendered: true } : {}),
+      attrs: { ...renderAttrs, ...passThrough(props) },
       ...(props.keepMounted !== undefined
         ? { keepMounted: props.keepMounted }
         : {}),
@@ -204,12 +219,15 @@ const partOf = <M>(
     },
     props.children,
   );
+};
 
 export interface CollapsiblePartProps<M> extends PassThroughAttributes {
   readonly className?: string | undefined;
   readonly id?: string | undefined;
   readonly attrs?: Readonly<Record<string, string | undefined>> | undefined;
   readonly children?: Children<M> | undefined;
+  /** Element whose attributes and classes the trigger takes, such as `Button(h, {...})`. */
+  readonly render?: View.PartTarget<"button"> | undefined;
 }
 
 export interface CollapsiblePanelProps {
