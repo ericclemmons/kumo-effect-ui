@@ -1071,6 +1071,12 @@ const drawRoot = <M>(
 
   const draw = (kit: KitParts, aria: Record<string, string | undefined>) => {
     const selected = kit.selected;
+    const hiddenValue =
+      typeof selected === "string"
+        ? selected
+        : props.name
+          ? (selected ?? []).join(",")
+          : "";
     return [
       ...flatten(props.children(makeParts(kit, aria))),
       h.input
@@ -1084,15 +1090,12 @@ const drawRoot = <M>(
           tabindex: "-1",
           "aria-hidden": "true",
           "aria-describedby": aria["aria-describedby"],
+          // React keeps the `value` attribute in step with the value; `.value`
+          // only sets the property after the first render.
+          value: hiddenValue,
         })
         // Base UI leaves a multiple combobox's hidden input empty without a `name`.
-        .value(
-          typeof selected === "string"
-            ? selected
-            : props.name
-              ? (selected ?? []).join(",")
-              : "",
-        ),
+        .value(hiddenValue),
     ];
   };
 
