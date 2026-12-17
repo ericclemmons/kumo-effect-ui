@@ -2,7 +2,7 @@
 // the Effect UI docs site, with page-parity's own checks. Runs in Node: the
 // global setup starts both docs servers from this checkout, and the commands
 // open each route in fresh browser contexts of the Vitest browser.
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import pixelmatch from "pixelmatch";
@@ -61,6 +61,9 @@ const SITES = {
       "exec",
       "astro",
       "dev",
+      // Astro 7 backgrounds itself when it detects an agent, out of reach of
+      // teardown; --ignore-lock keeps it a foreground child.
+      "--ignore-lock",
       "--host",
       "127.0.0.1",
       "--port",
@@ -118,6 +121,19 @@ const serverEnv = () =>
  */
 export default async function setup() {
   if (!docsWanted()) return;
+  // kumo-docs-astro imports this generated, gitignored file: without it every
+  // page fails with FailedToLoadModuleSSR. A fresh checkout doesn't have it.
+  if (
+    !fs.existsSync(path.join(PACKAGES, "kumo", "ai", "component-registry.json"))
+  ) {
+    const { status } = spawnSync(
+      "pnpm",
+      ["--filter", "@cloudflare/kumo", "codegen:registry"],
+      { cwd: PACKAGES, stdio: "inherit", env: serverEnv() },
+    );
+    if (status)
+      throw new Error("pnpm --filter @cloudflare/kumo codegen:registry failed");
+  }
   const children: ChildProcess[] = [];
   await Promise.all(
     Object.values(SITES).map(async (site) => {
