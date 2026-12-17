@@ -61,7 +61,7 @@ Known DOM diffs, forms (no pixel difference unless noted):
 - Combobox multiple: the kit puts a visually hidden live region in the chips and `aria-keyshortcuts` on each chip, so screen readers hear a removed chip.
 - Checkbox, Switch uncontrolled without a label: the hidden input sits inside the root, because a headless view returns one node.
 - InputArea `autoResize`: React writes a measured inline height; the port uses `field-sizing-content`.
-- Slider: thumb `--position` is a CSS `calc()`, so inline styles differ from Base UI's server markup.
+- Slider: thumb `--position` and the indicator's `--start-position`/`--relative-size`/`--end-position` are CSS `calc()`s, where Base UI measures after mount and writes percentages; the kit also appends `--slider-thumb-position` and `--slider-indicator-*`. Same layout, different style attributes. Kit gap: the kit appends its style after the consumer's, with no opt-out.
 
 Known diffs, blocks:
 

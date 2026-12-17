@@ -191,8 +191,8 @@ const KumoSlider = Html.component({
                           h.div.attrs({
                             "data-base-ui-slider-indicator": "",
                             style: isRange
-                              ? `position:relative;height:inherit;--start-position:${position(fraction(first))};--relative-size:${span(fraction(last) - fraction(first))};inset-inline-start:var(--start-position);width:var(--relative-size)`
-                              : `position:relative;height:inherit;--start-position:${position(fraction(first))};inset-inline-start:0;width:var(--start-position)`,
+                              ? `position:relative;height:inherit;--start-position:${position(fraction(first))};--relative-size:${span(fraction(last) - fraction(first))};inset-inline-start:var(--start-position);width:var(--relative-size);--end-position:${position(fraction(last))}`
+                              : `position:relative;height:inherit;--start-position:${position(fraction(first))};inset-inline-start:0px;width:var(--start-position)`,
                           }),
                         )
                         .class(

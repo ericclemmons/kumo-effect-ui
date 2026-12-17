@@ -577,6 +577,8 @@ const drawSelect = <M>(
     "data-kumo-component": "Select",
     "data-kumo-part": "trigger",
     "aria-label": triggerAriaLabel,
+    // Base UI's Field state, on the field's label and control.
+    "data-filled": useFieldWrapper && filled ? "" : undefined,
     ...(useFieldWrapper &&
     ariaLabel === undefined &&
     ariaLabelledby === undefined
@@ -613,22 +615,42 @@ const drawSelect = <M>(
     return props.drawTrigger ? trigger : trigger.children(...triggerChildren);
   };
 
-  const hiddenInput = (aria: Record<string, string | undefined>) =>
+  // As Base UI: with `multiple`, the shared input is nameless and empty, and
+  // each value is submitted by its own hidden input.
+  const multipleValues = Array.isArray(selected) ? selected : null;
+  const hiddenInput = (aria: Record<string, string | undefined>) => [
     h.input
       .attrs({
-        id: props.name ? undefined : `${ids.trigger}-hidden-input`,
-        name: props.name,
+        id:
+          props.name && !multipleValues
+            ? undefined
+            : `${ids.trigger}-hidden-input`,
+        name: multipleValues ? undefined : props.name,
         form: props.form,
-        required: required ? "" : undefined,
+        required:
+          required && !(multipleValues && multipleValues.length > 0)
+            ? ""
+            : undefined,
         disabled: props.disabled || loading ? "" : undefined,
         style: props.name ? NAMED_HIDDEN_INPUT_STYLE : HIDDEN_INPUT_STYLE,
         tabindex: "-1",
         "aria-hidden": "true",
         "aria-describedby": aria["aria-describedby"],
       })
-      .value(
-        typeof selected === "string" ? selected : (selected ?? []).join(","),
-      );
+      .value(typeof selected === "string" ? selected : ""),
+    ...(multipleValues && props.name
+      ? multipleValues.map((value) =>
+          h.input
+            .attrs({
+              type: "hidden",
+              form: props.form,
+              name: props.name,
+              disabled: props.disabled || loading ? "" : undefined,
+            })
+            .value(value),
+        )
+      : []),
+  ];
 
   const drawEntry = (entry: Entry): View.Input<M, any> => {
     switch (entry.kind) {
@@ -723,9 +745,14 @@ const drawSelect = <M>(
       label
         ? select
             .label(
-              h.div.class(
-                "m-0 text-base font-medium text-kumo-default select-none",
-              ),
+              h.div
+                .class(
+                  "m-0 text-base font-medium text-kumo-default select-none",
+                )
+                .attr(
+                  "data-filled",
+                  useFieldWrapper && filled ? "" : undefined,
+                ),
             )
             .children(
               // Label's content, with the tooltip id taken in SelectRoot:
@@ -757,6 +784,7 @@ const drawSelect = <M>(
       error: normalizedError,
       hideLabel: true,
       controlId: ids.trigger,
+      filled,
       children: (aria) =>
         control({ "aria-describedby": aria["aria-describedby"] }),
     });
