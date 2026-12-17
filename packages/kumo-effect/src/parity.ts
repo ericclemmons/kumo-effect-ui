@@ -190,8 +190,9 @@ const validate = (node: SpecNode | string): void => {
 // `file` (`Chart/ChartDemo`).
 const portDemos = Object.fromEntries(
   Object.entries(
+    // kumo-parity aliases this to packages/kumo-effect-docs/src/demos.
     import.meta.glob<Record<string, unknown>>(
-      "../../kumo-effect-docs/src/demos/**/*.ts",
+      "@kumo-parity/port-demos/**/*.ts",
     ),
   ).map(([path, load]) => [
     path.replace(/^.*\/src\/demos\//, "").replace(/\.ts$/, ""),

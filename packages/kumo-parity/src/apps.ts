@@ -6,6 +6,7 @@ import {
   candidateDemoSources,
   demoAliases,
   demoDedupe,
+  demoOxc,
   demoPlugins,
   referenceDemoSources,
 } from "./demos.ts";
@@ -55,6 +56,7 @@ export async function buildReferenceApp(
     configFile: false,
     plugins: [...demoPlugins(), tailwindcss()],
     resolve: { alias: demoAliases, dedupe: demoDedupe },
+    oxc: demoOxc,
     build: { outDir, emptyOutDir: true, chunkSizeWarningLimit: 100_000 },
   });
   return outDir;
