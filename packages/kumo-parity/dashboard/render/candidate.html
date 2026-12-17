@@ -19,7 +19,9 @@
               await import("vitest-browser-effect-ui/pure");
             return {
               render: async (root, tree) => {
-                await render(candidate.fixtureRoot(tree), { container: root });
+                await render(await candidate.fixtureRoot(tree), {
+                  container: root,
+                });
               },
               cleanup,
             };

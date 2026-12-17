@@ -1858,7 +1858,13 @@ const ResizeHandle = <M>(
  */
 const WatchCollapsibleFocus = Mount.makeStream(
   "WatchCollapsibleFocus",
-  { args: { open: Schema.Boolean, keyboardExpanded: Schema.Boolean } },
+  {
+    args: {
+      open: Schema.Boolean,
+      keyboardExpanded: Schema.Boolean,
+      contentId: Schema.String,
+    },
+  },
   (node: unknown, initial, changes) =>
     Stream.callback<boolean>((queue) =>
       Effect.gen(function* () {
@@ -1868,8 +1874,14 @@ const WatchCollapsibleFocus = Mount.makeStream(
           if (
             !args.open &&
             (event.target as HTMLElement).matches(":focus-visible")
-          )
+          ) {
+            // React opens the section within the focus event, so the next Tab
+            // already reaches its items. The render that follows is async.
+            const content = document.getElementById(args.contentId);
+            content?.removeAttribute("inert");
+            content?.setAttribute("aria-hidden", "false");
             Queue.offerUnsafe(queue, true);
+          }
         };
         const onFocusOut = (event: FocusEvent) => {
           if (
@@ -2028,6 +2040,7 @@ export const SidebarCollapsibleRoot = Html.component({
           WatchCollapsibleFocus({
             open: isOpen,
             keyboardExpanded: model.keyboardExpanded,
+            contentId,
           }).pipe(
             Mount.map((open) => CollapsibleMessage.FocusedByKeyboard({ open })),
           ),

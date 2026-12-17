@@ -69,9 +69,14 @@ async function demoElement(node: FixtureNode): Promise<ReactNode> {
   return createElement(Demo as () => ReactNode);
 }
 
+/** The element for one fixture tree, for `mountReact` or a test `render()`. */
+export const fixtureElement = (
+  tree: FixtureNode,
+): Promise<ReactNode> | ReactNode =>
+  tree.type === "$demo" ? demoElement(tree) : toElement(tree);
+
 export const mountReact: Mount = async (root, tree) => {
-  const element =
-    tree.type === "$demo" ? await demoElement(tree) : toElement(tree);
+  const element = await fixtureElement(tree);
   return new Promise<void>((resolve, reject) => {
     const reactRoot = createRoot(root, {
       onUncaughtError: (error) => reject(error),

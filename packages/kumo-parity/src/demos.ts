@@ -76,9 +76,14 @@ export function demoPlugins(): Plugin[] {
   ];
 }
 
-/** `~/...` is kumo-docs-astro's `src/` (its tsconfig paths). */
+/**
+ * `~/...` is kumo-docs-astro's `src/` (its tsconfig paths).
+ * `@kumo-parity/port-demos` is the port's demos for `@kumo-effect/kumo/parity`'s
+ * `import.meta.glob`: a relative pattern would resolve from the prebundled copy.
+ */
 export const demoAliases: Alias[] = [
   { find: /^~\//, replacement: `${DOCS_SRC}/` },
+  { find: "@kumo-parity/port-demos", replacement: PORT_DEMOS_DIR },
 ];
 
 /**
@@ -92,6 +97,14 @@ export const demoDedupe = [
   "react",
   "react-dom",
 ];
+
+/**
+ * kumo-docs-astro inherits `jsx: "preserve"` from Astro's tsconfig, which Vite
+ * would honour and leave the demos' JSX untransformed.
+ */
+export const demoOxc = {
+  jsx: { runtime: "automatic", importSource: "react" },
+} as const;
 
 /** Tailwind `@source` lines for each side's demo sources. */
 export const referenceDemoSources = [DEMOS_DIR, DOCS_BLOCKS_DIR].map(

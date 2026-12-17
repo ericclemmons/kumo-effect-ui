@@ -15,6 +15,7 @@ import {
   candidateDemoSources,
   demoAliases,
   demoDedupe,
+  demoOxc,
   demoPlugins,
   referenceDemoSources,
 } from "../src/demos.ts";
@@ -284,7 +285,9 @@ function renderSides(): Plugin {
             tags: [
               {
                 tag: "script",
-                children: `${INIT_SCRIPT}\n${FROZEN_CLOCK}`,
+                // Vitest Browser Mode rewrites `import()` (lazy `$demo` loads) to go
+                // through this runner global, which only its tester frame defines.
+                children: `globalThis.__vitest_browser_runner__ ??= { wrapDynamicImport: (f) => f() };\n${INIT_SCRIPT}\n${FROZEN_CLOCK}`,
                 injectTo: "head-prepend",
               },
             ],
@@ -349,6 +352,7 @@ writeSideCss();
 /** Plugins and resolution shared with the Vitest Browser Mode harness (vitest.config.ts). */
 export const renderConfig: UserConfig = {
   plugins: [parityData(), renderSides(), ...demoPlugins(), tailwindcss()],
+  oxc: demoOxc,
   resolve: {
     alias: [
       ...demoAliases,
@@ -374,6 +378,16 @@ export const renderConfig: UserConfig = {
       "@phosphor-icons/react",
       "react",
       "react-dom/client",
+      // `$demo` imports, found only once a demo loads (which would reload a test).
+      "react/jsx-dev-runtime",
+      ...[
+        "cn",
+        "d3-geo",
+        "effect",
+        "effect/ui",
+        "effect/ui/html",
+        "effect/ui/kit",
+      ].map((dep) => `@kumo-effect/kumo > ${dep}`),
       "modern-screenshot",
       "pixelmatch",
     ],

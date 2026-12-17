@@ -8,6 +8,7 @@ import { Html } from "effect/ui/html";
 /** Basic flow diagram with sequential nodes */
 export const FlowBasicDemo = <M>(h: Html.H<M>) =>
   Flow(h, {
+    key: "flow-basic",
     children: [
       Flow.Node(h, { children: "Step 1" }),
       Flow.Node(h, { children: "Step 2" }),
@@ -18,6 +19,7 @@ export const FlowBasicDemo = <M>(h: Html.H<M>) =>
 /** Vertical flow diagram with sequential nodes */
 export const FlowVerticalDemo = <M>(h: Html.H<M>) =>
   Flow(h, {
+    key: "flow-vertical",
     orientation: "vertical",
     children: [
       Flow.Node(h, { children: "Step 1" }),
@@ -29,6 +31,7 @@ export const FlowVerticalDemo = <M>(h: Html.H<M>) =>
 /** Vertical flow diagram with parallel branching */
 export const FlowVerticalParallelDemo = <M>(h: Html.H<M>) =>
   Flow(h, {
+    key: "flow-vertical-parallel",
     orientation: "vertical",
     align: "center",
     children: [
@@ -45,8 +48,9 @@ export const FlowVerticalParallelDemo = <M>(h: Html.H<M>) =>
   });
 
 /** Flow diagram with parallel branching */
-export const FlowParallelDemo = <M>(h: Html.H<M>) =>
+export const FlowParallelDemo = <M>(h: Html.H<M>, key = "flow-parallel") =>
   Flow(h, {
+    key,
     children: [
       Flow.Node(h, { children: "Start" }),
       Flow.Parallel(h, {
@@ -68,6 +72,7 @@ export const FlowParallelDemo = <M>(h: Html.H<M>) =>
 /** Flow diagram with custom node styling using render prop */
 export const FlowCustomContentDemo = <M>(h: Html.H<M>) =>
   Flow(h, {
+    key: "flow-custom-content",
     children: [
       Flow.Node(h, {
         render: h.li.class("size-4 rounded-full bg-kumo-hairline"),
@@ -85,6 +90,7 @@ export const FlowCustomContentDemo = <M>(h: Html.H<M>) =>
 /** Complex flow diagram example */
 export const FlowComplexDemo = <M>(h: Html.H<M>) =>
   Flow(h, {
+    key: "flow-complex",
     children: [
       Flow.Parallel(h, {
         children: [
@@ -107,6 +113,7 @@ export const FlowComplexDemo = <M>(h: Html.H<M>) =>
 /** Flow diagram with custom anchor points */
 export const FlowAnchorDemo = <M>(h: Html.H<M>) =>
   Flow(h, {
+    key: "flow-anchor",
     children: [
       Flow.Node(h, { children: "Load balancer" }),
       Flow.Node(h, {
@@ -146,6 +153,7 @@ export const FlowAnchorDemo = <M>(h: Html.H<M>) =>
 /** Flow diagram with vertically centered nodes */
 export const FlowCenteredDemo = <M>(h: Html.H<M>) =>
   Flow(h, {
+    key: "flow-centered",
     align: "center",
     children: [
       Flow.Node(h, {
@@ -165,6 +173,7 @@ export const FlowCenteredDemo = <M>(h: Html.H<M>) =>
 /** Large flow diagram demonstrating panning */
 export const FlowPanningDemo = <M>(h: Html.H<M>) =>
   Flow(h, {
+    key: "flow-panning",
     className: "rounded-lg border border-kumo-hairline",
     children: [
       Flow.Node(h, { children: "Start" }),
@@ -183,6 +192,7 @@ export const FlowPanningDemo = <M>(h: Html.H<M>) =>
 /** Flow diagram with disabled nodes */
 export const FlowDisabledDemo = <M>(h: Html.H<M>) =>
   Flow(h, {
+    key: "flow-disabled",
     children: [
       Flow.Node(h, { children: "Request" }),
       Flow.Parallel(h, {
@@ -201,6 +211,7 @@ export const FlowDisabledDemo = <M>(h: Html.H<M>) =>
 /** Flow diagram with right-aligned parallel nodes */
 export const FlowParallelAlignEndDemo = <M>(h: Html.H<M>) =>
   Flow(h, {
+    key: "flow-parallel-align-end",
     children: [
       Flow.Node(h, { children: "Start" }),
       Flow.Parallel(h, {
@@ -218,6 +229,7 @@ export const FlowParallelAlignEndDemo = <M>(h: Html.H<M>) =>
 /** Flow diagram with parallel branches containing nested node sequences */
 export const FlowParallelNestedListDemo = <M>(h: Html.H<M>) =>
   Flow(h, {
+    key: "flow-parallel-nested-list",
     children: [
       Flow.Parallel(h, {
         children: [
@@ -248,6 +260,7 @@ export const FlowParallelNestedListDemo = <M>(h: Html.H<M>) =>
 /** Flow diagram with two sequential parallel groups back-to-back */
 export const FlowSequentialParallelDemo = <M>(h: Html.H<M>) =>
   Flow(h, {
+    key: "flow-sequential-parallel",
     children: [
       Flow.Node(h, { children: "Incoming Request" }),
       Flow.Parallel(h, {
@@ -302,6 +315,7 @@ export const FlowDynamicNodeDemo = <M>(h: Html.H<M>) => FlowDynamicNode(h, {});
 /** Flow diagram with a code block node to verify syntax highlighting works */
 export const FlowWithCodeBlockDemo = <M>(h: Html.H<M>) =>
   Flow(h, {
+    key: "flow-with-code-block",
     canvas: false,
     children: [
       Flow.Node(h, { children: "Receive Request" }),

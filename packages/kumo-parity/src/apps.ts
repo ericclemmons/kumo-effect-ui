@@ -6,6 +6,7 @@ import {
   candidateDemoSources,
   demoAliases,
   demoDedupe,
+  demoOxc,
   demoPlugins,
   referenceDemoSources,
 } from "./demos.ts";
@@ -53,8 +54,11 @@ export async function buildReferenceApp(
     root,
     logLevel: "error",
     configFile: false,
+    // kumo-docs-astro's tsconfig sets `jsx: "preserve"` for Astro; demo .tsx files need the React transform.
+    oxc: { jsx: { runtime: "automatic", importSource: "react" } },
     plugins: [...demoPlugins(), tailwindcss()],
     resolve: { alias: demoAliases, dedupe: demoDedupe },
+    oxc: demoOxc,
     build: { outDir, emptyOutDir: true, chunkSizeWarningLimit: 100_000 },
   });
   return outDir;
@@ -139,6 +143,8 @@ export async function buildCandidateApp(
     root,
     logLevel: "error",
     configFile: false,
+    // kumo-docs-astro's tsconfig sets `jsx: "preserve"` for Astro; demo .tsx files need the React transform.
+    oxc: { jsx: { runtime: "automatic", importSource: "react" } },
     plugins: [virtual, ...demoPlugins(), tailwindcss()],
     resolve: { alias: demoAliases },
     build: { outDir, emptyOutDir: true, chunkSizeWarningLimit: 100_000 },

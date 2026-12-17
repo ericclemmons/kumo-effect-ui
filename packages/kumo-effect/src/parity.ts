@@ -3,6 +3,7 @@ import * as echarts from "echarts";
 // page around this module and calls `mount` with one fixture tree.
 // Contract: packages/kumo-parity/fixtures/spec.ts.
 import { Effect, Schema, Scope } from "effect";
+import { Component } from "effect/ui";
 import { BrowserHost, Html } from "effect/ui/html";
 import type {
   FixtureNode as SpecNode,
@@ -16,6 +17,13 @@ import {
 } from "./fixtures/render.ts";
 import type { IconData } from "./icons/icon.ts";
 import * as Icons from "./icons/phosphor/index.ts";
+
+// Vite's `import.meta.glob`; this package has no Vite client types.
+declare global {
+  interface ImportMeta {
+    glob<T>(pattern: string): Record<string, () => Promise<T>>;
+  }
+}
 
 class MissingComponentError extends Error {
   override name = "MissingComponentError";
@@ -178,24 +186,52 @@ const validate = (node: SpecNode | string): void => {
   }
 };
 
+// The ported kumo-docs-astro demos, one lazy chunk per file, keyed like `$demo`'s
+// `file` (`Chart/ChartDemo`).
+const portDemos = Object.fromEntries(
+  Object.entries(
+    // kumo-parity aliases this to packages/kumo-effect-docs/src/demos.
+    import.meta.glob<Record<string, unknown>>(
+      "@kumo-parity/port-demos/**/*.ts",
+    ),
+  ).map(([path, load]) => [
+    path.replace(/^.*\/src\/demos\//, "").replace(/\.ts$/, ""),
+    load,
+  ]),
+);
+
+/** A `$demo` node's view: the same-named export of the port's demo file. */
+const loadDemo = async <M>(
+  tree: SpecNode,
+): Promise<(h: Html.H<M>) => unknown> => {
+  const { file, name } = tree.props as { file: string; name: string };
+  const load = portDemos[file];
+  if (!load) throw new MissingComponentError(`${file}.ts`);
+  const demo = (await load())[name];
+  if (typeof demo !== "function")
+    throw new MissingComponentError(`${file}.ts ${name}`);
+  // `Html.component` demos take props; plain and `islandDemo` views take only `h`.
+  return Component.isComponent(demo)
+    ? (h) => (demo as any)(h, {})
+    : (h) => (demo as (h: Html.H<M>) => unknown)(h);
+};
+
 const scope = Effect.runSync(Scope.make());
 
 /** The root component for one fixture tree, for `BrowserHost.mountEffect` or a test `render()`. */
-export function fixtureRoot(tree: SpecNode) {
-  validate(tree);
-  const node = toNode(tree);
-  const top =
-    typeof node === "object" && "component" in node
-      ? node
-      : { component: `${INTRINSIC}Fragment`, children: node };
-  const Root = Html.component({
-    name: "ParityRoot",
-    model: Schema.Null,
-    message: Schema.Never,
-  }).make({
-    init: () => null,
-    update: ($) => $,
-    view: (h): any =>
+export async function fixtureRoot(tree: SpecNode) {
+  let view: <M>(h: Html.H<M>) => any;
+  if (tree.type === "$demo") {
+    const demo = await loadDemo(tree);
+    view = (h) => demo(h as never);
+  } else {
+    validate(tree);
+    const node = toNode(tree);
+    const top =
+      typeof node === "object" && "component" in node
+        ? node
+        : { component: `${INTRINSIC}Fragment`, children: node };
+    view = (h) =>
       renderFixture(
         h,
         {
@@ -205,14 +241,24 @@ export function fixtureRoot(tree: SpecNode) {
           ...(top.children !== undefined && { children: top.children }),
         },
         intrinsicScope,
-      ),
+      );
+  }
+  const Root = Html.component({
+    name: "ParityRoot",
+    model: Schema.Null,
+    message: Schema.Never,
+  }).make({
+    init: () => null,
+    update: ($) => $,
+    view: (h): any => view(h),
   });
   return Root;
 }
 
-export function mount(root: HTMLElement, tree: SpecNode): Promise<void> {
+export async function mount(root: HTMLElement, tree: SpecNode): Promise<void> {
+  const Root = await fixtureRoot(tree);
   return Effect.runPromise(
-    BrowserHost.mountEffect(fixtureRoot(tree), {}, root).pipe(
+    BrowserHost.mountEffect(Root, {}, root).pipe(
       Effect.asVoid,
       Scope.provide(scope),
     ) as Effect.Effect<void>,
