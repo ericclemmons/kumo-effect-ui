@@ -1,5 +1,7 @@
 // TODO: `autoResize` relies on `field-sizing-content`; React also measures
 // the textarea and writes an inline height clamped to `minRows`/`maxRows`.
+import { Effect, Schema } from "effect";
+import { Component, Mount } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { cn } from "../../utils/cn.ts";
 import {
@@ -34,6 +36,16 @@ export interface InputAreaProps<M>
   readonly cols?: number | undefined;
   readonly wrap?: string | undefined;
 }
+
+// React writes the value as the textarea's text too, its default value.
+const DefaultValue = Mount.make(
+  "kumo/InputAreaDefaultValue",
+  { args: { text: Schema.String } },
+  (node: unknown, { text }) =>
+    Effect.sync(() => {
+      (node as HTMLTextAreaElement).defaultValue = text;
+    }).pipe(Effect.andThen(Effect.never), Effect.as(Component.noop)),
+);
 
 /**
  * Multi-line text input, optionally wrapped in a Field.
@@ -78,7 +90,10 @@ export const InputArea = <M>(h: Html.H<M>, props: InputAreaProps<M>) => {
     })
     .disabled(Boolean(props.disabled));
   const value = props.value ?? props.defaultValue;
-  if (value !== undefined) textarea = textarea.value(String(value));
+  if (value !== undefined)
+    textarea = textarea
+      .value(String(value))
+      .onMount(DefaultValue({ text: String(value) }));
   if (style) textarea = textarea.style(style);
   textarea = withControlEvents(textarea, props);
 

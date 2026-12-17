@@ -5,6 +5,8 @@ import { fixtures } from "./fixtures/index.ts";
 import {
   blockPageBySlug,
   blockPages,
+  chartPageBySlug,
+  chartPages,
   componentPageBySlug,
   componentPages,
 } from "./pages/registry.ts";
@@ -21,6 +23,11 @@ export default layerHttp(App, {
       Block: (route) => (blockPageBySlug.has(route.params.name) ? 200 : 404),
       Component: (route) =>
         componentPageBySlug.has(route.params.name) ? 200 : 404,
+      Charts: () => (chartPageBySlug.has("index") ? 200 : 404),
+      Chart: (route) =>
+        route.params.name !== "index" && chartPageBySlug.has(route.params.name)
+          ? 200
+          : 404,
       NotFound: () => 404,
     }),
 });
@@ -32,6 +39,11 @@ export const prerender = [
   ),
   ...componentPages.map((page) =>
     AppRoute.Component.href({ params: { name: page.slug } }),
+  ),
+  ...chartPages.map((page) =>
+    page.slug === "index"
+      ? AppRoute.Charts.href()
+      : AppRoute.Chart.href({ params: { name: page.slug } }),
   ),
   // Written to 404.html.
   "/404",

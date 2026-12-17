@@ -3,7 +3,7 @@
  *
  * `KumoTabs` owns the uncontrolled value and the overflow state (Kumo's
  * `useOverflowDetect`); one mount on the root watches the list's overflow,
- * scrolls a clicked tab into view, runs the overflow controls and the
+ * scrolls a clicked tab into the list, runs the overflow controls and the
  * mouse drag-to-scroll, as Kumo's hooks do.
  *
  * DOM differences from Base UI, patched after the kit's parts: Base UI writes
@@ -169,9 +169,50 @@ const scrollTabs = (el: HTMLElement, direction: "start" | "end") => {
   });
 };
 
+const scrollTabIntoList = (
+  list: HTMLElement | null,
+  tab: HTMLElement,
+  isRtl: boolean,
+) => {
+  if (!list || list.scrollWidth <= list.clientWidth) return;
+
+  const listRect = list.getBoundingClientRect();
+  const tabRect = tab.getBoundingClientRect();
+  const style = getComputedStyle(list);
+  const maxPad = Math.max(0, (listRect.width - tabRect.width) / 2);
+  const padLeft = Math.min(parseFloat(style.scrollPaddingLeft) || 0, maxPad);
+  const padRight = Math.min(parseFloat(style.scrollPaddingRight) || 0, maxPad);
+
+  let delta = 0;
+  if (isRtl) {
+    if (tabRect.right > listRect.right - padRight) {
+      delta = tabRect.right - (listRect.right - padRight);
+    } else if (tabRect.left < listRect.left + padLeft) {
+      delta = tabRect.left - (listRect.left + padLeft);
+    }
+  } else if (tabRect.left < listRect.left + padLeft) {
+    delta = tabRect.left - (listRect.left + padLeft);
+  } else if (tabRect.right > listRect.right - padRight) {
+    delta = tabRect.right - (listRect.right - padRight);
+  }
+
+  if (Math.abs(delta) < 1) return;
+
+  const behavior: ScrollBehavior =
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+      ? "auto"
+      : "smooth";
+  if (typeof list.scrollTo === "function") {
+    list.scrollTo({ left: list.scrollLeft + delta, behavior });
+  } else {
+    list.scrollLeft += delta;
+  }
+};
+
 /**
  * Kumo's `useOverflowDetect`, `useHorizontalDragScroll`, `scrollTabs` and the
- * tabs' `scrollIntoView` on click, on the root so the kit keeps the list's
+ * tabs' `scrollTabIntoList` on click, on the root so the kit keeps the list's
  * own mount.
  */
 const WatchTabsOverflow = Mount.makeStream(
@@ -262,11 +303,7 @@ const WatchTabsOverflow = Mount.makeStream(
               event.target instanceof Element ? event.target : null;
             const tab = target?.closest<HTMLElement>('[data-kumo-part="tab"]');
             if (tab && list.contains(tab)) {
-              tab.scrollIntoView({
-                behavior: "smooth",
-                block: "nearest",
-                inline: "nearest",
-              });
+              scrollTabIntoList(list, tab, state.isRtl);
               return;
             }
             const control = target?.closest<HTMLElement>(

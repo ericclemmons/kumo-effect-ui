@@ -19,6 +19,7 @@ import {
 import { autoId } from "../../utils/id.ts";
 import type { Children } from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
+import { hintKey, scopedHint } from "../../utils/scoped-key.ts";
 import {
   visuallyHidden,
   visuallyHiddenInput,
@@ -196,6 +197,14 @@ export interface RadioItemProps<M> {
   readonly disabled?: boolean | undefined;
 }
 
+/**
+ * Item props with the item's id hint, taken once by `Radio.Item` (see
+ * `scopedHint`) and reused when `Radio.Group` draws it again.
+ */
+interface DrawnItemProps<M> extends RadioItemProps<M> {
+  readonly idHint: string | number | undefined;
+}
+
 interface GroupContext {
   readonly controlPosition: RadioControlPosition | undefined;
   readonly appearance: KumoRadioAppearance;
@@ -215,7 +224,7 @@ const flag = (on: boolean) => (on ? "" : undefined);
 
 const drawItem = <M>(
   h: Html.H<M>,
-  props: RadioItemProps<M>,
+  props: DrawnItemProps<M>,
   group: GroupContext | undefined,
 ) => {
   const {
@@ -249,7 +258,7 @@ const drawItem = <M>(
     "data-readonly": flag(readOnly),
     "data-required": flag(required),
   };
-  const hint = value;
+  const hint = props.idHint;
   // Base UI points the radio's aria-labelledby at its wrapping label after mount.
   const labelId = autoId(h, "item-label", hint);
 
@@ -408,8 +417,13 @@ const drawItem = <M>(
     );
 };
 
-const RadioItem = <M>(h: Html.H<M>, props: RadioItemProps<M>) =>
-  tagCompound(drawItem(h, props, undefined), "Radio.Item", props);
+const RadioItem = <M>(h: Html.H<M>, props: RadioItemProps<M>) => {
+  const drawn: DrawnItemProps<M> = {
+    ...props,
+    idHint: scopedHint(h, "radio-item", props.value),
+  };
+  return tagCompound(drawItem(h, drawn, undefined), "Radio.Item", drawn);
+};
 
 // --- Radio.Legend / Radio.Group ---------------------------------------------
 
@@ -418,29 +432,40 @@ export interface RadioLegendProps<M> {
   readonly className?: string | undefined;
 }
 
-const legendId = <M>(h: Html.H<M>, children: unknown) =>
-  autoId(h, "legend", typeof children === "string" ? children : undefined);
+/** A legend's id hint, taken once per legend (see `scopedHint`). */
+const legendHint = <M>(h: Html.H<M>, children: unknown) =>
+  scopedHint(
+    h,
+    "radio-legend",
+    typeof children === "string" ? children : undefined,
+  );
+
+const legendId = <M>(h: Html.H<M>, hint: string | number | undefined) =>
+  autoId(h, "legend", hint);
 
 const legend = <M>(
   h: Html.H<M>,
   className: string | undefined,
   children: unknown,
   disabled: boolean,
+  hint: string | number | undefined,
 ) =>
   h.div
     .class(cn("text-base font-medium text-kumo-default", className))
     .attrs({
-      id: legendId(h, children),
+      id: legendId(h, hint),
       "data-disabled": flag(disabled),
     })
     .children(children as any);
 
-const RadioLegend = <M>(h: Html.H<M>, props: RadioLegendProps<M>) =>
-  tagCompound(
-    legend(h, props.className, props.children, false),
+const RadioLegend = <M>(h: Html.H<M>, props: RadioLegendProps<M>) => {
+  const hint = legendHint(h, props.children);
+  return tagCompound(
+    legend(h, props.className, props.children, false, hint),
     "Radio.Legend",
-    props,
+    { ...props, hint },
   );
+};
 
 /** Radio.Group props. Mirrors `@cloudflare/kumo`'s `RadioGroupProps`. */
 export interface RadioGroupProps<M> {
@@ -486,10 +511,11 @@ const RadioGroup = <M>(h: Html.H<M>, props: RadioGroupProps<M>) => {
   );
   // Base UI's Fieldset points aria-labelledby at its legend after mount.
   const [firstLegend] = legends;
+  const textHint = legendText ? legendHint(h, legendText) : undefined;
   const labelledBy = legendText
-    ? legendId(h, legendText)
+    ? legendId(h, textHint)
     : firstLegend
-      ? legendId(h, compoundOf(firstLegend)!.props.children)
+      ? legendId(h, compoundOf(firstLegend)!.props.hint)
       : undefined;
   const items = children.filter(
     (child) => compoundOf(child)?.kind !== "Radio.Legend",
@@ -498,10 +524,11 @@ const RadioGroup = <M>(h: Html.H<M>, props: RadioGroupProps<M>) => {
     .map((child) => compoundOf(child))
     .filter((c) => c?.kind === "Radio.Item")
     .map((c) => c!.props as RadioItemProps<M>);
-  const key = props.key ?? name ?? legendText;
+  const groupHint = scopedHint(h, "radio-group", name, legendText);
+  const key = props.key ?? hintKey(groupHint);
 
   return (KumoRadioGroup as any)(h, {
-    ...(key !== undefined ? { key } : {}),
+    key,
     props: {
       controlled: props.value !== undefined,
       value: props.value ?? null,
@@ -557,7 +584,9 @@ const RadioGroup = <M>(h: Html.H<M>, props: RadioGroupProps<M>) => {
           ),
         )
         .children(
-          legendText ? legend(h, undefined, legendText, disabled) : null,
+          legendText
+            ? legend(h, undefined, legendText, disabled, textHint)
+            : null,
           ...legends.map((child) => {
             const { props: legendProps } = compoundOf(child)!;
             return legend(
@@ -565,6 +594,7 @@ const RadioGroup = <M>(h: Html.H<M>, props: RadioGroupProps<M>) => {
               legendProps.className,
               legendProps.children,
               disabled,
+              legendProps.hint,
             );
           }),
           h.div

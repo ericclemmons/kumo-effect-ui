@@ -10,6 +10,7 @@ import {
   tagCompound,
 } from "../../utils/compound.ts";
 import { autoId } from "../../utils/id.ts";
+import { scopedHint } from "../../utils/scoped-key.ts";
 import {
   type Children,
   type CommonProps,
@@ -460,7 +461,11 @@ const Root = <M>(h: Html.H<M>, props: InputGroupProps<M>) => {
   } = props;
   const children = flattenChildren(props.children);
   const focusMode = detectFocusMode(children);
-  const hint = typeof label === "string" ? label : undefined;
+  const hint = scopedHint(
+    h,
+    "input-group",
+    typeof label === "string" ? label : undefined,
+  );
   // Inside a Field, Base UI gives the input the field's control id after
   // mount, and the overlay label points at it.
   const controlId = label ? autoId(h, "field-control", hint) : undefined;

@@ -32,4 +32,12 @@ export const labelFixtures: ReadonlyArray<Fixture> = [
     props: { asContent: true, showOptional: true },
     children: "Email",
   },
+  {
+    id: "label/same-tooltip",
+    component: "div",
+    children: [
+      { component: "Label", props: { tooltip: "Help" }, children: "Email" },
+      { component: "Label", props: { tooltip: "Help" }, children: "Email" },
+    ],
+  },
 ];

@@ -131,4 +131,12 @@ export const inputGroupFixtures: ReadonlyArray<Fixture> = [
       },
     ],
   },
+  {
+    id: "input-group/same-unlabelled",
+    component: "div",
+    children: [
+      { component: "InputGroup", children: [searchAddon, input()] },
+      { component: "InputGroup", children: [searchAddon, input()] },
+    ],
+  },
 ];

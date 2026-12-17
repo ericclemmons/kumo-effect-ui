@@ -19,6 +19,12 @@ export interface DocPage {
   readonly sourceFile?: string | undefined;
   /** e.g. `"dialog"`; links to base-ui.com. */
   readonly baseUIComponent?: string | undefined;
+  /**
+   * `true` for an `.astro` page that renders `DocLayout` directly. It passes
+   * no headings, so its TableOfContents scrapes them after mount and the jump
+   * menu's options carry no `selected` attribute.
+   */
+  readonly astro?: boolean | undefined;
   /** The page body, what the `.mdx` renders inside `MdxDocLayout`. */
   readonly content: <M>(d: Doc<M>) => View.Children<M>;
 }
@@ -95,12 +101,15 @@ export const inline = <M>(h: Html.H<M>, text: string): Array<any> => {
  */
 export interface Doc<M> {
   readonly h: Html.H<M>;
-  /** `## text` */
-  readonly h2: (text: string) => any;
+  /**
+   * `## text`, or `<Heading level={2} class={className} id={id}>` on an
+   * `.astro` page, whose ids are written by hand rather than slugged.
+   */
+  readonly h2: (text: string, className?: string, id?: string) => any;
   /** `### text` */
-  readonly h3: (text: string) => any;
+  readonly h3: (text: string, className?: string, id?: string) => any;
   /** `#### text` */
-  readonly h4: (text: string) => any;
+  readonly h4: (text: string, className?: string, id?: string) => any;
   /** A Markdown paragraph, with inline `code` and **strong**. */
   readonly p: (text: string) => any;
   /**
@@ -120,16 +129,25 @@ export const makeDoc = <M>(
   const headings: Array<TocHeading> = [];
   // `text` may hold inline code as `code`. Heading.astro reads its label
   // from the rendered slot, so the code's HTML escapes stay in it.
-  const heading = (level: 2 | 3 | 4) => (text: string) => {
-    const plain = text.replace(/`/g, "");
-    const id = slugger.slug(plain);
-    headings.push({ depth: level, slug: id, text: plain });
-    if (!text.includes("`")) return Heading(h, { level, id, text });
-    const label = text.replace(/`([^`]*)`/g, (_, code: string) =>
-      code.replace(/"/g, "&quot;"),
-    );
-    return Heading(h, { level, id, text: label, children: inline(h, text) });
-  };
+  const heading =
+    (level: 2 | 3 | 4) =>
+    (text: string, className?: string, given?: string) => {
+      const plain = text.replace(/`/g, "");
+      const id = given ?? slugger.slug(plain);
+      headings.push({ depth: level, slug: id, text: plain });
+      if (!text.includes("`"))
+        return Heading(h, { level, id, text, className });
+      const label = text.replace(/`([^`]*)`/g, (_, code: string) =>
+        code.replace(/"/g, "&quot;"),
+      );
+      return Heading(h, {
+        level,
+        id,
+        text: label,
+        children: inline(h, text),
+        className,
+      });
+    };
   const p = (text: string) => h.p.children(...inline(h, text));
   return {
     headings,

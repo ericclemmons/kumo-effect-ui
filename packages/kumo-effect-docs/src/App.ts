@@ -18,7 +18,11 @@ import {
   notFoundDescription,
   notFoundTitle,
 } from "./pages/NotFoundPage.ts";
-import { blockPageBySlug, componentPageBySlug } from "./pages/registry.ts";
+import {
+  blockPageBySlug,
+  chartPageBySlug,
+  componentPageBySlug,
+} from "./pages/registry.ts";
 import { AppRoute } from "./routes.ts";
 
 export const AppMessage = UiSchema.TaggedEnum({
@@ -26,6 +30,10 @@ export const AppMessage = UiSchema.TaggedEnum({
   Sidebar: { message: SidebarNavMessage },
   ChangedShowStickyTitle: { show: Schema.Boolean },
 });
+
+// `index` is `/charts`, not `/charts/index`.
+const chartPage = (name: string) =>
+  name === "index" ? undefined : chartPageBySlug.get(name);
 
 const docPageMeta = (page: DocPage | undefined) =>
   page
@@ -41,6 +49,8 @@ const pageMeta = (route: typeof AppRoute.Type) =>
     Block: (route) => docPageMeta(blockPageBySlug.get(route.params.name)),
     Component: (route) =>
       docPageMeta(componentPageBySlug.get(route.params.name)),
+    Charts: () => docPageMeta(chartPageBySlug.get("index")),
+    Chart: (route) => docPageMeta(chartPage(route.params.name)),
     Fixture: () => undefined,
     NotFound: () => ({
       title: notFoundTitle,
@@ -145,6 +155,7 @@ export const App = Html.component({
             sourceFile: page.sourceFile,
             baseUIComponent: page.baseUIComponent,
             headings,
+            scrapedHeadings: page.astro,
             sidebarOpen: sidebarState.sidebarOpen,
             showStickyTitle,
             onShowStickyTitle: (show) =>
@@ -165,6 +176,8 @@ export const App = Html.component({
         Block: (route) => docPage(blockPageBySlug.get(route.params.name)),
         Component: (route) =>
           docPage(componentPageBySlug.get(route.params.name)),
+        Charts: () => docPage(chartPageBySlug.get("index")),
+        Chart: (route) => docPage(chartPage(route.params.name)),
         NotFound: () => MainLayout(h, { sidebar, children: [NotFoundPage(h)] }),
       }),
     );

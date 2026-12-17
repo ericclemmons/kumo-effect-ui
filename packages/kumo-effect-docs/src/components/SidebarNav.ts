@@ -102,6 +102,7 @@ const blockItems: ReadonlyArray<NavItem> = [
   { label: "Page Header", href: "/blocks/page-header" },
   { label: "Resource List", href: "/blocks/resource-list" },
   { label: "Delete Resource", href: "/blocks/delete-resource" },
+  { label: "Artifacts", href: "/blocks/artifacts" },
 ];
 
 const LI_STYLE =

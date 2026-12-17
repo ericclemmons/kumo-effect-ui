@@ -42,6 +42,8 @@ Reference: `@cloudflare/kumo@latest` (2.21.0). Score = fixture states identical 
 | blocks     | ResourceListPage                                                                                                                                                        | 6/6                                           | 12/12             | `/blocks/resource-list` identical              | blocks                                                                |
 | blocks     | PageHeader                                                                                                                                                              | 10/10                                         | 20/20             | `/blocks/page-header` within 0.01% (see below) | blocks                                                                |
 
+Forms same-label id fixtures (`*/same-label`, `switch/group-same-label`, `label/same-tooltip`, `input-group/same-unlabelled`, `radio/same-values`, `checkbox/item-same-label`): 13/13. Full DOM run: 758/784, no new failures.
+
 Known gaps (fix when `effect/ui/kit` allows it, not with local focus hacks):
 
 - Popover: Tab past the end of the document. Base UI moves focus back to the trigger; the kit doesn't.
@@ -53,7 +55,7 @@ Known gaps (fix when `effect/ui/kit` allows it, not with local focus hacks):
 
 Known DOM diffs, forms (no pixel difference unless noted):
 
-- Select, Combobox, Autocomplete open popups (also `toolbar/select-open` and `toolbar/combobox-open`): Base UI's Dismiss spans, focus guards, `aria-owns` span and outside `aria-hidden` / `data-base-ui-inert` aren't drawn. The kit blocks the page and returns focus without them, as in DropdownMenu.
+- Select, Combobox, Autocomplete open popups (also `toolbar/select-open`, `toolbar/combobox-open` and `combobox/custom-trigger-open`): Base UI's Dismiss spans, focus guards, `aria-owns` span and outside `aria-hidden` / `data-base-ui-inert` aren't drawn. The kit blocks the page and returns focus without them, as in DropdownMenu.
 - Select `loading`: SkeletonLine's inline width and shimmer timing are random on both sides.
 - Select `defaultOpen`: Base UI highlights the selected option on first open; the kit doesn't (432 px; 488 px in `toolbar/select-open`). Opening by click matches.
 - Combobox multiple: the kit puts a visually hidden live region in the chips and `aria-keyshortcuts` on each chip, so screen readers hear a removed chip.

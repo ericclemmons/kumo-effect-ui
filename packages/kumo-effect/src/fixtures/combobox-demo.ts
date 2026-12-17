@@ -1,6 +1,8 @@
 // Fixture-only: a Combobox in one of Kumo's documented compositions.
 // Matches ComboboxDemo in kumo-effect-docs/reference/demos.ts.
 import type { Html } from "effect/ui/html";
+import { Button } from "../components/button/button.ts";
+import { Icon, type IconData } from "../icons/icon.ts";
 import {
   Combobox,
   type ComboboxParts,
@@ -65,5 +67,60 @@ export const ComboboxDemo = <M>(
         }),
       ];
     },
-  } as never);
+  });
+};
+
+const languages = [
+  { value: "en", label: "English", emoji: "🇬🇧" },
+  { value: "fr", label: "French", emoji: "🇫🇷" },
+  { value: "de", label: "German", emoji: "🇩🇪" },
+];
+
+/** Matches ComboboxCustomTriggerDemo in kumo-effect-docs/reference/demos.ts. */
+export const ComboboxCustomTriggerDemo = <M>(
+  h: Html.H<M>,
+  props: { readonly open?: boolean; readonly caret?: IconData },
+) => {
+  const [first] = languages;
+  return Combobox(h, {
+    key: "custom-trigger",
+    defaultValue: first,
+    defaultOpen: props.open,
+    items: languages,
+    children: (cb: ComboboxParts) => [
+      Combobox.Trigger(h, cb, {
+        render: Button(h, {
+          variant: "ghost",
+          size: "sm",
+          children: [
+            Combobox.Value(h, cb, {
+              children: h.span
+                .class("truncate")
+                .children(`${first!.emoji} ${first!.label}`),
+            }),
+            props.caret
+              ? Icon(h, props.caret, {
+                  size: 14,
+                  className: "shrink-0 text-kumo-subtle",
+                })
+              : null,
+          ],
+        }) as any,
+      }),
+      Combobox.Content(h, cb, {
+        children: [
+          Combobox.Input(h, cb, { placeholder: "Search languages" }),
+          Combobox.Empty(h, cb),
+          Combobox.List(h, cb, {
+            children: (item: (typeof languages)[number]) =>
+              Combobox.Item(h, cb, {
+                value: item,
+                disabled: item.value === "de",
+                children: `${item.emoji} ${item.label}`,
+              }),
+          }),
+        ],
+      }),
+    ],
+  });
 };

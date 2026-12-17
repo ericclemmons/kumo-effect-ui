@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Effect UI</title>
+    <link rel="stylesheet" href="./candidate.css" />
+  </head>
+  <body class="bg-kumo-base text-kumo-default antialiased">
+    <div id="root" class="isolate"></div>
+    <script type="module">
+      import { mount } from "@kumo-effect/kumo/parity";
+      import { boot } from "./frame.ts";
+      boot(mount);
+    </script>
+  </body>
+</html>

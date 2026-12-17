@@ -26,6 +26,28 @@ export const STATE_PROPS = [
   "masked",
 ];
 
+/** Two square "countries", for the map base trees. */
+const square = (name: string, west: number): PropValue => ({
+  type: "Feature",
+  properties: { name },
+  geometry: {
+    type: "Polygon",
+    coordinates: [
+      [
+        [west, -30],
+        [west + 40, -30],
+        [west + 40, 30],
+        [west, 30],
+        [west, -30],
+      ],
+    ],
+  },
+});
+const TINY_WORLD: PropValue = {
+  type: "FeatureCollection",
+  features: [square("West", -45), square("East", 5)],
+};
+
 /**
  * Base trees for the variant matrix, used when no docs demo has a usable node
  * or the demo node is not a good neutral base. `$` marks the matrix node: the
@@ -128,6 +150,83 @@ export const BASE_TREES: Record<string, FixtureNode> = {
         props: { icon: { $icon: "GearSixIcon" }, "aria-label": "Settings" },
       },
     ],
+  },
+  // Charts: their docs demos compute data at runtime, so they get static trees.
+  Chart: {
+    type: "Chart",
+    props: {
+      echarts: { $module: "echarts" },
+      height: 240,
+      options: {
+        animation: false,
+        xAxis: { type: "category", data: ["Mon", "Tue", "Wed", "Thu", "Fri"] },
+        yAxis: { type: "value" },
+        series: [{ type: "line", data: [120, 200, 150, 80, 70] }],
+      },
+    },
+  },
+  TimeseriesChart: {
+    type: "TimeseriesChart",
+    props: {
+      echarts: { $module: "echarts" },
+      height: 240,
+      data: [
+        {
+          name: "Requests",
+          color: "#086FFF",
+          data: [
+            [1768478400000, 120],
+            [1768482000000, 200],
+            [1768485600000, 150],
+            [1768489200000, 80],
+          ],
+        },
+      ],
+    },
+  },
+  SankeyChart: {
+    type: "SankeyChart",
+    props: {
+      echarts: { $module: "echarts" },
+      height: 240,
+      nodes: [{ name: "Visits" }, { name: "Cached" }, { name: "Origin" }],
+      links: [
+        { source: "Visits", target: "Cached", value: 70 },
+        { source: "Visits", target: "Origin", value: 30 },
+      ],
+    },
+  },
+  BubbleMap: {
+    type: "BubbleMap",
+    props: {
+      echarts: { $module: "echarts" },
+      geoJson: TINY_WORLD,
+      mapName: "parity-world",
+      data: [
+        { name: "A", lng: -20, lat: 10, value: 40 },
+        { name: "B", lng: 20, lat: -10, value: 10 },
+      ],
+    },
+  },
+  ChoroplethMap: {
+    type: "ChoroplethMap",
+    props: {
+      echarts: { $module: "echarts" },
+      geoJson: TINY_WORLD,
+      mapName: "parity-world",
+      data: [
+        { name: "West", value: 40 },
+        { name: "East", value: 10 },
+      ],
+    },
+  },
+  GlobeMap: {
+    type: "GlobeMap",
+    props: {
+      height: 320,
+      autoRotate: false,
+      markers: [{ longitude: -122.4, latitude: 37.8, name: "SFO" }],
+    },
   },
 };
 

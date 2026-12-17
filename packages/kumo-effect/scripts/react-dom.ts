@@ -81,10 +81,13 @@ const reactNode = (node: any): any => {
   if (typeof node === "string" || typeof node === "number") return node;
   if ("icon" in node) return React.createElement(reactProp(node) as any);
   const { component, props = {}, children } = node;
-  const type = component.split(".").reduce((o: any, k: string) => o?.[k], {
-    ...Kumo,
-    ...makeDemos(React as never, Kumo),
-  });
+  // A lowercase `component` is an HTML element, such as a demo's `main`.
+  const type = /^[a-z]/.test(component)
+    ? component
+    : component.split(".").reduce((o: any, k: string) => o?.[k], {
+        ...Kumo,
+        ...makeDemos(React as never, Kumo),
+      });
   if (!type) throw new Error(`@cloudflare/kumo has no ${component}`);
   const resolved: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(props as object))

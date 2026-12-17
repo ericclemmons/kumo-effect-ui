@@ -10,6 +10,7 @@ import { EyeIcon } from "../../icons/phosphor/Eye.ts";
 import { EyeSlashIcon } from "../../icons/phosphor/EyeSlash.ts";
 import { cn } from "../../utils/cn.ts";
 import { autoId } from "../../utils/id.ts";
+import { hintKey, scopedHint } from "../../utils/scoped-key.ts";
 import {
   type Children,
   passThrough,
@@ -60,7 +61,41 @@ const CopyText = Command.make(
   "KumoSensitiveInput.copy",
   { args: { text: Schema.String, attempt: Schema.Number } },
   ({ text, attempt }) =>
-    Effect.tryPromise(() => navigator.clipboard.writeText(text)).pipe(
+    Effect.tryPromise(async () => {
+      try {
+        if (
+          typeof navigator !== "undefined" &&
+          typeof navigator.clipboard?.writeText === "function"
+        ) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+      } catch {
+        // Fall through to manual fallback.
+      }
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "absolute";
+      textarea.style.left = "-9999px";
+      document.body.appendChild(textarea);
+      const selection = document.getSelection();
+      const previousRange = selection?.rangeCount
+        ? selection.getRangeAt(0)
+        : null;
+      textarea.select();
+      try {
+        if (!document.execCommand("copy")) {
+          throw new Error("Copy command was not accepted");
+        }
+      } finally {
+        document.body.removeChild(textarea);
+        if (previousRange) {
+          selection?.removeAllRanges();
+          selection?.addRange(previousRange);
+        }
+      }
+    }).pipe(
       Effect.match({
         onSuccess: () => Message.SucceededCopy({ attempt }),
         onFailure: () => Message.FailedCopy(),
@@ -433,9 +468,14 @@ export const SensitiveInput = <M>(
   } = props;
   const { id: _id, ...rest } = passThrough(props);
   const labelHint = typeof label === "string" ? label : undefined;
-  const inputId =
-    props.id ??
-    autoId(h, "sensitive-input", props.name, labelHint, rest["aria-label"]);
+  const hint = scopedHint(
+    h,
+    "sensitive-input",
+    props.name,
+    labelHint,
+    rest["aria-label"],
+  );
+  const inputId = props.id ?? autoId(h, "sensitive-input", hint);
   const attrs: Record<string, string> = {};
   for (const [k, v] of Object.entries({
     ...rest,
@@ -444,10 +484,10 @@ export const SensitiveInput = <M>(
   })) {
     if (v !== undefined) attrs[k] = v;
   }
-  const key = props.key ?? props.name ?? labelHint ?? rest["aria-label"];
+  const key = props.key ?? hintKey(hint);
   const control = (aria: FieldControlAria = {}) =>
     (KumoSensitiveInput as any)(h, {
-      ...(key !== undefined ? { key } : {}),
+      key,
       props: {
         controlled: props.value !== undefined,
         value: props.value ?? props.defaultValue ?? "",

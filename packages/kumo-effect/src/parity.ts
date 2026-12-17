@@ -1,3 +1,4 @@
+import * as echarts from "echarts";
 // Entry point for the parity oracle (packages/kumo-parity). The oracle builds a
 // page around this module and calls `mount` with one fixture tree.
 // Contract: packages/kumo-parity/fixtures/spec.ts.
@@ -36,6 +37,7 @@ const toProp = (value: PropValue): unknown => {
   if (value && typeof value === "object") {
     if ("$icon" in value && typeof value.$icon === "string")
       return { icon: value.$icon };
+    if ("$module" in value) return echarts;
     if ("$element" in value) return toNode(value.$element as SpecNode);
     return Object.fromEntries(
       Object.entries(value).map(([key, inner]) => [
@@ -53,13 +55,17 @@ const toProp = (value: PropValue): unknown => {
  */
 const toNode = (node: SpecNode | string): FixtureNode => {
   if (typeof node === "string") return node;
-  if (iconData(node.type) && !isRendered(node.type)) return { icon: node.type };
   const props = Object.fromEntries(
     Object.entries(node.props ?? {}).map(([key, value]) => [
       key,
       toProp(value),
     ]),
   );
+  // `{ icon, props }` is a rendered element (`<InfoIcon weight="fill" />`); see fixtures/types.ts.
+  if (iconData(node.type) && !isRendered(node.type))
+    return Object.keys(props).length
+      ? { icon: node.type, props }
+      : { icon: node.type };
   const children = (node.children ?? []).map(toNode);
   return {
     component: isIntrinsic(node.type) ? INTRINSIC + node.type : node.type,
@@ -70,9 +76,12 @@ const toNode = (node: SpecNode | string): FixtureNode => {
   };
 };
 
+// React sets `defaultChecked` and `defaultValue` as properties, which reflect these attributes.
 const ATTRIBUTE_NAMES: Record<string, string> = {
   htmlFor: "for",
   tabIndex: "tabindex",
+  defaultChecked: "checked",
+  defaultValue: "value",
 };
 
 /** A string for scalar prop values; objects and arrays are not valid attributes. */
@@ -98,6 +107,10 @@ const renderIntrinsic = <M>(
   props: Record<string, unknown>,
 ): any => {
   const { children, ...rest } = props;
+  if (tag === "textarea" && rest.defaultValue !== undefined) {
+    const { defaultValue, ...others } = rest;
+    return renderIntrinsic(h, tag, { ...others, children: defaultValue });
+  }
   const kids =
     children === undefined
       ? []
@@ -115,10 +128,13 @@ const renderIntrinsic = <M>(
     else if (value !== false && text !== undefined)
       attrs[ATTRIBUTE_NAMES[key] ?? key] = text;
   }
-  return h
-    .el(tag as never)
-    .attrs(attrs as never)
-    .children(...kids);
+  // The tag's own builder has `.style()`, which `h.el` lacks; `render` targets need it.
+  // Void builders (`h.input`, `h.textarea`) have no `.children()`; a textarea's text needs `h.el`.
+  const builder = (h as any)[tag] ?? h.el(tag as never);
+  if (!kids.length) return builder.attrs(attrs as never);
+  const parent =
+    typeof builder.children === "function" ? builder : h.el(tag as never);
+  return parent.attrs(attrs as never).children(...kids);
 };
 
 const intrinsicScope: FixtureScope = new Proxy(

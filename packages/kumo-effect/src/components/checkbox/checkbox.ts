@@ -26,6 +26,7 @@ import {
   type PassThroughAttributes,
 } from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
+import { hintKey, scopedHint } from "../../utils/scoped-key.ts";
 import {
   visuallyHidden,
   visuallyHiddenInput,
@@ -231,23 +232,23 @@ const CheckboxBase = <M>(h: Html.H<M>, props: CheckboxProps<M>) => {
     name,
   } = props;
   const { id: _id, ...attrs } = passThrough(props);
-  const hint = [
+  const hint = scopedHint(
+    h,
+    "checkbox",
+    props.key,
     name,
     props.value,
     typeof label === "string" ? label : undefined,
     attrs["aria-label"],
-  ];
-  const rootId = autoId(h, "checkbox", ...hint);
-  const inputId = props.id ?? autoId(h, "checkbox-input", ...hint);
-  const labelId = autoId(h, "field-label", ...hint);
+  );
+  const rootId = autoId(h, "checkbox", hint);
+  const inputId = props.id ?? autoId(h, "checkbox-input", hint);
+  const labelId = autoId(h, "field-label", hint);
+  const tooltipId = autoId(h, "checkbox-tooltip-trigger", hint);
   const hasLabel = Boolean(label);
 
   return controllable<M, boolean>(h, {
-    key:
-      props.key ??
-      name ??
-      props.value ??
-      (typeof label === "string" ? label : attrs["aria-label"]),
+    key: props.key ?? hintKey(hint),
     value: props.checked,
     defaultValue: props.defaultChecked ?? false,
     onChange: props.onCheckedChange,
@@ -301,11 +302,15 @@ const CheckboxBase = <M>(h: Html.H<M>, props: CheckboxProps<M>) => {
             .children(
               ...control,
               h.span.class("inline-flex items-center gap-1").children(
-                ...labelContent(h, {
-                  showOptional: required === false,
-                  tooltip: labelTooltip,
-                  children: label,
-                }),
+                ...labelContent(
+                  h,
+                  {
+                    showOptional: required === false,
+                    tooltip: labelTooltip,
+                    children: label,
+                  },
+                  tooltipId,
+                ),
               ),
             ),
         );
@@ -332,6 +337,14 @@ export interface CheckboxItemProps<M> {
   readonly name?: string | undefined;
 }
 
+/**
+ * Item props with the item's id hint, taken once by `Checkbox.Item` (see
+ * `scopedHint`) and reused when `Checkbox.Group` draws it again.
+ */
+interface DrawnItemProps<M> extends CheckboxItemProps<M> {
+  readonly idHint: string | number | undefined;
+}
+
 interface GroupContext<M> {
   readonly controlFirst: boolean | undefined;
   readonly appearance: KumoCheckboxAppearance;
@@ -346,7 +359,7 @@ interface GroupContext<M> {
 
 const drawItem = <M, V>(
   h: Html.H<M>,
-  props: CheckboxItemProps<M>,
+  props: DrawnItemProps<M>,
   group: GroupContext<M> | undefined,
   checked: boolean,
   on: On,
@@ -370,17 +383,17 @@ const drawItem = <M, V>(
   const controlFirst = group?.controlFirst ?? !isCard;
   const isJoined = isCard && groupAppearance === "card" && orientation !== null;
 
-  const hint = [value, name, typeof label === "string" ? label : undefined];
+  const hint = props.idHint;
   // Base UI points the checkbox's aria-labelledby at its wrapping label after mount.
-  const labelId = autoId(h, "item-label", ...hint);
+  const labelId = autoId(h, "item-label", hint);
   const control = checkboxControl<M, V>(h, {
     checked,
     indeterminate,
     disabled: Boolean(disabled || group?.disabled),
     readOnly: false,
     required: false,
-    rootId: autoId(h, "checkbox", ...hint),
-    inputId: autoId(h, "checkbox-input", ...hint),
+    rootId: autoId(h, "checkbox", hint),
+    inputId: autoId(h, "checkbox-input", hint),
     name,
     inputValue:
       value === undefined
@@ -478,27 +491,32 @@ const drawItem = <M, V>(
     );
 };
 
-const CheckboxItem = <M>(h: Html.H<M>, props: CheckboxItemProps<M>) =>
-  tagCompound(
+const CheckboxItem = <M>(h: Html.H<M>, props: CheckboxItemProps<M>) => {
+  const idHint = scopedHint(
+    h,
+    "checkbox-item",
+    props.value,
+    props.name,
+    typeof props.label === "string" ? props.label : undefined,
+  );
+  const drawn: DrawnItemProps<M> = { ...props, idHint };
+  return tagCompound(
     controllable<M, boolean>(h, {
-      key:
-        props.key ??
-        props.value ??
-        props.name ??
-        (typeof props.label === "string" ? props.label : undefined),
+      key: props.key ?? hintKey(idHint),
       value: props.checked,
       defaultValue: props.defaultChecked ?? false,
       onChange: props.onCheckedChange,
       render: (checked, on) =>
-        drawItem<M, boolean>(h, props, undefined, checked, on, (next) => next),
+        drawItem<M, boolean>(h, drawn, undefined, checked, on, (next) => next),
     }),
     "Checkbox.Item",
-    props,
+    drawn,
   );
+};
 
 const drawGroupItem = <M>(
   h: Html.H<M>,
-  props: CheckboxItemProps<M>,
+  props: DrawnItemProps<M>,
   group: GroupContext<M>,
 ) => {
   const { value } = props;
@@ -526,25 +544,36 @@ export interface CheckboxLegendProps<M> {
   readonly className?: string | undefined;
 }
 
-const legendId = <M>(h: Html.H<M>, children: unknown) =>
-  autoId(h, "legend", typeof children === "string" ? children : undefined);
+/** A legend's id hint, taken once per legend (see `scopedHint`). */
+const legendHint = <M>(h: Html.H<M>, children: unknown) =>
+  scopedHint(
+    h,
+    "checkbox-legend",
+    typeof children === "string" ? children : undefined,
+  );
+
+const legendId = <M>(h: Html.H<M>, hint: string | number | undefined) =>
+  autoId(h, "legend", hint);
 
 const legend = <M>(
   h: Html.H<M>,
   className: string | undefined,
   children: unknown,
+  hint: string | number | undefined,
 ) =>
   h.div
     .class(cn("text-base font-medium text-kumo-default", className))
-    .id(legendId(h, children))
+    .id(legendId(h, hint))
     .children(children as any);
 
-const CheckboxLegend = <M>(h: Html.H<M>, props: CheckboxLegendProps<M>) =>
-  tagCompound(
-    legend(h, props.className, props.children),
+const CheckboxLegend = <M>(h: Html.H<M>, props: CheckboxLegendProps<M>) => {
+  const hint = legendHint(h, props.children);
+  return tagCompound(
+    legend(h, props.className, props.children, hint),
     "Checkbox.Legend",
-    props,
+    { ...props, hint },
   );
+};
 
 /** Checkbox.Group props. Mirrors `@cloudflare/kumo`'s `CheckboxGroupProps`. */
 export interface CheckboxGroupProps<M> {
@@ -588,14 +617,15 @@ const CheckboxGroup = <M>(h: Html.H<M>, props: CheckboxGroupProps<M>) => {
   );
   // Base UI's Fieldset points aria-labelledby at its legend after mount.
   const [firstLegend] = legends;
+  const textHint = legendText ? legendHint(h, legendText) : undefined;
   const labelledBy = legendText
-    ? legendId(h, legendText)
+    ? legendId(h, textHint)
     : firstLegend
-      ? legendId(h, compoundOf(firstLegend)!.props.children)
+      ? legendId(h, compoundOf(firstLegend)!.props.hint)
       : undefined;
 
   return controllable<M, ReadonlyArray<string>>(h, {
-    key: props.key ?? legendText,
+    key: props.key ?? hintKey(scopedHint(h, "checkbox-group", legendText)),
     value: props.value,
     defaultValue: props.defaultValue ?? [],
     onChange: props.onValueChange,
@@ -619,10 +649,15 @@ const CheckboxGroup = <M>(h: Html.H<M>, props: CheckboxGroupProps<M>) => {
             ),
           )
           .children(
-            legendText ? legend(h, undefined, legendText) : null,
+            legendText ? legend(h, undefined, legendText, textHint) : null,
             ...legends.map((child) => {
               const { props: legendProps } = compoundOf(child)!;
-              return legend(h, legendProps.className, legendProps.children);
+              return legend(
+                h,
+                legendProps.className,
+                legendProps.children,
+                legendProps.hint,
+              );
             }),
             h.div
               .attrs({

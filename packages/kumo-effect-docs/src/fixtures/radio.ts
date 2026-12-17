@@ -139,4 +139,20 @@ export const radioFixtures: ReadonlyArray<Fixture> = [
       item("Free", "free"),
     ],
   },
+  {
+    id: "radio/same-values",
+    component: "div",
+    children: [
+      {
+        component: "Radio.Group",
+        props: { legend: "Plan", defaultValue: "pro" },
+        children: plans,
+      },
+      {
+        component: "Radio.Group",
+        props: { legend: "Plan", defaultValue: "free" },
+        children: plans,
+      },
+    ],
+  },
 ];

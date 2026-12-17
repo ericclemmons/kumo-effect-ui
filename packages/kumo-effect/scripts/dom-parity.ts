@@ -36,6 +36,18 @@ Object.assign(globalThis, {
   IS_REACT_ACT_ENVIRONMENT: true,
 });
 
+// happy-dom has no canvas; give ECharts a 2D context that draws nothing.
+const noopContext = new Proxy({} as Record<string | symbol, unknown>, {
+  get: (target, key) =>
+    key in target
+      ? target[key]
+      : key === "measureText"
+        ? (text: string) => ({ width: text.length * 6 })
+        : () => undefined,
+  set: (target, key, value) => ((target[key] = value), true),
+});
+(window as any).HTMLCanvasElement.prototype.getContext = () => noopContext;
+
 const kumoRequire = createRequire(
   fileURLToPath(new URL("../../kumo/package.json", import.meta.url)),
 );
@@ -71,6 +83,18 @@ const reactHtml = async (
     await React.act(
       async () => new Promise((resolve) => setTimeout(resolve, 0)),
     );
+  // ECharts draws into the container after mount (children, user-select,
+  // the `aria` option's label). That's ECharts' DOM, not the component's, so
+  // drop it: the pixel oracle compares the drawing.
+  for (const chart of container.querySelectorAll(
+    "[_echarts_instance_]",
+  ) as Iterable<any>) {
+    chart.removeAttribute("_echarts_instance_");
+    chart.removeAttribute("aria-label");
+    chart.style.removeProperty("user-select");
+    chart.style.removeProperty("-webkit-tap-highlight-color");
+    chart.replaceChildren();
+  }
   // Base UI portals to <body>; ours are drawn in place. Append them, so
   // `portalsOf` finds both the same way (`canonical` skips them).
   const portals = [...window.document.body.children]
@@ -108,6 +132,8 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
   v !== null &&
   [Object.prototype, null].includes(Object.getPrototypeOf(v));
 
+const modules: Record<string, unknown> = { echarts: kumoRequire("echarts") };
+
 const phosphor = (icon: string) =>
   Phosphor[icon.endsWith("Icon") ? icon : `${icon}Icon`];
 
@@ -116,6 +142,13 @@ const reactProp = (value: unknown): unknown => {
   // records are walked, for props like MenuBar's `options`.
   if (isRecord(value) && "node" in value) return reactNode(value.node as any);
   if (Array.isArray(value)) return value.map(reactProp);
+  if (
+    isRecord(value) &&
+    typeof value.module === "string" &&
+    Object.keys(value).length === 1
+  ) {
+    return modules[value.module];
+  }
   if (
     isRecord(value) &&
     typeof value.icon !== "string" &&
@@ -253,6 +286,8 @@ const canonical = (html: string): string => {
   const container = window.document.createElement("div");
   container.innerHTML = html;
   const ids = new Map<string, string>();
+  const mapId = (v: string) =>
+    ids.get(v) ?? (ids.set(v, `id${ids.size}`), `id${ids.size - 1}`);
   const walk = (node: any, depth: number): string => {
     const pad = "  ".repeat(depth);
     // Base UI marks a live region's first text with a word joiner for 200ms.
@@ -281,6 +316,11 @@ const canonical = (html: string): string => {
       return "";
     const attrs = [...node.attributes]
       .filter((a: any) => !isKitWiring(a.name) && !ignored.has(a.name))
+      // A controlled select's server render marks its option `selected`, in
+      // React too; React's client render sets the property instead.
+      .filter(
+        (a: any) => !(a.name === "selected" && node.localName === "option"),
+      )
       // Name order, so ids are numbered the same whatever order each side
       // wrote the attributes in.
       .sort((a: any, b: any) =>
@@ -310,21 +350,25 @@ const canonical = (html: string): string => {
             .replace(/;?scrollbar-width:none/g, "")
             .replace(/^;/, "")
             // The DOM serializes `0` lengths as `0px`.
-            .replace(/(^|[:\s,(])0px\b/g, "$10");
+            .replace(/(^|[:\s,(])0px\b/g, "$10")
+            // React sets `aspectRatio: "1"` through the CSSOM, which reads back as `1 / 1`.
+            .replace(/aspect-ratio:(\d+(?:\.\d+)?) \/ 1\b/g, "aspect-ratio:$1")
+            // SkeletonLine picks these at random (React: Math.random per mount).
+            .replace(
+              /(--skeleton-width|--shimmer-duration|--shimmer-delay):[^;]+/g,
+              "$1:random",
+            );
         if (a.name === "class")
           value = value.replace(/\s*\bbase-ui-disable-scrollbar\b/, "");
         // Base UI's ScrollArea suffixes its id.
         if (a.name === "data-id")
           value = value.replace(/-(viewport|scrollbar)$/, "");
-        if (idLike.has(a.name))
-          value = value
-            .split(" ")
-            .map(
-              (v) =>
-                ids.get(v) ??
-                (ids.set(v, `id${ids.size}`), `id${ids.size - 1}`),
-            )
-            .join(" ");
+        // SVG paint references (`fill="url(#id)"`) point at generated ids too.
+        value = value.replace(
+          /url\(#([^)]+)\)/g,
+          (_, id: string) => `url(#${mapId(id)})`,
+        );
+        if (idLike.has(a.name)) value = value.split(" ").map(mapId).join(" ");
         return `${a.name}="${value}"`;
       })
       .sort();

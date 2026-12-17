@@ -483,16 +483,29 @@ const Trigger = <M>(
   menu: DropdownMenuParts,
   props: DropdownMenuTriggerProps<M> = {},
 ) => {
-  const element = props.render
-    ? renderAs(props.render, props.className)
+  // Kumo promotes a single child element to `render`, so a child button isn't nested in another.
+  const child = props.children as any;
+  const render =
+    props.render ??
+    (child && typeof child === "object" && "elementAttrs" in child
+      ? child
+      : undefined);
+  const element = render
+    ? renderAs(render, props.className)
     : h.button
         .attr("type", "button")
         .class(props.className ?? "")
         .children(props.children as any);
   if (!menu.kit) return element;
+  // Base UI keeps a disabled `render` button disabled; the kit's trigger
+  // would reset `disabled` to the menu's own flag.
+  const renderDisabled =
+    (element as any).elementProps?.disabled === true ||
+    (element as any).elementAttrs?.disabled !== undefined;
+  const disabled = props.disabled ?? (renderDisabled || undefined);
   return menu.kit.trigger({
     element: (element as any).attr("tabindex", "0").onMount(PointerFocus({})),
-    ...(props.disabled !== undefined ? { disabled: props.disabled } : {}),
+    ...(disabled !== undefined ? { disabled } : {}),
   });
 };
 

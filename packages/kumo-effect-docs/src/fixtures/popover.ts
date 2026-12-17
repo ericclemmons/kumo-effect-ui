@@ -17,7 +17,49 @@ const content = (
   ],
 });
 
+// Base UI's composed parts: Portal > Positioner > Popup.
+const parts = (
+  positioner: Record<string, unknown> = {},
+  children: ReadonlyArray<FixtureNode> = [
+    { component: "Popover.Arrow" },
+    { component: "Popover.Title", children: "Popover title" },
+    { component: "Popover.Description", children: "Some helpful description." },
+  ],
+): FixtureNode => ({
+  component: "Popover.Portal",
+  children: {
+    component: "Popover.Positioner",
+    props: positioner,
+    children: { component: "Popover.Popup", children },
+  },
+});
+
 export const popoverFixtures: ReadonlyArray<Fixture> = [
+  {
+    id: "popover/parts",
+    component: "Popover",
+    children: [trigger(), parts()],
+    steps: click,
+  },
+  {
+    id: "popover/parts-side-top",
+    component: "Popover",
+    children: [trigger(), parts({ side: "top", sideOffset: 12 })],
+    steps: click,
+  },
+  {
+    id: "popover/open-on-hover",
+    component: "Popover",
+    children: [
+      {
+        component: "Popover.Trigger",
+        props: { openOnHover: true, delay: 0 },
+        children: "Hover",
+      },
+      parts(),
+    ],
+    steps: [{ hover: "button" }],
+  },
   {
     id: "popover/closed",
     component: "Popover",

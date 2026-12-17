@@ -1,4 +1,4 @@
-import { cn, Icon } from "@kumo-effect/kumo";
+import { Icon } from "@kumo-effect/kumo";
 import { LinkSimpleIcon } from "@kumo-effect/kumo/icons/LinkSimple";
 import type { Html } from "effect/ui/html";
 
@@ -17,14 +17,22 @@ export interface HeadingProps {
   readonly className?: string | undefined;
 }
 
-/** Port of `Heading.astro`: a heading with a hover anchor link. */
+/**
+ * Port of `Heading.astro`: a heading with a hover anchor link. `className`
+ * is appended as Astro's `class:list` does, without merging conflicting
+ * utilities.
+ */
 export const Heading = <M>(
   h: Html.H<M>,
   { level, id, text, children, className }: HeadingProps,
 ) =>
   h[`h${level}`]
     .id(id)
-    .class(cn("group relative scroll-mt-24", levelStyles[level], className))
+    .class(
+      [`group relative scroll-mt-24 ${levelStyles[level]}`, className]
+        .filter(Boolean)
+        .join(" "),
+    )
     .children(
       h.a
         .attrs({ href: `#${id}`, "aria-label": `Link to section: ${text}` })

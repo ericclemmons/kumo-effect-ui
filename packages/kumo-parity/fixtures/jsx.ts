@@ -252,6 +252,7 @@ function convertValue(expression: ts.Expression, prop: string): PropValue {
     if (!bound && icon) return { $icon: icon };
     if (bound) return convertValue(bound, prop);
     if (/Icon$/.test(expression.text)) return { $icon: expression.text };
+    if (expression.text === "echarts") return { $module: "echarts" };
     throw new UnsupportedJsx(`identifier ${expression.text} in ${prop}`);
   }
   if (ts.isArrowFunction(expression) && prop === "render") {
@@ -313,7 +314,8 @@ const isPlainObject = (value: PropValue): value is Record<string, PropValue> =>
   typeof value === "object" &&
   !Array.isArray(value) &&
   !("$element" in value) &&
-  !("$icon" in value);
+  !("$icon" in value) &&
+  !("$module" in value);
 
 const truthy = (value: PropValue) =>
   Array.isArray(value) || (value !== null && typeof value === "object")

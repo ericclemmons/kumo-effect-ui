@@ -9,7 +9,9 @@
     "parity": "node src/cli.ts",
     "fixtures": "node src/cli.ts --fixtures-only",
     "typecheck": "tsc --noEmit",
-    "dashboard": "node src/dashboard.ts"
+    "dashboard": "vp dev --config dashboard/vite.config.ts",
+    "live": "node src/live.ts",
+    "parity:test": "node src/parity-test.ts"
   },
   "dependencies": {
     "@cloudflare/kumo": "latest",
@@ -20,14 +22,17 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
+    "@kumo-effect/kumo": "workspace:*",
     "@tailwindcss/vite": "catalog:",
     "@types/node": "catalog:",
     "@types/pngjs": "^6.0.5",
+    "modern-screenshot": "^4.7.0",
     "pixelmatch": "^7.1.0",
     "playwright": "catalog:",
     "pngjs": "^7.0.0",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
   }
 }

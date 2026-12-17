@@ -1,3 +1,4 @@
+import * as echarts from "echarts";
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import {
@@ -49,9 +50,10 @@ import {
 } from "../components/dropdown/dropdown.ts";
 import { Loader } from "../components/loader/loader.ts";
 import { MenuBar } from "../components/menubar/menubar.ts";
+import { Pagination } from "../components/pagination/pagination.ts";
 import { Popover, type PopoverParts } from "../components/popover/popover.ts";
 import { Toasty } from "../components/toast/toast.ts";
-import { Tooltip } from "../components/tooltip/tooltip.ts";
+import { Tooltip, TooltipProvider } from "../components/tooltip/tooltip.ts";
 import { Checkbox } from "../components/checkbox/checkbox.ts";
 import { DatePicker } from "../components/date-picker/date-picker.ts";
 import { DateRangePicker } from "../components/date-range-picker/date-range-picker.ts";
@@ -68,8 +70,14 @@ import { Switch } from "../components/switch/switch.ts";
 import { TagInput } from "../components/tag-input/tag-input.ts";
 import * as Icons from "../icons/phosphor/index.ts";
 import { AutocompleteDemo } from "./autocomplete-demo.ts";
-import { ComboboxDemo } from "./combobox-demo.ts";
+import { ComboboxCustomTriggerDemo, ComboboxDemo } from "./combobox-demo.ts";
 import { ButtonGroup } from "../components/button-group/button-group.ts";
+import { Chart } from "../components/chart/EChart.ts";
+import { GlobeMap } from "../components/chart/GlobeMap.ts";
+import { ChartLegend } from "../components/chart/Legend.ts";
+import { BubbleMap, ChoroplethMap } from "../components/chart/Maps.ts";
+import { SankeyChart } from "../components/chart/SankeyChart.ts";
+import { TimeseriesChart } from "../components/chart/TimeseriesChart.ts";
 import { ClipboardText } from "../components/clipboard-text/clipboard-text.ts";
 import {
   CloudflareLogo,
@@ -79,6 +87,7 @@ import { Code, CodeBlock } from "../components/code/code.ts";
 import { Collapsible } from "../components/collapsible/collapsible.ts";
 import { Empty } from "../components/empty/empty.ts";
 import { Flow } from "../components/flow/flow.ts";
+import { Grid, GridItem } from "../components/grid/grid.ts";
 import { InlineCopyText } from "../components/inline-copy-text/inline-copy-text.ts";
 import { LayerCard } from "../components/layer-card/layer-card.ts";
 import {
@@ -94,6 +103,7 @@ import {
   type SidebarParts,
 } from "../components/sidebar/sidebar.ts";
 import { Surface } from "../components/surface/surface.ts";
+import { Table } from "../components/table/table.ts";
 import { TableOfContents } from "../components/table-of-contents/table-of-contents.ts";
 import { Tabs } from "../components/tabs/tabs.ts";
 import { Text } from "../components/text/text.ts";
@@ -158,6 +168,24 @@ const childProps = (
   return {};
 };
 
+/** `childProps`, searching nested children too, such as a Portal's Positioner. */
+const deepChildProps = (
+  nodes: ReadonlyArray<FixtureNode>,
+  component: string,
+): Record<string, unknown> => {
+  for (const node of nodes) {
+    if (typeof node !== "object" || !("component" in node)) continue;
+    if (node.component === component) return { ...node.props };
+    const nested = node.children ?? [];
+    const found = deepChildProps(
+      Array.isArray(nested) ? nested : [nested as FixtureNode],
+      component,
+    );
+    if (Object.keys(found).length > 0) return found;
+  }
+  return {};
+};
+
 const pick = (record: Record<string, unknown>, keys: ReadonlyArray<string>) =>
   Object.fromEntries(
     keys
@@ -171,6 +199,7 @@ const positionKeys = [
   "sideOffset",
   "alignOffset",
   "positionMethod",
+  "anchor",
 ];
 
 const dropdownScope = (menu: DropdownMenuParts): Scope => ({
@@ -346,14 +375,53 @@ const compounds: Record<string, CompoundRenderer> = {
           },
         }),
     } as never),
+  TooltipProvider: (h, props, children, render) =>
+    TooltipProvider(h, {
+      props: pick(props, ["timeout"]),
+      view: () => {
+        const nodes = render(h, children, {});
+        return nodes.length === 1 ? nodes[0] : nodes;
+      },
+    } as never),
+  // Effect UI has no context, so the fixture hands the translations to the
+  // components below as default props. Explicit props still win, as in Kumo.
+  KumoLocaleProvider: (h, props, children, render) => {
+    const { label } = (props.translations ?? {}) as {
+      label?: { optional?: string; tooltip?: string };
+    };
+    return render(h, children, {
+      Label: (h, props) =>
+        Label(h, {
+          ...pick(
+            {
+              optionalLabel: label?.optional,
+              tooltipAriaLabel: label?.tooltip,
+            },
+            ["optionalLabel", "tooltipAriaLabel"],
+          ),
+          ...props,
+        } as never),
+    });
+  },
   Popover: (h, props, children, render) =>
     Popover.Root(h, {
       ...(props as object),
       ...pick(childProps(children, "Popover.Content"), positionKeys),
+      ...pick(deepChildProps(children, "Popover.Positioner"), positionKeys),
       children: (popover: PopoverParts) =>
         render(h, children, {
           "Popover.Trigger": (h, props) =>
             Popover.Trigger(h, popover, props as never),
+          "Popover.Portal": (h, props) =>
+            Popover.Portal(h, popover, props as never),
+          "Popover.Backdrop": (h, props) =>
+            Popover.Backdrop(h, popover, props as never),
+          "Popover.Positioner": (h, props) =>
+            Popover.Positioner(h, popover, props as never),
+          "Popover.Popup": (h, props) =>
+            Popover.Popup(h, popover, props as never),
+          "Popover.Viewport": (h, props) =>
+            Popover.Viewport(h, popover, props as never),
           "Popover.Content": (h, props) =>
             Popover.Content(h, popover, props as never),
           "Popover.Arrow": (h, props) =>
@@ -415,12 +483,15 @@ const renderers: Record<string, Renderer> = {
   "Breadcrumbs.Current": (h, props) => Breadcrumbs.Current(h, props as never),
   "Breadcrumbs.Link": (h, props) => Breadcrumbs.Link(h, props as never),
   "Breadcrumbs.Separator": (h) => Breadcrumbs.Separator(h),
+  BubbleMap: (h, props) => BubbleMap(h, props as never),
   Button: (h, props) => Button(h, props as never),
   AutocompleteDemo: (h, props) => AutocompleteDemo(h, props as never),
   Checkbox: (h, props) => Checkbox(h, props as never),
   "Checkbox.Group": (h, props) => Checkbox.Group(h, props as never),
   "Checkbox.Item": (h, props) => Checkbox.Item(h, props as never),
   "Checkbox.Legend": (h, props) => Checkbox.Legend(h, props as never),
+  ComboboxCustomTriggerDemo: (h, props) =>
+    ComboboxCustomTriggerDemo(h, props as never),
   ComboboxDemo: (h, props) => ComboboxDemo(h, props as never),
   DatePicker: (h, props) => DatePicker(h, props as never),
   DeleteResource: (h, props) => DeleteResource(h, props as never),
@@ -439,6 +510,12 @@ const renderers: Record<string, Renderer> = {
   "InputGroup.Suffix": (h, props) => InputGroup.Suffix(h, props as never),
   Label: (h, props) => Label(h, props as never),
   ButtonGroup: (h, props) => ButtonGroup(h, props as never),
+  Chart: (h, props) => Chart(h, props as never),
+  "ChartLegend.LargeItem": (h, props) =>
+    ChartLegend.LargeItem(h, props as never),
+  "ChartLegend.SmallItem": (h, props) =>
+    ChartLegend.SmallItem(h, props as never),
+  ChoroplethMap: (h, props) => ChoroplethMap(h, props as never),
   ClipboardText: (h, props) => ClipboardText(h, props as never),
   CloudflareLogo: (h, props) => CloudflareLogo(h, props as never),
   CommandPaletteDemo: (h, props) => CommandPaletteDemo(h, props as never),
@@ -458,6 +535,9 @@ const renderers: Record<string, Renderer> = {
   "Flow.List": (h, props) => Flow.List(h, props as never),
   "Flow.Node": (h, props) => Flow.Node(h, props as never),
   "Flow.Parallel": (h, props) => Flow.Parallel(h, props as never),
+  GlobeMap: (h, props) => GlobeMap(h, props as never),
+  Grid: (h, props) => Grid(h, props as never),
+  GridItem: (h, props) => GridItem(h, props as never),
   InlineCopyText: (h, props) => InlineCopyText(h, props as never),
   LayerCard: (h, props) => LayerCard(h, props as never),
   "LayerCard.Primary": (h, props) => LayerCard.Primary(h, props as never),
@@ -468,6 +548,11 @@ const renderers: Record<string, Renderer> = {
   Loader: (h, props) => Loader(h, props as never),
   MenuBar: (h, props) => MenuBar(h, props as never),
   PageHeader: (h, props) => PageHeader(h, props as never),
+  Pagination: (h, props) => Pagination(h, props as never),
+  "Pagination.Controls": (h, props) => Pagination.Controls(h, props as never),
+  "Pagination.Info": (h, props) => Pagination.Info(h, props as never),
+  "Pagination.PageSize": (h, props) => Pagination.PageSize(h, props as never),
+  "Pagination.Separator": (h, props) => Pagination.Separator(h, props as never),
   ToastDemo: (h, props) => ToastDemo(h, props as never),
   ToolbarComboboxDemo: (h, props) => ToolbarComboboxDemo(h, props as never),
   ToolbarSelectDemo: (h, props) => ToolbarSelectDemo(h, props as never),
@@ -487,6 +572,7 @@ const renderers: Record<string, Renderer> = {
   Meter: (h, props) => Meter(h, props as never),
   PoweredByCloudflare: (h, props) => PoweredByCloudflare(h, props as never),
   RefreshButton: (h, props) => RefreshButton(h, props as never),
+  SankeyChart: (h, props) => SankeyChart(h, props as never),
   ResourceListPage: (h, props) => ResourceListPage(h, props as never),
   "Sidebar.Content": (h, props) => Sidebar.Content(h, props as never),
   "Sidebar.Footer": (h, props) => Sidebar.Footer(h, props as never),
@@ -508,6 +594,16 @@ const renderers: Record<string, Renderer> = {
   "Sidebar.SlidingViews": (h, props) => Sidebar.SlidingViews(h, props as never),
   SkeletonLine: (h, props) => SkeletonLine(h, props as never),
   Surface: (h, props) => Surface(h, props as never),
+  Table: (h, props) => Table(h, props as never),
+  "Table.Body": (h, props) => Table.Body(h, props as never),
+  "Table.Cell": (h, props) => Table.Cell(h, props as never),
+  "Table.CheckCell": (h, props) => Table.CheckCell(h, props as never),
+  "Table.CheckHead": (h, props) => Table.CheckHead(h, props as never),
+  "Table.Footer": (h, props) => Table.Footer(h, props as never),
+  "Table.Head": (h, props) => Table.Head(h, props as never),
+  "Table.Header": (h, props) => Table.Header(h, props as never),
+  "Table.ResizeHandle": (h, props) => Table.ResizeHandle(h, props as never),
+  "Table.Row": (h, props) => Table.Row(h, props as never),
   TableOfContents: (h, props) => TableOfContents(h, props as never),
   "TableOfContents.Group": (h, props) =>
     TableOfContents.Group(h, props as never),
@@ -517,6 +613,7 @@ const renderers: Record<string, Renderer> = {
     TableOfContents.Title(h, props as never),
   Tabs: (h, props) => Tabs(h, props as never),
   Text: (h, props) => Text(h, props as never),
+  TimeseriesChart: (h, props) => TimeseriesChart(h, props as never),
   "Toolbar.Button": (h, props) => Toolbar.Button(h, props as never),
   "Toolbar.Input": (h, props) => Toolbar.Input(h, props as never),
   "Toolbar.InputGroup": (h, props) => Toolbar.InputGroup(h, props as never),
@@ -537,6 +634,9 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" &&
   v !== null &&
   [Object.prototype, null].includes(Object.getPrototypeOf(v));
+
+// `{ module: "echarts" }` stands for the consumer's ECharts import.
+const modules: Record<string, unknown> = { echarts };
 
 const iconNode = <M>(
   h: Html.H<M>,
@@ -563,6 +663,13 @@ const toProp = <M>(
   if (Array.isArray(value)) return value.map((item) => toProp(h, item, scope));
   if (
     isRecord(value) &&
+    typeof value.module === "string" &&
+    Object.keys(value).length === 1
+  ) {
+    return modules[value.module];
+  }
+  if (
+    isRecord(value) &&
     typeof value.icon !== "string" &&
     typeof value.component !== "string"
   )
@@ -587,6 +694,13 @@ const toProp = <M>(
     return renderNode(h, value as FixtureNode, scope);
   return value;
 };
+
+/**
+ * `scope` with `extra` on top. Inherits instead of spreading, so a Proxy scope
+ * (the oracle's intrinsic elements) still resolves below a compound.
+ */
+const extend = (scope: Scope, extra: Scope): Scope =>
+  Object.assign(Object.create(scope) as Scope, extra);
 
 const renderChildren: RenderChildren = (h, nodes, scope) =>
   nodes.map((node) => renderNode(h, node, scope));
@@ -630,7 +744,7 @@ const renderNode = <M>(
       nodes as ReadonlyArray<FixtureNode>,
       // Keep the caller's renderers available below the compound's own parts.
       (h2, inner, partScope) =>
-        renderChildren(h2, inner, { ...scope, ...partScope }),
+        renderChildren(h2, inner, extend(scope, partScope)),
     );
   }
   // A lowercase `component` is an HTML element, such as a demo's `main`.
@@ -644,7 +758,7 @@ const renderNode = <M>(
   if (!renderer) throw new Error(`kumo-effect: ${component} isn't ported yet`);
   if ("lazy" in renderer)
     return renderer.lazy(h, resolved, (extra) =>
-      renderNode(h, children, extra ? { ...scope, ...extra } : scope),
+      renderNode(h, children, extra ? extend(scope, extra) : scope),
     );
   if (children !== undefined)
     resolved.children = renderNode(h, children, scope);

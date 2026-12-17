@@ -2,8 +2,14 @@
 // The demos keep their state in the Combobox (`defaultValue`), which looks and
 // behaves the same as React's `useState`, so each instance has a `key`.
 // TODO(combobox): instances without a label share one autoId, so each gets its own `id`.
-import { Button, Combobox, type ComboboxParts, Text } from "@kumo-effect/kumo";
-import { View } from "effect/ui";
+import {
+  Button,
+  Combobox,
+  type ComboboxParts,
+  Icon,
+  Text,
+} from "@kumo-effect/kumo";
+import { CaretUpDownIcon } from "@kumo-effect/kumo/icons";
 import type { Html } from "effect/ui/html";
 
 type Language = { value: string; label: string; emoji: string };
@@ -167,19 +173,18 @@ export const ComboboxDemo = <M>(h: Html.H<M>) =>
     id: "combobox_basic",
     defaultValue: "Apple",
     items: fruits,
-    children: (combobox) =>
-      View.children([
-        Combobox.TriggerInput(h, combobox, { placeholder: "Please select" }),
-        Combobox.Content(h, combobox, {
-          children: [
-            Combobox.Empty(h, combobox),
-            Combobox.List(h, combobox, {
-              children: (item: string) =>
-                Combobox.Item(h, combobox, { value: item, children: item }),
-            }),
-          ],
-        }),
-      ]),
+    children: (combobox) => [
+      Combobox.TriggerInput(h, combobox, { placeholder: "Please select" }),
+      Combobox.Content(h, combobox, {
+        children: [
+          Combobox.Empty(h, combobox),
+          Combobox.List(h, combobox, {
+            children: (item: string) =>
+              Combobox.Item(h, combobox, { value: item, children: item }),
+          }),
+        ],
+      }),
+    ],
   });
 
 // TODO(combobox): `Combobox.createItems` isn't ported; `{ value, label }` items give the same values and labels.
@@ -190,26 +195,25 @@ export const ComboboxCreateItemsDemo = <M>(h: Html.H<M>) =>
     id: "combobox_create_items",
     defaultValue: null,
     items: databases,
-    children: (combobox) =>
-      View.children([
-        Combobox.TriggerValue(h, combobox, {
-          className: "w-[240px]",
-          placeholder: "Select a database",
-        }),
-        Combobox.Content(h, combobox, {
-          children: [
-            Combobox.Input(h, combobox, { placeholder: "Search databases" }),
-            Combobox.Empty(h, combobox, { children: "No databases found." }),
-            Combobox.List(h, combobox, {
-              children: (database: DatabaseItem) =>
-                Combobox.Item(h, combobox, {
-                  value: database,
-                  children: database.label,
-                }),
-            }),
-          ],
-        }),
-      ]),
+    children: (combobox) => [
+      Combobox.TriggerValue(h, combobox, {
+        className: "w-[240px]",
+        placeholder: "Select a database",
+      }),
+      Combobox.Content(h, combobox, {
+        children: [
+          Combobox.Input(h, combobox, { placeholder: "Search databases" }),
+          Combobox.Empty(h, combobox, { children: "No databases found." }),
+          Combobox.List(h, combobox, {
+            children: (database: DatabaseItem) =>
+              Combobox.Item(h, combobox, {
+                value: database,
+                children: database.label,
+              }),
+          }),
+        ],
+      }),
+    ],
   });
 
 const languageList = <M>(h: Html.H<M>, combobox: ComboboxParts) =>
@@ -228,17 +232,16 @@ export const ComboboxSearchableInsideDemo = <M>(h: Html.H<M>) =>
     id: "combobox_searchable_inside",
     defaultValue: languages[0],
     items: languages,
-    children: (combobox) =>
-      View.children([
-        Combobox.TriggerValue(h, combobox, { className: "w-[200px]" }),
-        Combobox.Content(h, combobox, {
-          children: [
-            Combobox.Input(h, combobox, { placeholder: "Search languages" }),
-            Combobox.Empty(h, combobox),
-            languageList(h, combobox),
-          ],
-        }),
-      ]),
+    children: (combobox) => [
+      Combobox.TriggerValue(h, combobox, { className: "w-[200px]" }),
+      Combobox.Content(h, combobox, {
+        children: [
+          Combobox.Input(h, combobox, { placeholder: "Search languages" }),
+          Combobox.Empty(h, combobox),
+          languageList(h, combobox),
+        ],
+      }),
+    ],
   });
 
 /** Demonstrates using TriggerValue with a placeholder, behaving like a
@@ -249,20 +252,19 @@ export const ComboboxSearchableSelectDemo = <M>(h: Html.H<M>) =>
     id: "combobox_searchable_select",
     defaultValue: null,
     items: languages,
-    children: (combobox) =>
-      View.children([
-        Combobox.TriggerValue(h, combobox, {
-          className: "w-[200px]",
-          placeholder: "Select a language",
-        }),
-        Combobox.Content(h, combobox, {
-          children: [
-            Combobox.Input(h, combobox, { placeholder: "Search languages" }),
-            Combobox.Empty(h, combobox),
-            languageList(h, combobox),
-          ],
-        }),
-      ]),
+    children: (combobox) => [
+      Combobox.TriggerValue(h, combobox, {
+        className: "w-[200px]",
+        placeholder: "Select a language",
+      }),
+      Combobox.Content(h, combobox, {
+        children: [
+          Combobox.Input(h, combobox, { placeholder: "Search languages" }),
+          Combobox.Empty(h, combobox),
+          languageList(h, combobox),
+        ],
+      }),
+    ],
   });
 
 // Grouped items demo
@@ -272,33 +274,32 @@ export const ComboboxGroupedDemo = <M>(h: Html.H<M>) =>
     id: "combobox_grouped",
     defaultValue: null,
     items: servers,
-    children: (combobox) =>
-      View.children([
-        Combobox.TriggerInput(h, combobox, {
-          className: "w-[200px]",
-          placeholder: "Select server",
-        }),
-        Combobox.Content(h, combobox, {
-          children: [
-            Combobox.Empty(h, combobox),
-            Combobox.List(h, combobox, {
-              children: (group: ServerLocationGroup) =>
-                Combobox.Group(h, combobox, {
-                  children: [
-                    Combobox.GroupLabel(h, combobox, { children: group.value }),
-                    Combobox.Collection(h, combobox, {
-                      children: (item: ServerLocation) =>
-                        Combobox.Item(h, combobox, {
-                          value: item,
-                          children: item.label,
-                        }),
-                    }),
-                  ],
-                }),
-            }),
-          ],
-        }),
-      ]),
+    children: (combobox) => [
+      Combobox.TriggerInput(h, combobox, {
+        className: "w-[200px]",
+        placeholder: "Select server",
+      }),
+      Combobox.Content(h, combobox, {
+        children: [
+          Combobox.Empty(h, combobox),
+          Combobox.List(h, combobox, {
+            children: (group: ServerLocationGroup) =>
+              Combobox.Group(h, combobox, {
+                children: [
+                  Combobox.GroupLabel(h, combobox, { children: group.value }),
+                  Combobox.Collection(h, combobox, {
+                    children: (item: ServerLocation) =>
+                      Combobox.Item(h, combobox, {
+                        value: item,
+                        children: item.label,
+                      }),
+                  }),
+                ],
+              }),
+          }),
+        ],
+      }),
+    ],
   });
 
 type BotItem = {
@@ -338,35 +339,34 @@ export const ComboboxMultipleDemo = <M>(h: Html.H<M>) =>
       defaultValue: [],
       items: bots,
       multiple: true,
-      children: (combobox) =>
-        View.children([
-          Combobox.TriggerMultipleWithInput(h, combobox, {
-            className: "w-[400px]",
-            placeholder: "Select bots",
-            renderItem: (selected: BotItem) =>
-              Combobox.Chip(h, combobox, { children: selected.label }),
-            inputSide: "right",
-          }),
-          Combobox.Content(h, combobox, {
-            className: "max-h-[200px] overflow-y-auto",
-            children: [
-              Combobox.Empty(h, combobox),
-              Combobox.List(h, combobox, {
-                children: (item: BotItem) =>
-                  Combobox.Item(h, combobox, {
-                    value: item,
-                    children: h.div.class("flex gap-2").children(
-                      Text(h, { children: item.label }),
-                      Text(h, {
-                        variant: "secondary",
-                        children: item.author,
-                      }),
-                    ),
-                  }),
-              }),
-            ],
-          }),
-        ]),
+      children: (combobox) => [
+        Combobox.TriggerMultipleWithInput(h, combobox, {
+          className: "w-[400px]",
+          placeholder: "Select bots",
+          renderItem: (selected: BotItem) =>
+            Combobox.Chip(h, combobox, { children: selected.label }),
+          inputSide: "right",
+        }),
+        Combobox.Content(h, combobox, {
+          className: "max-h-[200px] overflow-y-auto",
+          children: [
+            Combobox.Empty(h, combobox),
+            Combobox.List(h, combobox, {
+              children: (item: BotItem) =>
+                Combobox.Item(h, combobox, {
+                  value: item,
+                  children: h.div.class("flex gap-2").children(
+                    Text(h, { children: item.label }),
+                    Text(h, {
+                      variant: "secondary",
+                      children: item.author,
+                    }),
+                  ),
+                }),
+            }),
+          ],
+        }),
+      ],
     }),
     Button(h, { variant: "primary", children: "Submit" }),
   );
@@ -391,13 +391,12 @@ export const ComboboxWithFieldDemo = <M>(h: Html.H<M>) =>
       defaultValue: null,
       label: "Database",
       description: "Select your preferred database",
-      children: (combobox) =>
-        View.children([
-          Combobox.TriggerInput(h, combobox, {
-            placeholder: "Select database",
-          }),
-          databaseList(h, combobox),
-        ]),
+      children: (combobox) => [
+        Combobox.TriggerInput(h, combobox, {
+          placeholder: "Select database",
+        }),
+        databaseList(h, combobox),
+      ],
     }),
   );
 
@@ -409,22 +408,21 @@ export const ComboboxDisabledDemo = <M>(h: Html.H<M>) =>
       value: "Apple",
       items: fruits,
       disabled: true,
-      children: (combobox) =>
-        View.children([
-          Combobox.TriggerInput(h, combobox, {
-            className: "w-[200px]",
-            placeholder: "Select fruit",
-          }),
-          Combobox.Content(h, combobox, {
-            children: [
-              Combobox.Empty(h, combobox),
-              Combobox.List(h, combobox, {
-                children: (item: string) =>
-                  Combobox.Item(h, combobox, { value: item, children: item }),
-              }),
-            ],
-          }),
-        ]),
+      children: (combobox) => [
+        Combobox.TriggerInput(h, combobox, {
+          className: "w-[200px]",
+          placeholder: "Select fruit",
+        }),
+        Combobox.Content(h, combobox, {
+          children: [
+            Combobox.Empty(h, combobox),
+            Combobox.List(h, combobox, {
+              children: (item: string) =>
+                Combobox.Item(h, combobox, { value: item, children: item }),
+            }),
+          ],
+        }),
+      ],
     }),
     Combobox(h, {
       key: "combobox-disabled-value",
@@ -432,17 +430,16 @@ export const ComboboxDisabledDemo = <M>(h: Html.H<M>) =>
       value: languages[0],
       items: languages,
       disabled: true,
-      children: (combobox) =>
-        View.children([
-          Combobox.TriggerValue(h, combobox, { className: "w-[200px]" }),
-          Combobox.Content(h, combobox, {
-            children: [
-              Combobox.Input(h, combobox, { placeholder: "Search" }),
-              Combobox.Empty(h, combobox),
-              languageList(h, combobox),
-            ],
-          }),
-        ]),
+      children: (combobox) => [
+        Combobox.TriggerValue(h, combobox, { className: "w-[200px]" }),
+        Combobox.Content(h, combobox, {
+          children: [
+            Combobox.Input(h, combobox, { placeholder: "Search" }),
+            Combobox.Empty(h, combobox),
+            languageList(h, combobox),
+          ],
+        }),
+      ],
     }),
   );
 
@@ -478,34 +475,33 @@ export const ComboboxDisabledItemsDemo = <M>(h: Html.H<M>) => {
       id: "combobox_disabled_items",
       defaultValue: null,
       items,
-      children: (combobox) =>
-        View.children([
-          Combobox.TriggerInput(h, combobox, {
-            placeholder: "Select database",
-          }),
-          Combobox.Content(h, combobox, {
-            children: [
-              Combobox.Empty(h, combobox),
-              Combobox.List(h, combobox, {
-                children: (item: DatabaseItemWithDisabled) =>
-                  // TODO(combobox): Combobox.Item has no `disabled` prop, so these rows stay selectable.
-                  Combobox.Item(h, combobox, {
-                    value: item,
-                    children: h.span.children(
-                      item.label,
-                      item.reason &&
-                        Text(h, {
-                          variant: "secondary",
-                          size: "xs",
-                          as: "span",
-                          children: [" — ", item.reason],
-                        }),
-                    ),
-                  }),
-              }),
-            ],
-          }),
-        ]),
+      children: (combobox) => [
+        Combobox.TriggerInput(h, combobox, {
+          placeholder: "Select database",
+        }),
+        Combobox.Content(h, combobox, {
+          children: [
+            Combobox.Empty(h, combobox),
+            Combobox.List(h, combobox, {
+              children: (item: DatabaseItemWithDisabled) =>
+                Combobox.Item(h, combobox, {
+                  value: item,
+                  disabled: item.disabled,
+                  children: h.span.children(
+                    item.label,
+                    item.reason &&
+                      Text(h, {
+                        variant: "secondary",
+                        size: "xs",
+                        as: "span",
+                        children: [" — ", item.reason],
+                      }),
+                  ),
+                }),
+            }),
+          ],
+        }),
+      ],
     }),
   );
 };
@@ -519,13 +515,12 @@ export const ComboboxErrorDemo = <M>(h: Html.H<M>) =>
       defaultValue: null,
       label: "Database",
       error: { message: "Please select a database", match: true },
-      children: (combobox) =>
-        View.children([
-          Combobox.TriggerInput(h, combobox, {
-            placeholder: "Select database",
-          }),
-          databaseList(h, combobox),
-        ]),
+      children: (combobox) => [
+        Combobox.TriggerInput(h, combobox, {
+          placeholder: "Select database",
+        }),
+        databaseList(h, combobox),
+      ],
     }),
   );
 
@@ -544,19 +539,18 @@ export const ComboboxSizesDemo = <M>(h: Html.H<M>) =>
         size,
         defaultValue: null,
         items: fruits.slice(0, 8),
-        children: (combobox) =>
-          View.children([
-            Combobox.TriggerInput(h, combobox, { placeholder }),
-            Combobox.Content(h, combobox, {
-              children: [
-                Combobox.Empty(h, combobox),
-                Combobox.List(h, combobox, {
-                  children: (item: string) =>
-                    Combobox.Item(h, combobox, { value: item, children: item }),
-                }),
-              ],
-            }),
-          ]),
+        children: (combobox) => [
+          Combobox.TriggerInput(h, combobox, { placeholder }),
+          Combobox.Content(h, combobox, {
+            children: [
+              Combobox.Empty(h, combobox),
+              Combobox.List(h, combobox, {
+                children: (item: string) =>
+                  Combobox.Item(h, combobox, { value: item, children: item }),
+              }),
+            ],
+          }),
+        ],
       }),
     ),
   );
@@ -576,40 +570,51 @@ export const ComboboxSizesSearchableInsideDemo = <M>(h: Html.H<M>) =>
         size,
         defaultValue,
         items: languages,
-        children: (combobox) =>
-          View.children([
-            Combobox.TriggerValue(h, combobox, { className }),
-            Combobox.Content(h, combobox, {
-              children: [
-                Combobox.Input(h, combobox, { placeholder: "Search" }),
-                Combobox.Empty(h, combobox),
-                languageList(h, combobox),
-              ],
-            }),
-          ]),
+        children: (combobox) => [
+          Combobox.TriggerValue(h, combobox, { className }),
+          Combobox.Content(h, combobox, {
+            children: [
+              Combobox.Input(h, combobox, { placeholder: "Search" }),
+              Combobox.Empty(h, combobox),
+              languageList(h, combobox),
+            ],
+          }),
+        ],
       }),
     ),
   );
 
-// TODO(combobox): Combobox.Trigger with `render` and Combobox.Value aren't ported, so this uses TriggerValue instead of a ghost Button trigger.
 export const ComboboxCustomTriggerDemo = <M>(h: Html.H<M>) =>
   Combobox(h, {
     key: "combobox-custom-trigger",
     id: "combobox_custom_trigger",
     defaultValue: languages[0],
     items: languages,
-    children: (combobox) =>
-      View.children([
-        Combobox.TriggerValue(h, combobox, {
-          children: (value: Language) =>
-            h.span.class("truncate").children(`${value.emoji} ${value.label}`),
-        }),
-        Combobox.Content(h, combobox, {
+    children: (combobox) => [
+      Combobox.Trigger(h, combobox, {
+        render: Button(h, {
+          variant: "ghost",
+          size: "sm",
           children: [
-            Combobox.Input(h, combobox, { placeholder: "Search languages" }),
-            Combobox.Empty(h, combobox),
-            languageList(h, combobox),
+            Combobox.Value(h, combobox, {
+              children: (value: Language) =>
+                h.span
+                  .class("truncate")
+                  .children(`${value.emoji} ${value.label}`),
+            }),
+            Icon(h, CaretUpDownIcon, {
+              size: 14,
+              className: "shrink-0 text-kumo-subtle",
+            }),
           ],
         }),
-      ]),
+      }),
+      Combobox.Content(h, combobox, {
+        children: [
+          Combobox.Input(h, combobox, { placeholder: "Search languages" }),
+          Combobox.Empty(h, combobox),
+          languageList(h, combobox),
+        ],
+      }),
+    ],
   });

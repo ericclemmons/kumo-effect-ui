@@ -47,8 +47,9 @@ import { CheckIcon } from "../../icons/phosphor/Check.ts";
 import { XIcon } from "../../icons/phosphor/X.ts";
 import { cn } from "../../utils/cn.ts";
 import { autoId } from "../../utils/id.ts";
+import { hintKey, scopedHint } from "../../utils/scoped-key.ts";
 import { fragment } from "../../utils/overlay.ts";
-import type { Children } from "../../utils/props.ts";
+import type { Children, PartsChildren } from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
 import { Field, type FieldErrorMatch } from "../field/field.ts";
 import { inputVariants, KUMO_INPUT_VARIANTS } from "../input/input.ts";
@@ -378,7 +379,7 @@ export interface ComboboxProps<M> extends KumoComboboxVariantsProps {
   readonly form?: string | undefined;
   readonly id?: string | undefined;
   /** The trigger and `Combobox.Content`, drawn with the combobox's parts. Must be pure. */
-  readonly children: (combobox: ComboboxParts) => Children<M>;
+  readonly children: (combobox: ComboboxParts) => PartsChildren<M>;
   readonly className?: string | undefined;
   readonly label?: string | undefined;
   readonly required?: boolean | undefined;
@@ -407,6 +408,8 @@ export interface ComboboxParts {
   readonly recorded: {
     inputInPopup: boolean;
     content: ContentProps;
+    /** Values of items drawn with `disabled`. */
+    disabled: Set<string>;
     inputRender?: ToolbarItem<any> | undefined;
   };
   /** Draws `Combobox.TriggerInput`'s input, set by its `render`. */
@@ -445,11 +448,16 @@ const Item = <M>(
     readonly value: unknown;
     readonly children?: unknown;
     readonly className?: string | undefined;
+    /** Shown but can't be picked. */
+    readonly disabled?: boolean | undefined;
   },
 ): View.Input<M, any> => {
   const { kit } = cb;
-  if (!kit) return null;
   const value = toValue(props.value);
+  if (!kit) {
+    if (props.disabled) cb.recorded.disabled.add(value);
+    return null;
+  }
   return kit
     .item({
       element: h.div
@@ -485,8 +493,23 @@ const List = <M>(
   },
 ) => {
   const { kit } = cb;
-  if (!kit) return null;
   const render = props.children;
+  if (!kit) {
+    // Draws every item once while the root records, for `disabled` items.
+    for (const item of cb.byValue.values())
+      if (item.group === undefined) render?.(item.original);
+    for (const [key, original] of cb.groups) {
+      cb.current.group = {
+        key,
+        items: (original as { items: ReadonlyArray<unknown> }).items.map(
+          (item) => ({ value: toValue(item) }),
+        ),
+      };
+      render?.(original);
+      cb.current.group = undefined;
+    }
+    return null;
+  }
   const rows = kit.groups.flatMap((group): ReadonlyArray<unknown> => {
     const original =
       group.key === undefined ? undefined : cb.groups.get(group.key);
@@ -554,7 +577,7 @@ const Collection = <M>(
   cb: ComboboxParts,
   props: { readonly children: (item: any) => unknown },
 ) =>
-  cb.kit && cb.current.group
+  cb.current.group
     ? (cb.current.group.items.map((item) =>
         props.children(originalOf(cb, item.value)),
       ) as Array<View.Input<M, any>>)
@@ -843,6 +866,60 @@ const drawTriggerValue = <M>(d: Drawn<M>, props: any) => {
     );
 };
 
+/**
+ * Base UI's bare `Combobox.Trigger`, rendered as `render` (such as
+ * `Button(h, {...})`, with its content). Without `render`, a plain button
+ * around `children`.
+ */
+const drawTrigger = <M>(d: Drawn<M>, props: TriggerProps<M>) => {
+  const { h, kit, aria } = d;
+  const element = props.render
+    ? props.className
+      ? (props.render as any).attr(
+          "class",
+          cn((props.render as any).elementAttrs?.class, props.className),
+        )
+      : props.render
+    : h.button
+        .attr("type", "button")
+        .class(props.className ?? "")
+        .children(props.children as any);
+  return kit
+    .trigger((element as any).attrs({ "aria-label": props["aria-label"] }))
+    .attrs({
+      tabindex: "0",
+      "aria-labelledby": aria["aria-labelledby"],
+      "aria-describedby": aria["aria-describedby"],
+    })
+    .onMount(PointerFocus({}));
+};
+
+/**
+ * Base UI's `Combobox.Value`: the selected value's content, with no element
+ * of its own. `children` replaces it, or draws it from the selected value.
+ */
+const ValuePart = <M>(
+  _h: Html.H<M>,
+  cb: ComboboxParts,
+  props: {
+    readonly children?: unknown;
+    readonly placeholder?: string | undefined;
+  } = {},
+): any => {
+  const { kit } = cb;
+  if (!kit) return null;
+  const selected = kit.selectedItems.map(
+    (item) => cb.byValue.get(item.value)?.original ?? item.value,
+  );
+  const [first] = selected;
+  if (typeof props.children === "function")
+    return props.children(kit.multiple ? selected : (first ?? null));
+  if (props.children !== undefined) return props.children;
+  return selected.length === 0
+    ? (props.placeholder ?? null)
+    : kit.selectedItems.map((item) => item.label).join(", ");
+};
+
 const drawTriggerMultiple = <M>(d: Drawn<M>, props: any) => {
   const { h, kit, size, hasError, aria } = d;
   const inputSide = props.inputSide ?? "right";
@@ -953,7 +1030,8 @@ const drawRoot = <M>(
   };
 
   const hasError = Boolean(props.error);
-  const hint = props.name ?? props.label;
+  const hint = scopedHint(h, "combobox", props.name, props.label);
+  const key = props.key ?? hintKey(hint);
   const id = props.id ?? autoId(h, "combobox-input", hint);
   const makeParts = (
     kit: KitParts | null,
@@ -966,7 +1044,7 @@ const drawRoot = <M>(
     groups,
     aria,
     id,
-    recorded: { inputInPopup: false, content: {} },
+    recorded: { inputInPopup: false, content: {}, disabled: new Set() },
     current: {},
     drawInput,
   });
@@ -1020,7 +1098,7 @@ const drawRoot = <M>(
 
   const control = (aria: Record<string, string | undefined>) =>
     KumoComboboxRoot(h, {
-      ...(props.key !== undefined ? { key: props.key } : {}),
+      key,
       props: {
         ...(props.open !== undefined ? { open: props.open } : {}),
         defaultOpen: Boolean(props.defaultOpen),
@@ -1035,6 +1113,7 @@ const drawRoot = <M>(
           value: item.value,
           label: item.label,
           ...(item.group !== undefined ? { group: item.group } : {}),
+          ...(recorded.disabled.has(item.value) ? { disabled: true } : {}),
         })),
         disabled: Boolean(props.disabled),
         readOnly: Boolean(props.readOnly),
@@ -1091,6 +1170,15 @@ interface TriggerInputProps {
   readonly render?: ToolbarItem<any> | undefined;
 }
 
+interface TriggerProps<M> {
+  /** Element to render as the trigger, such as `Button(h, {...})` with its content. */
+  readonly render?: View.PartTarget<"button"> | undefined;
+  /** The trigger's content when there's no `render`. */
+  readonly children?: Children<M> | undefined;
+  readonly className?: string | undefined;
+  readonly "aria-label"?: string | undefined;
+}
+
 interface TriggerValueProps {
   readonly placeholder?: string | undefined;
   readonly className?: string | undefined;
@@ -1128,6 +1216,14 @@ export const Combobox = Object.assign(Root, {
   TriggerValue: part<TriggerValueProps>(drawTriggerValue, (cb) => {
     cb.recorded.inputInPopup = true;
   }),
+  Trigger: <M>(h: Html.H<M>, cb: ComboboxParts, props: TriggerProps<M>) => {
+    if (!cb.kit) {
+      cb.recorded.inputInPopup = true;
+      return null;
+    }
+    return drawTrigger({ ...cb, h, kit: cb.kit }, props) as View.Input<M, any>;
+  },
+  Value: ValuePart,
   TriggerInput: part<TriggerInputProps>(drawTriggerInput, (cb, props) => {
     cb.recorded.inputRender = props.render;
   }),

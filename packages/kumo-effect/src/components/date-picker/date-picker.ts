@@ -5,16 +5,19 @@
 // focused day and an uncontrolled selection. Days travel as local
 // `YYYY-MM-DD` strings.
 //
-// Not ported: caption dropdowns, week numbers, custom components and
+// Not ported: week numbers, custom components and
 // formatters, time zones, RTL, and the month-change animation (the
 // `data-animated-*` attributes are there, the transition isn't).
 import { Schema } from "effect";
 import { Component, UiSchema } from "effect/ui";
 import { Html, HtmlCommand } from "effect/ui/html";
 import { Icon } from "../../icons/icon.ts";
+import { CaretDownIcon } from "../../icons/phosphor/CaretDown.ts";
 import { CaretLeftIcon } from "../../icons/phosphor/CaretLeft.ts";
 import { CaretRightIcon } from "../../icons/phosphor/CaretRight.ts";
 import { cn } from "../../utils/cn.ts";
+import type { Children } from "../../utils/props.ts";
+import { hintKey, scopedHint } from "../../utils/scoped-key.ts";
 import { buttonVariants } from "../button/button.ts";
 
 // --- Dates ------------------------------------------------------------------
@@ -323,6 +326,7 @@ export type DatePickerClassNames = Partial<Record<string, string>>;
 
 const kumoClassNames = (
   navLayout: string | undefined,
+  hasDropdowns: boolean,
   classNames: DatePickerClassNames | undefined,
 ) => {
   const hasNavAround = navLayout === "around";
@@ -352,7 +356,17 @@ const kumoClassNames = (
     caption_label: cn(
       d("caption_label"),
       "text-base font-medium text-kumo-default",
+      hasDropdowns &&
+        "flex h-7 items-center gap-1 rounded-md ps-2 pe-1 [&>svg]:text-kumo-subtle",
     ),
+    dropdowns: cn(d("dropdowns"), "flex items-center gap-1.5"),
+    dropdown_root: cn(
+      d("dropdown_root"),
+      "relative rounded-md ring ring-kumo-line has-focus-visible:ring-2 has-focus-visible:ring-kumo-brand",
+    ),
+    dropdown: cn(d("dropdown"), "absolute inset-0 cursor-pointer opacity-0"),
+    months_dropdown: d("months_dropdown"),
+    years_dropdown: d("years_dropdown"),
     month_grid: cn(d("month_grid"), "border-collapse [&_thead]:bg-transparent"),
     weekdays: cn(d("weekdays"), "flex"),
     weekday: cn(
@@ -398,6 +412,8 @@ const Message = UiSchema.TaggedEnum({
   PressedDayKey: { key: Schema.String, shift: Schema.Boolean },
   ClickedPrevious: {},
   ClickedNext: {},
+  PickedMonth: { month: Schema.String, value: Schema.String },
+  PickedYear: { month: Schema.String, value: Schema.String },
 });
 const Events = UiSchema.TaggedEnum({
   Selected: { value: Schema.Unknown },
@@ -431,10 +447,18 @@ const KumoDatePicker = Html.component({
     fixedWeeks: Schema.Boolean,
     weekStartsOn: Schema.Number,
     navLayout: Schema.optional(Schema.Literals(["around", "after"])),
+    captionLayout: Schema.optional(
+      Schema.Literals([
+        "label",
+        "dropdown",
+        "dropdown-months",
+        "dropdown-years",
+      ]),
+    ),
     hideNavigation: Schema.Boolean,
     hideWeekdays: Schema.Boolean,
     disableNavigation: Schema.Boolean,
-    footer: Schema.optional(Schema.String),
+    hasFooter: Schema.Boolean,
     className: Schema.optional(Schema.String),
     classNames: Schema.optional(Schema.Record(Schema.String, Schema.String)),
     attrs: Schema.Record(Schema.String, Schema.String),
@@ -447,6 +471,7 @@ const KumoDatePicker = Html.component({
   }),
   message: Message,
   events: Events,
+  slots: ["footer"],
 }).make({
   init: ($) => ({
     month: $.props.initialMonth,
@@ -569,11 +594,21 @@ const KumoDatePicker = Html.component({
             p.numberOfMonths,
           ),
         ),
+      // react-day-picker's `handleMonthChange` and `handleYearChange`.
+      PickedMonth: ({ month, value }) => {
+        const start = fromIso(month);
+        return changeMonth(new Date(start.getFullYear(), Number(value), 1));
+      },
+      PickedYear: ({ month, value }) => {
+        const start = fromIso(month);
+        return changeMonth(new Date(Number(value), start.getMonth(), 1));
+      },
     });
   },
   view: (h, model) => {
     const p = h.props;
-    const c = kumoClassNames(p.navLayout, p.classNames);
+    const hasDropdowns = p.captionLayout?.startsWith("dropdown") ?? false;
+    const c = kumoClassNames(p.navLayout, hasDropdowns, p.classNames);
     const firstMonth = fromIso(p.month ?? model.month);
     const navStart = p.startMonth
       ? startOfMonth(fromIso(p.startMonth))
@@ -807,6 +842,107 @@ const KumoDatePicker = Html.component({
         );
     };
 
+    // react-day-picker's `Dropdown`.
+    const dropdown = (
+      kind: "months" | "years",
+      month: Date,
+      value: number,
+      options: ReadonlyArray<{
+        value: number;
+        label: string;
+        disabled: boolean;
+      }>,
+    ) => {
+      const iso = toIso(month);
+      return h.span
+        .attr("data-disabled", String(p.disableNavigation))
+        .class(c.dropdown_root!)
+        .children(
+          h.select
+            .attrs({
+              "aria-label":
+                kind === "months" ? "Choose the Month" : "Choose the Year",
+            })
+            .class([c.dropdown, c[`${kind}_dropdown`]].join(" "))
+            .disabled(p.disableNavigation)
+            .value(String(value))
+            .on("change", ({ value: next }) =>
+              kind === "months"
+                ? Message.PickedMonth({ month: iso, value: next })
+                : Message.PickedYear({ month: iso, value: next }),
+            )
+            .children(
+              ...options.map((option) =>
+                h.option
+                  .attrs({
+                    value: String(option.value),
+                    // React's server markup marks the chosen option.
+                    selected: option.value === value ? "" : undefined,
+                  })
+                  .disabled(option.disabled)
+                  .children(option.label),
+              ),
+            ),
+          h.span
+            .attr("aria-hidden", "true")
+            .class(c.caption_label!)
+            .children(
+              options.find((option) => option.value === value)?.label ?? null,
+              Icon(h, CaretDownIcon, { size: 16, className: c.chevron }).attr(
+                "aria-hidden",
+                "true",
+              ),
+            ),
+        );
+    };
+    const captionDropdowns = (month: Date, caption: string) => {
+      // react-day-picker's `getMonthOptions` and `getYearOptions`.
+      const monthOptions = MONTHS.map((label, value) => {
+        const option = new Date(month.getFullYear(), value, 1);
+        return {
+          value,
+          label,
+          disabled:
+            Boolean(navStart && option < navStart) ||
+            Boolean(navEnd && option > navEnd),
+        };
+      });
+      const yearOptions: Array<{
+        value: number;
+        label: string;
+        disabled: boolean;
+      }> = [];
+      if (navStart && navEnd) {
+        for (
+          let year = navStart.getFullYear();
+          year <= navEnd.getFullYear();
+          year += 1
+        )
+          yearOptions.push({
+            value: year,
+            label: String(year).padStart(4, "0"),
+            disabled: false,
+          });
+      }
+      const layout = p.captionLayout;
+      return h.div.class(c.dropdowns!).children(
+        layout === "dropdown" || layout === "dropdown-months"
+          ? dropdown("months", month, month.getMonth(), monthOptions)
+          : h.span.children(MONTHS[month.getMonth()]!),
+        layout === "dropdown" || layout === "dropdown-years"
+          ? dropdown("years", month, month.getFullYear(), yearOptions)
+          : h.span.children(String(month.getFullYear()).padStart(4, "0")),
+        h.span
+          .attrs({
+            role: "status",
+            "aria-live": "polite",
+            style:
+              "border:0;clip:rect(0 0 0 0);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;width:1px;white-space:nowrap;word-wrap:normal",
+          })
+          .children(caption),
+      );
+    };
+
     const monthViews = months.map((month, displayIndex) => {
       const caption = formatCaption(month);
       return h.div
@@ -820,10 +956,12 @@ const KumoDatePicker = Html.component({
             .attr("data-animated-caption", "true")
             .class(c.month_caption!)
             .children(
-              h.span
-                .attrs({ role: "status", "aria-live": "polite" })
-                .class(c.caption_label!)
-                .children(caption),
+              hasDropdowns
+                ? captionDropdowns(month, caption)
+                : h.span
+                    .attrs({ role: "status", "aria-live": "polite" })
+                    .class(c.caption_label!)
+                    .children(caption),
             ),
           p.navLayout === "around" &&
             !p.hideNavigation &&
@@ -896,11 +1034,11 @@ const KumoDatePicker = Html.component({
             !p.hideNavigation && !p.navLayout ? nav() : null,
             ...monthViews,
           ),
-        p.footer
+        p.hasFooter
           ? h.div
               .attrs({ role: "status", "aria-live": "polite" })
               .class(c.footer!)
-              .children(p.footer)
+              .children(h.slots.footer)
           : null,
       );
   },
@@ -964,10 +1102,17 @@ interface BaseProps<M> {
   /** @default 0 */
   readonly weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | undefined;
   readonly navLayout?: "around" | "after" | undefined;
+  /** Month and year dropdowns in the caption, as in react-day-picker. */
+  readonly captionLayout?:
+    | "label"
+    | "dropdown"
+    | "dropdown-months"
+    | "dropdown-years"
+    | undefined;
   readonly hideNavigation?: boolean | undefined;
   readonly hideWeekdays?: boolean | undefined;
   readonly disableNavigation?: boolean | undefined;
-  readonly footer?: string | undefined;
+  readonly footer?: Children<M> | undefined;
   readonly id?: string | undefined;
   readonly "aria-label"?: string | undefined;
   readonly "aria-labelledby"?: string | undefined;
@@ -1026,8 +1171,20 @@ export const DatePicker = <M>(h: Html.H<M>, props: DatePickerProps<M>) => {
     if (value !== undefined) attrs[name] = value;
   }
   const initial = props.month ?? props.defaultMonth ?? today;
-  const navEnd = props.endMonth && startOfMonth(props.endMonth);
-  const navStart = props.startMonth && startOfMonth(props.startMonth);
+  // react-day-picker's `getNavMonths`: a year dropdown spans 100 years.
+  const hasYearDropdown =
+    props.captionLayout === "dropdown" ||
+    props.captionLayout === "dropdown-years";
+  const navEnd = props.endMonth
+    ? startOfMonth(props.endMonth)
+    : hasYearDropdown
+      ? new Date(today.getFullYear(), 11, 1)
+      : undefined;
+  const navStart = props.startMonth
+    ? startOfMonth(props.startMonth)
+    : hasYearDropdown
+      ? new Date(today.getFullYear() - 100, 0, 1)
+      : undefined;
   let initialMonth = startOfMonth(initial);
   if (
     navEnd &&
@@ -1039,7 +1196,7 @@ export const DatePicker = <M>(h: Html.H<M>, props: DatePickerProps<M>) => {
     initialMonth = navStart;
   const range = props as { min?: number; max?: number };
   return (KumoDatePicker as any)(h, {
-    ...(props.key !== undefined ? { key: props.key } : {}),
+    key: props.key ?? hintKey(scopedHint(h, "date-picker", props.id)),
     props: {
       mode: props.mode,
       controlled: props.onChange !== undefined,
@@ -1063,16 +1220,20 @@ export const DatePicker = <M>(h: Html.H<M>, props: DatePickerProps<M>) => {
       fixedWeeks: Boolean(props.fixedWeeks),
       weekStartsOn: props.weekStartsOn ?? 0,
       ...(props.navLayout !== undefined ? { navLayout: props.navLayout } : {}),
+      ...(props.captionLayout !== undefined
+        ? { captionLayout: props.captionLayout }
+        : {}),
       hideNavigation: Boolean(props.hideNavigation),
       hideWeekdays: Boolean(props.hideWeekdays),
       disableNavigation: Boolean(props.disableNavigation),
-      ...(props.footer !== undefined ? { footer: props.footer } : {}),
+      hasFooter: Boolean(props.footer),
       ...(props.className !== undefined ? { className: props.className } : {}),
       ...(props.classNames !== undefined
         ? { classNames: props.classNames }
         : {}),
       attrs,
     },
+    slots: { footer: (props.footer ?? null) as any },
     onEmit: {
       Selected: ({ value }: { value: unknown }) =>
         (props.onChange as ((value: unknown) => M | undefined) | undefined)?.(

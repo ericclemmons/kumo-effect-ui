@@ -40,11 +40,12 @@ import { CheckIcon } from "../../icons/phosphor/Check.ts";
 import { cn } from "../../utils/cn.ts";
 import { autoId } from "../../utils/id.ts";
 import { fragment } from "../../utils/overlay.ts";
-import type { Children } from "../../utils/props.ts";
+import type { Children, PartsChildren } from "../../utils/props.ts";
+import { hintKey, scopedHint } from "../../utils/scoped-key.ts";
 import { buttonVariants } from "../button/button.ts";
 import { Field, type FieldErrorMatch } from "../field/field.ts";
 import { KUMO_INPUT_VARIANTS, type KumoInputSize } from "../input/input.ts";
-import { Label } from "../label/label.ts";
+import { labelContent, labelContentVariants } from "../label/label.ts";
 import { SkeletonLine } from "../skeleton-line/skeleton-line.ts";
 import type { ToolbarItem, ToolbarRenderProps } from "../toolbar/toolbar.ts";
 import { PORTAL_STYLE } from "../tooltip/tooltip.ts";
@@ -341,7 +342,7 @@ export interface SelectProps<M> extends KumoSelectVariantsProps {
   readonly key?: string | undefined;
   readonly items?: SelectItems | undefined;
   /** `Select.Option`, `Select.Group`, `Select.GroupLabel` and `Select.Separator`, drawn with the select's parts. Must be pure. */
-  readonly children?: ((select: SelectParts) => Children<M>) | undefined;
+  readonly children?: ((select: SelectParts) => PartsChildren<M>) | undefined;
   readonly value?: string | ReadonlyArray<string> | null | undefined;
   readonly defaultValue?: string | ReadonlyArray<string> | null | undefined;
   readonly onValueChange?: ((value: any) => M | undefined) | undefined;
@@ -430,7 +431,11 @@ const drawSelect = <M>(
   props: SelectProps<M>,
   select: KitParts,
   entries: ReadonlyArray<Entry>,
-  ids: { readonly trigger: string; readonly label: string },
+  ids: {
+    readonly trigger: string;
+    readonly label: string;
+    readonly tooltip: string;
+  },
 ) => {
   const size = props.size ?? KUMO_SELECT_DEFAULT_VARIANTS.size;
   const {
@@ -669,12 +674,19 @@ const drawSelect = <M>(
               ),
             )
             .children(
-              Label(h, {
-                showOptional: required === false,
-                tooltip: hideLabel ? undefined : labelTooltip,
-                asContent: true,
-                children: label,
-              }),
+              // Label's content, with the tooltip id taken in SelectRoot:
+              // this view runs again on its own when the select opens.
+              h.span.class(labelContentVariants()).children(
+                ...labelContent(
+                  h,
+                  {
+                    showOptional: required === false,
+                    tooltip: hideLabel ? undefined : labelTooltip,
+                    children: label,
+                  },
+                  ids.tooltip,
+                ),
+              ),
             )
         : null,
       drawTrigger(aria),
@@ -724,15 +736,22 @@ const SelectRoot = <M>(h: Html.H<M>, props: SelectProps<M>): any => {
   const recorded: Array<Entry> = [];
   if (!props.items) props.children?.(makeParts(null, recorded));
   const entries = props.items ? entriesOfItems(props.items) : recorded;
-  const hint =
-    props.name ?? props.label ?? props["aria-label"] ?? props.placeholder;
+  const hint = scopedHint(
+    h,
+    "select",
+    props.name,
+    props.label,
+    props["aria-label"],
+    props.placeholder,
+  );
   const ids = {
     trigger: props.id ?? autoId(h, "select-trigger", hint),
     label: autoId(h, "select-label", hint),
+    tooltip: autoId(h, "select-tooltip-trigger", hint),
   };
   const controlled = props.value !== undefined;
   return KumoSelectRoot(h, {
-    ...(props.key !== undefined ? { key: props.key } : {}),
+    key: props.key ?? hintKey(hint),
     props: {
       ...(props.open !== undefined ? { open: props.open } : {}),
       defaultOpen: Boolean(props.defaultOpen),

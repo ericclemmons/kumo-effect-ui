@@ -32,3 +32,35 @@ export const scopedKey = <M>(
   seen.set(slot, count);
   return count === 1 ? key : `${key}~${count}`;
 };
+
+/**
+ * The hint `autoId` would pick from `hints` (the first non-empty string or
+ * number), made unique among the render's calls with `scope` by `scopedKey`:
+ * the first instance keeps the hint (or `undefined`), later ones get `~2`,
+ * `~3`… Pass it to `autoId` and as a child key, so two controls labelled
+ * "Email" don't share an id.
+ *
+ * Call it once per instance, from the view function and not from a render
+ * closure that can run again on its own: that run would count from 1.
+ */
+export const scopedHint = <M>(
+  h: Html.H<M>,
+  scope: string,
+  ...hints: ReadonlyArray<unknown>
+): string | number | undefined => {
+  const hint = hints.find(
+    (value): value is string | number =>
+      (typeof value === "string" && value !== "") || typeof value === "number",
+  );
+  const key = hint === undefined ? "" : String(hint);
+  const scoped = scopedKey(h, scope, key);
+  return scoped === key ? hint : scoped;
+};
+
+/**
+ * A kit instance key from a `scopedHint` result. The first unlabelled
+ * instance gets `~1`, beside the `~2`, `~3`… of later ones, so siblings
+ * always have distinct keys, as Effect UI requires.
+ */
+export const hintKey = (hint: string | number | undefined): string =>
+  hint === undefined ? "~1" : String(hint);

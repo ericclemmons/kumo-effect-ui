@@ -152,7 +152,12 @@ trigger use the explicit `id`, else the title and text joined, passed through
 when an earlier call in the same render took the key, so repeated buttons
 (several "Copy" icon buttons) never collide, as React's `useId`. Call
 `scopedKey` once per instance; `autoId` stays idempotent for ids that must
-match across calls.
+match across calls. Form controls take their hint with `scopedHint(h, scope,
+...hints)`, which runs the hint `autoId` would pick through `scopedKey`, and
+key their kit instance with `hintKey(hint)`, so two Switches labelled
+"Switch" or two unlabelled Selects get distinct ids and keys. Take the hint in
+the view function, not in a render closure that runs again on its own, and
+hand it to compound children drawn again by their parent (`Checkbox.Item`).
 
 ### Not React-only concerns
 
@@ -193,8 +198,20 @@ match across calls.
 2. Add the component to `src/fixtures/render.ts` so every oracle fixture id
    for it renders.
 3. Port its docs page and demos.
-4. `pnpm parity --component <Name>` until 100%, then update
-   `packages/kumo-parity/SCOREBOARD.md`.
+4. Before each push, run `pnpm parity:test <Name>` from the repo root, for
+   example `pnpm parity:test Button` (comma-separate several; no name runs every
+   component). It runs in Vitest Browser Mode with real Chromium. For each
+   fixture state it renders @cloudflare/kumo@latest (React) and the port side by side.
+   It passes when the cropped CDP screenshots are pixel-identical and the DOM
+   (tags, roles, `aria-*`, text) and computed styles match. A state whose
+   component isn't ported is skipped. Results go to
+   `packages/kumo-parity/.vitest-parity/`, and the dashboard
+   (`pnpm --filter @kumo-effect/parity dashboard`, http://localhost:4520) shows
+   them on each row, next to the live renders.
+5. `pnpm parity --component <Name>` is the full oracle. On top of the above,
+   it scripts interactions (hover, press, keyboard, open), compares the ARIA
+   tree and Tab order, and produces the official score. Run it until 100%, then
+   update `packages/kumo-parity/SCOREBOARD.md`.
 
 ## Tooling
 

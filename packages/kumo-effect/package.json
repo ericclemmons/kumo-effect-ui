@@ -29,16 +29,27 @@
     "@shikijs/langs": "4.3.1",
     "@shikijs/themes": "4.3.1",
     "cn": "0.4.0",
+    "d3-geo": "^3.1.1",
     "effect": "4.2.1",
     "shiki": "4.3.1"
   },
   "devDependencies": {
     "@phosphor-icons/react": "catalog:",
+    "@types/d3-geo": "^3.1.0",
     "@types/node": "catalog:",
+    "echarts": "^6.1.0",
     "happy-dom": "catalog:",
     "react": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:",
     "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "echarts": "^6.0.0"
+  },
+  "peerDependenciesMeta": {
+    "echarts": {
+      "optional": true
+    }
   }
 }

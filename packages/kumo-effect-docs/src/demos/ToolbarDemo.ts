@@ -14,7 +14,6 @@ import {
   MagnifyingGlassIcon,
   UploadSimpleIcon,
 } from "@kumo-effect/kumo/icons";
-import { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 
 /** Basic Toolbar with an InputGroup and adjacent action buttons. */
@@ -152,26 +151,25 @@ export const ToolbarComboboxDemo = <M>(h: Html.H<M>) =>
       Combobox(h, {
         key: "toolbar-combobox",
         items: toolbarComboboxItems,
-        children: (combobox: ComboboxParts) =>
-          View.children([
-            Combobox.TriggerInput(h, combobox, {
-              "aria-label": "Filter status",
-              className: "flex-1",
-              placeholder: "Filter status…",
-              render: Toolbar.Input(h, {}),
-            }),
-            Combobox.Content(h, combobox, {
-              children: [
-                Combobox.List(h, combobox, {
-                  children: (item: string) =>
-                    Combobox.Item(h, combobox, { value: item, children: item }),
-                }),
-                Combobox.Empty(h, combobox, {
-                  children: "No matching statuses.",
-                }),
-              ],
-            }),
-          ]),
+        children: (combobox: ComboboxParts) => [
+          Combobox.TriggerInput(h, combobox, {
+            "aria-label": "Filter status",
+            className: "flex-1",
+            placeholder: "Filter status…",
+            render: Toolbar.Input(h, {}),
+          }),
+          Combobox.Content(h, combobox, {
+            children: [
+              Combobox.List(h, combobox, {
+                children: (item: string) =>
+                  Combobox.Item(h, combobox, { value: item, children: item }),
+              }),
+              Combobox.Empty(h, combobox, {
+                children: "No matching statuses.",
+              }),
+            ],
+          }),
+        ],
       }),
     ],
   });

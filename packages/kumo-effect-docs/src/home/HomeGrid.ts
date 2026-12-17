@@ -11,6 +11,8 @@ import {
   Combobox,
   DatePicker,
   Flow,
+  Grid,
+  GridItem,
   Icon,
   Input,
   InputArea,
@@ -25,6 +27,7 @@ import {
   SkeletonLine,
   Slider,
   Switch,
+  Table,
   TableOfContents,
   TagInput,
   Text,
@@ -35,7 +38,6 @@ import { MagnifyingGlassIcon } from "@kumo-effect/kumo/icons/MagnifyingGlass";
 import { PlusIcon } from "@kumo-effect/kumo/icons/Plus";
 import { WarningIcon } from "@kumo-effect/kumo/icons/Warning";
 import { WarningOctagonIcon } from "@kumo-effect/kumo/icons/WarningOctagon";
-import { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { InputGroupDemo } from "../demos/InputGroupDemo.ts";
 
@@ -195,21 +197,20 @@ const tiles: ReadonlyArray<Tile> = [
           { id: "help-wanted", value: "help wanted" },
           { id: "good-first-issue", value: "good first issue" },
         ],
-        children: (combobox) =>
-          View.children([
-            Combobox.TriggerInput(h, combobox, {
-              placeholder: "Select an issue...",
+        children: (combobox) => [
+          Combobox.TriggerInput(h, combobox, {
+            placeholder: "Select an issue...",
+          }),
+          Combobox.Content(h, combobox, {
+            children: Combobox.List(h, combobox, {
+              children: (item: { id: string; value: string }) =>
+                Combobox.Item(h, combobox, {
+                  value: item.value,
+                  children: item.value,
+                }),
             }),
-            Combobox.Content(h, combobox, {
-              children: Combobox.List(h, combobox, {
-                children: (item: { id: string; value: string }) =>
-                  Combobox.Item(h, combobox, {
-                    value: item.value,
-                    children: item.value,
-                  }),
-              }),
-            }),
-          ]),
+          }),
+        ],
       }),
   },
   {
@@ -403,7 +404,22 @@ const tiles: ReadonlyArray<Tile> = [
             .children("Try a different search"),
         ),
   },
-  { name: "Grid", id: "grid" },
+  {
+    name: "Grid",
+    id: "grid",
+    demo: (h) =>
+      Grid(h, {
+        variant: "side-by-side",
+        gap: "sm",
+        className: "w-[140px]",
+        children: ["1", "2", "3", "4"].map((n) =>
+          GridItem(h, {
+            className: "rounded bg-kumo-control p-3 text-center text-xs",
+            children: n,
+          }),
+        ),
+      }),
+  },
   {
     name: "Label",
     id: "label",
@@ -441,7 +457,57 @@ const tiles: ReadonlyArray<Tile> = [
         readOnly: true,
       }),
   },
-  { name: "Table", id: "table" },
+  {
+    name: "Table",
+    id: "table",
+    demo: (h) => {
+      const row = (
+        name: string,
+        variant: "success" | "neutral",
+        label: string,
+      ) =>
+        Table.Row(h, {
+          children: [
+            Table.Cell(h, { children: name }),
+            Table.Cell(h, {
+              className: "text-center",
+              children: Badge(h, {
+                appearance: "dot",
+                variant,
+                children: label,
+              }),
+            }),
+          ],
+        });
+      return LayerCard(h, {
+        className: "w-full max-w-[280px] p-0",
+        children: Table(h, {
+          className: "text-sm",
+          children: [
+            Table.Header(h, {
+              variant: "compact",
+              children: Table.Row(h, {
+                children: [
+                  Table.Head(h, { children: "Name" }),
+                  Table.Head(h, {
+                    className: "text-center",
+                    children: "Status",
+                  }),
+                ],
+              }),
+            }),
+            Table.Body(h, {
+              children: [
+                row("Worker 1", "success", "Active"),
+                row("Worker 2", "neutral", "Paused"),
+                row("Worker 3", "success", "Active"),
+              ],
+            }),
+          ],
+        }),
+      });
+    },
+  },
   {
     name: "TableOfContents",
     id: "table-of-contents",

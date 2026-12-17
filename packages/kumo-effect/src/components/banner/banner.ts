@@ -6,6 +6,7 @@ import {
   passThrough,
 } from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
+import { Icon, isIconData } from "../../icons/icon.ts";
 import { isLink } from "../link/link.ts";
 import {
   BannerAction,
@@ -136,7 +137,6 @@ const isElement = (value: unknown) =>
 /** Full-width message bar for informational, warning, or error notices. */
 const BannerRoot = <M>(h: Html.H<M>, props: BannerProps<M>) => {
   const {
-    icon,
     title,
     description,
     children,
@@ -152,6 +152,7 @@ const BannerRoot = <M>(h: Html.H<M>, props: BannerProps<M>) => {
     KUMO_BANNER_DEFAULT_VARIANTS.variant,
   );
   const sizeParts = BANNER_SIZE_PARTS[size];
+  const icon = isIconData(props.icon) ? Icon(h, props.icon) : props.icon;
   const action = resolveBannerAction(h, props.action, {
     variant,
     size: sizeParts.action,

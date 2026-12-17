@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@kumo-effect/kumo": "workspace:*",
+    "echarts": "^6.1.0",
     "effect": "4.2.1",
     "github-slugger": "2.0.0",
     "match-sorter": "^8.2.0"

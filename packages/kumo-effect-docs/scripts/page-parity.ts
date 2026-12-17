@@ -38,7 +38,12 @@ const canonicalBody = () => {
     // Flow's generated node ids.
     "data-node-id",
     "data-testid",
+    "data-id",
   ]);
+  const generated = (value: string) =>
+    value.startsWith("base-ui-") || /[:_]/.test(value);
+  const mapId = (v: string) =>
+    ids.get(v) ?? (ids.set(v, `id${ids.size}`), `id${ids.size - 1}`);
   const unwrap = new Set(["ASTRO-ISLAND", "ASTRO-SLOT"]);
   // Attributes Effect UI and its kit write to find their own elements, as in dom-parity.
   const kitWiring = new Set([
@@ -71,13 +76,29 @@ const canonicalBody = () => {
   };
   const walk = (node: Node, depth: number) => {
     if (node.nodeType === 3) {
-      const text = node.textContent!.replace(/\s+/g, " ");
+      // Effect UI merges adjacent text, React SSR splits it with `<!-- -->`: read a run as one node.
+      let prev = node.previousSibling;
+      while (prev?.nodeType === 8) prev = prev.previousSibling;
+      if (prev?.nodeType === 3) return;
+      let run = "";
+      for (let n: Node | null = node; n && n.nodeType !== 1; n = n.nextSibling)
+        if (n.nodeType === 3) run += n.textContent;
+      const text = run.replace(/\s+/g, " ");
       if (text.trim()) lines.push(`${"  ".repeat(depth)}"${text.trim()}"`);
       return;
     }
     if (node.nodeType !== 1) return;
     const el = node as Element;
     if (["SCRIPT", "STYLE", "LINK", "TEMPLATE"].includes(el.tagName)) return;
+    // An empty toast viewport: Base UI mounts it on <body> once per provider
+    // that hydrated, Effect UI in place for every provider. Shown toasts
+    // still compare.
+    if (
+      el.hasAttribute("data-base-ui-portal") &&
+      el.querySelector('[role="region"][aria-label="Notifications"]') &&
+      !el.querySelector('[role="region"] > :not([aria-live])')
+    )
+      return;
     // BrowserRouter's route announcer; Astro's ClientRouter adds its own only after a navigation.
     if (
       el.parentElement === document.body &&
@@ -99,31 +120,47 @@ const canonicalBody = () => {
         (a) =>
           !a.name.startsWith("data-astro") &&
           !a.name.startsWith("data-combobox-") &&
+          !a.name.startsWith("data-scroll-area-") &&
           !kitWiring.has(a.name),
       )
       .map((a) => {
         let value = a.value;
         if (a.name === "style")
           value = value.replace(/\s*([:;,])\s*/g, "$1").replace(/;$/, "");
-        if (a.name === "class") value = value.trim().replace(/\s+/g, " ");
-        // SVG references to generated ids, such as a marker's `url(#…)`.
-        value = value.replace(
-          /url\(#([^)]+)\)/g,
-          (_, v: string) =>
-            `url(#${ids.get(v) ?? (ids.set(v, `id${ids.size}`), `id${ids.size - 1}`)})`,
-        );
-        if (
-          (idLike.has(a.name) && value.startsWith("base-ui-")) ||
-          (idLike.has(a.name) && /[:_]/.test(value))
-        )
+        // SkeletonLine picks a random width and timing on each render.
+        if (a.name === "style")
+          value = value.replace(
+            /(--skeleton-width|--shimmer-duration|--shimmer-delay):[^;]*/g,
+            "$1:*",
+          );
+        // ScrollArea: the kit hides the native scrollbar inline, Base UI with
+        // a class; both write their measurements in their own order. React
+        // writes styles through the CSSOM, which rounds float noise.
+        if (a.name === "style")
           value = value
-            .split(" ")
-            .map(
-              (v) =>
-                ids.get(v) ??
-                (ids.set(v, `id${ids.size}`), `id${ids.size - 1}`),
+            .split(";")
+            .filter((d) => d !== "scrollbar-width:none")
+            .map((d) =>
+              d
+                .replace(/\d+\.\d{6,}/g, (n) => String(+Number(n).toFixed(4)))
+                .replace(/var\((--scroll-area-[a-z-]+),0px\)/g, "var($1)"),
             )
-            .join(" ");
+            .sort()
+            .join(";");
+        if (a.name === "class")
+          value = value
+            .trim()
+            .replace(/\s+/g, " ")
+            .replace(/\s*\bbase-ui-disable-scrollbar\b/, "");
+        // Base UI's ScrollArea suffixes its id.
+        if (a.name === "data-id")
+          value = value.replace(/-(viewport|scrollbar)$/, "");
+        // SVG references (`clip-path="url(#id)"`) point at generated ids too, as in dom-parity.
+        value = value.replace(/url\(#([^)]+)\)/g, (ref, id: string) =>
+          generated(id) ? `url(#${mapId(id)})` : ref,
+        );
+        if (idLike.has(a.name) && generated(value))
+          value = value.split(" ").map(mapId).join(" ");
         return `${a.name}="${value}"`;
       })
       .sort();
@@ -184,15 +221,27 @@ const open = async (page: Page, url: string, theme: string) => {
     }
     scrollTo(0, 0);
   });
-  await page
-    .waitForFunction(
-      () => !document.querySelector("astro-island[client='visible'][ssr]"),
-      null,
-      { timeout: 10_000 },
-    )
-    .catch(() =>
-      console.warn(`${url}: some client:visible demos never hydrated`),
-    );
+  // On a loaded machine an island scrolled past too fast can miss its
+  // IntersectionObserver, so park on each one still unhydrated.
+  const hydrated = await page.evaluate(async () => {
+    const deadline = Date.now() + 60_000;
+    for (;;) {
+      const pending = document.querySelector<HTMLElement>(
+        "astro-island[client='visible'][ssr]",
+      );
+      if (!pending) return true;
+      if (Date.now() > deadline) return false;
+      (pending.firstElementChild ?? pending).scrollIntoView({
+        block: "center",
+      });
+      const start = Date.now();
+      while (pending.hasAttribute("ssr") && Date.now() - start < 5_000)
+        await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  });
+  await page.evaluate(() => scrollTo(0, 0));
+  if (!hydrated)
+    console.warn(`${url}: some client:visible demos never hydrated`);
   await settle(page);
 };
 

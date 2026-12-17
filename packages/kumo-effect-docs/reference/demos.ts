@@ -187,9 +187,67 @@ export const makeDemos = (React: ReactLike, Kumo: Record<string, any>) => {
       ),
     );
   };
+  /** kumo-docs-astro's ComboboxCustomTriggerDemo: a ghost Button trigger with Combobox.Value. */
+  const ComboboxCustomTriggerDemo = ({
+    open,
+    caret,
+  }: {
+    readonly open?: boolean;
+    /** The trigger's caret icon component (CaretUpDownIcon). */
+    readonly caret?: any;
+  }) => {
+    const C = Kumo.Combobox;
+    const languages = [
+      { value: "en", label: "English", emoji: "🇬🇧" },
+      { value: "fr", label: "French", emoji: "🇫🇷" },
+      { value: "de", label: "German", emoji: "🇩🇪" },
+    ];
+    const [first] = languages;
+    return React.createElement(
+      C,
+      { defaultValue: first, items: languages, defaultOpen: open },
+      React.createElement(
+        C.Trigger,
+        {
+          render: React.createElement(Kumo.Button, {
+            variant: "ghost",
+            size: "sm",
+          }),
+        },
+        React.createElement(
+          C.Value,
+          null,
+          React.createElement(
+            "span",
+            { className: "truncate" },
+            `${first.emoji} ${first.label}`,
+          ),
+        ),
+        caret &&
+          React.createElement(caret, {
+            size: 14,
+            className: "shrink-0 text-kumo-subtle",
+          }),
+      ),
+      React.createElement(
+        C.Content,
+        null,
+        React.createElement(C.Input, { placeholder: "Search languages" }),
+        React.createElement(C.Empty),
+        React.createElement(C.List, null, (item: any) =>
+          React.createElement(
+            C.Item,
+            { key: item.value, value: item, disabled: item.value === "de" },
+            `${item.emoji} ${item.label}`,
+          ),
+        ),
+      ),
+    );
+  };
   return {
     ...makeArtifactsPreviewDemos(React),
     AutocompleteDemo,
+    ComboboxCustomTriggerDemo,
     ComboboxDemo,
     ToastDemo,
     ToolbarComboboxDemo,
