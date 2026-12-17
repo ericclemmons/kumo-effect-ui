@@ -31,6 +31,7 @@ import { WarningOctagonIcon } from "../../icons/phosphor/WarningOctagon.ts";
 import { XIcon } from "../../icons/phosphor/X.ts";
 import { Icon } from "../../icons/icon.ts";
 import { cn } from "../../utils/cn.ts";
+import { scopedKey } from "../../utils/scoped-key.ts";
 import { fragment } from "../../utils/overlay.ts";
 import type { Children } from "../../utils/props.ts";
 import { Button } from "../button/button.ts";
@@ -102,11 +103,23 @@ const variantOf = (variant: string | undefined): KumoToastVariant =>
     ? (variant as KumoToastVariant)
     : KUMO_TOAST_DEFAULT_VARIANTS.variant;
 
+// Kumo's class strings, verbatim. Kept out of `cn(...)` calls, so the
+// formatter's Tailwind sort leaves their order, and the class attribute, as
+// React's.
+const ROOT_BASE_CLASSES =
+  "absolute end-0 bottom-0 start-auto z-[calc(1000-var(--toast-index))] me-0 h-[var(--height)] w-full origin-bottom rounded-xl select-none motion-reduce:[transition-property:opacity]";
+const ROOT_AFTER_CLASSES =
+  "after:absolute after:top-full after:start-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']";
+const SURFACE_CLASSES =
+  "rounded-xl ring ring-kumo-line bg-clip-padding px-4 py-3 shadow-lg";
+const CLOSE_CLASSES =
+  "absolute top-2 end-2 size-5 rounded text-kumo-subtle hover:bg-current/15";
+
 export function toastVariants({
   variant = KUMO_TOAST_DEFAULT_VARIANTS.variant,
 }: KumoToastVariantsProps = {}) {
   return cn(
-    "rounded-xl bg-clip-padding px-4 py-3 shadow-lg ring ring-kumo-line",
+    SURFACE_CLASSES,
     KUMO_TOAST_VARIANTS.variant[variantOf(variant)].classes,
   );
 }
@@ -146,10 +159,10 @@ export const kumoToast = {
 };
 
 const ROOT_CLASSES = cn(
-  "absolute start-auto end-0 bottom-0 z-[calc(1000-var(--toast-index))] me-0 h-[var(--height)] w-full origin-bottom rounded-xl select-none motion-reduce:[transition-property:opacity]",
+  ROOT_BASE_CLASSES,
   "[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]",
   "[transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_0.5s_cubic-bezier(0.22,1,0.36,1),opacity_0.5s,height_0.15s]",
-  "after:absolute after:start-0 after:top-full after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
+  ROOT_AFTER_CLASSES,
   "data-[ending-style]:opacity-0 data-[expanded]:h-[var(--toast-height)] data-[expanded]:[transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--offset-y)))] data-[limited]:opacity-0 data-[starting-style]:[transform:translateY(150%)]",
   "data-[ending-style]:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))] data-[expanded]:data-[ending-style]:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))]",
   "data-[ending-style]:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))] data-[expanded]:data-[ending-style]:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]",
@@ -244,6 +257,8 @@ const toastView = <M>(
                             .class(TOAST_TITLE_CLASSES) as any,
                           toast,
                         })
+                        // Base UI writes `data-type` on the root and close only.
+                        .attr("data-type", undefined)
                         .children(toast.title)
                     : null,
                   toast.description !== undefined
@@ -254,6 +269,8 @@ const toastView = <M>(
                             .class(TOAST_DESCRIPTION_CLASSES) as any,
                           toast,
                         })
+                        // Base UI writes `data-type` on the root and close only.
+                        .attr("data-type", undefined)
                         .children(toast.description)
                     : null,
                 ),
@@ -265,10 +282,7 @@ const toastView = <M>(
                     size: "sm",
                     shape: "square",
                     "aria-label": "Close",
-                    className: cn(
-                      "absolute end-2 top-2 size-5 rounded text-kumo-subtle hover:bg-current/15",
-                      TOAST_CLOSE_CLASSES[variant],
-                    ),
+                    className: cn(CLOSE_CLASSES, TOAST_CLOSE_CLASSES[variant]),
                     icon: (h: Html.H<M>) =>
                       Icon(h, XIcon, { className: "h-3 w-3" }),
                   }) as any
@@ -295,8 +309,10 @@ export const Toasty = <M>(h: Html.H<M>, props: ToastyProps<M> = {}) => {
       ? (["down", "left"] as const)
       : (["down", "right"] as const);
   const swipe = swipeDirections.join(" ");
+  // Unique among this render's Toasty instances, like React's `useId`.
+  const key = scopedKey(h, "toasty", "kumo-toasty");
   return ToastProvider(h, {
-    key: "kumo-toasty",
+    key,
     props: { swipeDirections: [...swipeDirections] },
     view: (toasts) =>
       fragment(
@@ -304,7 +320,7 @@ export const Toasty = <M>(h: Html.H<M>, props: ToastyProps<M> = {}) => {
         props.children as any,
         h.div
           .attrs({
-            id: h.id("toasty-portal"),
+            id: h.id(`${key}-portal`),
             "data-base-ui-portal": "",
             style: PORTAL_STYLE,
           })

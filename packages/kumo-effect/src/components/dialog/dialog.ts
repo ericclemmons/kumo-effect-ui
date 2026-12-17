@@ -71,11 +71,16 @@ export interface KumoDialogVariantsProps {
   readonly size?: KumoDialogSize | undefined;
 }
 
+// Kumo's string, verbatim. Kept out of `cn(...)`, so the formatter's Tailwind
+// sort leaves its order, and the class attribute, as React's.
+const POPUP_BASE_CLASSES =
+  "shadow-m ring ring-kumo-line fixed top-8 left-1/2 sm:top-16 w-full max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-4rem)] sm:max-h-[calc(100dvh-6rem)] -translate-x-1/2 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl bg-kumo-base text-kumo-default duration-150 data-ending-style:scale-90 data-ending-style:opacity-0 data-starting-style:scale-90 data-starting-style:opacity-0";
+
 export function dialogVariants({
   size = KUMO_DIALOG_DEFAULT_VARIANTS.size,
 }: KumoDialogVariantsProps = {}) {
   return cn(
-    "shadow-m fixed top-8 left-1/2 max-h-[calc(100dvh-4rem)] w-full max-w-[calc(100vw-2rem)] -translate-x-1/2 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl bg-kumo-base text-kumo-default ring ring-kumo-line duration-150 data-ending-style:scale-90 data-ending-style:opacity-0 data-starting-style:scale-90 data-starting-style:opacity-0 sm:top-16 sm:max-h-[calc(100dvh-6rem)]",
+    POPUP_BASE_CLASSES,
     resolveVariant(
       KUMO_DIALOG_VARIANTS.size,
       size,

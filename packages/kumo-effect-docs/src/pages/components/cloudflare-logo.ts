@@ -194,78 +194,66 @@ await navigator.clipboard.writeText(
           " and accepts all standard anchor attributes.",
         ),
         h.p,
-        h.div
-          .attrs({ class: "overflow-x-auto" })
-          .children(
-            h.table
-              .attrs({ class: "w-full text-left text-sm" })
-              .children(
-                h.thead.children(
-                  h.tr
-                    .attrs({ class: "border-b border-kumo-hairline" })
-                    .children(
-                      h.th
-                        .attrs({ class: "py-3 pr-4 font-medium" })
-                        .children("Prop"),
-                      h.th
-                        .attrs({ class: "py-3 pr-4 font-medium" })
-                        .children("Type"),
-                      h.th
-                        .attrs({ class: "py-3 pr-4 font-medium" })
-                        .children("Default"),
-                      h.th
-                        .attrs({ class: "py-3 font-medium" })
-                        .children("Description"),
-                    ),
+        h.div.attrs({ class: "overflow-x-auto" }).children(
+          h.table.attrs({ class: "w-full text-left text-sm" }).children(
+            h.thead.children(
+              h.tr
+                .attrs({ class: "border-b border-kumo-hairline" })
+                .children(
+                  h.th
+                    .attrs({ class: "py-3 pr-4 font-medium" })
+                    .children("Prop"),
+                  h.th
+                    .attrs({ class: "py-3 pr-4 font-medium" })
+                    .children("Type"),
+                  h.th
+                    .attrs({ class: "py-3 pr-4 font-medium" })
+                    .children("Default"),
+                  h.th
+                    .attrs({ class: "py-3 font-medium" })
+                    .children("Description"),
                 ),
-                h.tbody
-                  .attrs({ class: "text-kumo-subtle" })
-                  .children(
-                    h.tr
-                      .attrs({ class: "border-b border-kumo-hairline" })
-                      .children(
-                        h.td
-                          .attrs({
-                            class: "py-3 pr-4 font-mono text-kumo-default",
-                          })
-                          .children("color"),
-                        h.td
-                          .attrs({ class: "py-3 pr-4 font-mono" })
-                          .children('”color” | “black” | “white"'),
-                        h.td
-                          .attrs({ class: "py-3 pr-4 font-mono" })
-                          .children('"color”'),
-                        h.td
-                          .attrs({ class: "py-3" })
-                          .children("Color scheme for the logo and text."),
-                      ),
-                    h.tr.children(
-                      h.td
-                        .attrs({
-                          class: "py-3 pr-4 font-mono text-kumo-default",
-                        })
-                        .children("href"),
-                      h.td
-                        .attrs({ class: "py-3 pr-4 font-mono" })
-                        .children("string"),
-                      h.td
-                        .attrs({ class: "py-3 pr-4 font-mono" })
-                        .children(
-                          "”",
-                          h.a
-                            .attr("href", "https://www.cloudflare.com")
-                            .children("https://www.cloudflare.com"),
-                          "”",
-                        ),
-                      h.td
-                        .attrs({ class: "py-3" })
-                        .children(
-                          "Link destination. Opens in a new tab by default.",
-                        ),
-                    ),
-                  ),
+            ),
+            h.tbody.attrs({ class: "text-kumo-subtle" }).children(
+              h.tr.attrs({ class: "border-b border-kumo-hairline" }).children(
+                h.td
+                  .attrs({
+                    class: "py-3 pr-4 font-mono text-kumo-default",
+                  })
+                  .children("color"),
+                h.td
+                  .attrs({ class: "py-3 pr-4 font-mono" })
+                  .children('”color” | “black” | “white"'),
+                h.td
+                  .attrs({ class: "py-3 pr-4 font-mono" })
+                  .children('"color”'),
+                h.td
+                  .attrs({ class: "py-3" })
+                  .children("Color scheme for the logo and text."),
               ),
+              h.tr.children(
+                h.td
+                  .attrs({
+                    class: "py-3 pr-4 font-mono text-kumo-default",
+                  })
+                  .children("href"),
+                h.td.attrs({ class: "py-3 pr-4 font-mono" }).children("string"),
+                h.td
+                  .attrs({ class: "py-3 pr-4 font-mono" })
+                  .children(
+                    "”",
+                    h.a
+                      .attr("href", "https://www.cloudflare.com")
+                      .children("https://www.cloudflare.com"),
+                    "”",
+                  ),
+                h.td
+                  .attrs({ class: "py-3" })
+                  .children("Link destination. Opens in a new tab by default."),
+              ),
+            ),
           ),
+        ),
       ]),
     ];
   },
