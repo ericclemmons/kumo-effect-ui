@@ -30,4 +30,6 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...tagInputFixtures,
 ];
 
-export const fixtureById = new Map(fixtures.map((fixture) => [fixture.id, fixture]));
+export const fixtureById = new Map(
+  fixtures.map((fixture) => [fixture.id, fixture]),
+);

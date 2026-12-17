@@ -13,6 +13,12 @@ export * from "./components/sensitive-input/sensitive-input.ts";
 export * from "./components/slider/slider.ts";
 export * from "./components/switch/switch.ts";
 export * from "./components/tag-input/tag-input.ts";
-export { Icon, type IconData, type IconOptions, type IconProp, type IconWeight } from "./icons/icon.ts";
+export {
+  Icon,
+  type IconData,
+  type IconOptions,
+  type IconProp,
+  type IconWeight,
+} from "./icons/icon.ts";
 export { cn } from "./utils/cn.ts";
 export type { Children, CommonProps } from "./utils/props.ts";
