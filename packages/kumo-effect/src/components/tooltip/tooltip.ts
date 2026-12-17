@@ -19,6 +19,7 @@ import {
   TooltipProvider as KitTooltipProvider,
 } from "effect/ui/kit";
 import { cn } from "../../utils/cn.ts";
+import { scopedKey } from "../../utils/scoped-key.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
 import { ArrowSvg, fragment } from "../../utils/overlay.ts";
 import type { Children } from "../../utils/props.ts";
@@ -418,7 +419,8 @@ export const Tooltip = <M>(h: Html.H<M>, props: TooltipProps<M>) => {
   const useRender = render !== undefined;
   const triggerTabIndex = !useRender && props.disabled ? "-1" : undefined;
   return TooltipRoot(h, {
-    ...(props.key !== undefined ? { key: props.key } : {}),
+    // Sibling tooltips would otherwise share a key, which Effect UI refuses.
+    key: props.key ?? scopedKey(h, "tooltip", "tooltip"),
     props: defined({
       open: props.open,
       defaultOpen: props.defaultOpen,
