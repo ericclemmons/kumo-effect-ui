@@ -35,7 +35,7 @@ import { Icon } from "../../icons/icon.ts";
 import { CaretDownIcon } from "../../icons/phosphor/CaretDown.ts";
 import { XIcon } from "../../icons/phosphor/X.ts";
 import { cn } from "../../utils/cn.ts";
-import { PORTAL_FONT } from "../tooltip/tooltip.ts";
+import { PORTAL_TEXT } from "../tooltip/tooltip.ts";
 import { fragment } from "../../utils/overlay.ts";
 import type { Children } from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
@@ -269,7 +269,7 @@ export const LayerDialogRoot = Html.component({
         portal: p.part(drawer.portal, (b) =>
           b
             .attrs({ id: portalId, "data-base-ui-portal": "" })
-            .style({ fontFamily: PORTAL_FONT } as Html.Style),
+            .style(PORTAL_TEXT as Html.Style),
         ),
         backdrop: p.part(drawer.backdrop, (b) =>
           b.attrs({ role: "presentation" }),

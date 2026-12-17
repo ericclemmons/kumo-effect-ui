@@ -25,7 +25,7 @@ import { UiSchema, type View } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Dialog as KitDialog } from "effect/ui/kit";
 import { cn } from "../../utils/cn.ts";
-import { PORTAL_FONT } from "../tooltip/tooltip.ts";
+import { PORTAL_TEXT } from "../tooltip/tooltip.ts";
 import { fragment } from "../../utils/overlay.ts";
 import type { Children } from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
@@ -164,7 +164,7 @@ export const DialogRoot = Html.component({
         portal: p.part(dialog.portal, (b) =>
           b
             .attrs({ id: portalId, "data-base-ui-portal": "" })
-            .style({ fontFamily: PORTAL_FONT } as Html.Style),
+            .style(PORTAL_TEXT as Html.Style),
         ),
         backdrop: p.part(dialog.backdrop, (b) =>
           b.attrs({ role: "presentation" }),
