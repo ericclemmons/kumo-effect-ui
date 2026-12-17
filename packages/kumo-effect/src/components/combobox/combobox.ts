@@ -31,10 +31,9 @@
  * DOM differences from Base UI:
  * - the portal is drawn inside the root as a top-layer popover, in a
  *   `data-base-ui-portal` div (see tooltip.ts), without focus guards or
- *   Dismiss spans;
+ *   the end Dismiss span;
  * - the kit's `data-combobox-*` wiring attributes;
- * - chips hold the kit's visually hidden "removed" live region, and a chip
- *   has `aria-keyshortcuts`;
+ * - chips hold the kit's visually hidden "removed" live region;
  * - the hidden input is drawn here, like Base UI's, instead of the kit's.
  */
 import { Effect, Schema, Stream } from "effect";
@@ -148,6 +147,9 @@ const sizeToMinHeight: Record<KumoComboboxSize, string> = {
 };
 
 // Base UI's visually hidden input.
+const DISMISS_STYLE =
+  "clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;padding:0;width:1px;height:1px;margin:-1px;position:absolute";
+
 const HIDDEN_INPUT_STYLE =
   "clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;padding:0;width:1px;height:1px;margin:0;position:fixed;top:0;left:0";
 
@@ -309,7 +311,20 @@ const KumoComboboxRoot = Html.component({
         Highlighted: () => undefined,
         Settled: () => undefined,
       },
-      parts: (combobox) => combobox,
+      // Base UI's start Dismiss span: a visually hidden close button before
+      // an inline input while the popup is open.
+      parts: (combobox) => ({
+        ...combobox,
+        dismiss: p.part("span", (b) =>
+          b
+            .attrs({
+              role: "button",
+              "aria-label": "Dismiss",
+              style: DISMISS_STYLE,
+            })
+            .on("click", ComboboxMessage.RequestedClose()),
+        ),
+      }),
     });
   },
 });
@@ -352,6 +367,49 @@ const PointerFocus = Mount.makeStream(
           return controller;
         }),
         (controller) => Effect.sync(() => controller.abort()),
+      ),
+    ),
+);
+
+/**
+ * Base UI's `markOthers` while an inline-input popup is open: every element
+ * outside the combobox, except live regions, gets `aria-hidden` until it
+ * closes. The combobox's own buttons get theirs in the view.
+ */
+const HideOthers = Mount.makeStream(
+  "KumoComboboxHideOthers",
+  { args: {} },
+  (node: HTMLElement) =>
+    Stream.callback<never>(() =>
+      Effect.acquireRelease(
+        Effect.sync(() => {
+          const body = node.ownerDocument.body;
+          const keep = [
+            node,
+            ...Array.from(body.querySelectorAll<HTMLElement>("[aria-live]")),
+          ];
+          const hidden: Array<Element> = [];
+          const walk = (parent: Element) => {
+            for (const child of Array.from(parent.children)) {
+              if (keep.includes(child as HTMLElement)) continue;
+              if (keep.some((element) => child.contains(element))) walk(child);
+              else if (
+                child.getAttribute("aria-hidden") === null ||
+                child.getAttribute("aria-hidden") === "false"
+              ) {
+                child.setAttribute("aria-hidden", "true");
+                hidden.push(child);
+              }
+            }
+          };
+          walk(body);
+          return hidden;
+        }),
+        (hidden) =>
+          Effect.sync(() => {
+            for (const element of hidden)
+              element.removeAttribute("aria-hidden");
+          }),
       ),
     ),
 );
@@ -639,40 +697,44 @@ const Chip = <M>(
   const { kit, current } = cb;
   if (!kit || current.chip === undefined) return null;
   const value = current.chip;
-  return kit
-    .chip({
-      element: h.div.class(
-        cn(
-          "flex items-center gap-2.5",
-          "h-6 pr-[3px] pl-2",
-          "rounded-sm ring-1 ring-kumo-hairline",
-          "bg-kumo-overlay",
-          "text-sm",
+  return (
+    kit
+      .chip({
+        element: h.div.class(
+          cn(
+            "flex items-center gap-2.5",
+            "h-6 pr-[3px] pl-2",
+            "rounded-sm ring-1 ring-kumo-hairline",
+            "bg-kumo-overlay",
+            "text-sm",
+          ),
         ),
-      ),
-      value,
-    })
-    .children(
-      props.children as any,
-      kit
-        .chipRemove({
-          element: h.button
-            .attrs({
-              "data-kumo-component": "Combobox",
-              "data-kumo-part": "chip-remove",
-              "aria-label": props.removeLabel ?? "Remove",
-            })
-            .class(
-              cn(
-                "cursor-pointer rounded-md p-1 hover:bg-kumo-fill-hover",
-                "flex bg-transparent",
+        value,
+      })
+      // Base UI's chips have no `aria-keyshortcuts`.
+      .attr("aria-keyshortcuts", undefined)
+      .children(
+        props.children as any,
+        kit
+          .chipRemove({
+            element: h.button
+              .attrs({
+                "data-kumo-component": "Combobox",
+                "data-kumo-part": "chip-remove",
+                "aria-label": props.removeLabel ?? "Remove",
+              })
+              .class(
+                cn(
+                  "cursor-pointer rounded-md p-1 hover:bg-kumo-fill-hover",
+                  "flex bg-transparent",
+                ),
               ),
-            ),
-          value,
-        })
-        .attr("aria-disabled", kit.disabled ? "true" : "false")
-        .children(Icon(h, XIcon, { size: 10 })),
-    );
+            value,
+          })
+          .attr("aria-disabled", kit.disabled ? "true" : "false")
+          .children(Icon(h, XIcon, { size: 10 })),
+      )
+  );
 };
 
 /** The popup. */
@@ -743,6 +805,7 @@ const drawTriggerInput = <M>(d: Drawn<M>, props: any) => {
       ),
     )
     .children(
+      kit.open ? kit.dismiss(h.span) : null,
       kit
         .input(
           d.drawInput
@@ -760,6 +823,8 @@ const drawTriggerInput = <M>(d: Drawn<M>, props: any) => {
               "data-kumo-component": "Combobox",
               "data-kumo-part": "clear",
               "aria-label": props.clearLabel ?? "Clear selection",
+              // Base UI hides everything but the input and popup while open.
+              "aria-hidden": kit.open ? "true" : undefined,
             })
             .class(
               cn(
@@ -789,6 +854,7 @@ const drawTriggerInput = <M>(d: Drawn<M>, props: any) => {
         .attrs({
           "aria-labelledby": aria["aria-labelledby"],
           "aria-describedby": aria["aria-describedby"],
+          "aria-hidden": kit.open ? "true" : undefined,
           // Inside a toolbar, Base UI's buttons write `aria-disabled`.
           "aria-disabled": d.drawInput
             ? kit.disabled
@@ -797,12 +863,15 @@ const drawTriggerInput = <M>(d: Drawn<M>, props: any) => {
             : undefined,
         })
         .children(
-          kit.icon(h.span.class("flex items-center")).children(
-            Icon(h, CaretUpDownIcon, {
-              size: styles.iconSize,
-              className: "fill-current",
-            }),
-          ),
+          kit
+            .icon(h.span.class("flex items-center"))
+            .attr("data-popup-open", undefined)
+            .children(
+              Icon(h, CaretUpDownIcon, {
+                size: styles.iconSize,
+                className: "fill-current",
+              }),
+            ),
         ),
     );
 };
@@ -857,6 +926,7 @@ const drawTriggerValue = <M>(d: Drawn<M>, props: any) => {
             ),
           ),
         )
+        .attr("data-popup-open", undefined)
         .children(
           Icon(h, CaretUpDownIcon, {
             size: styles.iconSize,
@@ -1136,7 +1206,9 @@ const drawRoot = <M>(
           props.onInputValueChange?.(inputValue),
       },
       view: (kit) => {
-        const root = fragment(h, ...draw(kit, aria));
+        const drawn = fragment(h, ...draw(kit, aria));
+        const root =
+          kit.open && !inputInPopup ? drawn.onMount(HideOthers({})) : drawn;
         return drawInput ? root.class(TOOLBAR_CONTENTS_STYLES) : root;
       },
     });

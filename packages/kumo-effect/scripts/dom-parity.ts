@@ -309,6 +309,10 @@ const canonical = (html: string): string => {
     // them.
     if (
       node.hasAttribute("data-base-ui-focus-guard") ||
+      // The kit's "removed" live region inside Combobox chips.
+      (node.tagName === "SPAN" &&
+        node.getAttribute("role") === "status" &&
+        node.parentElement?.hasAttribute("data-combobox-chips")) ||
       (node.tagName === "SPAN" &&
         node.hasAttribute("aria-owns") &&
         node.attributes.length === 2)
