@@ -179,6 +179,7 @@ function judge(
   reference: Snapshot | undefined,
   candidate: Snapshot | undefined,
   outDir: string,
+  allImages = false,
 ): StateResult {
   const key = `${unit.suite}/${unit.fixtureId}/${unit.theme}/${unit.viewport}/${state}`;
   const base: StateResult = {
@@ -212,14 +213,19 @@ function judge(
     const diff = diffImages(reference.png, candidate.png, true);
     result.diffPixels = diff.diffPixels;
     result.diffRatio = diff.ratio;
+    const name = key.replace(/[^a-zA-Z0-9-]+/g, "_");
+    const write = (suffix: string, data: Buffer) => {
+      const file = path.join("images", `${name}.${suffix}.png`);
+      fs.writeFileSync(path.join(outDir, file), data);
+      return file;
+    };
+    if (diff.diffPixels === 0 && allImages) {
+      // Identical: one file serves as both sides.
+      const file = write("both", reference.png);
+      result.images = { reference: file, candidate: file };
+    }
     if (diff.diffPixels > 0) {
       identical = false;
-      const name = key.replace(/[^a-zA-Z0-9-]+/g, "_");
-      const write = (suffix: string, data: Buffer) => {
-        const file = path.join("images", `${name}.${suffix}.png`);
-        fs.writeFileSync(path.join(outDir, file), data);
-        return file;
-      };
       result.images = {
         reference: write("reference", reference.png),
         candidate: write("candidate", candidate.png),
@@ -249,6 +255,8 @@ export interface RunOptions {
   units: Unit[];
   outDir: string;
   workers: number;
+  /** Also save screenshots of identical states (for the dashboard). */
+  allImages?: boolean;
   onProgress?: (done: number, total: number) => void;
 }
 
@@ -256,6 +264,7 @@ export async function runUnits({
   units,
   outDir,
   workers,
+  allImages,
   onProgress,
 }: RunOptions): Promise<StateResult[]> {
   fs.mkdirSync(path.join(outDir, "images"), { recursive: true });
@@ -309,7 +318,7 @@ export async function runUnits({
             candShots.length === 1 && candShots[0]!.error
               ? candShots[0]
               : candShots[i];
-          results.push(judge(unit, name, ref, cand, outDir));
+          results.push(judge(unit, name, ref, cand, outDir, allImages));
         });
       }
       if (unit.focusOrder) {
@@ -319,7 +328,7 @@ export async function runUnits({
             ? captureFocus(candidate, unit, unit.candidateUrl)
             : Promise.resolve(undefined),
         ]);
-        results.push(judge(unit, "focus-order", ref, cand, outDir));
+        results.push(judge(unit, "focus-order", ref, cand, outDir, allImages));
       }
       onProgress?.(++done, units.length);
     }

@@ -33,6 +33,7 @@ const { values: args } = parseArgs({
     out: { type: "string" },
     limit: { type: "string" },
     "fixtures-only": { type: "boolean", default: false },
+    "all-images": { type: "boolean", default: false },
     "check-baseline": { type: "boolean", default: false },
     "update-baseline": { type: "boolean", default: false },
     "docs-reference": { type: "string" },
@@ -148,6 +149,7 @@ const results = await runUnits({
   units,
   outDir,
   workers,
+  allImages: args["all-images"],
   onProgress: (done, total) => {
     if (Date.now() - lastLog > 5000 || done === total) {
       lastLog = Date.now();

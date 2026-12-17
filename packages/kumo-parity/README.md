@@ -12,6 +12,8 @@ pnpm parity --self                   # reference vs reference: must be 100%
 pnpm parity --fixtures-only          # only write the fixture inventory
 pnpm parity --check-baseline         # exit 1 if the score is below baseline.json
 pnpm parity --update-baseline        # record the current full-run score
+pnpm parity --all-images             # also save screenshots of identical states
+pnpm --filter @kumo-effect/parity dashboard [--report DIR] [--port 4520]   # live dashboard over a report
 ```
 
 Other flags: `--themes light,dark`, `--viewports desktop,mobile`, `--workers N`, `--limit N`, `--out DIR`, `--docs-reference URL`, `--docs-candidate URL`.

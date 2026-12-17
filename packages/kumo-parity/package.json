@@ -8,7 +8,8 @@
   "scripts": {
     "parity": "node src/cli.ts",
     "fixtures": "node src/cli.ts --fixtures-only",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "dashboard": "node src/dashboard.ts"
   },
   "dependencies": {
     "@cloudflare/kumo": "latest",

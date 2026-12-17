@@ -1,4 +1,5 @@
 import type { Browser, BrowserContext, Locator, Page } from "playwright";
+import { PNG } from "pngjs";
 import type { Step, Target, Theme } from "../fixtures/spec.ts";
 import type {} from "../fixtures/window.d.ts";
 
@@ -135,7 +136,7 @@ async function growToPage(page: Page) {
   );
   await page.setViewportSize({
     width: base.width,
-    height: Math.min(height, 16_000),
+    height: height,
   });
 }
 
@@ -179,7 +180,7 @@ export async function preparePage(
   return page;
 }
 
-/** Advance the fake clock in 100 ms steps until the DOM is quiet (at least 3 s, at most 10 s of page time). */
+/** Advance the fake clock in 100 ms steps until the DOM is quiet (at least 5 s, at most 10 s of page time). */
 export async function settle(page: Page) {
   let last = -1;
   let quiet = 0;
@@ -201,7 +202,7 @@ export async function settle(page: Page) {
     });
     quiet = count === last ? quiet + 1 : 0;
     last = count;
-    if (step >= 30 && quiet >= 5) break;
+    if (step >= 50 && quiet >= 10) break;
   }
   // Images change layout without DOM mutations: wait for them too.
   await networkQuiet(page, 200);
@@ -266,19 +267,26 @@ export async function open(
         // Show the whole page before time moves, so every client:visible island hydrates now.
         await growToPage(page);
         await networkQuiet(page, 300);
-        // Astro removes `ssr` from an island once it hydrates. Wait for every visible island,
-        // in real time with the clock paused, so none hydrates part-way through settling.
+        // Load every island's code while time is paused. Islands that wait on a timer
+        // (client:idle) then hydrate from the module cache at a fixed clock step,
+        // instead of whenever their chunk arrives.
+        await page.evaluate(() =>
+          Promise.all(
+            [...document.querySelectorAll("astro-island")].flatMap((island) =>
+              ["component-url", "renderer-url"]
+                .map((name) => island.getAttribute(name))
+                .filter((url): url is string => !!url)
+                .map((url) => import(url).catch(() => undefined)),
+            ),
+          ).then(() => undefined),
+        );
+        // Astro removes `ssr` from an island once it hydrates. Wait for the islands that do not
+        // need a timer, in real time with the clock paused, so none hydrates part-way through settling.
         await page
           .waitForFunction(
-            () =>
-              !document.querySelector(
-                "astro-island[ssr]:not([client='media']):not([client='only'])",
-              ),
+            () => !document.querySelector("astro-island[ssr]:is([client='load'], [client='visible'])"),
             undefined,
-            {
-              timeout: 10_000,
-              polling: 50,
-            },
+            { timeout: 10_000, polling: 50 },
           )
           .catch(() => {});
         await networkQuiet(page, 300);
@@ -334,6 +342,26 @@ export async function runStep(page: Page, step: Step): Promise<void> {
   await page.evaluate(() => window.__parityIdle!());
 }
 
+const TILE = 4000;
+
+/**
+ * Screenshot a very tall viewport in tiles and stitch them. One capture of a
+ * page tens of thousands of pixels tall can come back before the bottom has
+ * painted; each tile is rastered on its own.
+ */
+async function captureTiled(page: Page): Promise<Buffer> {
+  const { width, height } = page.viewportSize()!;
+  const out = new PNG({ width, height });
+  for (let y = 0; y < height; y += TILE) {
+    const clip = { x: 0, y, width, height: Math.min(TILE, height - y) };
+    const tile = PNG.sync.read(
+      await page.screenshot({ clip, animations: "disabled", caret: "hide", scale: "css", timeout: 60_000 }),
+    );
+    PNG.bitblt(tile, out, 0, 0, tile.width, tile.height, 0, y);
+  }
+  return PNG.sync.write(out);
+}
+
 /** Describe the focused element by role, accessible name and tag. */
 export async function describeFocus(page: Page): Promise<string> {
   return page.evaluate(() => {
@@ -362,7 +390,7 @@ export async function snapshot(
       );
       await page.setViewportSize({
         width: viewport.width,
-        height: Math.min(height, 16_000),
+        height: height,
       });
       if (manualClock.has(page)) await settle(page);
       else await page.evaluate(() => window.__parityIdle!(300));
@@ -382,13 +410,16 @@ export async function snapshot(
       await frame();
     }, manual);
     if (manual) await page.clock.runFor(100);
-    const png = await page.screenshot({
-      fullPage,
-      animations: "disabled",
-      caret: "hide",
-      scale: "css",
-      timeout: fullPage ? 60_000 : 10_000,
-    });
+    // The viewport already covers the page (see growToPage). Capture exactly it: some pages
+    // grow with the viewport (`vh` units), so a full-page capture would never stop growing.
+    const png = fullPage
+      ? await captureTiled(page)
+      : await page.screenshot({
+          animations: "disabled",
+          caret: "hide",
+          scale: "css",
+          timeout: 10_000,
+        });
     const aria = await page
       .locator("body")
       .ariaSnapshot({ timeout: fullPage ? 60_000 : 10_000 });
