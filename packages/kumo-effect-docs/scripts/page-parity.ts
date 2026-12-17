@@ -125,6 +125,12 @@ const canonicalBody = () => {
         let value = a.value;
         if (a.name === "style")
           value = value.replace(/\s*([:;,])\s*/g, "$1").replace(/;$/, "");
+        // SkeletonLine picks a random width and timing on each render.
+        if (a.name === "style")
+          value = value.replace(
+            /(--skeleton-width|--shimmer-duration|--shimmer-delay):[^;]*/g,
+            "$1:*",
+          );
         if (a.name === "class") value = value.trim().replace(/\s+/g, " ");
         // SVG references (`clip-path="url(#id)"`) point at generated ids too, as in dom-parity.
         value = value.replace(/url\(#([^)]+)\)/g, (ref, id: string) =>
