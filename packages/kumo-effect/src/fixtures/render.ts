@@ -20,7 +20,7 @@ import { Loader } from "../components/loader/loader.ts";
 import { MenuBar } from "../components/menubar/menubar.ts";
 import { Popover, type PopoverParts } from "../components/popover/popover.ts";
 import { Toasty } from "../components/toast/toast.ts";
-import { Tooltip } from "../components/tooltip/tooltip.ts";
+import { Tooltip, TooltipProvider } from "../components/tooltip/tooltip.ts";
 import { Checkbox } from "../components/checkbox/checkbox.ts";
 import { DatePicker } from "../components/date-picker/date-picker.ts";
 import { DateRangePicker } from "../components/date-range-picker/date-range-picker.ts";
@@ -314,6 +314,34 @@ const compounds: Record<string, CompoundRenderer> = {
           },
         }),
     } as never),
+  TooltipProvider: (h, props, children, render) =>
+    TooltipProvider(h, {
+      props: pick(props, ["timeout"]),
+      view: () => {
+        const nodes = render(h, children, {});
+        return nodes.length === 1 ? nodes[0] : nodes;
+      },
+    } as never),
+  // Effect UI has no context, so the fixture hands the translations to the
+  // components below as default props. Explicit props still win, as in Kumo.
+  KumoLocaleProvider: (h, props, children, render) => {
+    const { label } = (props.translations ?? {}) as {
+      label?: { optional?: string; tooltip?: string };
+    };
+    return render(h, children, {
+      Label: (h, props) =>
+        Label(h, {
+          ...pick(
+            {
+              optionalLabel: label?.optional,
+              tooltipAriaLabel: label?.tooltip,
+            },
+            ["optionalLabel", "tooltipAriaLabel"],
+          ),
+          ...props,
+        } as never),
+    });
+  },
   Popover: (h, props, children, render) =>
     Popover.Root(h, {
       ...(props as object),
@@ -524,6 +552,13 @@ const toProp = <M>(
   return value;
 };
 
+/**
+ * `scope` with `extra` on top. Inherits instead of spreading, so a Proxy scope
+ * (the oracle's intrinsic elements) still resolves below a compound.
+ */
+const extend = (scope: Scope, extra: Scope): Scope =>
+  Object.assign(Object.create(scope) as Scope, extra);
+
 const renderChildren: RenderChildren = (h, nodes, scope) =>
   nodes.map((node) => renderNode(h, node, scope));
 
@@ -566,7 +601,7 @@ const renderNode = <M>(
       nodes as ReadonlyArray<FixtureNode>,
       // Keep the caller's renderers available below the compound's own parts.
       (h2, inner, partScope) =>
-        renderChildren(h2, inner, { ...scope, ...partScope }),
+        renderChildren(h2, inner, extend(scope, partScope)),
     );
   }
   // A lowercase `component` is an HTML element, such as a demo's `main`.
@@ -580,7 +615,7 @@ const renderNode = <M>(
   if (!renderer) throw new Error(`kumo-effect: ${component} isn't ported yet`);
   if ("lazy" in renderer)
     return renderer.lazy(h, resolved, (extra) =>
-      renderNode(h, children, extra ? { ...scope, ...extra } : scope),
+      renderNode(h, children, extra ? extend(scope, extra) : scope),
     );
   if (children !== undefined)
     resolved.children = renderNode(h, children, scope);
