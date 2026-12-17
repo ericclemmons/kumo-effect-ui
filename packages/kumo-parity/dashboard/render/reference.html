@@ -8,7 +8,10 @@
   <body class="bg-kumo-base text-kumo-default antialiased">
     <div id="root" class="isolate"></div>
     <script type="module">
-      import { mountReact, toElement } from "../../apps/reference/react.ts";
+      import {
+        fixtureElement,
+        mountReact,
+      } from "../../apps/reference/react.ts";
       import { boot } from "./frame.ts";
       boot(mountReact, async () => {
         const { render, cleanup } = await import("vitest-browser-react/pure");
@@ -16,7 +19,7 @@
           render: async (root, tree) => {
             let failure;
             const report = (error) => (failure ??= error);
-            await render(toElement(tree), {
+            await render(await fixtureElement(tree), {
               container: root,
               createRootOptions: {
                 onUncaughtError: report,
