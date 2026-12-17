@@ -14,6 +14,7 @@ import { SankeyChart } from "../components/chart/SankeyChart.ts";
 import { TimeseriesChart } from "../components/chart/TimeseriesChart.ts";
 import { Grid, GridItem } from "../components/grid/grid.ts";
 import { Loader } from "../components/loader/loader.ts";
+import { Pagination } from "../components/pagination/pagination.ts";
 import { Table } from "../components/table/table.ts";
 import { Dialog, type DialogParts } from "../components/dialog/dialog.ts";
 import {
@@ -219,6 +220,11 @@ const renderers: Record<string, Renderer> = {
   Label: (h, props) => Label(h, props as never),
   LinkButton: (h, props) => LinkButton(h, props as never),
   RefreshButton: (h, props) => RefreshButton(h, props as never),
+  Pagination: (h, props) => Pagination(h, props as never),
+  "Pagination.Controls": (h, props) => Pagination.Controls(h, props as never),
+  "Pagination.Info": (h, props) => Pagination.Info(h, props as never),
+  "Pagination.PageSize": (h, props) => Pagination.PageSize(h, props as never),
+  "Pagination.Separator": (h, props) => Pagination.Separator(h, props as never),
   SankeyChart: (h, props) => SankeyChart(h, props as never),
   Table: (h, props) => Table(h, props as never),
   "Table.Body": (h, props) => Table.Body(h, props as never),

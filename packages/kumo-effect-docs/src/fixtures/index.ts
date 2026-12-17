@@ -20,6 +20,7 @@ import { inputFixtures } from "./input.ts";
 import { inputGroupFixtures } from "./input-group.ts";
 import { labelFixtures } from "./label.ts";
 import { menuBarFixtures } from "./menubar.ts";
+import { paginationFixtures } from "./pagination.ts";
 import { popoverFixtures } from "./popover.ts";
 import { radioFixtures } from "./radio.ts";
 import { selectFixtures } from "./select.ts";
@@ -53,6 +54,7 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...inputGroupFixtures,
   ...labelFixtures,
   ...menuBarFixtures,
+  ...paginationFixtures,
   ...popoverFixtures,
   ...radioFixtures,
   ...selectFixtures,

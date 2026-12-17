@@ -16,6 +16,7 @@ export * from "./components/input/input-area.ts";
 export * from "./components/input/input.ts";
 export * from "./components/label/label.ts";
 export * from "./components/menubar/menubar.ts";
+export * from "./components/pagination/pagination.ts";
 export * from "./components/popover/popover.ts";
 export * from "./components/radio/radio.ts";
 export * from "./components/select/select.ts";
