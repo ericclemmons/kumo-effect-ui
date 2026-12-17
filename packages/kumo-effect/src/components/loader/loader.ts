@@ -35,6 +35,12 @@ export interface LoaderProps extends KumoLoaderVariantsProps {
   readonly "aria-label"?: string | undefined;
 }
 
+/**
+ * Marks a Loader drawn without `size`, which InputGroup's addon sizes as
+ * React's `cloneElement` does.
+ */
+export const UNSIZED_LOADER = Symbol.for("kumo/UnsizedLoader");
+
 /** Animated circular spinner for indicating loading states. */
 export const Loader = <M>(h: Html.H<M>, props: LoaderProps = {}) => {
   const size = String(loaderVariants(props));
@@ -46,7 +52,7 @@ export const Loader = <M>(h: Html.H<M>, props: LoaderProps = {}) => {
     "stroke-width": "2",
     "stroke-linecap": "round",
   } as const;
-  return h.svg
+  const svg = h.svg
     .attrs({
       width: size,
       height: size,
@@ -84,4 +90,7 @@ export const Loader = <M>(h: Html.H<M>, props: LoaderProps = {}) => {
       ),
       h.circle.attrs({ ...circle, opacity: "0.1" }),
     );
+  return props.size === undefined
+    ? Object.assign(svg, { [UNSIZED_LOADER]: true })
+    : svg;
 };
