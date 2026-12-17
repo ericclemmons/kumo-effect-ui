@@ -5,6 +5,8 @@ import type { Html } from "effect/ui/html";
  * Siblings where Effect UI wants one node: an overlay's trigger and its
  * portal, which React renders side by side. `display: contents` gives the
  * span no box. The DOM parity check unwraps `data-kumo-fragment`.
+ * `border-radius: inherit` passes the parent's radius through, so a child's
+ * `rounded-[inherit]` reads the same element it would in React.
  */
 export const fragment = <M>(
   h: Html.H<M>,
@@ -12,7 +14,7 @@ export const fragment = <M>(
 ) =>
   h.span
     .attr("data-kumo-fragment", "")
-    .style({ display: "contents" })
+    .style({ display: "contents", borderRadius: "inherit" })
     .children(...(children as Array<any>));
 
 /** Arrow SVG with three paths for proper border rendering in both light and dark modes. */
