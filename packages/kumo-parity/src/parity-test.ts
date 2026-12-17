@@ -1,4 +1,5 @@
-// `pnpm parity:test [Component[,Component…]] [vitest args]`: Vitest Browser Mode parity tests.
+// `pnpm parity:test [Component[,Component…]] [--ui] [vitest args]`: Vitest Browser Mode
+// parity tests. `--ui` opens Vitest UI in watch mode, which is the parity dashboard.
 // Builds the fixture inventory first when it is missing.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -21,6 +22,17 @@ if (
   !fs.readdirSync(CACHE_DIR).some((f) => /^fixtures-.*\.json$/.test(f))
 )
   run("node", [path.join("src", "cli.ts"), "--fixtures-only"]);
-run("vp", ["test", "run", "--config", "vitest.config.ts", ...vitestArgs], {
-  PARITY_COMPONENTS: components,
-});
+const ui = vitestArgs.includes("--ui");
+run(
+  "vp",
+  [
+    "test",
+    ...(ui ? [] : ["run"]),
+    "--config",
+    "vitest.config.ts",
+    ...vitestArgs,
+  ],
+  {
+    PARITY_COMPONENTS: components,
+  },
+);

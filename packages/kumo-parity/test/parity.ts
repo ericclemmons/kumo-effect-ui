@@ -20,6 +20,8 @@ export interface VitestParityResult {
   height?: number;
   /** First DOM or computed-style differences, `path: kumo → effect`. */
   domDiffs?: string[];
+  /** Tab sequence on each side, when they differ. */
+  focusOrder?: { kumo: string[]; effect: string[] };
   message?: string;
 }
 
@@ -75,6 +77,9 @@ const cases = fixtures.flatMap((fixture: Fixture) =>
 
 const results: VitestParityResult[] = [];
 
+// Side frames borrow this page's locators (see boot in dashboard/render/frame.ts).
+Object.assign(window, { __parityPage: page });
+
 function waitFrame(iframe: HTMLIFrameElement): Promise<FrameState> {
   return new Promise((resolve, reject) => {
     // Generous: the first load of a cold run waits for Vite to compile both sides.
@@ -105,7 +110,42 @@ async function pixels(iframe: HTMLIFrameElement) {
   const canvas = new OffscreenCanvas(image.width, image.height);
   const ctx = canvas.getContext("2d")!;
   ctx.drawImage(image, 0, 0);
-  return ctx.getImageData(0, 0, image.width, image.height);
+  return { base64, data: ctx.getImageData(0, 0, image.width, image.height) };
+}
+
+async function toPng(image: ImageData) {
+  const canvas = new OffscreenCanvas(image.width, image.height);
+  canvas.getContext("2d")!.putImageData(image, 0, 0);
+  const bytes = new Uint8Array(
+    await (await canvas.convertToBlob({ type: "image/png" })).arrayBuffer(),
+  );
+  return bytes;
+}
+
+const TABBABLE =
+  "a[href],button,input,select,textarea,summary,iframe,[tabindex],[contenteditable=''],[contenteditable=true]";
+
+/** The Tab sequence: tabindex > 0 first (ascending), then tabindex 0 in document order. */
+function focusOrder(doc: Document) {
+  const view = doc.defaultView!;
+  const items = [...doc.body.querySelectorAll<HTMLElement>(TABBABLE)].filter(
+    (el) =>
+      el.tabIndex >= 0 &&
+      !(el as HTMLButtonElement).disabled &&
+      !el.closest("[inert]") &&
+      view.getComputedStyle(el).visibility !== "hidden" &&
+      el.getClientRects().length > 0,
+  );
+  const positive = items
+    .filter((el) => el.tabIndex > 0)
+    .sort((a, b) => a.tabIndex - b.tabIndex);
+  return [...positive, ...items.filter((el) => el.tabIndex === 0)].map((el) => {
+    const role = el.getAttribute("role");
+    const name =
+      el.getAttribute("aria-label") ??
+      (el.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 40);
+    return `${el.tagName.toLowerCase()}${role ? `[role=${role}]` : ""} "${name}"`;
+  });
 }
 
 /** Walk both trees in step and list where tags, text, ARIA or computed styles differ. */
@@ -218,30 +258,55 @@ export function parityTests(shard: number, shards: number) {
           });
         await new Promise((resolve) => requestAnimationFrame(resolve));
         const [a, b] = [await pixels(frames[0]), await pixels(frames[1])];
+        const diff = new ImageData(a.data.width, a.data.height);
         result.diffPixels = pixelmatch(
-          a.data,
-          b.data,
-          undefined,
-          a.width,
-          a.height,
-          {
-            threshold: 0,
-          },
+          a.data.data,
+          b.data.data,
+          diff.data,
+          a.data.width,
+          a.data.height,
+          { threshold: 0 },
         );
+        // Vitest UI shows these on the test: kumo is the baseline, no stored PNGs.
+        await ctx.annotate("kumo (baseline)", "screenshot", {
+          contentType: "image/png",
+          body: a.base64,
+        });
+        await ctx.annotate("Effect UI", "screenshot", {
+          contentType: "image/png",
+          body: b.base64,
+        });
+        if (result.diffPixels)
+          await ctx.annotate(`diff: ${result.diffPixels} px`, "screenshot", {
+            contentType: "image/png",
+            body: await toPng(diff),
+          });
         const roots = frames.map((f) =>
           f.contentDocument!.getElementById("root")!,
         );
         result.domDiffs = domDiffs(roots[0]!, roots[1]!);
+        const tabs = {
+          kumo: focusOrder(frames[0].contentDocument!),
+          effect: focusOrder(frames[1].contentDocument!),
+        };
+        if (JSON.stringify(tabs.kumo) !== JSON.stringify(tabs.effect))
+          result.focusOrder = tabs;
         result.status = result.diffPixels ? "different" : "identical";
         expect
           .soft(result.diffPixels, `${result.diffPixels} px differ`)
           .toBe(0);
-        expect.soft(result.domDiffs, "DOM and computed styles").toEqual([]);
+        expect
+          .soft(result.domDiffs, "DOM, ARIA and computed styles")
+          .toEqual([]);
+        expect.soft(tabs.effect, "focus order").toEqual(tabs.kumo);
       } catch (error) {
         if (result.status === "missing") throw error;
         result.message ??= (error as Error).message;
         throw error;
       } finally {
+        await Promise.all(
+          frames.map(async (f) => f.contentWindow?.__frameCleanup?.()),
+        );
         for (const iframe of frames) iframe.remove();
       }
     });

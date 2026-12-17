@@ -180,7 +180,8 @@ const validate = (node: SpecNode | string): void => {
 
 const scope = Effect.runSync(Scope.make());
 
-export function mount(root: HTMLElement, tree: SpecNode): Promise<void> {
+/** The root component for one fixture tree, for `BrowserHost.mountEffect` or a test `render()`. */
+export function fixtureRoot(tree: SpecNode) {
   validate(tree);
   const node = toNode(tree);
   const top =
@@ -206,8 +207,12 @@ export function mount(root: HTMLElement, tree: SpecNode): Promise<void> {
         intrinsicScope,
       ),
   });
+  return Root;
+}
+
+export function mount(root: HTMLElement, tree: SpecNode): Promise<void> {
   return Effect.runPromise(
-    BrowserHost.mountEffect(Root, {}, root).pipe(
+    BrowserHost.mountEffect(fixtureRoot(tree), {}, root).pipe(
       Effect.asVoid,
       Scope.provide(scope),
     ) as Effect.Effect<void>,

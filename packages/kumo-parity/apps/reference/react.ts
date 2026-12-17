@@ -37,7 +37,7 @@ function toProp(value: PropValue): unknown {
   return value;
 }
 
-function toElement(node: FixtureNode | string, key?: number): ReactNode {
+export function toElement(node: FixtureNode | string, key?: number): ReactNode {
   if (typeof node === "string") return node;
   const props: Record<string, unknown> = { key };
   for (const [name, value] of Object.entries(node.props ?? {}))
