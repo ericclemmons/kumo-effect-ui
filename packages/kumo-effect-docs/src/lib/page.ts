@@ -56,30 +56,31 @@ export const inline = <M>(h: Html.H<M>, text: string): Array<any> => {
       plain += text[++i];
       continue;
     }
-    if (ch === "`") {
+    // An unclosed marker is plain text, as in Markdown.
+    if (ch === "`" && text.indexOf("`", i + 1) !== -1) {
       const end = text.indexOf("`", i + 1);
       flush();
       out.push(h.code(text.slice(i + 1, end)));
       i = end;
       continue;
     }
-    if (text.startsWith("**", i)) {
+    if (text.startsWith("**", i) && find("**", i + 2) !== -1) {
       const end = find("**", i + 2);
       flush();
       out.push(h.strong.children(...inline(h, text.slice(i + 2, end))));
       i = end + 1;
       continue;
     }
-    if (ch === "*") {
+    if (ch === "*" && !text.startsWith("**", i) && find("*", i + 1) !== -1) {
       const end = find("*", i + 1);
       flush();
       out.push(h.em.children(...inline(h, text.slice(i + 1, end))));
       i = end;
       continue;
     }
-    if (ch === "[") {
-      const close = find("](", i + 1);
-      const end = text.indexOf(")", close + 2);
+    const close = ch === "[" ? find("](", i + 1) : -1;
+    const end = close === -1 ? -1 : text.indexOf(")", close + 2);
+    if (end !== -1) {
       flush();
       out.push(
         h.a
