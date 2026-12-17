@@ -20,6 +20,11 @@ export const AppRoute = Route.union({
   Chart: Route.make("/charts/:name", {
     params: { name: Schema.String },
   }),
+  // kumo-docs-astro's `changelog/[...page].astro`: page 1 is `/changelog`.
+  Changelog: Route.make("/changelog"),
+  ChangelogPage: Route.make("/changelog/:page", {
+    params: { page: Schema.FiniteFromString },
+  }),
   // kumo-docs-astro's top-level pages, such as `/installation`.
   Guide: Route.make("/:name", {
     params: { name: Schema.String },

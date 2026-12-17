@@ -2,6 +2,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { plugin as effectUi } from "effect/ui/html/HtmlServerVite";
 import { defineConfig } from "vite-plus";
 import { highlightPlugin } from "./plugins/highlight.ts";
+import { kumoChangelogPlugin } from "./plugins/kumo-changelog.ts";
 import { kumoColorsPlugin } from "./plugins/kumo-colors.ts";
 import { registryPlugin } from "./plugins/registry.ts";
 import { worldGeoJsonPlugin } from "./plugins/world-geojson.ts";
@@ -11,6 +12,7 @@ export default defineConfig({
     highlightPlugin(),
     registryPlugin(),
     kumoColorsPlugin(),
+    kumoChangelogPlugin(),
     worldGeoJsonPlugin(),
     tailwindcss(),
     effectUi({ entry: "/src/entry.server.ts" }),
