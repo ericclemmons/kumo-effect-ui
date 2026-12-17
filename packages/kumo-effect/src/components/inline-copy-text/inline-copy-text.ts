@@ -54,6 +54,7 @@ const Props = Schema.Struct({
   className: Schema.optional(Schema.String),
   copyAction: Schema.String,
   copiedLabel: Schema.String,
+  disabled: Schema.optional(Schema.Boolean),
   attrs: Schema.Record(Schema.String, Schema.UndefinedOr(Schema.String)),
 });
 
@@ -101,6 +102,7 @@ export const InlineCopyTextComponent = Html.component({
     return h.button
       .attrs({
         ...p.attrs,
+        disabled: p.disabled ? "" : undefined,
         type: "button",
         "data-kumo-component": "InlineCopyText",
       })
@@ -156,6 +158,7 @@ export interface InlineCopyTextProps<M> extends PassThroughAttributes {
   readonly as?: TextElement | undefined;
   readonly className?: string | undefined;
   readonly id?: string | undefined;
+  readonly disabled?: boolean | undefined;
   readonly attrs?: Readonly<Record<string, string | undefined>> | undefined;
   /** Message sent after a successful copy. */
   readonly onCopy?: M | undefined;
@@ -193,6 +196,7 @@ export const InlineCopyText = <M>(
       ...(props.className !== undefined ? { className: props.className } : {}),
       copyAction: props.labels?.copyAction ?? "Copy to clipboard",
       copiedLabel: props.labels?.copied ?? "Copied",
+      ...(props.disabled !== undefined ? { disabled: props.disabled } : {}),
       attrs: passThrough(props),
     },
     slots: { text: children as any },
