@@ -89,6 +89,15 @@ const canonicalBody = () => {
     if (node.nodeType !== 1) return;
     const el = node as Element;
     if (["SCRIPT", "STYLE", "LINK", "TEMPLATE"].includes(el.tagName)) return;
+    // An empty toast viewport: Base UI mounts it on <body> once per provider
+    // that hydrated, Effect UI in place for every provider. Shown toasts
+    // still compare.
+    if (
+      el.hasAttribute("data-base-ui-portal") &&
+      el.querySelector('[role="region"][aria-label="Notifications"]') &&
+      !el.querySelector('[role="region"] > :not([aria-live])')
+    )
+      return;
     // BrowserRouter's route announcer; Astro's ClientRouter adds its own only after a navigation.
     if (
       el.parentElement === document.body &&
@@ -183,15 +192,27 @@ const open = async (page: Page, url: string, theme: string) => {
     }
     scrollTo(0, 0);
   });
-  await page
-    .waitForFunction(
-      () => !document.querySelector("astro-island[client='visible'][ssr]"),
-      null,
-      { timeout: 10_000 },
-    )
-    .catch(() =>
-      console.warn(`${url}: some client:visible demos never hydrated`),
-    );
+  // On a loaded machine an island scrolled past too fast can miss its
+  // IntersectionObserver, so park on each one still unhydrated.
+  const hydrated = await page.evaluate(async () => {
+    const deadline = Date.now() + 60_000;
+    for (;;) {
+      const pending = document.querySelector<HTMLElement>(
+        "astro-island[client='visible'][ssr]",
+      );
+      if (!pending) return true;
+      if (Date.now() > deadline) return false;
+      (pending.firstElementChild ?? pending).scrollIntoView({
+        block: "center",
+      });
+      const start = Date.now();
+      while (pending.hasAttribute("ssr") && Date.now() - start < 5_000)
+        await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  });
+  await page.evaluate(() => scrollTo(0, 0));
+  if (!hydrated)
+    console.warn(`${url}: some client:visible demos never hydrated`);
   await settle(page);
 };
 
