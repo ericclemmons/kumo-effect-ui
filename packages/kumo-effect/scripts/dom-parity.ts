@@ -76,6 +76,8 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
 const reactProp = (value: unknown): unknown => {
+  // `{ node }`: a rendered node, such as an icon element.
+  if (isRecord(value) && "node" in value) return reactNode(value.node as any);
   if (isRecord(value) && typeof value.icon === "string") {
     const name = value.icon.endsWith("Icon") ? value.icon : `${value.icon}Icon`;
     return Phosphor[name];
@@ -173,6 +175,11 @@ const canonical = (html: string): string => {
           value = value
             .replace(/\s*([:;,])\s*/g, "$1")
             .replace(/;$/, "")
+            // SkeletonLine draws these at random, on both sides.
+            .replace(
+              /(--skeleton-width|--shimmer-duration|--shimmer-delay):[^;]*/g,
+              "$1:*",
+            )
             // The DOM serializes `0` lengths as `0px`.
             .replace(/(^|[:\s,(])0px\b/g, "$10");
         if (idLike.has(a.name))

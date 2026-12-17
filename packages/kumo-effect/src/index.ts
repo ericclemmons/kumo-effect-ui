@@ -1,3 +1,4 @@
+export * from "./components/breadcrumbs/breadcrumbs.ts";
 export * from "./components/button/button.ts";
 export * from "./components/command-palette/command-palette.ts";
 export * from "./components/loader/loader.ts";

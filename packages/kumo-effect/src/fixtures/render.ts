@@ -1,5 +1,6 @@
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
+import { Breadcrumbs } from "../components/breadcrumbs/breadcrumbs.ts";
 import {
   Button,
   LinkButton,
@@ -22,6 +23,12 @@ type Renderer = <M>(h: Html.H<M>, props: Record<string, unknown>) => unknown;
  * component is missing.
  */
 const renderers: Record<string, Renderer> = {
+  Breadcrumbs: (h, props) => Breadcrumbs(h, props as never),
+  "Breadcrumbs.Clipboard": (h, props) =>
+    Breadcrumbs.Clipboard(h, props as never),
+  "Breadcrumbs.Current": (h, props) => Breadcrumbs.Current(h, props as never),
+  "Breadcrumbs.Link": (h, props) => Breadcrumbs.Link(h, props as never),
+  "Breadcrumbs.Separator": (h) => Breadcrumbs.Separator(h),
   Button: (h, props) => Button(h, props as never),
   CommandPaletteDemo: (h, props) => CommandPaletteDemo(h, props as never),
   LinkButton: (h, props) => LinkButton(h, props as never),
@@ -42,6 +49,9 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 const toProp = <M>(h: Html.H<M>, value: unknown): unknown => {
+  // `{ node }`: a rendered node, such as an icon element.
+  if (isRecord(value) && "node" in value)
+    return renderNode(h, value.node as FixtureNode);
   if (
     isRecord(value) &&
     typeof value.icon === "string" &&
