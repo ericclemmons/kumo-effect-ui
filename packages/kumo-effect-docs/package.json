@@ -9,7 +9,9 @@
     "build": "vp build",
     "preview": "vp preview --port 4400 --strictPort",
     "typecheck": "tsc --noEmit",
-    "page-parity": "tsx scripts/page-parity.ts"
+    "compare": "cd ../kumo-effect && tsx ../kumo-effect-docs/reference/compare.mjs",
+    "page-parity": "tsx scripts/page-parity.ts",
+    "reference": "vp dev --config reference/vite.config.ts"
   },
   "dependencies": {
     "@kumo-effect/kumo": "workspace:*",

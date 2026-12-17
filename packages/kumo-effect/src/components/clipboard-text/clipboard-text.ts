@@ -10,7 +10,10 @@ import { cn } from "../../utils/cn.ts";
 import { CopyText, Wait } from "../../utils/copy.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
 import { Button } from "../button/button.ts";
-import { tooltipTrigger } from "../tooltip/tooltip.ts";
+import {
+  type TooltipTriggerElement,
+  tooltipTrigger,
+} from "../tooltip/tooltip.ts";
 
 const COPIED_FEEDBACK_MS = 1500;
 
@@ -81,7 +84,10 @@ const inputVariants = (size: keyof typeof INPUT_SIZE_CLASSES) =>
     "border-0 bg-kumo-control text-kumo-default ring ring-kumo-line outline-none focus:outline-hidden",
     "kumo-input-placeholder disabled:text-kumo-inactive",
     INPUT_SIZE_CLASSES[size],
-    "focus:ring-[1.5px] focus:ring-kumo-focus/50",
+    // Kept apart so the formatter's class sort can't reorder them: Kumo's
+    // order is color, then width.
+    "focus:ring-kumo-focus/50",
+    "focus:ring-[1.5px]",
   );
 
 const Message = UiSchema.TaggedEnum({
@@ -163,7 +169,7 @@ export const ClipboardTextComponent = Html.component({
     );
     const copiedText = p.tooltip?.copiedText ?? "Copied";
 
-    let copyButton = Button(h, {
+    const button = Button(h, {
       size: sizeConfig.buttonSize,
       variant: "ghost",
       className: cn(
@@ -196,8 +202,14 @@ export const ClipboardTextComponent = Html.component({
           .children(Icon(h, CopyIcon)),
       ],
     });
-    if (p.tooltip)
-      copyButton = tooltipTrigger(h, copyButton, p.tooltip.text ?? "Copy");
+    // An untitled Button is its element, so it can be the tooltip's trigger.
+    const copyButton = p.tooltip
+      ? tooltipTrigger(
+          h,
+          button as TooltipTriggerElement,
+          p.tooltip.text ?? "Copy",
+        )
+      : button;
 
     return h.div
       .class(
