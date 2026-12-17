@@ -684,10 +684,7 @@ const FlowDiagram = <M>(h: Html.H<M>, props: FlowDiagramProps<M> = {}) => {
   return h.div
     .class(cn("group isolate grow overflow-hidden", props.className))
     .style({
-      paddingTop: `${padding.y}px`,
-      paddingBottom: `${padding.y}px`,
-      paddingLeft: `${padding.x}px`,
-      paddingRight: `${padding.x}px`,
+      padding: `${padding.y}px ${padding.x}px`,
     })
     .onMount(
       LayoutFlow({
