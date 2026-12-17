@@ -38,6 +38,7 @@ const canonicalBody = () => {
     // Flow's generated node ids.
     "data-node-id",
     "data-testid",
+    "data-id",
   ]);
   const generated = (value: string) =>
     value.startsWith("base-ui-") || /[:_]/.test(value);
@@ -119,6 +120,7 @@ const canonicalBody = () => {
         (a) =>
           !a.name.startsWith("data-astro") &&
           !a.name.startsWith("data-combobox-") &&
+          !a.name.startsWith("data-scroll-area-") &&
           !kitWiring.has(a.name),
       )
       .map((a) => {
@@ -131,7 +133,28 @@ const canonicalBody = () => {
             /(--skeleton-width|--shimmer-duration|--shimmer-delay):[^;]*/g,
             "$1:*",
           );
-        if (a.name === "class") value = value.trim().replace(/\s+/g, " ");
+        // ScrollArea: the kit hides the native scrollbar inline, Base UI with
+        // a class; both write their measurements in their own order. React
+        // writes styles through the CSSOM, which rounds float noise.
+        if (a.name === "style")
+          value = value
+            .split(";")
+            .filter((d) => d !== "scrollbar-width:none")
+            .map((d) =>
+              d
+                .replace(/\d+\.\d{6,}/g, (n) => String(+Number(n).toFixed(4)))
+                .replace(/var\((--scroll-area-[a-z-]+),0px\)/g, "var($1)"),
+            )
+            .sort()
+            .join(";");
+        if (a.name === "class")
+          value = value
+            .trim()
+            .replace(/\s+/g, " ")
+            .replace(/\s*\bbase-ui-disable-scrollbar\b/, "");
+        // Base UI's ScrollArea suffixes its id.
+        if (a.name === "data-id")
+          value = value.replace(/-(viewport|scrollbar)$/, "");
         // SVG references (`clip-path="url(#id)"`) point at generated ids too, as in dom-parity.
         value = value.replace(/url\(#([^)]+)\)/g, (ref, id: string) =>
           generated(id) ? `url(#${mapId(id)})` : ref,

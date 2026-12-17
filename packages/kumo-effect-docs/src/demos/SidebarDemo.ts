@@ -1484,7 +1484,6 @@ const NAV_TREE: ReadonlyArray<{
 const NavMessage = UiSchema.TaggedEnum({
   Selected: { path: Schema.Array(Schema.String) },
   ChangedWidth: { width: Schema.Number },
-  ChangedNavOpen: { open: Schema.Boolean },
 });
 
 /**
@@ -1509,6 +1508,7 @@ const NavSubtree = <M>(
           children: Sidebar.MenuSubButton(h, {
             active: onSelectedPath && selected.length === nodePath.length,
             onClick: onSelect(nodePath),
+            part: sidebar.closeMobile,
             children: [node.label, node.badge && NavBadge(h, node.badge)],
           }),
         });
@@ -1543,7 +1543,7 @@ const NavSubtree = <M>(
 
 /**
  * The nav groups. Choosing a leaf closes the mobile nav, mirroring real
- * navigation: `Selected` also closes the controlled provider.
+ * navigation, through `sidebar.closeMobile`.
  */
 const NavTree = <M>(
   h: Html.H<M>,
@@ -1566,6 +1566,7 @@ const NavTree = <M>(
                 icon: node.icon,
                 active: onSelectedPath && selected.length === 1,
                 onClick: onSelect(nodePath),
+                part: sidebar.closeMobile,
                 children: node.label,
               });
             }
@@ -1622,7 +1623,6 @@ const SidebarFullScreenMobile = Html.component({
   model: Schema.Struct({
     selected: Schema.Array(Schema.String),
     width: Schema.Number,
-    navOpen: Schema.Boolean,
   }),
   message: NavMessage,
 }).make({
@@ -1632,14 +1632,12 @@ const SidebarFullScreenMobile = Html.component({
   init: () => ({
     selected: ["Analytics", "Account analytics"],
     width: 390,
-    navOpen: false,
   }),
   update: {
-    Selected: ($, { path }) => $.evolve({ selected: path, navOpen: false }),
+    Selected: ($, { path }) => $.evolve({ selected: path }),
     ChangedWidth: ($, { width }) => $.evolve({ width }),
-    ChangedNavOpen: ($, { open }) => $.evolve({ navOpen: open }),
   },
-  view: (h, { selected, width, navOpen }) => {
+  view: (h, { selected, width }) => {
     // Trail derived from the selection: ancestors collapse, leaf is current.
     const trail = selected.slice(0, -1);
     const current = selected.at(-1) ?? "";
@@ -1672,16 +1670,9 @@ const SidebarFullScreenMobile = Html.component({
         )
         .style({ width: `${width}px` })
         .children(
-          // TODO(sidebar): React leaves the provider uncontrolled and calls
-          // `useSidebar().setOpenMobile(false)` on select. SidebarParts has no
-          // message to close the sheet from a child's update, so the provider
-          // is controlled here; that also drives the desktop `open`, so the
-          // trigger reads aria-expanded="false" where React has "true".
           Sidebar.Provider(h, {
             contained: true,
             mobileBreakpoint: 9999,
-            open: navOpen,
-            onOpenChange: (open) => NavMessage.ChangedNavOpen({ open }),
             className: "h-full",
             children: (sidebar) => [
               Sidebar(h, sidebar, {
