@@ -1,7 +1,9 @@
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { Button, LinkButton, RefreshButton } from "../components/button/button.ts";
+import { Grid, GridItem } from "../components/grid/grid.ts";
 import { Loader } from "../components/loader/loader.ts";
+import { Table } from "../components/table/table.ts";
 import { Icon, type IconData } from "../icons/icon.ts";
 import * as Icons from "../icons/phosphor/index.ts";
 import type { Fixture, FixtureNode } from "./types.ts";
@@ -17,8 +19,18 @@ type Renderer = <M>(h: Html.H<M>, props: Record<string, unknown>) => unknown;
  */
 const renderers: Record<string, Renderer> = {
   Button: (h, props) => Button(h, props as never),
+  Grid: (h, props) => Grid(h, props as never),
+  GridItem: (h, props) => GridItem(h, props as never),
   LinkButton: (h, props) => LinkButton(h, props as never),
   RefreshButton: (h, props) => RefreshButton(h, props as never),
+  Table: (h, props) => Table(h, props as never),
+  "Table.Body": (h, props) => Table.Body(h, props as never),
+  "Table.Cell": (h, props) => Table.Cell(h, props as never),
+  "Table.Footer": (h, props) => Table.Footer(h, props as never),
+  "Table.Head": (h, props) => Table.Head(h, props as never),
+  "Table.Header": (h, props) => Table.Header(h, props as never),
+  "Table.ResizeHandle": (h, props) => Table.ResizeHandle(h, props as never),
+  "Table.Row": (h, props) => Table.Row(h, props as never),
   Loader: (h, props) => Loader(h, props as never),
 };
 
