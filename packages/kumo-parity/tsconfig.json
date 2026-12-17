@@ -12,5 +12,5 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["src/**/*", "fixtures/**/*"]
+  "include": ["src/**/*", "fixtures/**/*", "dashboard/**/*"]
 }
