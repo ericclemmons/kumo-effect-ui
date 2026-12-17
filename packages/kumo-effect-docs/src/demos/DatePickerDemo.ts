@@ -135,7 +135,6 @@ export const DatePickerRangeDemo = <M>(h: Html.H<M>) =>
 /**
  * Date range with minimum 3 nights and maximum 7 nights.
  */
-// TODO(date-picker): `footer` only takes a string, so React's <span className="text-xs text-kumo-subtle"> wrapper is missing.
 export const DatePickerRangeMinMaxDemo = <M>(h: Html.H<M>) =>
   h.div.class("flex flex-col gap-4").children(
     DatePicker(h, {
@@ -144,24 +143,42 @@ export const DatePickerRangeMinMaxDemo = <M>(h: Html.H<M>) =>
       mode: "range",
       min: 3,
       max: 7,
-      footer: "Select 3-7 nights",
+      footer: h.span
+        .class("text-xs text-kumo-subtle")
+        .children("Select 3-7 nights"),
     }),
   );
+
+const DatePickerDropdownCaption = Html.component({
+  name: "DatePickerDropdownCaptionDemo",
+  props: Schema.Struct({}),
+  model: Schema.Struct({ date: NullableTime }),
+  message: SingleMessage,
+}).make({
+  init: () => ({ date: null }),
+  update: ($, message) =>
+    SingleMessage.match(message, {
+      Picked: ({ time }) => $.evolve({ date: time }),
+    }),
+  view: (h, model) =>
+    DatePicker(h, {
+      className: "p-3",
+      mode: "single",
+      selected: toDate(model.date),
+      onChange: (d) =>
+        d ? SingleMessage.Picked({ time: d.getTime() }) : undefined,
+      captionLayout: "dropdown",
+      startMonth: new Date(2020, 0),
+      endMonth: new Date(2030, 11),
+    }),
+});
 
 /**
  * Month and year dropdowns for jumping straight to a date.
  */
-// TODO(date-picker): `captionLayout="dropdown"` isn't ported, so this shows the plain caption.
 export const DatePickerDropdownCaptionDemo = <M>(h: Html.H<M>) =>
-  DatePicker(h, {
-    key: "dropdown-caption",
-    className: "p-3",
-    mode: "single",
-    startMonth: new Date(2020, 0),
-    endMonth: new Date(2030, 11),
-  });
+  (DatePickerDropdownCaption as any)(h, {});
 
-// TODO(popover): Trigger's `render` type doesn't accept Button's return type, hence `as never`.
 const DatePickerPopover = Html.component({
   name: "DatePickerPopoverDemo",
   props: Schema.Struct({}),
@@ -183,7 +200,7 @@ const DatePickerPopover = Html.component({
             variant: "outline",
             icon: CalendarDotsIcon,
             children: date ? date.toLocaleDateString() : "Pick a date",
-          }) as never,
+          }),
         }),
         Popover.Content(h, popover, {
           className: "p-3",
@@ -233,7 +250,7 @@ const DatePickerRangePopover = Html.component({
             variant: "outline",
             icon: CalendarDotsIcon,
             children: formatRange(from, to),
-          }) as never,
+          }),
         }),
         Popover.Content(h, popover, {
           className: "p-3",
@@ -333,7 +350,7 @@ const DatePickerRangeWithPresets = Html.component({
             variant: "outline",
             icon: CalendarDotsIcon,
             children: formatRange(from, to),
-          }) as never,
+          }),
         }),
         Popover.Content(h, popover, {
           className: "p-0",
@@ -431,7 +448,11 @@ const DatePickerDisabledWithFooter = Html.component({
       max: maxDays,
       disabled: unavailableDates,
       fixedWeeks: true,
-      footer: `${selectedCount}/${maxDays} days selected. Grayed dates are unavailable.`,
+      footer: h.p
+        .class("w-full pt-2 text-xs text-kumo-subtle")
+        .children(
+          `${selectedCount}/${maxDays} days selected. Grayed dates are unavailable.`,
+        ),
     });
   },
 });
@@ -439,6 +460,5 @@ const DatePickerDisabledWithFooter = Html.component({
 /**
  * Date picker with disabled dates and a footer showing usage limits.
  */
-// TODO(date-picker): `footer` only takes a string, so React's <p className="w-full pt-2 text-xs text-kumo-subtle"> wrapper is missing.
 export const DatePickerDisabledWithFooterDemo = <M>(h: Html.H<M>) =>
   (DatePickerDisabledWithFooter as any)(h, {});

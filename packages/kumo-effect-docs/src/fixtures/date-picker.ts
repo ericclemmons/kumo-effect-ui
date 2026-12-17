@@ -59,4 +59,55 @@ export const datePickerFixtures: ReadonlyArray<Fixture> = [
     component: "DatePicker",
     props: { mode: "single", defaultMonth: month, weekStartsOn: 1 },
   },
+  {
+    id: "date-picker/caption-dropdown",
+    component: "DatePicker",
+    props: {
+      mode: "single",
+      defaultMonth: month,
+      captionLayout: "dropdown",
+      startMonth: new Date(2024, 3),
+      endMonth: new Date(2027, 5),
+    },
+  },
+  {
+    id: "date-picker/caption-dropdown-months",
+    component: "DatePicker",
+    props: {
+      mode: "single",
+      defaultMonth: month,
+      captionLayout: "dropdown-months",
+      startMonth: new Date(2026, 0),
+      endMonth: new Date(2026, 8),
+    },
+  },
+  {
+    id: "date-picker/caption-dropdown-years",
+    component: "DatePicker",
+    props: {
+      mode: "range",
+      defaultMonth: month,
+      numberOfMonths: 2,
+      captionLayout: "dropdown-years",
+      startMonth: new Date(2025, 0),
+      endMonth: new Date(2027, 11),
+    },
+  },
+  {
+    id: "date-picker/footer-node",
+    component: "DatePicker",
+    props: {
+      mode: "range",
+      defaultMonth: month,
+      min: 3,
+      max: 7,
+      footer: {
+        node: {
+          component: "span",
+          props: { className: "text-xs text-kumo-subtle" },
+          children: "Select 3-7 nights",
+        },
+      },
+    },
+  },
 ];
