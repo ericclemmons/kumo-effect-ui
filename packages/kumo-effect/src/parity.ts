@@ -53,13 +53,17 @@ const toProp = (value: PropValue): unknown => {
  */
 const toNode = (node: SpecNode | string): FixtureNode => {
   if (typeof node === "string") return node;
-  if (iconData(node.type) && !isRendered(node.type)) return { icon: node.type };
   const props = Object.fromEntries(
     Object.entries(node.props ?? {}).map(([key, value]) => [
       key,
       toProp(value),
     ]),
   );
+  // `{ icon, props }` is a rendered element (`<InfoIcon weight="fill" />`); see fixtures/types.ts.
+  if (iconData(node.type) && !isRendered(node.type))
+    return Object.keys(props).length
+      ? { icon: node.type, props }
+      : { icon: node.type };
   const children = (node.children ?? []).map(toNode);
   return {
     component: isIntrinsic(node.type) ? INTRINSIC + node.type : node.type,

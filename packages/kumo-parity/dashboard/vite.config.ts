@@ -7,7 +7,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin } from "vite-plus";
+import { findCandidate } from "../src/apps.ts";
+import { INIT_SCRIPT } from "../src/capture.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(
@@ -54,6 +57,97 @@ function data() {
   };
 }
 
+/** The newest fixture inventory: the shown run's copy, else the newest in .cache. */
+function fixturesFile(): string | undefined {
+  const fromRun = path.join(runDir(), "fixtures.json");
+  if (fs.existsSync(fromRun)) return fromRun;
+  const cache = path.join(here, "../.cache");
+  const [newest] = fs.existsSync(cache)
+    ? fs
+        .readdirSync(cache)
+        .filter((name) => /^fixtures-.*\.json$/.test(name))
+        .map((name) => path.join(cache, name))
+        .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)
+    : [];
+  return newest;
+}
+
+const candidate = findCandidate();
+/**
+ * The default port (`@kumo-effect/kumo/parity`) is pre-bundled: unbundled it is
+ * ~800 modules per iframe, which exhausts the browser's request limit.
+ */
+const bundledCandidate = !!candidate && !process.env.PARITY_CANDIDATE;
+
+/**
+ * Each side's Tailwind entry, written at startup (absolute paths): the React
+ * side exactly as the oracle's reference app, the Effect side from its
+ * `./parity.css` export.
+ */
+function writeSideCss() {
+  const kumoDir = fs.realpathSync(
+    path.join(here, "../node_modules/@cloudflare/kumo"),
+  );
+  const fixtures = fixturesFile();
+  const shared = [
+    ...(fixtures ? [`@source ${JSON.stringify(fixtures)};`] : []),
+    `@import "./frame.css";`,
+  ];
+  fs.writeFileSync(
+    path.join(here, "render/reference.css"),
+    [
+      `@source ${JSON.stringify(path.join(kumoDir, "dist/**/*.{js,jsx,ts,tsx}"))};`,
+      `@import "@cloudflare/kumo/styles/tailwind";`,
+      `@import "tailwindcss";`,
+      ...shared,
+    ].join("\n") + "\n",
+  );
+  fs.writeFileSync(
+    path.join(here, "render/candidate.css"),
+    [
+      candidate?.css
+        ? `@import ${JSON.stringify(candidate.css)};`
+        : `@import "tailwindcss";`,
+      ...shared,
+    ].join("\n") + "\n",
+  );
+}
+
+/** Both sides: the Effect UI parity entry, and the oracle's deterministic init script. */
+function renderSides(): Plugin {
+  return {
+    name: "parity-render-sides",
+    configureServer(server) {
+      if (!bundledCandidate) return;
+      // The pre-bundled port doesn't hot-reload: re-bundle when its source changes.
+      const src = path.join(path.dirname(candidate!.module), "/");
+      server.watcher.add(src);
+      let timer: NodeJS.Timeout | undefined;
+      server.watcher.on("change", (file) => {
+        if (!path.resolve(file).startsWith(src)) return;
+        server.config.logger.info(
+          `Effect UI changed (${path.relative(src, file)}): re-bundling`,
+        );
+        clearTimeout(timer);
+        timer = setTimeout(() => void server.restart(true), 300);
+      });
+    },
+    transformIndexHtml: (html, ctx) =>
+      ctx.path.includes("/render/")
+        ? {
+            html,
+            tags: [
+              {
+                tag: "script",
+                children: INIT_SCRIPT,
+                injectTo: "head-prepend",
+              },
+            ],
+          }
+        : html,
+  };
+}
+
 function parityData(): Plugin {
   return {
     name: "parity-data",
@@ -87,18 +181,13 @@ function parityData(): Plugin {
           }
           return;
         }
-        if (url.pathname.startsWith("/img/")) {
-          const dir = runDir();
-          const file = path.join(
-            dir,
-            decodeURIComponent(url.pathname.slice(5)),
-          );
-          if (!file.startsWith(dir) || !fs.existsSync(file)) {
+        if (url.pathname === "/fixtures.json") {
+          const file = fixturesFile();
+          if (!file) {
             res.statusCode = 404;
-            return void res.end();
+            return void res.end("no fixtures: run pnpm parity --fixtures-only");
           }
-          res.setHeader("content-type", "image/png");
-          res.setHeader("cache-control", "max-age=31536000, immutable");
+          res.setHeader("content-type", "application/json");
           return void fs.createReadStream(file).pipe(res);
         }
         next();
@@ -107,8 +196,40 @@ function parityData(): Plugin {
   };
 }
 
+writeSideCss();
+
 export default defineConfig({
   root: here,
-  plugins: [parityData()],
+  plugins: [parityData(), renderSides(), tailwindcss()],
+  resolve: {
+    // PARITY_CANDIDATE (or no port at all) swaps in another module, unbundled.
+    alias: bundledCandidate
+      ? {}
+      : {
+          "@kumo-effect/kumo/parity":
+            candidate?.module ?? path.join(here, "../apps/candidate/stub.ts"),
+        },
+  },
+  optimizeDeps: {
+    entries: ["index.html", "render/*.html"],
+    include: [
+      ...(bundledCandidate ? ["@kumo-effect/kumo/parity"] : []),
+      "@cloudflare/kumo",
+      "@phosphor-icons/react",
+      "react",
+      "react-dom/client",
+      "modern-screenshot",
+      "pixelmatch",
+    ],
+  },
+  build: {
+    rollupOptions: {
+      input: {
+        main: path.join(here, "index.html"),
+        reference: path.join(here, "render/reference.html"),
+        candidate: path.join(here, "render/candidate.html"),
+      },
+    },
+  },
   server: { port: Number(process.env.PORT ?? 4520), strictPort: true },
 });

@@ -4,7 +4,7 @@ import type { Step, Target, Theme } from "../fixtures/spec.ts";
 import type {} from "../fixtures/window.d.ts";
 
 /** Injected before any page script: deterministic time, randomness and no motion. */
-const INIT_SCRIPT = `(() => {
+export const INIT_SCRIPT = `(() => {
   // Deterministic Math.random. Each call site (the top stack frames, without
   // host or query) has its own seeded stream, and streams restart in every
   // task. So the order islands hydrate in, or a component rendering twice,

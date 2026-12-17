@@ -85,10 +85,17 @@ const ARROW_CLASSES = cn(
 );
 
 // The kit's portal box: empty, nothing visible, at the document's origin.
-// Base UI portals to <body>, so popups take the page's font, not that of the
-// element they're drawn in (such as ClipboardText's `font-mono`).
+// Base UI portals to <body>, so popups take the page's text settings, not
+// those of the element they're drawn in (such as ClipboardText's
+// `font-mono`, or a heading's line-height).
 export const PORTAL_FONT = "var(--default-font-family,inherit)";
-export const PORTAL_STYLE = `position:absolute;inset:0 auto auto 0;width:0;height:0;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:visible;background:transparent;color:inherit;font-family:${PORTAL_FONT}`;
+// Tailwind's preflight line-height on <html>, which a <body> portal inherits.
+export const PORTAL_LINE_HEIGHT = "1.5";
+export const PORTAL_TEXT = {
+  fontFamily: PORTAL_FONT,
+  lineHeight: PORTAL_LINE_HEIGHT,
+} as const;
+export const PORTAL_STYLE = `position:absolute;inset:0 auto auto 0;width:0;height:0;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:visible;background:transparent;color:inherit;font-family:${PORTAL_FONT};line-height:${PORTAL_LINE_HEIGHT}`;
 
 const frame = (view: Window | null, f: () => void) =>
   view ? view.requestAnimationFrame(f) : setTimeout(f, 0);

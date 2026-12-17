@@ -149,3 +149,26 @@ pre {
 .filters label {
   margin-right: 12px;
 }
+.proof.live {
+  grid-template-columns: repeat(4, max-content);
+  align-items: start;
+  overflow-x: auto;
+  min-height: 60px;
+}
+.side iframe {
+  border: 1px solid #ccc;
+  display: block;
+  background: #fff;
+}
+.stack canvas {
+  display: block;
+  border: 1px solid #ccc;
+}
+.stack canvas + canvas {
+  position: absolute;
+  inset: 0;
+}
+.ph small {
+  display: block;
+  max-width: 260px;
+}
