@@ -25,6 +25,7 @@ import { inputFixtures } from "./input.ts";
 import { inputGroupFixtures } from "./input-group.ts";
 import { labelFixtures } from "./label.ts";
 import { layerCardFixtures } from "./layer-card.ts";
+import { layerDialogFixtures } from "./layer-dialog.ts";
 import { linkFixtures } from "./link.ts";
 import { menuBarFixtures } from "./menubar.ts";
 import { meterFixtures } from "./meter.ts";
@@ -74,6 +75,7 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...inputGroupFixtures,
   ...labelFixtures,
   ...layerCardFixtures,
+  ...layerDialogFixtures,
   ...linkFixtures,
   ...menuBarFixtures,
   ...meterFixtures,

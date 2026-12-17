@@ -59,7 +59,13 @@ const reactHtml = async (element: any, ssr = false): Promise<string> => {
   const root = createRoot(container as any);
   await React.act(async () => root.render(element));
   await React.act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
-  const html = container.innerHTML;
+  // Base UI portals to <body>; ours are drawn in place. Append them, so
+  // `portalsOf` finds both the same way (`canonical` skips them).
+  const portals = [...window.document.body.children]
+    .filter((node: any) => node.hasAttribute?.("data-base-ui-portal"))
+    .map((node: any) => node.outerHTML)
+    .join("");
+  const html = container.innerHTML + portals;
   await React.act(async () => root.unmount());
   container.remove();
   return html;
@@ -171,6 +177,7 @@ const idLike = new Set([
   "data-id",
   "for",
   "htmlFor",
+  "data-rootownerid",
 ]);
 
 // Attributes effect/ui/kit writes to find its own elements again. Kumo's
@@ -179,6 +186,9 @@ const kitWiring = new Set([
   "data-tooltip-trigger",
   "data-dialog-trigger",
   "data-menu-trigger",
+  "data-menu-active",
+  "data-menu-popup",
+  "data-menu-item",
   "data-select-value",
 ]);
 const isKitWiring = (name: string) =>
@@ -212,6 +222,16 @@ const canonical = (html: string): string => {
     // React's server render draws no portals; compare.mjs --dom checks them
     // in the browser.
     if (node.hasAttribute("data-base-ui-portal")) return "";
+    // Base UI's focus plumbing around an open popup: hidden focus guards and
+    // the `aria-owns` span linking its portal. The kit manages focus without
+    // them.
+    if (
+      node.hasAttribute("data-base-ui-focus-guard") ||
+      (node.tagName === "SPAN" &&
+        node.hasAttribute("aria-owns") &&
+        node.attributes.length === 2)
+    )
+      return "";
     const attrs = [...node.attributes]
       .filter((a: any) => !isKitWiring(a.name) && !ignored.has(a.name))
       // Name order, so ids are numbered the same whatever order each side
@@ -269,6 +289,25 @@ const canonical = (html: string): string => {
   return [...container.childNodes].map((c: any) => walk(c, 0)).join("");
 };
 
+/**
+ * The open menus in portals, which `canonical` skips: React's from <body>,
+ * ours from in place. Only menus for now; the kit's dialog and toast portals
+ * differ in focus guards and wiring, and are checked in the browser.
+ */
+const portalsOf = (html: string): string => {
+  const container = window.document.createElement("div");
+  container.innerHTML = html;
+  const menus = [
+    ...container.querySelectorAll('[data-base-ui-portal] [role="menu"]'),
+  ];
+  // Our server render draws an opening popup's first frame; React here is
+  // client-rendered with its effects flushed.
+  for (const menu of menus)
+    for (const node of [menu, ...menu.querySelectorAll("*")])
+      node.removeAttribute("data-starting-style");
+  return menus.map((node: any) => node.outerHTML).join("");
+};
+
 const filter = process.argv[2]?.toLowerCase();
 let pass = 0;
 const failures: string[] = [];
@@ -290,8 +329,9 @@ for (const fixture of fixtures) {
     failures.push(`✗ ${fixture.id}: ${String(error)}`);
     continue;
   }
-  const a = canonical(reference);
-  const b = canonical(ours.replace(/<!--[^>]*-->/g, ""));
+  const cleaned = ours.replace(/<!--[^>]*-->/g, "");
+  const a = canonical(reference) + canonical(portalsOf(reference));
+  const b = canonical(cleaned) + canonical(portalsOf(cleaned));
   if (process.env.DOM_PARITY_SHOW)
     console.log(`# ${fixture.id}\n## react\n${a}## effect\n${b}`);
   if (a === b) {
