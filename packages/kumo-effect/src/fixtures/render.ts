@@ -78,10 +78,12 @@ const renderers: Record<string, Renderer> = {
   SkeletonLine: (h, props) => SkeletonLine(h, props as never),
   Surface: (h, props) => Surface(h, props as never),
   TableOfContents: (h, props) => TableOfContents(h, props as never),
-  "TableOfContents.Group": (h, props) => TableOfContents.Group(h, props as never),
+  "TableOfContents.Group": (h, props) =>
+    TableOfContents.Group(h, props as never),
   "TableOfContents.Item": (h, props) => TableOfContents.Item(h, props as never),
   "TableOfContents.List": (h, props) => TableOfContents.List(h, props as never),
-  "TableOfContents.Title": (h, props) => TableOfContents.Title(h, props as never),
+  "TableOfContents.Title": (h, props) =>
+    TableOfContents.Title(h, props as never),
   Text: (h, props) => Text(h, props as never),
   Toolbar: (h, props) => Toolbar(h, props as never),
   "Toolbar.Button": (h, props) => Toolbar.Button(h, props as never),

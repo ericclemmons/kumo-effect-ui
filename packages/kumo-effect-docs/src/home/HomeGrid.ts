@@ -203,17 +203,15 @@ const tiles: ReadonlyArray<Tile> = [
     name: "Link",
     id: "link",
     demo: (h) =>
-      h.div
-        .class("flex flex-col gap-2 text-sm")
-        .children(
-          Link(h, { href: "#", children: "Default link" }),
-          Link(h, {
-            href: "#",
-            variant: "current",
-            children: "Current color link",
-          }),
-          Link(h, { href: "#", variant: "plain", children: "Plain link" }),
-        ),
+      h.div.class("flex flex-col gap-2 text-sm").children(
+        Link(h, { href: "#", children: "Default link" }),
+        Link(h, {
+          href: "#",
+          variant: "current",
+          children: "Current color link",
+        }),
+        Link(h, { href: "#", variant: "plain", children: "Plain link" }),
+      ),
   },
   {
     name: "Empty",
