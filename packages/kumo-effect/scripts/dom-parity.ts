@@ -186,6 +186,8 @@ const canonical = (html: string): string => {
             .replace(/;$/, "")
             // The DOM serializes `0` lengths as `0px`.
             .replace(/(^|[:\s,(])0px\b/g, "$10")
+            // React sets `aspectRatio: "1"` through the CSSOM, which reads back as `1 / 1`.
+            .replace(/aspect-ratio:(\d+(?:\.\d+)?) \/ 1\b/g, "aspect-ratio:$1")
             // SkeletonLine picks these at random (React: Math.random per mount).
             .replace(
               /(--skeleton-width|--shimmer-duration|--shimmer-delay):[^;]+/g,
