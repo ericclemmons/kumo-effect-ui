@@ -1,3 +1,4 @@
+import { ChartPalette, cn } from "@cloudflare/kumo";
 import ts from "typescript";
 import type { FixtureNode, PropValue } from "./spec.ts";
 
@@ -16,6 +17,7 @@ export class Evaluated {
 
 let scope: Scope = new Map();
 let options: ConvertOptions = {};
+let idCount = 0;
 const childrenStack: Array<Array<FixtureNode | string>> = [];
 
 /** A component defined in the demo file, expanded inline. */
@@ -74,7 +76,24 @@ export function convertRoot(
 ): FixtureNode {
   scope = rootScope;
   options = convertOptions;
+  idCount = 0;
   return convertExpression(expression);
+}
+
+/** Evaluate a constant in its own module scope, for example an export of a sibling data file. */
+export function evaluateConstant(
+  expression: ts.Expression,
+  moduleScope: Scope,
+): PropValue {
+  const [outerScope, outerOptions] = [scope, options];
+  scope = moduleScope;
+  options = {};
+  try {
+    return convertValue(expression, "constant");
+  } finally {
+    scope = outerScope;
+    options = outerOptions;
+  }
 }
 
 function convertExpression(expression: ts.Expression): FixtureNode {
@@ -132,13 +151,15 @@ function convertElement(
       const expression = initializer.expression;
       if (ts.isIdentifier(expression) && scope.get(expression.text) === SETTER)
         continue;
+      // `prop={undefined}` (for example `useState()` with no initial value) is the same as leaving the prop out.
+      if (isUndefined(expression)) continue;
       const uncontrolled = UNCONTROLLED[name];
       const isState =
         ts.isIdentifier(expression) && options.states?.has(expression.text);
-      props[isState && uncontrolled ? uncontrolled : name] = convertValue(
-        expression,
-        name,
-      );
+      const value = convertValue(expression, name);
+      if (containsInternal(value))
+        throw new UnsupportedJsx(`Set or Date in ${name}`);
+      props[isState && uncontrolled ? uncontrolled : name] = value;
     } else props[name] = { $element: convertElement(initializer) };
   }
   if (Object.keys(props).length) result.props = props;
@@ -274,12 +295,27 @@ function convertValue(expression: ts.Expression, prop: string): PropValue {
   )
     return { $element: convertElement(expression) };
   if (ts.isArrayLiteralExpression(expression))
-    return expression.elements.map((element) => convertValue(element, prop));
+    return expression.elements.flatMap((element) => {
+      if (!ts.isSpreadElement(element)) return [convertValue(element, prop)];
+      const spread = convertValue(element.expression, prop);
+      if (isSet(spread)) return spread.$set;
+      if (!Array.isArray(spread))
+        throw new UnsupportedJsx(`spread of non-array in ${prop}`);
+      return spread;
+    });
   if (ts.isObjectLiteralExpression(expression)) {
     const object: Record<string, PropValue> = {};
     for (const property of expression.properties) {
       if (ts.isShorthandPropertyAssignment(property)) {
         object[property.name.text] = convertValue(property.name, prop);
+        continue;
+      }
+      if (ts.isSpreadAssignment(property)) {
+        const spread = convertValue(property.expression, prop);
+        if (spread === null) continue;
+        if (!isPlainObject(spread))
+          throw new UnsupportedJsx(`spread of non-object in ${prop}`);
+        Object.assign(object, spread);
         continue;
       }
       if (!ts.isPropertyAssignment(property))
@@ -315,12 +351,272 @@ const isPlainObject = (value: PropValue): value is Record<string, PropValue> =>
   !Array.isArray(value) &&
   !("$element" in value) &&
   !("$icon" in value) &&
-  !("$module" in value);
+  !("$module" in value) &&
+  !isSet(value) &&
+  !isDate(value);
 
 const truthy = (value: PropValue) =>
   Array.isArray(value) || (value !== null && typeof value === "object")
     ? true
     : Boolean(value);
+
+/**
+ * Sets and dates only exist while evaluating (`selected.has(id)`,
+ * `today.getMonth()`). The fixture spec is JSON, so they must not reach a prop.
+ */
+type SetValue = { $set: PropValue[] };
+type DateValue = { $date: number };
+
+const isSet = (value: PropValue): value is SetValue =>
+  !!value &&
+  typeof value === "object" &&
+  !Array.isArray(value) &&
+  "$set" in value;
+
+const isDate = (value: PropValue): value is DateValue =>
+  !!value &&
+  typeof value === "object" &&
+  !Array.isArray(value) &&
+  "$date" in value;
+
+function containsInternal(value: PropValue): boolean {
+  if (Array.isArray(value)) return value.some(containsInternal);
+  if (!value || typeof value !== "object") return false;
+  if (isSet(value) || isDate(value)) return true;
+  if ("$element" in value) return false;
+  return Object.values(value).some((inner) =>
+    containsInternal(inner as PropValue),
+  );
+}
+
+/** Matches `FIXED_TIME` in src/capture.ts, the clock every capture runs with. */
+const NOW = Date.parse("2026-01-15T12:00:00Z");
+
+/** Whether `expression` is `undefined`, directly, through a binding or via an optional chain on it. */
+function isUndefined(expression: ts.Expression): boolean {
+  while (
+    ts.isParenthesizedExpression(expression) ||
+    ts.isAsExpression(expression) ||
+    ts.isNonNullExpression(expression)
+  )
+    expression = expression.expression;
+  if (ts.isIdentifier(expression)) {
+    if (expression.text === "undefined") return !scope.has("undefined");
+    const bound = scope.get(expression.text);
+    return !!bound && !(bound instanceof Evaluated) && isUndefined(bound);
+  }
+  if (
+    (ts.isPropertyAccessExpression(expression) ||
+      ts.isElementAccessExpression(expression) ||
+      ts.isCallExpression(expression)) &&
+    expression.questionDotToken
+  )
+    return isUndefined(expression.expression);
+  if (
+    ts.isPropertyAccessExpression(expression) ||
+    ts.isElementAccessExpression(expression) ||
+    ts.isCallExpression(expression)
+  )
+    return inOptionalChain(expression) && isUndefined(expression.expression);
+  return false;
+}
+
+/** Whether a property access or call sits in an optional chain (`a?.b.c()`). */
+function inOptionalChain(expression: ts.Node): boolean {
+  let node: ts.Node = expression;
+  while (
+    ts.isPropertyAccessExpression(node) ||
+    ts.isElementAccessExpression(node) ||
+    ts.isCallExpression(node)
+  ) {
+    if (node.questionDotToken) return true;
+    node = node.expression;
+  }
+  return false;
+}
+
+/** Pure Kumo helpers, called at build time with the published package. */
+const KUMO_CALLS: Record<string, (...args: never[]) => unknown> = {
+  cn,
+  "ChartPalette.semantic": ChartPalette.semantic,
+  "ChartPalette.categorical": ChartPalette.categorical,
+  "ChartPalette.text": ChartPalette.text,
+};
+
+function evaluateNew(
+  expression: ts.NewExpression,
+  prop: string,
+): Evaluated | undefined {
+  const name = expression.expression.getText();
+  const args = (expression.arguments ?? []).map((arg) =>
+    convertValue(arg, prop),
+  );
+  if (name === "Set") {
+    const [items] = args;
+    if (items === undefined || items === null)
+      return new Evaluated({ $set: [] });
+    if (!Array.isArray(items)) return undefined;
+    return new Evaluated({
+      $set: items.filter(
+        (item, index) =>
+          items.findIndex((other) => sameValue(other, item)) === index,
+      ),
+    });
+  }
+  if (name === "Date") {
+    if (args.length === 0) return new Evaluated({ $date: NOW });
+    if (args.length === 1 && typeof args[0] === "number")
+      return new Evaluated({ $date: args[0] });
+    if (args.length === 1 && isDate(args[0]!))
+      return new Evaluated({ $date: args[0].$date });
+    if (args.every((arg) => typeof arg === "number")) {
+      // Captures run with `timezoneId: "UTC"`, so local time is UTC.
+      const [year, month, day = 1, ...rest] = args as number[];
+      return new Evaluated({ $date: Date.UTC(year!, month!, day, ...rest) });
+    }
+  }
+  return undefined;
+}
+
+const sameValue = (a: PropValue, b: PropValue) =>
+  a === b ||
+  (a !== null &&
+    typeof a === "object" &&
+    JSON.stringify(a) === JSON.stringify(b));
+
+const DATE_METHODS: Record<string, (date: Date) => number> = {
+  getFullYear: (date) => date.getUTCFullYear(),
+  getMonth: (date) => date.getUTCMonth(),
+  getDate: (date) => date.getUTCDate(),
+  getDay: (date) => date.getUTCDay(),
+  getHours: (date) => date.getUTCHours(),
+  getMinutes: (date) => date.getUTCMinutes(),
+  getTime: (date) => date.getTime(),
+};
+
+/** Calls to hooks, demo-local functions and pure Kumo helpers. */
+function evaluateCall(
+  expression: ts.CallExpression,
+  prop: string,
+): Evaluated | undefined {
+  const value = (inner: ts.Expression) => convertValue(inner, prop);
+  const callee = expression.expression;
+  const name = callee.getText();
+  const args = expression.arguments;
+  const [head] = name.split(".");
+  if (head && scope.has(head) && !ts.isIdentifier(callee)) return undefined;
+  // Both apps get the same tree, so reading the theme as light keeps them comparable.
+  if (name === "useIsDarkMode" && !scope.has(name)) return new Evaluated(false);
+  if (name === "useId" || name === "React.useId")
+    return new Evaluated(`parity-id-${idCount++}`);
+  const [factory] = args;
+  if (
+    (name === "useMemo" || name === "React.useMemo") &&
+    factory &&
+    (ts.isArrowFunction(factory) || ts.isFunctionExpression(factory))
+  )
+    return new Evaluated(callWith(factory, [], prop));
+  const kumoCall = KUMO_CALLS[name];
+  if (kumoCall && !scope.has(head!)) {
+    const values = args.map(value);
+    if (values.some((arg) => arg !== null && typeof arg === "object"))
+      return undefined;
+    const result = (kumoCall as (...a: unknown[]) => unknown)(...values);
+    if (
+      typeof result === "string" ||
+      typeof result === "number" ||
+      typeof result === "boolean"
+    )
+      return new Evaluated(result);
+    return undefined;
+  }
+  if (name === "String" && args[0]) {
+    const arg = value(args[0]);
+    if (arg !== null && typeof arg === "object") return undefined;
+    return new Evaluated(String(arg));
+  }
+  if (name === "Number" && args[0])
+    return new Evaluated(Number(value(args[0])));
+  if (ts.isIdentifier(callee)) {
+    const bound = scope.get(callee.text);
+    if (
+      bound &&
+      !(bound instanceof Evaluated) &&
+      (ts.isArrowFunction(bound) || ts.isFunctionExpression(bound))
+    )
+      return new Evaluated(callWith(bound, args.map(value), prop));
+  }
+  return undefined;
+}
+
+/** Built-in methods on evaluated arrays, strings, numbers, sets and dates. */
+function evaluateMethod(
+  target: PropValue,
+  method: string,
+  expression: ts.CallExpression,
+  prop: string,
+): Evaluated | undefined {
+  const value = (inner: ts.Expression) => convertValue(inner, prop);
+  const [first] = expression.arguments;
+  const callback =
+    first && (ts.isArrowFunction(first) || ts.isFunctionExpression(first))
+      ? first
+      : undefined;
+  if (isSet(target) && method === "has" && first) {
+    const needle = value(first);
+    return new Evaluated(target.$set.some((item) => sameValue(item, needle)));
+  }
+  if (isDate(target)) {
+    const read = DATE_METHODS[method];
+    return read ? new Evaluated(read(new Date(target.$date))) : undefined;
+  }
+  if (Array.isArray(target)) {
+    if (method === "includes" && first) {
+      const needle = value(first);
+      return new Evaluated(target.some((item) => sameValue(item, needle)));
+    }
+    if (method === "indexOf" && first) {
+      const needle = value(first);
+      return new Evaluated(target.findIndex((item) => sameValue(item, needle)));
+    }
+    if (!callback) return undefined;
+    const test = (item: PropValue, index: number) =>
+      truthy(callWith(callback, [item, index], prop));
+    switch (method) {
+      case "find":
+        return new Evaluated(target.find(test) ?? null);
+      case "findIndex":
+        return new Evaluated(target.findIndex(test));
+      case "some":
+        return new Evaluated(target.some(test));
+      case "every":
+        return new Evaluated(target.every(test));
+    }
+    return undefined;
+  }
+  const args = expression.arguments.map(value);
+  if (typeof target === "string") {
+    const string: Record<string, () => PropValue> = {
+      toUpperCase: () => target.toUpperCase(),
+      toLowerCase: () => target.toLowerCase(),
+      trim: () => target.trim(),
+      startsWith: () => target.startsWith(String(args[0])),
+      endsWith: () => target.endsWith(String(args[0])),
+      includes: () => target.includes(String(args[0])),
+      charAt: () => target.charAt(Number(args[0] ?? 0)),
+      slice: () => target.slice(...(args as number[])),
+      padStart: () => target.padStart(Number(args[0]), String(args[1] ?? " ")),
+      toString: () => target,
+    };
+    return string[method] ? new Evaluated(string[method]()) : undefined;
+  }
+  if (typeof target === "number") {
+    if (method === "toFixed")
+      return new Evaluated(target.toFixed(Number(args[0] ?? 0)));
+    if (method === "toString") return new Evaluated(String(target));
+  }
+  return undefined;
+}
 
 /** A tiny static evaluator for the expressions docs demos use on constant data. */
 function evaluate(
@@ -335,8 +631,10 @@ function evaluate(
       return new Evaluated(target.length);
     if (typeof target === "string" && key === "length")
       return new Evaluated(target.length);
+    if (isSet(target))
+      return key === "size" ? new Evaluated(target.$set.length) : undefined;
     if (isPlainObject(target)) return new Evaluated(target[key] ?? null);
-    if (target === null && expression.questionDotToken)
+    if (target === null && inOptionalChain(expression))
       return new Evaluated(null);
     return undefined;
   }
@@ -409,16 +707,30 @@ function evaluate(
         return new Evaluated((l as number) - (r as number));
       case ts.SyntaxKind.AsteriskToken:
         return new Evaluated((l as number) * (r as number));
+      case ts.SyntaxKind.SlashToken:
+        return new Evaluated((l as number) / (r as number));
+      case ts.SyntaxKind.PercentToken:
+        return new Evaluated((l as number) % (r as number));
     }
     return undefined;
   }
+  if (ts.isNewExpression(expression)) return evaluateNew(expression, prop);
+  if (ts.isCallExpression(expression)) {
+    const special = evaluateCall(expression, prop);
+    if (special) return special;
+  }
   if (
     ts.isCallExpression(expression) &&
-    ts.isPropertyAccessExpression(expression.expression)
+    ts.isPropertyAccessExpression(expression.expression) &&
+    !["Array", "Object"].includes(expression.expression.expression.getText())
   ) {
     const method = expression.expression.name.text;
     const target = value(expression.expression.expression);
     const [callback] = expression.arguments;
+    if (target === null && inOptionalChain(expression))
+      return new Evaluated(null);
+    const builtin = evaluateMethod(target, method, expression, prop);
+    if (builtin) return builtin;
     if (Array.isArray(target) && method === "join") {
       const separator = callback ? scalarText(value(callback)) : ",";
       return new Evaluated(target.map(String).join(String(separator)));
@@ -453,9 +765,11 @@ function evaluate(
     const from = source ? value(source) : null;
     const items = Array.isArray(from)
       ? from
-      : isPlainObject(from) && typeof from.length === "number"
-        ? Array.from({ length: from.length }, () => null)
-        : undefined;
+      : isSet(from)
+        ? from.$set
+        : isPlainObject(from) && typeof from.length === "number"
+          ? Array.from({ length: from.length }, () => null)
+          : undefined;
     if (!items) return undefined;
     if (!mapper) return new Evaluated(items);
     if (!ts.isArrowFunction(mapper) && !ts.isFunctionExpression(mapper))
@@ -492,25 +806,64 @@ function callWith(
   scope = new Map(outer);
   try {
     fn.parameters.forEach((param, index) => {
-      bindPattern(param.name, args[index] ?? null);
+      const arg = args[index];
+      bindPattern(
+        param.name,
+        arg === undefined && param.initializer
+          ? convertValue(param.initializer, prop)
+          : (arg ?? null),
+      );
     });
-    let body: ts.ConciseBody = fn.body;
-    if (ts.isBlock(body)) {
-      const statements = body.statements;
-      const last = statements.at(-1);
-      if (
-        statements.length !== 1 ||
-        !last ||
-        !ts.isReturnStatement(last) ||
-        !last.expression
-      )
-        throw new UnsupportedJsx(`callback body in ${prop}`);
-      body = last.expression;
-    }
-    return convertValue(body, prop);
+    if (!ts.isBlock(fn.body)) return convertValue(fn.body, prop);
+    const result = runBlock(fn.body.statements, prop);
+    if (result === undefined)
+      throw new UnsupportedJsx(`callback body in ${prop}`);
+    return result;
   } finally {
     scope = outer;
   }
+}
+
+/**
+ * Run a callback body made of `const` declarations, `if (…) return …;` and
+ * `return …;`. Returns `undefined` when it uses anything else or falls through.
+ */
+function runBlock(
+  statements: readonly ts.Statement[],
+  prop: string,
+): PropValue | undefined {
+  for (const statement of statements) {
+    if (ts.isReturnStatement(statement))
+      return statement.expression
+        ? convertValue(statement.expression, prop)
+        : null;
+    if (ts.isVariableStatement(statement)) {
+      for (const declaration of statement.declarationList.declarations) {
+        const init = declaration.initializer;
+        if (!init) return undefined;
+        if (
+          ts.isIdentifier(declaration.name) &&
+          (ts.isArrowFunction(init) || ts.isFunctionExpression(init))
+        )
+          scope.set(declaration.name.text, init);
+        else bindPattern(declaration.name, convertValue(init, prop));
+      }
+      continue;
+    }
+    if (ts.isIfStatement(statement)) {
+      const branch = truthy(convertValue(statement.expression, prop))
+        ? statement.thenStatement
+        : statement.elseStatement;
+      if (!branch) continue;
+      const inner = ts.isBlock(branch) ? branch.statements : [branch];
+      const result = runBlock(inner, prop);
+      if (result !== undefined) return result;
+      if (!inner.every(ts.isVariableStatement)) return undefined;
+      continue;
+    }
+    return undefined;
+  }
+  return undefined;
 }
 
 function bindPattern(name: ts.BindingName, value: PropValue) {
