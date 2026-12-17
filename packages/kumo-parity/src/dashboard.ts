@@ -99,7 +99,7 @@ const groupOf = (component: string, suite: string) =>
         list.includes(component),
       )?.[0] ?? "other");
 
-const esc = (v: unknown) =>
+const esc = (v: string | number | undefined) =>
   String(v ?? "").replace(
     /[&<>"]/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!,
