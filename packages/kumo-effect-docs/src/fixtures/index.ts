@@ -9,6 +9,17 @@ import { toastFixtures } from "./toast.ts";
 import { tooltipFixtures } from "./tooltip.ts";
 
 // Until packages/kumo-parity/fixtures lands, the fixture ids live here.
-export const fixtures: ReadonlyArray<Fixture> = [...buttonFixtures, ...dialogFixtures, ...dropdownMenuFixtures, ...layerDialogFixtures, ...menuBarFixtures, ...popoverFixtures, ...toastFixtures, ...tooltipFixtures];
+export const fixtures: ReadonlyArray<Fixture> = [
+  ...buttonFixtures,
+  ...dialogFixtures,
+  ...dropdownMenuFixtures,
+  ...layerDialogFixtures,
+  ...menuBarFixtures,
+  ...popoverFixtures,
+  ...toastFixtures,
+  ...tooltipFixtures,
+];
 
-export const fixtureById = new Map(fixtures.map((fixture) => [fixture.id, fixture]));
+export const fixtureById = new Map(
+  fixtures.map((fixture) => [fixture.id, fixture]),
+);

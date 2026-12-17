@@ -38,19 +38,23 @@ import { PORTAL_STYLE } from "../tooltip/tooltip.ts";
 
 export const KUMO_TOAST_VARIANTS = {
   root: {
-    classes: "rounded-lg border border-kumo-fill bg-kumo-control px-4 py-3 shadow-lg text-kumo-default",
+    classes:
+      "rounded-lg border border-kumo-fill bg-kumo-control px-4 py-3 shadow-lg text-kumo-default",
     description: "Toast container with background, border, and shadow",
   },
   title: {
     classes: "text-kumo-default text-lg font-semibold",
-    description: 'Toast title matching `<Text variant="heading">`, tinted on status toasts',
+    description:
+      'Toast title matching `<Text variant="heading">`, tinted on status toasts',
   },
   description: {
     classes: "text-kumo-subtle text-base",
-    description: 'Toast description matching `<Text variant="secondary">`, tinted on status toasts',
+    description:
+      'Toast description matching `<Text variant="secondary">`, tinted on status toasts',
   },
   close: {
-    classes: "absolute top-2 end-2 size-5 rounded text-kumo-subtle hover:bg-current/15",
+    classes:
+      "absolute top-2 end-2 size-5 rounded text-kumo-subtle hover:bg-current/15",
     description: "Button-based close control with variant-aware hover tint",
   },
   variant: {
@@ -98,9 +102,11 @@ const variantOf = (variant: string | undefined): KumoToastVariant =>
     ? (variant as KumoToastVariant)
     : KUMO_TOAST_DEFAULT_VARIANTS.variant;
 
-export function toastVariants({ variant = KUMO_TOAST_DEFAULT_VARIANTS.variant }: KumoToastVariantsProps = {}) {
+export function toastVariants({
+  variant = KUMO_TOAST_DEFAULT_VARIANTS.variant,
+}: KumoToastVariantsProps = {}) {
   return cn(
-    "rounded-xl ring ring-kumo-line bg-clip-padding px-4 py-3 shadow-lg",
+    "rounded-xl bg-clip-padding px-4 py-3 shadow-lg ring ring-kumo-line",
     KUMO_TOAST_VARIANTS.variant[variantOf(variant)].classes,
   );
 }
@@ -120,14 +126,18 @@ let nextToastId = 0;
 const toastData = (options: KumoToastOptions) => {
   const { variant, id, ...rest } = options;
   const data: Record<string, unknown> = { ...rest };
-  for (const key of Object.keys(data)) if (data[key] === undefined) delete data[key];
+  for (const key of Object.keys(data))
+    if (data[key] === undefined) delete data[key];
   if (variant !== undefined && variant !== "default") data.type = variant;
   return { id: id ?? `kumo-toast-${++nextToastId}`, ...data };
 };
 
 /** Messages for `$.send(ToastProvider, …)`, the counterpart of React's toast manager. */
 export const kumoToast = {
-  add: (options: KumoToastOptions) => ({ _tag: "RequestedAdd" as const, toast: toastData(options) }),
+  add: (options: KumoToastOptions) => ({
+    _tag: "RequestedAdd" as const,
+    toast: toastData(options),
+  }),
   update: (id: string, options: Omit<KumoToastOptions, "id">) => ({
     _tag: "RequestedUpdate" as const,
     ...toastData({ ...options, id }),
@@ -136,10 +146,10 @@ export const kumoToast = {
 };
 
 const ROOT_CLASSES = cn(
-  "absolute end-0 bottom-0 start-auto z-[calc(1000-var(--toast-index))] me-0 h-[var(--height)] w-full origin-bottom rounded-xl select-none motion-reduce:[transition-property:opacity]",
+  "absolute start-auto end-0 bottom-0 z-[calc(1000-var(--toast-index))] me-0 h-[var(--height)] w-full origin-bottom rounded-xl select-none motion-reduce:[transition-property:opacity]",
   "[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]",
   "[transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_0.5s_cubic-bezier(0.22,1,0.36,1),opacity_0.5s,height_0.15s]",
-  "after:absolute after:top-full after:start-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
+  "after:absolute after:start-0 after:top-full after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
   "data-[ending-style]:opacity-0 data-[expanded]:h-[var(--toast-height)] data-[expanded]:[transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--offset-y)))] data-[limited]:opacity-0 data-[starting-style]:[transform:translateY(150%)]",
   "data-[ending-style]:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))] data-[expanded]:data-[ending-style]:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))]",
   "data-[ending-style]:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))] data-[expanded]:data-[ending-style]:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]",
@@ -172,9 +182,16 @@ export interface ToastyProps<M> {
   readonly dir?: "ltr" | "rtl" | undefined;
 }
 
-type ToastParts = Parameters<Parameters<typeof ToastProvider>[1]["view"] & {}>[0];
+type ToastParts = Parameters<
+  Parameters<typeof ToastProvider>[1]["view"] & {}
+>[0];
 
-const toastView = <M>(h: Html.H<M>, toasts: ToastParts, toast: ToastItem, swipe: string) => {
+const toastView = <M>(
+  h: Html.H<M>,
+  toasts: ToastParts,
+  toast: ToastItem,
+  swipe: string,
+) => {
   const variant = variantOf(toast.type);
   const config = KUMO_TOAST_VARIANTS.variant[variant];
   return toasts
@@ -184,7 +201,10 @@ const toastView = <M>(h: Html.H<M>, toasts: ToastParts, toast: ToastItem, swipe:
         .class(ROOT_CLASSES)
         // Base UI always sets these; the kit only while dragging, and the
         // root's transform is invalid without them.
-        .attr("style", "--toast-swipe-movement-x:0px;--toast-swipe-movement-y:0px") as any,
+        .attr(
+          "style",
+          "--toast-swipe-movement-x:0px;--toast-swipe-movement-y:0px",
+        ) as any,
       toast,
     })
     .children(
@@ -192,7 +212,12 @@ const toastView = <M>(h: Html.H<M>, toasts: ToastParts, toast: ToastItem, swipe:
         .attr("data-kumo-part", "surface")
         .class(cn("relative h-full w-full", toastVariants({ variant })))
         .children(
-          h.div.class(cn("absolute inset-0 rounded-xl bg-kumo-base/90", TOAST_BACKGROUND_CLASSES[variant])),
+          h.div.class(
+            cn(
+              "absolute inset-0 rounded-xl bg-kumo-base/90",
+              TOAST_BACKGROUND_CLASSES[variant],
+            ),
+          ),
           toasts
             .content({
               element: h.div
@@ -205,21 +230,28 @@ const toastView = <M>(h: Html.H<M>, toasts: ToastParts, toast: ToastItem, swipe:
             .children(
               h.div.class("flex items-start gap-2").children(
                 "icon" in config
-                  ? Icon(h, config.icon, { weight: "fill", className: "-ms-0.5 mt-1 h-4 w-4 shrink-0" }).attr(
-                      "data-toast-icon",
-                      "true",
-                    )
+                  ? Icon(h, config.icon, {
+                      weight: "fill",
+                      className: "-ms-0.5 mt-1 h-4 w-4 shrink-0",
+                    }).attr("data-toast-icon", "true")
                   : null,
                 h.div.class("flex flex-col gap-1 overflow-hidden").children(
                   toast.title !== undefined
                     ? toasts
-                        .title({ element: h.h2.attr("data-toast-title", "true").class(TOAST_TITLE_CLASSES) as any, toast })
+                        .title({
+                          element: h.h2
+                            .attr("data-toast-title", "true")
+                            .class(TOAST_TITLE_CLASSES) as any,
+                          toast,
+                        })
                         .children(toast.title)
                     : null,
                   toast.description !== undefined
                     ? toasts
                         .description({
-                          element: h.p.attr("data-toast-description", "true").class(TOAST_DESCRIPTION_CLASSES) as any,
+                          element: h.p
+                            .attr("data-toast-description", "true")
+                            .class(TOAST_DESCRIPTION_CLASSES) as any,
                           toast,
                         })
                         .children(toast.description)
@@ -234,10 +266,11 @@ const toastView = <M>(h: Html.H<M>, toasts: ToastParts, toast: ToastItem, swipe:
                     shape: "square",
                     "aria-label": "Close",
                     className: cn(
-                      "absolute top-2 end-2 size-5 rounded text-kumo-subtle hover:bg-current/15",
+                      "absolute end-2 top-2 size-5 rounded text-kumo-subtle hover:bg-current/15",
                       TOAST_CLOSE_CLASSES[variant],
                     ),
-                    icon: (h: Html.H<M>) => Icon(h, XIcon, { className: "h-3 w-3" }),
+                    icon: (h: Html.H<M>) =>
+                      Icon(h, XIcon, { className: "h-3 w-3" }),
                   } as never) as any
                 ).attrs({
                   tabindex: "0",
@@ -257,7 +290,10 @@ const toastView = <M>(h: Html.H<M>, toasts: ToastParts, toast: ToastItem, swipe:
  * (also exported as `ToastProvider` there; here that name is the kit's).
  */
 export const Toasty = <M>(h: Html.H<M>, props: ToastyProps<M> = {}) => {
-  const swipeDirections = props.dir === "rtl" ? (["down", "left"] as const) : (["down", "right"] as const);
+  const swipeDirections =
+    props.dir === "rtl"
+      ? (["down", "left"] as const)
+      : (["down", "right"] as const);
   const swipe = swipeDirections.join(" ");
   return ToastProvider(h, {
     key: "kumo-toasty",
@@ -267,7 +303,11 @@ export const Toasty = <M>(h: Html.H<M>, props: ToastyProps<M> = {}) => {
         h,
         props.children as any,
         h.div
-          .attrs({ id: h.id("toasty-portal"), "data-base-ui-portal": "", style: PORTAL_STYLE })
+          .attrs({
+            id: h.id("toasty-portal"),
+            "data-base-ui-portal": "",
+            style: PORTAL_STYLE,
+          })
           .children(
             toasts
               .viewport(
@@ -281,7 +321,11 @@ export const Toasty = <M>(h: Html.H<M>, props: ToastyProps<M> = {}) => {
                     "inset-inline-start:auto;padding:0;border:0;background:transparent;color:inherit;overflow:visible",
                   ) as any,
               )
-              .children(...toasts.toasts.map((toast) => toastView(h, toasts, toast, swipe))),
+              .children(
+                ...toasts.toasts.map((toast) =>
+                  toastView(h, toasts, toast, swipe),
+                ),
+              ),
           ),
       ),
   });

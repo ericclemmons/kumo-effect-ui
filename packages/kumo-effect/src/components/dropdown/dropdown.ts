@@ -44,7 +44,8 @@ export const KUMO_DROPDOWN_VARIANTS = {
   variant: {
     default: { classes: "", description: "Default dropdown item appearance" },
     danger: {
-      classes: "text-kumo-danger data-highlighted:bg-kumo-danger/5 data-highlighted:text-kumo-danger",
+      classes:
+        "text-kumo-danger data-highlighted:bg-kumo-danger/5 data-highlighted:text-kumo-danger",
       description: "Destructive action item",
     },
   },
@@ -58,11 +59,20 @@ export interface KumoDropdownVariantsProps {
   readonly variant?: KumoDropdownVariant | undefined;
 }
 
-export function dropdownVariants({ variant = KUMO_DROPDOWN_DEFAULT_VARIANTS.variant }: KumoDropdownVariantsProps = {}) {
-  return cn(resolveVariant(KUMO_DROPDOWN_VARIANTS.variant, variant, KUMO_DROPDOWN_DEFAULT_VARIANTS.variant).classes);
+export function dropdownVariants({
+  variant = KUMO_DROPDOWN_DEFAULT_VARIANTS.variant,
+}: KumoDropdownVariantsProps = {}) {
+  return cn(
+    resolveVariant(
+      KUMO_DROPDOWN_VARIANTS.variant,
+      variant,
+      KUMO_DROPDOWN_DEFAULT_VARIANTS.variant,
+    ).classes,
+  );
 }
 
-const autoInsetClasses = "group-has-[[data-kumo-part=icon]]/menu:not-has-[[data-kumo-part=icon]]:pl-8";
+const autoInsetClasses =
+  "group-has-[[data-kumo-part=icon]]/menu:not-has-[[data-kumo-part=icon]]:pl-8";
 
 const menuRowClasses = cn(
   "relative flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base outline-hidden select-none",
@@ -72,10 +82,18 @@ const menuRowClasses = cn(
   autoInsetClasses,
 );
 
-const renderIconNode = <M>(h: Html.H<M>, icon: IconProp<M> | null | undefined) => {
+const renderIconNode = <M>(
+  h: Html.H<M>,
+  icon: IconProp<M> | null | undefined,
+) => {
   if (icon == null) return null;
-  const node = isIconData(icon) ? Icon(h, icon, { className: "h-4 w-4" }) : (icon(h) as any);
-  return h.span.attr("data-kumo-part", "icon").class("inline-flex shrink-0 items-center").children(node);
+  const node = isIconData(icon)
+    ? Icon(h, icon, { className: "h-4 w-4" })
+    : (icon(h) as any);
+  return h.span
+    .attr("data-kumo-part", "icon")
+    .class("inline-flex shrink-0 items-center")
+    .children(node);
 };
 
 // ---------------------------------------------------------------------------
@@ -103,7 +121,10 @@ const RadioGroupEntry = Schema.Struct({
 const DropdownMessage = UiSchema.TaggedEnum({
   RequestedOpenMenu: { triggerId: Schema.NullOr(Schema.String) },
   RequestedCloseMenu: {},
-  PickedItem: { value: Schema.String, checked: Schema.optional(Schema.Boolean) },
+  PickedItem: {
+    value: Schema.String,
+    checked: Schema.optional(Schema.Boolean),
+  },
 });
 
 export const DropdownMenuEvents = UiSchema.TaggedEnum({
@@ -136,33 +157,57 @@ export const DropdownMenuRoot = Html.component({
   events: DropdownMenuEvents,
   restore: false,
 }).make({
-  init: ($) => ({ open: $.props.open ?? $.props.defaultOpen ?? false, triggerId: null, checked: {}, radio: {} }),
+  init: ($) => ({
+    open: $.props.open ?? $.props.defaultOpen ?? false,
+    triggerId: null,
+    checked: {},
+    radio: {},
+  }),
   update: {
     RequestedOpenMenu: ($, { triggerId }) =>
-      $.evolve({ open: true, triggerId }).emit(DropdownMenuEvents.ChangedOpen({ open: true })),
-    RequestedCloseMenu: ($) => $.evolve({ open: false }).emit(DropdownMenuEvents.ChangedOpen({ open: false })),
+      $.evolve({ open: true, triggerId }).emit(
+        DropdownMenuEvents.ChangedOpen({ open: true }),
+      ),
+    RequestedCloseMenu: ($) =>
+      $.evolve({ open: false }).emit(
+        DropdownMenuEvents.ChangedOpen({ open: false }),
+      ),
     PickedItem: ($, { value, checked }) => {
       const entry = $.props.items.find((item) => item.value === value);
-      const picked = $.emit(DropdownMenuEvents.Picked({ value, ...(checked !== undefined ? { checked } : {}) }));
+      const picked = $.emit(
+        DropdownMenuEvents.Picked({
+          value,
+          ...(checked !== undefined ? { checked } : {}),
+        }),
+      );
       if (entry?.group !== undefined && entry.radio !== undefined) {
-        return picked.evolve({ radio: { ...$.model.radio, [entry.group]: entry.radio } });
+        return picked.evolve({
+          radio: { ...$.model.radio, [entry.group]: entry.radio },
+        });
       }
       if (checked !== undefined && entry?.checked === undefined) {
-        return picked.evolve({ checked: { ...$.model.checked, [value]: checked } });
+        return picked.evolve({
+          checked: { ...$.model.checked, [value]: checked },
+        });
       }
       return picked;
     },
   },
   parts: (p, model) => {
     const open = p.props.open ?? model.open;
-    const groups = new Map(p.props.radioGroups.map((group) => [group.key, group]));
+    const groups = new Map(
+      p.props.radioGroups.map((group) => [group.key, group]),
+    );
     const checkedOf = (entry: Entry): boolean | undefined => {
       if (entry.group !== undefined) {
         const group = groups.get(entry.group);
-        const value = group?.value ?? model.radio[entry.group] ?? group?.defaultValue;
+        const value =
+          group?.value ?? model.radio[entry.group] ?? group?.defaultValue;
         return value === entry.radio;
       }
-      return entry.checked ?? model.checked[entry.value] ?? entry.defaultChecked;
+      return (
+        entry.checked ?? model.checked[entry.value] ?? entry.defaultChecked
+      );
     };
     const items = p.props.items.map((entry) => {
       const checked = checkedOf(entry);
@@ -183,13 +228,19 @@ export const DropdownMenuRoot = Html.component({
         sideOffset: p.props.sideOffset ?? 8,
         alignOffset: p.props.alignOffset ?? 0,
         ...(p.props.modal !== undefined ? { modal: p.props.modal } : {}),
-        ...(p.props.disabled !== undefined ? { disabled: p.props.disabled } : {}),
+        ...(p.props.disabled !== undefined
+          ? { disabled: p.props.disabled }
+          : {}),
       },
       onEmit: {
-        RequestedOpen: ({ triggerId }) => DropdownMessage.RequestedOpenMenu({ triggerId }),
+        RequestedOpen: ({ triggerId }) =>
+          DropdownMessage.RequestedOpenMenu({ triggerId }),
         RequestedClose: () => DropdownMessage.RequestedCloseMenu(),
         Picked: ({ value, checked }) =>
-          DropdownMessage.PickedItem({ value, ...(checked !== undefined ? { checked } : {}) }),
+          DropdownMessage.PickedItem({
+            value,
+            ...(checked !== undefined ? { checked } : {}),
+          }),
         Highlighted: () => undefined,
         RequestedQuery: () => undefined,
         Settled: () => undefined,
@@ -199,7 +250,9 @@ export const DropdownMenuRoot = Html.component({
   },
 });
 
-type KitParts = Parameters<NonNullable<Parameters<typeof DropdownMenuRoot>[1]["view"]>>[0];
+type KitParts = Parameters<
+  NonNullable<Parameters<typeof DropdownMenuRoot>[1]["view"]>
+>[0];
 
 interface Recorded<M> {
   readonly entry: Entry;
@@ -213,14 +266,23 @@ export interface DropdownMenuParts {
   readonly kit: KitParts | null;
   readonly portalId: string;
   readonly register: (record: Recorded<any>) => string;
-  readonly radioGroup: (group: typeof RadioGroupEntry.Type, onValueChange: unknown) => string;
+  readonly radioGroup: (
+    group: typeof RadioGroupEntry.Type,
+    onValueChange: unknown,
+  ) => string;
   readonly currentGroup: { key: string | undefined };
   readonly currentItem: { value: string | undefined };
   readonly currentLabel: { id: string | undefined };
   readonly nextGroupId: () => string;
 }
 
-const makeParts = (kit: KitParts | null, portalId: string, records: Array<Recorded<any>>, groups: Array<typeof RadioGroupEntry.Type>, groupHandlers: Map<string, unknown>): DropdownMenuParts => {
+const makeParts = (
+  kit: KitParts | null,
+  portalId: string,
+  records: Array<Recorded<any>>,
+  groups: Array<typeof RadioGroupEntry.Type>,
+  groupHandlers: Map<string, unknown>,
+): DropdownMenuParts => {
   let items = 0;
   let radioGroups = 0;
   const currentGroup: { key: string | undefined } = { key: undefined };
@@ -250,13 +312,16 @@ const makeParts = (kit: KitParts | null, portalId: string, records: Array<Record
 };
 
 const textOf = (children: unknown): string => {
-  if (typeof children === "string" || typeof children === "number") return String(children);
+  if (typeof children === "string" || typeof children === "number")
+    return String(children);
   if (Array.isArray(children)) return children.map(textOf).join("");
   return "";
 };
 
 const defined = <T extends Record<string, unknown>>(record: T) =>
-  Object.fromEntries(Object.entries(record).filter(([, value]) => value !== undefined)) as {
+  Object.fromEntries(
+    Object.entries(record).filter(([, value]) => value !== undefined),
+  ) as {
     [K in keyof T]: Exclude<T[K], undefined>;
   };
 
@@ -269,7 +334,9 @@ export interface DropdownMenuRootProps<M> {
   /** Tells several menus under one parent apart. */
   readonly key?: string | undefined;
   /** The trigger and the content, drawn with the menu's parts. Must be pure. */
-  readonly children: (menu: DropdownMenuParts) => ReadonlyArray<View.Input<M, any>>;
+  readonly children: (
+    menu: DropdownMenuParts,
+  ) => ReadonlyArray<View.Input<M, any>>;
   /** Placement, usually given on `DropdownMenu.Content`. */
   readonly side?: "top" | "bottom" | "left" | "right" | undefined;
   readonly align?: "start" | "center" | "end" | undefined;
@@ -282,7 +349,9 @@ const Root = <M>(h: Html.H<M>, props: DropdownMenuRootProps<M>) => {
   const groups: Array<typeof RadioGroupEntry.Type> = [];
   const groupHandlers = new Map<string, unknown>();
   props.children(makeParts(null, "", records, groups, groupHandlers));
-  const byValue = new Map(records.map((record) => [record.entry.value, record]));
+  const byValue = new Map(
+    records.map((record) => [record.entry.value, record]),
+  );
   return DropdownMenuRoot(h, {
     ...(props.key !== undefined ? { key: props.key } : {}),
     props: {
@@ -305,15 +374,26 @@ const Root = <M>(h: Html.H<M>, props: DropdownMenuRootProps<M>) => {
         const record = byValue.get(value);
         if (!record) return undefined;
         if (record.entry.group !== undefined) {
-          const onValueChange = groupHandlers.get(record.entry.group) as ((value: string) => M | undefined) | undefined;
+          const onValueChange = groupHandlers.get(record.entry.group) as
+            | ((value: string) => M | undefined)
+            | undefined;
           return onValueChange?.(record.entry.radio!);
         }
-        if (checked !== undefined && record.onCheckedChange) return record.onCheckedChange(checked);
+        if (checked !== undefined && record.onCheckedChange)
+          return record.onCheckedChange(checked);
         const { onClick } = record;
-        return typeof onClick === "function" ? (onClick as () => M | undefined)() : onClick;
+        return typeof onClick === "function"
+          ? (onClick as () => M | undefined)()
+          : onClick;
       },
     },
-    view: (kit) => fragment(h, ...props.children(makeParts(kit, h.id("dropdown-portal"), [], [], new Map()))),
+    view: (kit) =>
+      fragment(
+        h,
+        ...props.children(
+          makeParts(kit, h.id("dropdown-portal"), [], [], new Map()),
+        ),
+      ),
   });
 };
 
@@ -328,47 +408,62 @@ type RenderElement = View.PartTarget<"button">;
  * off. This does the same: it keeps the kit's cancel from running, then
  * gives focus back to the popup on `mouseup`.
  */
-const PointerFocus = Mount.makeStream("KumoMenuPointerFocus", { args: {} }, (node: HTMLElement) =>
-  Stream.callback<never>(() =>
-    Effect.acquireRelease(
-      Effect.sync(() => {
-        const controller = new AbortController();
-        let opening = false;
-        node.addEventListener(
-          "mousedown",
-          (event) => {
-            if (event.button !== 0) return;
-            event.stopImmediatePropagation();
-            // The kit opens the menu before this runs and focuses the popup.
-            const id = node.getAttribute("aria-controls");
-            const popup = id ? node.ownerDocument.getElementById(id) : null;
-            opening = popup !== null && popup.contains(node.ownerDocument.activeElement);
-          },
-          { capture: true, signal: controller.signal },
-        );
-        node.addEventListener(
-          "mouseup",
-          () => {
-            const id = node.getAttribute("aria-controls");
-            const target = id ? node.ownerDocument.getElementById(id) : null;
-            if (opening && target && node.getAttribute("aria-expanded") === "true" && node.ownerDocument.activeElement === node) {
-              target.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
-            }
-            opening = false;
-          },
-          { signal: controller.signal },
-        );
-        return controller;
-      }),
-      (controller) => Effect.sync(() => controller.abort()),
+const PointerFocus = Mount.makeStream(
+  "KumoMenuPointerFocus",
+  { args: {} },
+  (node: HTMLElement) =>
+    Stream.callback<never>(() =>
+      Effect.acquireRelease(
+        Effect.sync(() => {
+          const controller = new AbortController();
+          let opening = false;
+          node.addEventListener(
+            "mousedown",
+            (event) => {
+              if (event.button !== 0) return;
+              event.stopImmediatePropagation();
+              // The kit opens the menu before this runs and focuses the popup.
+              const id = node.getAttribute("aria-controls");
+              const popup = id ? node.ownerDocument.getElementById(id) : null;
+              opening =
+                popup !== null &&
+                popup.contains(node.ownerDocument.activeElement);
+            },
+            { capture: true, signal: controller.signal },
+          );
+          node.addEventListener(
+            "mouseup",
+            () => {
+              const id = node.getAttribute("aria-controls");
+              const target = id ? node.ownerDocument.getElementById(id) : null;
+              if (
+                opening &&
+                target &&
+                node.getAttribute("aria-expanded") === "true" &&
+                node.ownerDocument.activeElement === node
+              ) {
+                target.focus({
+                  preventScroll: true,
+                  focusVisible: false,
+                } as FocusOptions);
+              }
+              opening = false;
+            },
+            { signal: controller.signal },
+          );
+          return controller;
+        }),
+        (controller) => Effect.sync(() => controller.abort()),
+      ),
     ),
-  ),
 );
 
 // Base UI hands a part's className to the rendered component, which merges
 // it with its own through `cn`.
 const renderAs = (element: any, className: string | undefined) =>
-  className ? element.attr("class", cn(element.elementAttrs?.class, className)) : element;
+  className
+    ? element.attr("class", cn(element.elementAttrs?.class, className))
+    : element;
 
 export interface DropdownMenuTriggerProps<M> {
   readonly children?: Children<M> | undefined;
@@ -378,10 +473,17 @@ export interface DropdownMenuTriggerProps<M> {
   readonly disabled?: boolean | undefined;
 }
 
-const Trigger = <M>(h: Html.H<M>, menu: DropdownMenuParts, props: DropdownMenuTriggerProps<M> = {}) => {
+const Trigger = <M>(
+  h: Html.H<M>,
+  menu: DropdownMenuParts,
+  props: DropdownMenuTriggerProps<M> = {},
+) => {
   const element = props.render
     ? renderAs(props.render, props.className)
-    : h.button.attr("type", "button").class(props.className ?? "").children(props.children as any);
+    : h.button
+        .attr("type", "button")
+        .class(props.className ?? "")
+        .children(props.children as any);
   if (!menu.kit) return element;
   return menu.kit.trigger({
     element: (element as any).attr("tabindex", "0").onMount(PointerFocus({})),
@@ -413,7 +515,11 @@ const popupClasses = (className: string | undefined) =>
     className,
   );
 
-const Content = <M>(h: Html.H<M>, menu: DropdownMenuParts, props: DropdownMenuContentProps<M> = {}) => {
+const Content = <M>(
+  h: Html.H<M>,
+  menu: DropdownMenuParts,
+  props: DropdownMenuContentProps<M> = {},
+) => {
   const { kit } = menu;
   if (!kit) return (props.children as any) ?? null;
   // Base UI removes the portal while closed.
@@ -424,7 +530,12 @@ const Content = <M>(h: Html.H<M>, menu: DropdownMenuParts, props: DropdownMenuCo
     .children(
       kit
         .positioner(
-          h.div.attrs({ "data-kumo-component": "DropdownMenu", "data-kumo-part": "positioner" }).class("outline-hidden"),
+          h.div
+            .attrs({
+              "data-kumo-component": "DropdownMenu",
+              "data-kumo-part": "positioner",
+            })
+            .class("outline-hidden"),
         )
         // The browser's popover box: reset it, as the kit asks.
         .style({
@@ -439,7 +550,11 @@ const Content = <M>(h: Html.H<M>, menu: DropdownMenuParts, props: DropdownMenuCo
           kit
             .popup(
               h.div
-                .attrs({ tabindex: "-1", "data-kumo-component": "DropdownMenu", "data-kumo-part": "popup" })
+                .attrs({
+                  tabindex: "-1",
+                  "data-kumo-component": "DropdownMenu",
+                  "data-kumo-part": "popup",
+                })
                 .class(popupClasses(props.className)),
             )
             .children(props.children as any),
@@ -460,7 +575,15 @@ export interface DropdownMenuItemProps<M> extends KumoDropdownVariantsProps {
   readonly label?: string | undefined;
 }
 
-const itemRegistration = <M>(menu: DropdownMenuParts, props: { children?: unknown; label?: string | undefined; disabled?: boolean | undefined }, extra: Omit<Partial<Recorded<M>>, "entry"> & { entry?: Partial<Entry> } = {}) =>
+const itemRegistration = <M>(
+  menu: DropdownMenuParts,
+  props: {
+    children?: unknown;
+    label?: string | undefined;
+    disabled?: boolean | undefined;
+  },
+  extra: Omit<Partial<Recorded<M>>, "entry"> & { entry?: Partial<Entry> } = {},
+) =>
   menu.register({
     ...extra,
     entry: {
@@ -471,16 +594,29 @@ const itemRegistration = <M>(menu: DropdownMenuParts, props: { children?: unknow
     },
   });
 
-const Item = <M>(h: Html.H<M>, menu: DropdownMenuParts, props: DropdownMenuItemProps<M> = {}) => {
+const Item = <M>(
+  h: Html.H<M>,
+  menu: DropdownMenuParts,
+  props: DropdownMenuItemProps<M> = {},
+) => {
   const { variant = "default" } = props;
   const value = itemRegistration<M>(menu, props, { onClick: props.onClick });
   const element = h.div
     .attrs({ "data-kumo-component": "DropdownMenu", "data-kumo-part": "item" })
-    .class(cn(menuRowClasses, props.inset && "pl-8", dropdownVariants({ variant }), props.className));
+    .class(
+      cn(
+        menuRowClasses,
+        props.inset && "pl-8",
+        dropdownVariants({ variant }),
+        props.className,
+      ),
+    );
   const content = [
     renderIconNode(h, props.icon),
     props.children as any,
-    props.selected ? h.span.class("inline-flex").children(Icon(h, CheckIcon)) : null,
+    props.selected
+      ? h.span.class("inline-flex").children(Icon(h, CheckIcon))
+      : null,
   ];
   if (!menu.kit) return element.children(...content);
   return menu.kit.item({ element, value }).children(...content);
@@ -496,21 +632,37 @@ export interface DropdownMenuCheckboxItemProps<M> {
   readonly label?: string | undefined;
 }
 
-const CheckboxItem = <M>(h: Html.H<M>, menu: DropdownMenuParts, props: DropdownMenuCheckboxItemProps<M> = {}) => {
+const CheckboxItem = <M>(
+  h: Html.H<M>,
+  menu: DropdownMenuParts,
+  props: DropdownMenuCheckboxItemProps<M> = {},
+) => {
   const value = itemRegistration<M>(menu, props, {
     onCheckedChange: props.onCheckedChange,
-    entry: defined({ checked: props.checked, defaultChecked: props.defaultChecked }),
+    entry: defined({
+      checked: props.checked,
+      defaultChecked: props.defaultChecked,
+    }),
   });
   const element = h.div
-    .attrs({ "data-kumo-component": "DropdownMenu", "data-kumo-part": "checkbox-item" })
+    .attrs({
+      "data-kumo-component": "DropdownMenu",
+      "data-kumo-part": "checkbox-item",
+    })
     .class(cn(menuRowClasses, "pl-8 transition-colors", props.className));
-  const indicatorElement = h.span.class("absolute left-2 flex h-3.5 w-3.5 items-center justify-center text-inherit");
+  const indicatorElement = h.span.class(
+    "absolute left-2 flex h-3.5 w-3.5 items-center justify-center text-inherit",
+  );
   const check = Icon(h, CheckIcon, { weight: "bold", size: 12 });
   if (!menu.kit) return element.children(props.children as any);
-  return menu.kit.checkboxItem({ element, value }).children(
-    menu.kit.checkboxItemIndicator({ element: indicatorElement, value })?.children(check),
-    props.children as any,
-  );
+  return menu.kit
+    .checkboxItem({ element, value })
+    .children(
+      menu.kit
+        .checkboxItemIndicator({ element: indicatorElement, value })
+        ?.children(check),
+      props.children as any,
+    );
 };
 
 export interface DropdownMenuRadioGroupProps<M> {
@@ -525,9 +677,14 @@ export interface DropdownMenuRadioGroupProps<M> {
 const RadioGroup = <M>(
   h: Html.H<M>,
   menu: DropdownMenuParts,
-  props: Omit<DropdownMenuRadioGroupProps<M>, "children"> & { readonly children?: () => Children<M> },
+  props: Omit<DropdownMenuRadioGroupProps<M>, "children"> & {
+    readonly children?: () => Children<M>;
+  },
 ) => {
-  const key = menu.radioGroup(defined({ key: "", value: props.value, defaultValue: props.defaultValue }), props.onValueChange);
+  const key = menu.radioGroup(
+    defined({ key: "", value: props.value, defaultValue: props.defaultValue }),
+    props.onValueChange,
+  );
   const previous = menu.currentGroup.key;
   menu.currentGroup.key = key;
   const children = props.children?.();
@@ -548,22 +705,33 @@ export interface DropdownMenuRadioItemProps<M> {
   readonly label?: string | undefined;
 }
 
-const RadioItem = <M>(h: Html.H<M>, menu: DropdownMenuParts, props: DropdownMenuRadioItemProps<M>) => {
+const RadioItem = <M>(
+  h: Html.H<M>,
+  menu: DropdownMenuParts,
+  props: DropdownMenuRadioItemProps<M>,
+) => {
   const group = menu.currentGroup.key;
   const previous = menu.currentItem.value;
   const children = (() => {
     menu.currentItem.value = undefined;
     return props.children?.();
   })();
-  const value = itemRegistration<M>(menu, { ...props, children }, {
-    entry: group !== undefined ? { group, radio: props.value } : {},
-  });
+  const value = itemRegistration<M>(
+    menu,
+    { ...props, children },
+    {
+      entry: group !== undefined ? { group, radio: props.value } : {},
+    },
+  );
   // Children again, now that the item has its value.
   menu.currentItem.value = value;
   const content = [renderIconNode(h, props.icon), props.children?.() as any];
   menu.currentItem.value = previous;
   const element = h.div
-    .attrs({ "data-kumo-component": "DropdownMenu", "data-kumo-part": "radio-item" })
+    .attrs({
+      "data-kumo-component": "DropdownMenu",
+      "data-kumo-part": "radio-item",
+    })
     .class(cn(menuRowClasses, props.inset && "pl-8", props.className));
   if (!menu.kit) return element.children(...content);
   return menu.kit.radioItem({ element, value }).children(...content);
@@ -572,43 +740,78 @@ const RadioItem = <M>(h: Html.H<M>, menu: DropdownMenuParts, props: DropdownMenu
 const RadioItemIndicator = <M>(
   h: Html.H<M>,
   menu: DropdownMenuParts,
-  props: { readonly className?: string | undefined; readonly children?: Children<M> | undefined } = {},
+  props: {
+    readonly className?: string | undefined;
+    readonly children?: Children<M> | undefined;
+  } = {},
 ) => {
   const value = menu.currentItem.value;
   if (!menu.kit || value === undefined) return null;
   const element = h.span.class(cn("ml-auto", props.className));
-  const content = (props.children as any) ?? Icon(h, CheckIcon, { className: "h-4 w-4" });
-  return menu.kit.radioItemIndicator({ element, value })?.children(content) ?? null;
+  const content =
+    (props.children as any) ?? Icon(h, CheckIcon, { className: "h-4 w-4" });
+  return (
+    menu.kit.radioItemIndicator({ element, value })?.children(content) ?? null
+  );
 };
 
 const Label = <M>(
   h: Html.H<M>,
   menu: DropdownMenuParts,
-  props: { readonly className?: string | undefined; readonly inset?: boolean | undefined; readonly children?: Children<M> | undefined } = {},
+  props: {
+    readonly className?: string | undefined;
+    readonly inset?: boolean | undefined;
+    readonly children?: Children<M> | undefined;
+  } = {},
 ) =>
   h.div
     .attrs({ id: menu.currentLabel.id, "aria-hidden": "true" })
-    .class(cn("px-2 py-1.5 text-base font-semibold", autoInsetClasses, props.inset && "pl-8", props.className))
+    .class(
+      cn(
+        "px-2 py-1.5 text-base font-semibold",
+        autoInsetClasses,
+        props.inset && "pl-8",
+        props.className,
+      ),
+    )
     .children(props.children as any);
 
-const Separator = <M>(h: Html.H<M>, menu: DropdownMenuParts, props: { readonly className?: string | undefined } = {}) => {
-  const element = h.div.class(cn("-mx-1 my-1 h-px bg-kumo-hairline", props.className));
+const Separator = <M>(
+  h: Html.H<M>,
+  menu: DropdownMenuParts,
+  props: { readonly className?: string | undefined } = {},
+) => {
+  const element = h.div.class(
+    cn("-mx-1 my-1 h-px bg-kumo-hairline", props.className),
+  );
   return menu.kit ? menu.kit.separator(element) : element;
 };
 
 const Shortcut = <M>(
   h: Html.H<M>,
-  props: { readonly className?: string | undefined; readonly children?: Children<M> | undefined } = {},
-) => h.span.class(cn("ml-auto text-xs tracking-widest opacity-60", props.className)).children(props.children as any);
+  props: {
+    readonly className?: string | undefined;
+    readonly children?: Children<M> | undefined;
+  } = {},
+) =>
+  h.span
+    .class(cn("ml-auto text-xs tracking-widest opacity-60", props.className))
+    .children(props.children as any);
 
 /** `children` is a function, so a `Label` inside gets the group's id. */
-const Group = <M>(h: Html.H<M>, menu: DropdownMenuParts, props: { readonly children?: (() => Children<M>) | undefined } = {}) => {
+const Group = <M>(
+  h: Html.H<M>,
+  menu: DropdownMenuParts,
+  props: { readonly children?: (() => Children<M>) | undefined } = {},
+) => {
   const id = menu.nextGroupId();
   const previous = menu.currentLabel.id;
   menu.currentLabel.id = id;
   const children = props.children?.();
   menu.currentLabel.id = previous;
-  return h.div.attrs({ role: "group", "aria-labelledby": id }).children(children as any);
+  return h.div
+    .attrs({ role: "group", "aria-labelledby": id })
+    .children(children as any);
 };
 
 /** DropdownMenu compound component. Mirrors `@cloudflare/kumo`'s `DropdownMenu`. */

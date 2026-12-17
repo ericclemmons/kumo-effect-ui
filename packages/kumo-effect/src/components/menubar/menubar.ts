@@ -40,70 +40,77 @@ export interface MenuBarProps<M> {
 
 const sized = <M>(h: Html.H<M>, icon: MenuOptionProps<M>["icon"]) => {
   if (isIconData(icon)) return Icon(h, icon, { size: 18 });
-  if (typeof icon === "function") return (icon as (h: Html.H<M>) => unknown)(h) as any;
+  if (typeof icon === "function")
+    return (icon as (h: Html.H<M>) => unknown)(h) as any;
   const node = icon as any;
   // An icon element from `Icon(h, …)`: React's IconContext sets its size.
-  if (node && node.tag === "svg" && typeof node.attrs === "function") return node.attrs({ width: "18", height: "18" });
+  if (node && node.tag === "svg" && typeof node.attrs === "function")
+    return node.attrs({ width: "18", height: "18" });
   return node;
 };
 
 /** Arrow keys move focus between the bar's focusable elements, as Kumo's `useMenuNavigation`. */
-const MenuNavigation = Mount.makeStream("KumoMenuNavigation", { args: {} }, (node: HTMLElement) =>
-  Stream.callback<never>(() =>
-    Effect.acquireRelease(
-      Effect.sync(() => {
-        const controller = new AbortController();
-        const document = node.ownerDocument;
-        let active: HTMLElement | null = null;
-        let keys: AbortController | null = null;
-        const focusable = () =>
-          Array.from(
-            node.querySelectorAll<HTMLElement>(
-              'a, button, input, textarea, select, details, [tabindex]:not([tabindex="-1"])',
-            ),
+const MenuNavigation = Mount.makeStream(
+  "KumoMenuNavigation",
+  { args: {} },
+  (node: HTMLElement) =>
+    Stream.callback<never>(() =>
+      Effect.acquireRelease(
+        Effect.sync(() => {
+          const controller = new AbortController();
+          const document = node.ownerDocument;
+          let active: HTMLElement | null = null;
+          let keys: AbortController | null = null;
+          const focusable = () =>
+            Array.from(
+              node.querySelectorAll<HTMLElement>(
+                'a, button, input, textarea, select, details, [tabindex]:not([tabindex="-1"])',
+              ),
+            );
+          const onKeyDown = (event: KeyboardEvent) => {
+            if (!active) return;
+            const elements = focusable();
+            const index = elements.indexOf(active);
+            let next = index;
+            if (event.key === "ArrowRight") {
+              event.preventDefault();
+              next = (index + 1) % elements.length;
+            } else if (event.key === "ArrowLeft") {
+              event.preventDefault();
+              next = (index - 1 + elements.length) % elements.length;
+            } else return;
+            active = elements[next] ?? null;
+            active?.focus();
+          };
+          node.addEventListener(
+            "focusin",
+            () => {
+              active = document.activeElement as HTMLElement | null;
+              keys?.abort();
+              keys = new AbortController();
+              document.addEventListener("keydown", onKeyDown, {
+                signal: keys.signal,
+              });
+            },
+            { signal: controller.signal },
           );
-        const onKeyDown = (event: KeyboardEvent) => {
-          if (!active) return;
-          const elements = focusable();
-          const index = elements.indexOf(active);
-          let next = index;
-          if (event.key === "ArrowRight") {
-            event.preventDefault();
-            next = (index + 1) % elements.length;
-          } else if (event.key === "ArrowLeft") {
-            event.preventDefault();
-            next = (index - 1 + elements.length) % elements.length;
-          } else return;
-          active = elements[next] ?? null;
-          active?.focus();
-        };
-        node.addEventListener(
-          "focusin",
-          () => {
-            active = document.activeElement as HTMLElement | null;
+          node.addEventListener(
+            "focusout",
+            () => {
+              active = null;
+              keys?.abort();
+              keys = null;
+            },
+            { signal: controller.signal },
+          );
+          return () => {
+            controller.abort();
             keys?.abort();
-            keys = new AbortController();
-            document.addEventListener("keydown", onKeyDown, { signal: keys.signal });
-          },
-          { signal: controller.signal },
-        );
-        node.addEventListener(
-          "focusout",
-          () => {
-            active = null;
-            keys?.abort();
-            keys = null;
-          },
-          { signal: controller.signal },
-        );
-        return () => {
-          controller.abort();
-          keys?.abort();
-        };
-      }),
-      (stop) => Effect.sync(stop),
+          };
+        }),
+        (stop) => Effect.sync(stop),
+      ),
     ),
-  ),
 );
 
 /** A horizontal bar of icon buttons with tooltips. Mirrors `@cloudflare/kumo`'s `MenuBar`. */
@@ -121,15 +128,27 @@ export const MenuBar = <M>(h: Html.H<M>, props: MenuBarProps<M>) => {
       ...options.map((option, index) => {
         const id = optionIds ? option.id : index;
         let button = h.button
-          .attrs({ "data-kumo-component": "MenuBar", "data-kumo-part": "option", "aria-label": option.tooltip })
+          .attrs({
+            "data-kumo-component": "MenuBar",
+            "data-kumo-part": "option",
+            "aria-label": option.tooltip,
+          })
           .class(
             cn(
               "relative -ml-px flex h-full w-11 cursor-pointer items-center justify-center rounded-md border-none bg-kumo-recessed transition-colors first:rounded-l-lg last:rounded-r-lg focus:z-3 focus:ring-kumo-focus/50 focus:outline-hidden focus-visible:z-3 focus-visible:ring-2 focus-visible:ring-kumo-brand",
-              { "z-2 bg-kumo-base shadow-xs transition-colors": isActive === id },
+              {
+                "z-2 bg-kumo-base shadow-xs transition-colors": isActive === id,
+              },
             ),
           );
-        if (option.onClick !== undefined) button = button.on("click", () => option.onClick as M);
-        return tooltipTrigger(h, button.children(sized(h, option.icon)) as any, option.tooltip, `option-${index}`);
+        if (option.onClick !== undefined)
+          button = button.on("click", () => option.onClick as M);
+        return tooltipTrigger(
+          h,
+          button.children(sized(h, option.icon)) as any,
+          option.tooltip,
+          `option-${index}`,
+        );
       }),
     );
 };

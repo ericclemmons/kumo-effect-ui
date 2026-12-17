@@ -1,9 +1,19 @@
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
-import { Button, LinkButton, RefreshButton } from "../components/button/button.ts";
+import {
+  Button,
+  LinkButton,
+  RefreshButton,
+} from "../components/button/button.ts";
 import { Dialog, type DialogParts } from "../components/dialog/dialog.ts";
-import { DropdownMenu, type DropdownMenuParts } from "../components/dropdown/dropdown.ts";
-import { LayerDialog, type LayerDialogParts } from "../components/layer-dialog/layer-dialog.ts";
+import {
+  DropdownMenu,
+  type DropdownMenuParts,
+} from "../components/dropdown/dropdown.ts";
+import {
+  LayerDialog,
+  type LayerDialogParts,
+} from "../components/layer-dialog/layer-dialog.ts";
 import { Loader } from "../components/loader/loader.ts";
 import { MenuBar } from "../components/menubar/menubar.ts";
 import { Popover, type PopoverParts } from "../components/popover/popover.ts";
@@ -19,12 +29,20 @@ export type { Fixture, FixtureNode, FixtureStep } from "./types.ts";
 type Renderer = <M>(h: Html.H<M>, props: Record<string, unknown>) => unknown;
 
 /** Renders child fixture nodes, with `scope` adding renderers (a compound's parts). */
-type RenderChildren = <M>(h: Html.H<M>, nodes: ReadonlyArray<FixtureNode>, scope: Scope) => Array<any>;
+type RenderChildren = <M>(
+  h: Html.H<M>,
+  nodes: ReadonlyArray<FixtureNode>,
+  scope: Scope,
+) => Array<any>;
 type Scope = Record<string, Renderer | LazyRenderer>;
 
 /** A part that renders its children itself, later: they get a thunk. */
 interface LazyRenderer {
-  readonly lazy: <M>(h: Html.H<M>, props: Record<string, unknown>, children: () => any) => unknown;
+  readonly lazy: <M>(
+    h: Html.H<M>,
+    props: Record<string, unknown>,
+    children: () => any,
+  ) => unknown;
 }
 
 /**
@@ -39,17 +57,35 @@ type CompoundRenderer = <M>(
   render: RenderChildren,
 ) => unknown;
 
-const childProps = (nodes: ReadonlyArray<FixtureNode>, component: string): Record<string, unknown> => {
+const childProps = (
+  nodes: ReadonlyArray<FixtureNode>,
+  component: string,
+): Record<string, unknown> => {
   for (const node of nodes) {
-    if (typeof node === "object" && "component" in node && node.component === component) return { ...node.props };
+    if (
+      typeof node === "object" &&
+      "component" in node &&
+      node.component === component
+    )
+      return { ...node.props };
   }
   return {};
 };
 
 const pick = (record: Record<string, unknown>, keys: ReadonlyArray<string>) =>
-  Object.fromEntries(keys.filter((key) => record[key] !== undefined).map((key) => [key, record[key]]));
+  Object.fromEntries(
+    keys
+      .filter((key) => record[key] !== undefined)
+      .map((key) => [key, record[key]]),
+  );
 
-const positionKeys = ["side", "align", "sideOffset", "alignOffset", "positionMethod"];
+const positionKeys = [
+  "side",
+  "align",
+  "sideOffset",
+  "alignOffset",
+  "positionMethod",
+];
 
 const compounds: Record<string, CompoundRenderer> = {
   DropdownMenu: (h, props, children, render) =>
@@ -58,22 +94,33 @@ const compounds: Record<string, CompoundRenderer> = {
       ...pick(childProps(children, "DropdownMenu.Content"), positionKeys),
       children: (menu: DropdownMenuParts) =>
         render(h, children, {
-          "DropdownMenu.Trigger": (h, props) => DropdownMenu.Trigger(h, menu, props as never),
-          "DropdownMenu.Content": (h, props) => DropdownMenu.Content(h, menu, props as never),
-          "DropdownMenu.Item": (h, props) => DropdownMenu.Item(h, menu, props as never),
-          "DropdownMenu.CheckboxItem": (h, props) => DropdownMenu.CheckboxItem(h, menu, props as never),
+          "DropdownMenu.Trigger": (h, props) =>
+            DropdownMenu.Trigger(h, menu, props as never),
+          "DropdownMenu.Content": (h, props) =>
+            DropdownMenu.Content(h, menu, props as never),
+          "DropdownMenu.Item": (h, props) =>
+            DropdownMenu.Item(h, menu, props as never),
+          "DropdownMenu.CheckboxItem": (h, props) =>
+            DropdownMenu.CheckboxItem(h, menu, props as never),
           "DropdownMenu.RadioGroup": {
-            lazy: (h, props, children) => DropdownMenu.RadioGroup(h, menu, { ...props, children } as never),
+            lazy: (h, props, children) =>
+              DropdownMenu.RadioGroup(h, menu, { ...props, children } as never),
           },
           "DropdownMenu.RadioItem": {
-            lazy: (h, props, children) => DropdownMenu.RadioItem(h, menu, { ...props, children } as never),
+            lazy: (h, props, children) =>
+              DropdownMenu.RadioItem(h, menu, { ...props, children } as never),
           },
-          "DropdownMenu.RadioItemIndicator": (h, props) => DropdownMenu.RadioItemIndicator(h, menu, props as never),
-          "DropdownMenu.Label": (h, props) => DropdownMenu.Label(h, menu, props as never),
-          "DropdownMenu.Separator": (h, props) => DropdownMenu.Separator(h, menu, props as never),
-          "DropdownMenu.Shortcut": (h, props) => DropdownMenu.Shortcut(h, props as never),
+          "DropdownMenu.RadioItemIndicator": (h, props) =>
+            DropdownMenu.RadioItemIndicator(h, menu, props as never),
+          "DropdownMenu.Label": (h, props) =>
+            DropdownMenu.Label(h, menu, props as never),
+          "DropdownMenu.Separator": (h, props) =>
+            DropdownMenu.Separator(h, menu, props as never),
+          "DropdownMenu.Shortcut": (h, props) =>
+            DropdownMenu.Shortcut(h, props as never),
           "DropdownMenu.Group": {
-            lazy: (h, props, children) => DropdownMenu.Group(h, menu, { ...props, children } as never),
+            lazy: (h, props, children) =>
+              DropdownMenu.Group(h, menu, { ...props, children } as never),
           },
         }),
     } as never),
@@ -82,10 +129,12 @@ const compounds: Record<string, CompoundRenderer> = {
       ...(props as object),
       children: (dialog: DialogParts) =>
         render(h, children, {
-          "Dialog.Trigger": (h, props) => Dialog.Trigger(h, dialog, props as never),
+          "Dialog.Trigger": (h, props) =>
+            Dialog.Trigger(h, dialog, props as never),
           Dialog: (h, props) => Dialog.Content(h, dialog, props as never),
           "Dialog.Title": (h, props) => Dialog.Title(h, dialog, props as never),
-          "Dialog.Description": (h, props) => Dialog.Description(h, dialog, props as never),
+          "Dialog.Description": (h, props) =>
+            Dialog.Description(h, dialog, props as never),
           "Dialog.Close": (h, props) => Dialog.Close(h, dialog, props as never),
         }),
     } as never),
@@ -94,14 +143,22 @@ const compounds: Record<string, CompoundRenderer> = {
       ...(props as object),
       children: (dialog: LayerDialogParts) =>
         render(h, children, {
-          "LayerDialog.Trigger": (h, props) => LayerDialog.Trigger(h, dialog, props as never),
-          "LayerDialog.Content": (h, props) => LayerDialog.Content(h, dialog, props as never),
-          "LayerDialog.Title": (h, props) => LayerDialog.Title(h, dialog, props as never),
-          "LayerDialog.Description": (h, props) => LayerDialog.Description(h, dialog, props as never),
-          "LayerDialog.Body": (h, props) => LayerDialog.Body(h, dialog, props as never),
-          "LayerDialog.Actions": (h, props) => LayerDialog.Actions(h, dialog, props as never),
-          "LayerDialog.Action": (h, props) => LayerDialog.Action(h, dialog, props as never),
-          "LayerDialog.Separator": (h, props) => LayerDialog.Separator(h, props as never),
+          "LayerDialog.Trigger": (h, props) =>
+            LayerDialog.Trigger(h, dialog, props as never),
+          "LayerDialog.Content": (h, props) =>
+            LayerDialog.Content(h, dialog, props as never),
+          "LayerDialog.Title": (h, props) =>
+            LayerDialog.Title(h, dialog, props as never),
+          "LayerDialog.Description": (h, props) =>
+            LayerDialog.Description(h, dialog, props as never),
+          "LayerDialog.Body": (h, props) =>
+            LayerDialog.Body(h, dialog, props as never),
+          "LayerDialog.Actions": (h, props) =>
+            LayerDialog.Actions(h, dialog, props as never),
+          "LayerDialog.Action": (h, props) =>
+            LayerDialog.Action(h, dialog, props as never),
+          "LayerDialog.Separator": (h, props) =>
+            LayerDialog.Separator(h, props as never),
         }),
     } as never),
   "LayerDialog.Root": (h, props, children, render) =>
@@ -109,14 +166,22 @@ const compounds: Record<string, CompoundRenderer> = {
       ...(props as object),
       children: (dialog: LayerDialogParts) =>
         render(h, children, {
-          "LayerDialog.Trigger": (h, props) => LayerDialog.Trigger(h, dialog, props as never),
-          "LayerDialog.Content": (h, props) => LayerDialog.Content(h, dialog, props as never),
-          "LayerDialog.Title": (h, props) => LayerDialog.Title(h, dialog, props as never),
-          "LayerDialog.Description": (h, props) => LayerDialog.Description(h, dialog, props as never),
-          "LayerDialog.Body": (h, props) => LayerDialog.Body(h, dialog, props as never),
-          "LayerDialog.Actions": (h, props) => LayerDialog.Actions(h, dialog, props as never),
-          "LayerDialog.Action": (h, props) => LayerDialog.Action(h, dialog, props as never),
-          "LayerDialog.Separator": (h, props) => LayerDialog.Separator(h, props as never),
+          "LayerDialog.Trigger": (h, props) =>
+            LayerDialog.Trigger(h, dialog, props as never),
+          "LayerDialog.Content": (h, props) =>
+            LayerDialog.Content(h, dialog, props as never),
+          "LayerDialog.Title": (h, props) =>
+            LayerDialog.Title(h, dialog, props as never),
+          "LayerDialog.Description": (h, props) =>
+            LayerDialog.Description(h, dialog, props as never),
+          "LayerDialog.Body": (h, props) =>
+            LayerDialog.Body(h, dialog, props as never),
+          "LayerDialog.Actions": (h, props) =>
+            LayerDialog.Actions(h, dialog, props as never),
+          "LayerDialog.Action": (h, props) =>
+            LayerDialog.Action(h, dialog, props as never),
+          "LayerDialog.Separator": (h, props) =>
+            LayerDialog.Separator(h, props as never),
         }),
     } as never),
   Popover: (h, props, children, render) =>
@@ -125,12 +190,18 @@ const compounds: Record<string, CompoundRenderer> = {
       ...pick(childProps(children, "Popover.Content"), positionKeys),
       children: (popover: PopoverParts) =>
         render(h, children, {
-          "Popover.Trigger": (h, props) => Popover.Trigger(h, popover, props as never),
-          "Popover.Content": (h, props) => Popover.Content(h, popover, props as never),
-          "Popover.Arrow": (h, props) => Popover.Arrow(h, popover, props as never),
-          "Popover.Title": (h, props) => Popover.Title(h, popover, props as never),
-          "Popover.Description": (h, props) => Popover.Description(h, popover, props as never),
-          "Popover.Close": (h, props) => Popover.Close(h, popover, props as never),
+          "Popover.Trigger": (h, props) =>
+            Popover.Trigger(h, popover, props as never),
+          "Popover.Content": (h, props) =>
+            Popover.Content(h, popover, props as never),
+          "Popover.Arrow": (h, props) =>
+            Popover.Arrow(h, popover, props as never),
+          "Popover.Title": (h, props) =>
+            Popover.Title(h, popover, props as never),
+          "Popover.Description": (h, props) =>
+            Popover.Description(h, popover, props as never),
+          "Popover.Close": (h, props) =>
+            Popover.Close(h, popover, props as never),
         }),
     } as never),
 };
@@ -151,7 +222,8 @@ const renderers: Record<string, Renderer> = {
   Tooltip: (h, props) => Tooltip(h, props as never),
 };
 
-export const isRendered = (component: string): boolean => component in renderers || component in compounds;
+export const isRendered = (component: string): boolean =>
+  component in renderers || component in compounds;
 
 const iconData = (name: string): IconData | undefined => {
   const icons = Icons as Record<string, IconData>;
@@ -161,20 +233,37 @@ const iconData = (name: string): IconData | undefined => {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-const toProp = <M>(h: Html.H<M>, value: unknown, scope: Scope = {}): unknown => {
+const toProp = <M>(
+  h: Html.H<M>,
+  value: unknown,
+  scope: Scope = {},
+): unknown => {
   // `{ node }`: a rendered node; arrays and plain records are walked.
-  if (isRecord(value) && "node" in value) return renderNode(h, value.node as FixtureNode, scope);
+  if (isRecord(value) && "node" in value)
+    return renderNode(h, value.node as FixtureNode, scope);
   if (Array.isArray(value)) return value.map((item) => toProp(h, item, scope));
-  if (isRecord(value) && typeof value.icon !== "string" && typeof value.component !== "string")
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, toProp(h, v, scope)]));
-  if (isRecord(value) && typeof value.icon === "string" && Object.keys(value).length === 1) {
+  if (
+    isRecord(value) &&
+    typeof value.icon !== "string" &&
+    typeof value.component !== "string"
+  )
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, toProp(h, v, scope)]),
+    );
+  if (
+    isRecord(value) &&
+    typeof value.icon === "string" &&
+    Object.keys(value).length === 1
+  ) {
     return iconData(value.icon);
   }
-  if (isRecord(value) && typeof value.component === "string") return renderNode(h, value as FixtureNode, scope);
+  if (isRecord(value) && typeof value.component === "string")
+    return renderNode(h, value as FixtureNode, scope);
   return value;
 };
 
-const renderChildren: RenderChildren = (h, nodes, scope) => nodes.map((node) => renderNode(h, node, scope));
+const renderChildren: RenderChildren = (h, nodes, scope) =>
+  nodes.map((node) => renderNode(h, node, scope));
 
 const renderNode = <M>(
   h: Html.H<M>,
@@ -182,29 +271,50 @@ const renderNode = <M>(
   scope: Scope = {},
 ): any => {
   if (node === undefined) return undefined;
-  if (Array.isArray(node)) return node.map((child) => renderNode(h, child, scope));
+  if (Array.isArray(node))
+    return node.map((child) => renderNode(h, child, scope));
   if (typeof node === "string" || typeof node === "number") return String(node);
   if ("icon" in node) {
     const data = iconData(node.icon);
     return data ? Icon(h, data) : null;
   }
-  const { component, props = {}, children } = node as Exclude<FixtureNode, string | number | { icon: string }>;
+  const {
+    component,
+    props = {},
+    children,
+  } = node as Exclude<FixtureNode, string | number | { icon: string }>;
   const resolved: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(props)) resolved[key] = toProp(h, value, scope);
+  for (const [key, value] of Object.entries(props))
+    resolved[key] = toProp(h, value, scope);
   const compound = compounds[component];
   if (compound) {
-    const nodes = children === undefined ? [] : Array.isArray(children) ? children : [children];
-    return compound(h, resolved, nodes as ReadonlyArray<FixtureNode>, renderChildren);
+    const nodes =
+      children === undefined
+        ? []
+        : Array.isArray(children)
+          ? children
+          : [children];
+    return compound(
+      h,
+      resolved,
+      nodes as ReadonlyArray<FixtureNode>,
+      renderChildren,
+    );
   }
   const renderer = scope[component] ?? renderers[component];
   if (!renderer) throw new Error(`kumo-effect: ${component} isn't ported yet`);
-  if ("lazy" in renderer) return renderer.lazy(h, resolved, () => renderNode(h, children, scope));
-  if (children !== undefined) resolved.children = renderNode(h, children, scope);
+  if ("lazy" in renderer)
+    return renderer.lazy(h, resolved, () => renderNode(h, children, scope));
+  if (children !== undefined)
+    resolved.children = renderNode(h, children, scope);
   return renderer(h, resolved);
 };
 
 /** Renders one oracle fixture. Throws when its component isn't ported. */
-export const renderFixture = <M>(h: Html.H<M>, fixture: Fixture): View.Input<M, never> =>
+export const renderFixture = <M>(
+  h: Html.H<M>,
+  fixture: Fixture,
+): View.Input<M, never> =>
   renderNode(h, {
     component: fixture.component,
     ...(fixture.props ? { props: fixture.props } : {}),

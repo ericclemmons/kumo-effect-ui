@@ -11,7 +11,9 @@ const ToastOptions = Schema.Struct({
   id: Schema.optional(Schema.String),
   title: Schema.optional(Schema.String),
   description: Schema.optional(Schema.String),
-  variant: Schema.optional(Schema.Literals(["default", "success", "error", "warning", "info"])),
+  variant: Schema.optional(
+    Schema.Literals(["default", "success", "error", "warning", "info"]),
+  ),
   timeout: Schema.optional(Schema.Number),
 });
 
@@ -19,7 +21,10 @@ const ToastDemoMessage = UiSchema.TaggedEnum({ ClickedShow: {} });
 
 const ToastButton = Html.component({
   name: "KumoToastDemoButton",
-  props: Schema.Struct({ label: Schema.optional(Schema.String), toasts: Schema.Array(ToastOptions) }),
+  props: Schema.Struct({
+    label: Schema.optional(Schema.String),
+    toasts: Schema.Array(ToastOptions),
+  }),
   model: Schema.Null,
   message: ToastDemoMessage,
 }).make({
@@ -34,8 +39,17 @@ const ToastButton = Html.component({
       );
     },
   },
-  view: (h) => Button(h, { onClick: ToastDemoMessage.ClickedShow(), children: h.props.label ?? "Show toast" }),
+  view: (h) =>
+    Button(h, {
+      onClick: ToastDemoMessage.ClickedShow(),
+      children: h.props.label ?? "Show toast",
+    }),
 });
 
-export const ToastDemo = <M>(h: Html.H<M>, props: { readonly label?: string; readonly toasts: ReadonlyArray<typeof ToastOptions.Type> }) =>
-  Toasty(h, { children: ToastButton(h, { props }) });
+export const ToastDemo = <M>(
+  h: Html.H<M>,
+  props: {
+    readonly label?: string;
+    readonly toasts: ReadonlyArray<typeof ToastOptions.Type>;
+  },
+) => Toasty(h, { children: ToastButton(h, { props }) });

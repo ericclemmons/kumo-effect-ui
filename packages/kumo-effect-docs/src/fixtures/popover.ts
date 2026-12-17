@@ -1,8 +1,14 @@
 import type { Fixture, FixtureNode } from "@kumo-effect/kumo/fixtures";
 
 const click = [{ click: "button" }];
-const trigger = (children: FixtureNode = "Open"): FixtureNode => ({ component: "Popover.Trigger", children });
-const content = (props: Record<string, unknown> = {}, children?: FixtureNode | ReadonlyArray<FixtureNode>): FixtureNode => ({
+const trigger = (children: FixtureNode = "Open"): FixtureNode => ({
+  component: "Popover.Trigger",
+  children,
+});
+const content = (
+  props: Record<string, unknown> = {},
+  children?: FixtureNode | ReadonlyArray<FixtureNode>,
+): FixtureNode => ({
   component: "Popover.Content",
   props,
   children: children ?? [
@@ -12,8 +18,17 @@ const content = (props: Record<string, unknown> = {}, children?: FixtureNode | R
 });
 
 export const popoverFixtures: ReadonlyArray<Fixture> = [
-  { id: "popover/closed", component: "Popover", children: [trigger(), content()] },
-  { id: "popover/open", component: "Popover", children: [trigger(), content()], steps: click },
+  {
+    id: "popover/closed",
+    component: "Popover",
+    children: [trigger(), content()],
+  },
+  {
+    id: "popover/open",
+    component: "Popover",
+    children: [trigger(), content()],
+    steps: click,
+  },
   ...["top", "bottom", "left", "right"].map((side) => ({
     id: `popover/side/${side}`,
     component: "Popover",
@@ -30,7 +45,16 @@ export const popoverFixtures: ReadonlyArray<Fixture> = [
     id: "popover/render-button",
     component: "Popover",
     children: [
-      { component: "Popover.Trigger", props: { render: { component: "Button", props: { variant: "primary" }, children: "Open" } } },
+      {
+        component: "Popover.Trigger",
+        props: {
+          render: {
+            component: "Button",
+            props: { variant: "primary" },
+            children: "Open",
+          },
+        },
+      },
       content(),
     ],
     steps: click,
@@ -42,11 +66,28 @@ export const popoverFixtures: ReadonlyArray<Fixture> = [
       trigger(),
       content({}, [
         { component: "Popover.Title", children: "Settings" },
-        { component: "Popover.Description", children: "Close me with the button." },
-        { component: "Popover.Close", props: { render: { component: "Button", props: { size: "sm" }, children: "Close" } } },
+        {
+          component: "Popover.Description",
+          children: "Close me with the button.",
+        },
+        {
+          component: "Popover.Close",
+          props: {
+            render: {
+              component: "Button",
+              props: { size: "sm" },
+              children: "Close",
+            },
+          },
+        },
       ]),
     ],
     steps: click,
   },
-  { id: "popover/escape", component: "Popover", children: [trigger(), content()], steps: [{ click: "button" }, { press: "Escape" }] },
+  {
+    id: "popover/escape",
+    component: "Popover",
+    children: [trigger(), content()],
+    steps: [{ click: "button" }, { press: "Escape" }],
+  },
 ];

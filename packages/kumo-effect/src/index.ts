@@ -7,6 +7,12 @@ export * from "./components/menubar/menubar.ts";
 export * from "./components/popover/popover.ts";
 export * from "./components/toast/toast.ts";
 export * from "./components/tooltip/tooltip.ts";
-export { Icon, type IconData, type IconOptions, type IconProp, type IconWeight } from "./icons/icon.ts";
+export {
+  Icon,
+  type IconData,
+  type IconOptions,
+  type IconProp,
+  type IconWeight,
+} from "./icons/icon.ts";
 export { cn } from "./utils/cn.ts";
 export type { Children, CommonProps } from "./utils/props.ts";

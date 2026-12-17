@@ -14,7 +14,10 @@
 import { Effect, Queue, Schema, Stream } from "effect";
 import { Mount, UiSchema, type View } from "effect/ui";
 import { Html } from "effect/ui/html";
-import { Tooltip as KitTooltip, TooltipProvider as KitTooltipProvider } from "effect/ui/kit";
+import {
+  Tooltip as KitTooltip,
+  TooltipProvider as KitTooltipProvider,
+} from "effect/ui/kit";
 import { cn } from "../../utils/cn.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
 import { ArrowSvg, fragment } from "../../utils/overlay.ts";
@@ -25,8 +28,14 @@ export const KUMO_TOOLTIP_VARIANTS = {
   side: {
     top: { classes: "", description: "Tooltip appears above the trigger" },
     bottom: { classes: "", description: "Tooltip appears below the trigger" },
-    left: { classes: "", description: "Tooltip appears to the left of the trigger" },
-    right: { classes: "", description: "Tooltip appears to the right of the trigger" },
+    left: {
+      classes: "",
+      description: "Tooltip appears to the left of the trigger",
+    },
+    right: {
+      classes: "",
+      description: "Tooltip appears to the right of the trigger",
+    },
   },
 } as const;
 
@@ -39,7 +48,9 @@ export interface KumoTooltipVariantsProps {
   readonly side?: KumoTooltipSide | undefined;
 }
 
-export function tooltipVariants({ side = KUMO_TOOLTIP_DEFAULT_VARIANTS.side }: KumoTooltipVariantsProps = {}) {
+export function tooltipVariants({
+  side = KUMO_TOOLTIP_DEFAULT_VARIANTS.side,
+}: KumoTooltipVariantsProps = {}) {
   return cn(
     "flex origin-[var(--transform-origin)] flex-col rounded-md bg-kumo-base px-2.5 py-1.5 text-sm text-kumo-default",
     "shadow-md outline-1 outline-kumo-line",
@@ -47,7 +58,11 @@ export function tooltipVariants({ side = KUMO_TOOLTIP_DEFAULT_VARIANTS.side }: K
     "data-[starting-style]:scale-90 data-[starting-style]:opacity-0",
     "data-[ending-style]:scale-90 data-[ending-style]:opacity-0",
     "data-[instant]:duration-0",
-    resolveVariant(KUMO_TOOLTIP_VARIANTS.side, side, KUMO_TOOLTIP_DEFAULT_VARIANTS.side).classes,
+    resolveVariant(
+      KUMO_TOOLTIP_VARIANTS.side,
+      side,
+      KUMO_TOOLTIP_DEFAULT_VARIANTS.side,
+    ).classes,
   );
 }
 
@@ -81,53 +96,63 @@ const frame = (view: Window | null, f: () => void) =>
  * (`started`), and when the transitions of a close finished (`finished`).
  * Base UI's `data-starting-style` / `data-ending-style` lifecycle.
  */
-export const makePresence = <M>(name: string, messages: { readonly started: M; readonly finished: M }) =>
-  Mount.makeStream(name, { args: { open: Schema.Boolean } }, (node: HTMLElement, args, changes) =>
-    Stream.callback<M>((queue) => {
-      const view = node.ownerDocument.defaultView;
-      let generation = 0;
-      const opening = () => {
-        const current = ++generation;
-        frame(view, () =>
-          frame(view, () => {
-            if (current === generation) Queue.offerUnsafe(queue, messages.started);
-          }),
-        );
-      };
-      const closing = () => {
-        const current = ++generation;
-        frame(view, () => {
-          if (current !== generation) return;
-          const running = [...node.querySelectorAll("*")].flatMap((element) =>
-            (element.getAnimations?.() ?? []).filter((animation) => {
-              const end = animation.effect?.getComputedTiming().endTime;
-              return typeof end === "number" && Number.isFinite(end);
+export const makePresence = <M>(
+  name: string,
+  messages: { readonly started: M; readonly finished: M },
+) =>
+  Mount.makeStream(
+    name,
+    { args: { open: Schema.Boolean } },
+    (node: HTMLElement, args, changes) =>
+      Stream.callback<M>((queue) => {
+        const view = node.ownerDocument.defaultView;
+        let generation = 0;
+        const opening = () => {
+          const current = ++generation;
+          frame(view, () =>
+            frame(view, () => {
+              if (current === generation)
+                Queue.offerUnsafe(queue, messages.started);
             }),
           );
-          void Promise.allSettled(running.map((animation) => animation.finished)).then(() => {
-            if (current === generation) Queue.offerUnsafe(queue, messages.finished);
+        };
+        const closing = () => {
+          const current = ++generation;
+          frame(view, () => {
+            if (current !== generation) return;
+            const running = [...node.querySelectorAll("*")].flatMap((element) =>
+              (element.getAnimations?.() ?? []).filter((animation) => {
+                const end = animation.effect?.getComputedTiming().endTime;
+                return typeof end === "number" && Number.isFinite(end);
+              }),
+            );
+            void Promise.allSettled(
+              running.map((animation) => animation.finished),
+            ).then(() => {
+              if (current === generation)
+                Queue.offerUnsafe(queue, messages.finished);
+            });
           });
-        });
-      };
-      return Effect.acquireRelease(
-        Effect.sync(() => {
-          if (args.open) opening();
-          else closing();
-        }).pipe(
-          Effect.andThen(
-            Effect.forkScoped(
-              Stream.runForEach(changes, (next) =>
-                Effect.sync(() => (next.open ? opening() : closing())),
+        };
+        return Effect.acquireRelease(
+          Effect.sync(() => {
+            if (args.open) opening();
+            else closing();
+          }).pipe(
+            Effect.andThen(
+              Effect.forkScoped(
+                Stream.runForEach(changes, (next) =>
+                  Effect.sync(() => (next.open ? opening() : closing())),
+                ),
               ),
             ),
           ),
-        ),
-        () =>
-          Effect.sync(() => {
-            generation++;
-          }),
-      );
-    }),
+          () =>
+            Effect.sync(() => {
+              generation++;
+            }),
+        );
+      }),
   );
 
 const TooltipRootMessage = UiSchema.TaggedEnum({
@@ -141,10 +166,13 @@ export const TooltipRootEvents = UiSchema.TaggedEnum({
   ChangedOpen: { open: Schema.Boolean },
 });
 
-const TrackTooltipPresence = makePresence<typeof TooltipRootMessage.Type>("TrackTooltipPresence", {
-  started: TooltipRootMessage.StartedPresence(),
-  finished: TooltipRootMessage.FinishedPresence(),
-});
+const TrackTooltipPresence = makePresence<typeof TooltipRootMessage.Type>(
+  "TrackTooltipPresence",
+  {
+    started: TooltipRootMessage.StartedPresence(),
+    finished: TooltipRootMessage.FinishedPresence(),
+  },
+);
 
 export const TooltipSide = Schema.Literals(["top", "bottom", "left", "right"]);
 export const TooltipAlign = Schema.Literals(["start", "center", "end"]);
@@ -166,7 +194,11 @@ export const TooltipRoot = Html.component({
     align: Schema.optional(TooltipAlign),
     sideOffset: Schema.optional(Schema.Number),
   }),
-  model: Schema.Struct({ open: Schema.Boolean, mounted: Schema.Boolean, started: Schema.Boolean }),
+  model: Schema.Struct({
+    open: Schema.Boolean,
+    mounted: Schema.Boolean,
+    started: Schema.Boolean,
+  }),
   message: TooltipRootMessage,
   events: TooltipRootEvents,
   restore: false,
@@ -177,16 +209,29 @@ export const TooltipRoot = Html.component({
   },
   update: {
     RequestedOpenTooltip: ($) =>
-      $.evolve({ open: true, mounted: true, started: false }).emit(TooltipRootEvents.ChangedOpen({ open: true })),
-    RequestedCloseTooltip: ($) => $.evolve({ open: false }).emit(TooltipRootEvents.ChangedOpen({ open: false })),
+      $.evolve({ open: true, mounted: true, started: false }).emit(
+        TooltipRootEvents.ChangedOpen({ open: true }),
+      ),
+    RequestedCloseTooltip: ($) =>
+      $.evolve({ open: false }).emit(
+        TooltipRootEvents.ChangedOpen({ open: false }),
+      ),
     StartedPresence: ($) => $.evolve({ started: true, mounted: true }),
     FinishedPresence: ($) =>
-      ($.props.open ?? $.model.open) ? $.model : $.evolve({ mounted: false, started: false }),
+      ($.props.open ?? $.model.open)
+        ? $.model
+        : $.evolve({ mounted: false, started: false }),
   },
   parts: (p, model) => {
     const open = (p.props.open ?? model.open) && p.props.disabled !== true;
     const rendered = open || model.mounted;
-    const status = open ? (model.started ? null : "starting") : rendered ? "ending" : null;
+    const status = open
+      ? model.started
+        ? null
+        : "starting"
+      : rendered
+        ? "ending"
+        : null;
     const triggerId = p.id("trigger");
     const portalId = p.id("portal");
     return p.child(KitTooltip, {
@@ -194,9 +239,13 @@ export const TooltipRoot = Html.component({
         open,
         topLayer: false,
         sideOffset: p.props.sideOffset ?? 10,
-        ...(p.props.disabled !== undefined ? { disabled: p.props.disabled } : {}),
+        ...(p.props.disabled !== undefined
+          ? { disabled: p.props.disabled }
+          : {}),
         ...(p.props.delay !== undefined ? { delay: p.props.delay } : {}),
-        ...(p.props.closeDelay !== undefined ? { closeDelay: p.props.closeDelay } : {}),
+        ...(p.props.closeDelay !== undefined
+          ? { closeDelay: p.props.closeDelay }
+          : {}),
         ...(p.props.side !== undefined ? { side: p.props.side } : {}),
         ...(p.props.align !== undefined ? { align: p.props.align } : {}),
       },
@@ -205,7 +254,11 @@ export const TooltipRoot = Html.component({
         RequestedClose: () => TooltipRootMessage.RequestedCloseTooltip(),
       },
       parts: (tooltip) => {
-        const transition = <B extends { attr(name: string, value: string | undefined): B }>(b: B): B =>
+        const transition = <
+          B extends { attr(name: string, value: string | undefined): B },
+        >(
+          b: B,
+        ): B =>
           b
             .attr("data-starting-style", status === "starting" ? "" : undefined)
             .attr("data-ending-style", status === "ending" ? "" : undefined);
@@ -218,7 +271,10 @@ export const TooltipRoot = Html.component({
             b
               .attr("id", triggerId)
               // Base UI drops it from a disabled trigger once it hydrates.
-              .attr("data-base-ui-tooltip-trigger", p.props.disabled === true ? undefined : ""),
+              .attr(
+                "data-base-ui-tooltip-trigger",
+                p.props.disabled === true ? undefined : "",
+              ),
           ),
           portal: p.part("div", (b) =>
             b
@@ -230,7 +286,9 @@ export const TooltipRoot = Html.component({
           // The portal's box is empty, so the positioner sizes to its content
           // as Base UI's does against the page.
           positioner: p.part(tooltip.positioner, (b) =>
-            b.attr("hidden", undefined).style({ width: "max-content" } as Html.Style),
+            b
+              .attr("hidden", undefined)
+              .style({ width: "max-content" } as Html.Style),
           ),
           // The kit's `sideOffset` is padding on the positioner, so the arrow
           // measures from the popup, where Base UI's positioner starts.
@@ -248,18 +306,32 @@ export const TooltipRoot = Html.component({
 
 export const TooltipProvider = KitTooltipProvider;
 
-type TooltipParts = Parameters<Parameters<typeof TooltipRoot>[1]["view"] & {}>[0];
+type TooltipParts = Parameters<
+  Parameters<typeof TooltipRoot>[1]["view"] & {}
+>[0];
 
-const tooltipPortal = <M>(h: Html.H<M>, tooltip: TooltipParts, content: unknown) =>
+const tooltipPortal = <M>(
+  h: Html.H<M>,
+  tooltip: TooltipParts,
+  content: unknown,
+) =>
   tooltip.rendered
-    ? tooltip.portal(h.div).children(
-        tooltip.positioner(h.div.class("max-w-[var(--available-width)]")).children(
-          tooltip.popup(h.div.class(POPUP_CLASSES)).children(
-            tooltip.arrow(h.div.class(ARROW_CLASSES)).children(ArrowSvg(h)),
-            content as any,
-          ),
-        ),
-      )
+    ? tooltip
+        .portal(h.div)
+        .children(
+          tooltip
+            .positioner(h.div.class("max-w-[var(--available-width)]"))
+            .children(
+              tooltip
+                .popup(h.div.class(POPUP_CLASSES))
+                .children(
+                  tooltip
+                    .arrow(h.div.class(ARROW_CLASSES))
+                    .children(ArrowSvg(h)),
+                  content as any,
+                ),
+            ),
+        )
     : null;
 
 /** A builder a tooltip can use as its trigger, such as a Button's. */
@@ -289,7 +361,9 @@ export interface TooltipProps<M> extends KumoTooltipVariantsProps {
 }
 
 const defined = <T extends Record<string, unknown>>(record: T) =>
-  Object.fromEntries(Object.entries(record).filter(([, value]) => value !== undefined)) as {
+  Object.fromEntries(
+    Object.entries(record).filter(([, value]) => value !== undefined),
+  ) as {
     [K in keyof T]: Exclude<T[K], undefined>;
   };
 
@@ -318,18 +392,27 @@ export const Tooltip = <M>(h: Html.H<M>, props: TooltipProps<M>) => {
     onEmit: { ChangedOpen: ({ open }) => onOpenChange?.(open) },
     view: (tooltip) => {
       const triggerClass = cn(
-        !useRender && "m-0 inline-flex h-auto min-h-0 items-center border-none bg-transparent p-0 shadow-none",
+        !useRender &&
+          "m-0 inline-flex h-auto min-h-0 items-center border-none bg-transparent p-0 shadow-none",
         "cursor-default",
         className,
       );
       // Base UI hands the trigger's className to the rendered component,
       // which merges it with its own through `cn`.
       const renderClass = (element: any) =>
-        element.attr("class", cn(element.elementAttrs?.class, "cursor-default", className));
+        element.attr(
+          "class",
+          cn(element.elementAttrs?.class, "cursor-default", className),
+        );
       const trigger = useRender
         ? tooltip.trigger(renderClass(render))
         : tooltip
-            .trigger(h.button.attr("type", "button").class(triggerClass).attr("tabindex", triggerTabIndex))
+            .trigger(
+              h.button
+                .attr("type", "button")
+                .class(triggerClass)
+                .attr("tabindex", triggerTabIndex),
+            )
             .children(children as any);
       return fragment(h, trigger, tooltipPortal(h, tooltip, content));
     },

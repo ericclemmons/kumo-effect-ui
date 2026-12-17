@@ -15,13 +15,20 @@ const reactProp = (value: unknown): unknown => {
   // records are walked, for props like MenuBar's `options`.
   if (isRecord(value) && "node" in value) return reactNode(value.node as any);
   if (Array.isArray(value)) return value.map(reactProp);
-  if (isRecord(value) && typeof value.icon !== "string" && typeof value.component !== "string")
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, reactProp(v)]));
+  if (
+    isRecord(value) &&
+    typeof value.icon !== "string" &&
+    typeof value.component !== "string"
+  )
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, reactProp(v)]),
+    );
   if (isRecord(value) && typeof value.icon === "string") {
     const name = value.icon.endsWith("Icon") ? value.icon : `${value.icon}Icon`;
     return (Phosphor as Record<string, unknown>)[name];
   }
-  if (isRecord(value) && typeof value.component === "string") return reactNode(value);
+  if (isRecord(value) && typeof value.component === "string")
+    return reactNode(value);
   return value;
 };
 const reactNode = (node: any): any => {
@@ -30,10 +37,20 @@ const reactNode = (node: any): any => {
   if (typeof node === "string" || typeof node === "number") return node;
   if ("icon" in node) return React.createElement(reactProp(node) as any);
   const { component, props = {}, children } = node;
-  const type = component.split(".").reduce((o: any, k: string) => o?.[k], { ...Kumo, ...makeDemos(React, Kumo) });
+  const type = component
+    .split(".")
+    .reduce((o: any, k: string) => o?.[k], {
+      ...Kumo,
+      ...makeDemos(React, Kumo),
+    });
   const resolved: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(props as object)) resolved[k] = reactProp(v);
-  return React.createElement(type, resolved, ...([] as any[]).concat(reactNode(children) ?? []));
+  for (const [k, v] of Object.entries(props as object))
+    resolved[k] = reactProp(v);
+  return React.createElement(
+    type,
+    resolved,
+    ...([] as any[]).concat(reactNode(children) ?? []),
+  );
 };
 
 const params = new URLSearchParams(location.search);

@@ -32,20 +32,36 @@ import { resolveVariant } from "../../utils/resolve-variant.ts";
 export const KUMO_DIALOG_VARIANTS = {
   size: {
     base: { classes: "sm:w-96", description: "Default dialog width (384px)" },
-    sm: { classes: "sm:w-72", description: "Small dialog for simple confirmations (288px)" },
-    lg: { classes: "sm:w-[32rem]", description: "Large dialog for complex content (512px)" },
-    xl: { classes: "sm:w-[48rem]", description: "Extra large dialog for detailed views (768px)" },
+    sm: {
+      classes: "sm:w-72",
+      description: "Small dialog for simple confirmations (288px)",
+    },
+    lg: {
+      classes: "sm:w-[32rem]",
+      description: "Large dialog for complex content (512px)",
+    },
+    xl: {
+      classes: "sm:w-[48rem]",
+      description: "Extra large dialog for detailed views (768px)",
+    },
   },
   role: {
-    dialog: { classes: "", description: "Standard dialog for general-purpose modals" },
+    dialog: {
+      classes: "",
+      description: "Standard dialog for general-purpose modals",
+    },
     alertdialog: {
       classes: "",
-      description: "Alert dialog for confirmation flows requiring explicit user acknowledgment",
+      description:
+        "Alert dialog for confirmation flows requiring explicit user acknowledgment",
     },
   },
 } as const;
 
-export const KUMO_DIALOG_DEFAULT_VARIANTS = { size: "base", role: "dialog" } as const;
+export const KUMO_DIALOG_DEFAULT_VARIANTS = {
+  size: "base",
+  role: "dialog",
+} as const;
 
 export type KumoDialogSize = keyof typeof KUMO_DIALOG_VARIANTS.size;
 export type KumoDialogRole = keyof typeof KUMO_DIALOG_VARIANTS.role;
@@ -54,22 +70,31 @@ export interface KumoDialogVariantsProps {
   readonly size?: KumoDialogSize | undefined;
 }
 
-export function dialogVariants({ size = KUMO_DIALOG_DEFAULT_VARIANTS.size }: KumoDialogVariantsProps = {}) {
+export function dialogVariants({
+  size = KUMO_DIALOG_DEFAULT_VARIANTS.size,
+}: KumoDialogVariantsProps = {}) {
   return cn(
-    "shadow-m ring ring-kumo-line fixed top-8 left-1/2 sm:top-16 w-full max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-4rem)] sm:max-h-[calc(100dvh-6rem)] -translate-x-1/2 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl bg-kumo-base text-kumo-default duration-150 data-ending-style:scale-90 data-ending-style:opacity-0 data-starting-style:scale-90 data-starting-style:opacity-0",
-    resolveVariant(KUMO_DIALOG_VARIANTS.size, size, KUMO_DIALOG_DEFAULT_VARIANTS.size).classes,
+    "shadow-m fixed top-8 left-1/2 max-h-[calc(100dvh-4rem)] w-full max-w-[calc(100vw-2rem)] -translate-x-1/2 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl bg-kumo-base text-kumo-default ring ring-kumo-line duration-150 data-ending-style:scale-90 data-ending-style:opacity-0 data-starting-style:scale-90 data-starting-style:opacity-0 sm:top-16 sm:max-h-[calc(100dvh-6rem)]",
+    resolveVariant(
+      KUMO_DIALOG_VARIANTS.size,
+      size,
+      KUMO_DIALOG_DEFAULT_VARIANTS.size,
+    ).classes,
   );
 }
 
 // LayerCard's surface, which Kumo's Dialog renders its popup through.
-const LAYER_CARD_SURFACE_CLASSES = "overflow-hidden rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line";
+const LAYER_CARD_SURFACE_CLASSES =
+  "overflow-hidden rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line";
 
 const DialogRootMessage = UiSchema.TaggedEnum({
   RequestedOpenDialog: { triggerId: Schema.NullOr(Schema.String) },
   RequestedCloseDialog: {},
 });
 
-export const DialogRootEvents = UiSchema.TaggedEnum({ ChangedOpen: { open: Schema.Boolean } });
+export const DialogRootEvents = UiSchema.TaggedEnum({
+  ChangedOpen: { open: Schema.Boolean },
+});
 
 /** Base UI's `Dialog.Root` / `AlertDialog.Root` over the kit dialog. */
 export const DialogRoot = Html.component({
@@ -77,20 +102,33 @@ export const DialogRoot = Html.component({
   props: Schema.Struct({
     open: Schema.optional(Schema.Boolean),
     defaultOpen: Schema.optional(Schema.Boolean),
-    modal: Schema.optional(Schema.Union([Schema.Boolean, Schema.Literal("trap-focus")])),
+    modal: Schema.optional(
+      Schema.Union([Schema.Boolean, Schema.Literal("trap-focus")]),
+    ),
     role: Schema.optional(Schema.Literals(["dialog", "alertdialog"])),
     disablePointerDismissal: Schema.optional(Schema.Boolean),
   }),
-  model: Schema.Struct({ open: Schema.Boolean, triggerId: Schema.NullOr(Schema.String) }),
+  model: Schema.Struct({
+    open: Schema.Boolean,
+    triggerId: Schema.NullOr(Schema.String),
+  }),
   message: DialogRootMessage,
   events: DialogRootEvents,
   restore: false,
 }).make({
-  init: ($) => ({ open: $.props.open ?? $.props.defaultOpen ?? false, triggerId: null }),
+  init: ($) => ({
+    open: $.props.open ?? $.props.defaultOpen ?? false,
+    triggerId: null,
+  }),
   update: {
     RequestedOpenDialog: ($, { triggerId }) =>
-      $.evolve({ open: true, triggerId }).emit(DialogRootEvents.ChangedOpen({ open: true })),
-    RequestedCloseDialog: ($) => $.evolve({ open: false }).emit(DialogRootEvents.ChangedOpen({ open: false })),
+      $.evolve({ open: true, triggerId }).emit(
+        DialogRootEvents.ChangedOpen({ open: true }),
+      ),
+    RequestedCloseDialog: ($) =>
+      $.evolve({ open: false }).emit(
+        DialogRootEvents.ChangedOpen({ open: false }),
+      ),
   },
   parts: (p, model) => {
     const open = p.props.open ?? model.open;
@@ -101,21 +139,34 @@ export const DialogRoot = Html.component({
         open,
         triggerId: model.triggerId,
         modal: alert ? true : (p.props.modal ?? true),
-        ...(alert || p.props.disablePointerDismissal ? { disablePointerDismissal: true } : {}),
+        ...(alert || p.props.disablePointerDismissal
+          ? { disablePointerDismissal: true }
+          : {}),
       },
       onEmit: {
-        RequestedOpen: ({ triggerId }) => DialogRootMessage.RequestedOpenDialog({ triggerId }),
+        RequestedOpen: ({ triggerId }) =>
+          DialogRootMessage.RequestedOpenDialog({ triggerId }),
         RequestedClose: () => DialogRootMessage.RequestedCloseDialog(),
         Settled: () => undefined,
       },
       parts: (dialog) => ({
         open,
         mounted: dialog.mounted,
-        trigger: p.part(dialog.trigger, (b) => b.attrs({ tabindex: "0", "data-base-ui-click-trigger": "" })),
-        portal: p.part(dialog.portal, (b) => b.attrs({ id: portalId, "data-base-ui-portal": "" })),
-        backdrop: p.part(dialog.backdrop, (b) => b.attrs({ role: "presentation" })),
+        trigger: p.part(dialog.trigger, (b) =>
+          b.attrs({ tabindex: "0", "data-base-ui-click-trigger": "" }),
+        ),
+        portal: p.part(dialog.portal, (b) =>
+          b.attrs({ id: portalId, "data-base-ui-portal": "" }),
+        ),
+        backdrop: p.part(dialog.backdrop, (b) =>
+          b.attrs({ role: "presentation" }),
+        ),
         popup: p.part(dialog.popup, (b) =>
-          b.attrs({ tabindex: "-1", "data-base-ui-focusable": "", ...(alert ? { role: "alertdialog" } : {}) }),
+          b.attrs({
+            tabindex: "-1",
+            "data-base-ui-focusable": "",
+            ...(alert ? { role: "alertdialog" } : {}),
+          }),
         ),
         title: dialog.title,
         description: dialog.description,
@@ -125,10 +176,14 @@ export const DialogRoot = Html.component({
   },
 });
 
-export type DialogParts = Parameters<NonNullable<Parameters<typeof DialogRoot>[1]["view"]>>[0];
+export type DialogParts = Parameters<
+  NonNullable<Parameters<typeof DialogRoot>[1]["view"]>
+>[0];
 
 const defined = <T extends Record<string, unknown>>(record: T) =>
-  Object.fromEntries(Object.entries(record).filter(([, value]) => value !== undefined)) as {
+  Object.fromEntries(
+    Object.entries(record).filter(([, value]) => value !== undefined),
+  ) as {
     [K in keyof T]: Exclude<T[K], undefined>;
   };
 
@@ -172,20 +227,38 @@ export interface DialogTriggerProps<M> {
 // Base UI hands a part's props to the rendered component: its className is
 // merged through the component's `cn`, and its data-* win.
 const renderAs = (element: any, className: string | undefined) =>
-  className ? element.attr("class", cn(element.elementAttrs?.class, className)) : element;
+  className
+    ? element.attr("class", cn(element.elementAttrs?.class, className))
+    : element;
 
-const button = <M>(h: Html.H<M>, props: DialogTriggerProps<M>, part: string) => {
+const button = <M>(
+  h: Html.H<M>,
+  props: DialogTriggerProps<M>,
+  part: string,
+) => {
   const element = props.render
     ? renderAs(props.render, props.className)
-    : h.button.attr("type", "button").class(props.className ?? "").children(props.children as any);
-  return (element as any).attrs({ "data-kumo-component": "Dialog", "data-kumo-part": part });
+    : h.button
+        .attr("type", "button")
+        .class(props.className ?? "")
+        .children(props.children as any);
+  return (element as any).attrs({
+    "data-kumo-component": "Dialog",
+    "data-kumo-part": part,
+  });
 };
 
-const Trigger = <M>(h: Html.H<M>, dialog: DialogParts, props: DialogTriggerProps<M> = {}) =>
-  dialog.trigger(button(h, props, "trigger"));
+const Trigger = <M>(
+  h: Html.H<M>,
+  dialog: DialogParts,
+  props: DialogTriggerProps<M> = {},
+) => dialog.trigger(button(h, props, "trigger"));
 
-const Close = <M>(h: Html.H<M>, dialog: DialogParts, props: DialogTriggerProps<M> = {}) =>
-  dialog.close(button(h, props, "close").attr("tabindex", "0"));
+const Close = <M>(
+  h: Html.H<M>,
+  dialog: DialogParts,
+  props: DialogTriggerProps<M> = {},
+) => dialog.close(button(h, props, "close").attr("tabindex", "0"));
 
 export interface DialogProps<M> extends KumoDialogVariantsProps {
   readonly className?: string | undefined;
@@ -193,7 +266,11 @@ export interface DialogProps<M> extends KumoDialogVariantsProps {
   readonly style?: Html.Style | undefined;
 }
 
-const Content = <M>(h: Html.H<M>, dialog: DialogParts, props: DialogProps<M> = {}) => {
+const Content = <M>(
+  h: Html.H<M>,
+  dialog: DialogParts,
+  props: DialogProps<M> = {},
+) => {
   if (!dialog.mounted && !dialog.open) return null;
   const { size = KUMO_DIALOG_DEFAULT_VARIANTS.size } = props;
   const backdrop = dialog.backdrop(
@@ -206,11 +283,18 @@ const Content = <M>(h: Html.H<M>, dialog: DialogParts, props: DialogProps<M> = {
     dialog
       .popup(
         h.div
-          .class(cn(LAYER_CARD_SURFACE_CLASSES, cn(dialogVariants({ size }), props.className)))
+          .class(
+            cn(
+              LAYER_CARD_SURFACE_CLASSES,
+              cn(dialogVariants({ size }), props.className),
+            ),
+          )
           .style({
             transitionProperty: "scale, opacity",
-            transitionTimingFunction: "var(--default-transition-timing-function)",
-            "--tw-shadow": "0 20px 25px -5px rgb(0 0 0 / 0.03), 0 8px 10px -6px rgb(0 0 0 / 0.03)",
+            transitionTimingFunction:
+              "var(--default-transition-timing-function)",
+            "--tw-shadow":
+              "0 20px 25px -5px rgb(0 0 0 / 0.03), 0 8px 10px -6px rgb(0 0 0 / 0.03)",
             ...(props.style as object),
           } as Html.Style),
       )
@@ -223,11 +307,23 @@ export interface DialogTextProps<M> {
   readonly children?: Children<M> | undefined;
 }
 
-const Title = <M>(h: Html.H<M>, dialog: DialogParts, props: DialogTextProps<M> = {}) =>
-  dialog.title(h.h2.class(cn("text-pretty", props.className))).children(props.children as any);
+const Title = <M>(
+  h: Html.H<M>,
+  dialog: DialogParts,
+  props: DialogTextProps<M> = {},
+) =>
+  dialog
+    .title(h.h2.class(cn("text-pretty", props.className)))
+    .children(props.children as any);
 
-const Description = <M>(h: Html.H<M>, dialog: DialogParts, props: DialogTextProps<M> = {}) =>
-  dialog.description(h.p.class(props.className ?? "")).children(props.children as any);
+const Description = <M>(
+  h: Html.H<M>,
+  dialog: DialogParts,
+  props: DialogTextProps<M> = {},
+) =>
+  dialog
+    .description(h.p.class(props.className ?? ""))
+    .children(props.children as any);
 
 /** Dialog compound component. Mirrors `@cloudflare/kumo`'s `Dialog`; `Dialog.Content` is React's `<Dialog>`. */
 export const Dialog = { Root, Trigger, Content, Title, Description, Close };

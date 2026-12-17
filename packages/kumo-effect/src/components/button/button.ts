@@ -3,7 +3,12 @@ import type { Html } from "effect/ui/html";
 import { ArrowsClockwiseIcon } from "../../icons/phosphor/ArrowsClockwise.ts";
 import { Icon, type IconProp, renderIconProp } from "../../icons/icon.ts";
 import { cn } from "../../utils/cn.ts";
-import { type Children, type CommonProps, isEmptyChildren, passThrough } from "../../utils/props.ts";
+import {
+  type Children,
+  type CommonProps,
+  isEmptyChildren,
+  passThrough,
+} from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
 import { Loader } from "../loader/loader.ts";
 import { tooltipTrigger } from "../tooltip/tooltip.ts";
@@ -68,7 +73,8 @@ export const KUMO_BUTTON_VARIANTS = {
     "secondary-destructive": {
       classes:
         "bg-kumo-base !text-kumo-danger ring not-disabled:hover:!text-kumo-danger not-disabled:hover:ring-kumo-danger/30 disabled:bg-kumo-base/50 disabled:!text-kumo-danger/70 ring-kumo-line data-[state=open]:bg-kumo-base",
-      description: "Secondary button with destructive text for less prominent dangerous actions",
+      description:
+        "Secondary button with destructive text for less prominent dangerous actions",
     },
     outline: {
       classes:
@@ -109,13 +115,27 @@ export function buttonVariants({
     "focus:ring-kumo-focus/50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-kumo-brand",
     "cursor-pointer",
     "disabled:cursor-not-allowed disabled:text-kumo-subtle",
-    resolveVariant(KUMO_BUTTON_VARIANTS.size, size, KUMO_BUTTON_DEFAULT_VARIANTS.size).classes,
-    resolveVariant(KUMO_BUTTON_VARIANTS.shape, shape, KUMO_BUTTON_DEFAULT_VARIANTS.shape).classes,
+    resolveVariant(
+      KUMO_BUTTON_VARIANTS.size,
+      size,
+      KUMO_BUTTON_DEFAULT_VARIANTS.size,
+    ).classes,
+    resolveVariant(
+      KUMO_BUTTON_VARIANTS.shape,
+      shape,
+      KUMO_BUTTON_DEFAULT_VARIANTS.shape,
+    ).classes,
     isCompactShape &&
-      resolveVariant(KUMO_BUTTON_VARIANTS.compactSize, size, KUMO_BUTTON_DEFAULT_VARIANTS.size)
-        .classes,
-    resolveVariant(KUMO_BUTTON_VARIANTS.variant, variant, KUMO_BUTTON_DEFAULT_VARIANTS.variant)
-      .classes,
+      resolveVariant(
+        KUMO_BUTTON_VARIANTS.compactSize,
+        size,
+        KUMO_BUTTON_DEFAULT_VARIANTS.size,
+      ).classes,
+    resolveVariant(
+      KUMO_BUTTON_VARIANTS.variant,
+      variant,
+      KUMO_BUTTON_DEFAULT_VARIANTS.variant,
+    ).classes,
   );
 }
 
@@ -130,7 +150,12 @@ const ICON_LEADING_PADDING: Record<KumoButtonSize, string> = {
 
 const hasText = (children: unknown): boolean => {
   if (Array.isArray(children)) return children.some(hasText);
-  return children != null && children !== false && children !== true && children !== "";
+  return (
+    children != null &&
+    children !== false &&
+    children !== true &&
+    children !== ""
+  );
 };
 
 const getIconPaddingClasses = (
@@ -139,7 +164,8 @@ const getIconPaddingClasses = (
   iconNode: unknown,
   children: unknown,
 ) => {
-  if (shape !== "base" || !hasText(children) || iconNode == null) return undefined;
+  if (shape !== "base" || !hasText(children) || iconNode == null)
+    return undefined;
   return ICON_LEADING_PADDING[size];
 };
 
@@ -149,7 +175,9 @@ const getEmphasisToken = (variant: KumoButtonVariant) => {
   return undefined;
 };
 
-const getEmphasisStyle = (variant: KumoButtonVariant): Html.Style | undefined => {
+const getEmphasisStyle = (
+  variant: KumoButtonVariant,
+): Html.Style | undefined => {
   const token = getEmphasisToken(variant);
   if (!token) return undefined;
   return {
@@ -169,7 +197,10 @@ const renderButtonContent = <M>(
   iconNode: unknown,
   children: unknown,
 ): ReadonlyArray<any> => {
-  const childNode = children != null ? h.span.class("contents").children(children as any) : null;
+  const childNode =
+    children != null
+      ? h.span.class("contents").children(children as any)
+      : null;
   if (!getEmphasisToken(variant)) return [iconNode, childNode];
   return [
     h.span
@@ -177,21 +208,26 @@ const renderButtonContent = <M>(
       .class(
         "absolute inset-0 rounded-[inherit] bg-linear-to-b from-(--kumo-button-emphasis-gradient-start) to-(--kumo-button-emphasis-gradient-end) shadow-[inset_0_1px_0_0_var(--kumo-button-emphasis-bg)] group-hover:from-(--kumo-button-emphasis-bg)",
       ),
-    h.span.class("relative flex items-center gap-1.5").children(iconNode as any, childNode),
+    h.span
+      .class("relative flex items-center gap-1.5")
+      .children(iconNode as any, childNode),
   ];
 };
 
-const hasTitle = (title: unknown) => title != null && title !== false && title !== "";
+const hasTitle = (title: unknown) =>
+  title != null && title !== false && title !== "";
 
 // The variants' `disabled:` styles, for a titled button that isn't `:disabled`.
 const UNAVAILABLE_VARIANT_CLASSES: Record<KumoButtonVariant, string> = {
   primary: "opacity-50",
-  secondary: "bg-kumo-base/50 !text-kumo-default/70 not-disabled:hover:bg-kumo-base/50",
+  secondary:
+    "bg-kumo-base/50 !text-kumo-default/70 not-disabled:hover:bg-kumo-base/50",
   ghost: "",
   destructive: "opacity-50",
   "secondary-destructive":
     "bg-kumo-base/50 !text-kumo-danger/70 not-disabled:hover:!text-kumo-danger/70 not-disabled:hover:ring-kumo-line",
-  outline: "not-disabled:hover:text-kumo-subtle not-disabled:hover:ring-kumo-line",
+  outline:
+    "not-disabled:hover:text-kumo-subtle not-disabled:hover:ring-kumo-line",
 };
 
 const getTitleLabel = (title: unknown) => {
@@ -254,16 +290,21 @@ export const Button = <M>(h: Html.H<M>, props: ButtonProps<M>) => {
   const titleLabel = getTitleLabel(title);
   const titleDescriptionId = h.id("button-title");
   const titleIsName = Boolean(
-    isEmptyChildren(children) && !attrs["aria-label"] && !attrs["aria-labelledby"] && titleLabel,
+    isEmptyChildren(children) &&
+    !attrs["aria-label"] &&
+    !attrs["aria-labelledby"] &&
+    titleLabel,
   );
   const titleRepeatsName =
     titleIsName ||
-    (titleLabel !== undefined && (titleLabel === attrs["aria-label"] || titleLabel === children));
+    (titleLabel !== undefined &&
+      (titleLabel === attrs["aria-label"] || titleLabel === children));
   const isUnavailable = hasTitle(title) && Boolean(disabled || loading);
   const describesTitle = isUnavailable && !titleRepeatsName;
   const describedBy =
-    [attrs["aria-describedby"], describesTitle && titleDescriptionId].filter(Boolean).join(" ") ||
-    undefined;
+    [attrs["aria-describedby"], describesTitle && titleDescriptionId]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   const iconNode = loading
     ? Loader(h, { size: size === "lg" ? 16 : 14 })
@@ -276,7 +317,10 @@ export const Button = <M>(h: Html.H<M>, props: ButtonProps<M>) => {
         buttonVariants({ variant, size, shape }),
         getIconPaddingClasses(shape, size, iconNode, children),
         disabled && "cursor-not-allowed opacity-50",
-        isUnavailable && ["cursor-not-allowed text-kumo-subtle", UNAVAILABLE_VARIANT_CLASSES[variant]],
+        isUnavailable && [
+          "cursor-not-allowed text-kumo-subtle",
+          UNAVAILABLE_VARIANT_CLASSES[variant],
+        ],
         className,
       ),
     )
@@ -303,15 +347,23 @@ export const Button = <M>(h: Html.H<M>, props: ButtonProps<M>) => {
 
   const built = button.children(
     ...renderButtonContent(h, variant, iconNode, children),
-    describesTitle ? h.span.id(titleDescriptionId).attr("hidden", "").children(String(title)) : null,
+    describesTitle
+      ? h.span.id(titleDescriptionId).attr("hidden", "").children(String(title))
+      : null,
   );
   return hasTitle(title) ? tooltipTrigger(h, built, title!) : built;
 };
 
-export interface RefreshButtonProps<M> extends Omit<ButtonProps<M>, "children" | "icon" | "shape"> {}
+export interface RefreshButtonProps<M> extends Omit<
+  ButtonProps<M>,
+  "children" | "icon" | "shape"
+> {}
 
 /** Square button with a rotating arrows icon, used to trigger data refresh actions. */
-export const RefreshButton = <M>(h: Html.H<M>, props: RefreshButtonProps<M> = {}) => {
+export const RefreshButton = <M>(
+  h: Html.H<M>,
+  props: RefreshButtonProps<M> = {},
+) => {
   const { loading, ...rest } = props;
   return Button(h, {
     ...rest,
@@ -329,7 +381,8 @@ export const RefreshButton = <M>(h: Html.H<M>, props: RefreshButtonProps<M> = {}
 };
 
 /** LinkButton props. Mirrors `@cloudflare/kumo`'s `LinkButtonProps`. */
-export interface LinkButtonProps<M> extends CommonProps, KumoButtonVariantsProps {
+export interface LinkButtonProps<M>
+  extends CommonProps, KumoButtonVariantsProps {
   readonly children?: Children<M> | undefined;
   readonly href?: string | undefined;
   readonly target?: string | undefined;
@@ -400,6 +453,8 @@ export const LinkButton = <M>(h: Html.H<M>, props: LinkButtonProps<M>) => {
   const mergedStyle = mergeStyle(emphasisStyle, style);
   if (mergedStyle) link = link.style(mergedStyle);
   if (onClick !== undefined) link = link.on("click", onClick);
-  const built = link.children(...renderButtonContent(h, variant, iconNode, children));
+  const built = link.children(
+    ...renderButtonContent(h, variant, iconNode, children),
+  );
   return hasTitle(title) ? tooltipTrigger(h, built, title!) : built;
 };
