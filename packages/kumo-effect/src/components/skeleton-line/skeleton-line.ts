@@ -1,5 +1,6 @@
 import type { Html } from "effect/ui/html";
 import { cn } from "../../utils/cn.ts";
+import { scopedKey } from "../../utils/scoped-key.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
 
 /** SkeletonLine variant definitions mapping variant names to their root classes and descriptions. */
@@ -71,7 +72,8 @@ export const SkeletonLine = <M>(
     blockHeight,
     className,
   } = props;
-  const random = seeded(h.id("skeleton-line"));
+  // Each line on the page gets its own seed, as React draws Math.random per mount.
+  const random = seeded(h.id(scopedKey(h, "skeleton-line", "skeleton-line")));
   const width = Math.floor(random() * (maxWidth - minWidth + 1) + minWidth);
   const duration = (
     random() * (maxDuration - minDuration) +
