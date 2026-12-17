@@ -25,6 +25,7 @@ import { UiSchema, type View } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Dialog as KitDialog } from "effect/ui/kit";
 import { cn } from "../../utils/cn.ts";
+import { scopedKey } from "../../utils/scoped-key.ts";
 import { PORTAL_TEXT } from "../tooltip/tooltip.ts";
 import { fragment } from "../../utils/overlay.ts";
 import type { Children } from "../../utils/props.ts";
@@ -211,7 +212,8 @@ export interface DialogRootProps<M> {
 
 const Root = <M>(h: Html.H<M>, props: DialogRootProps<M>) =>
   DialogRoot(h, {
-    ...(props.key !== undefined ? { key: props.key } : {}),
+    // Sibling instances would otherwise share a key, and only one would mount.
+    key: props.key ?? scopedKey(h, "dialog", "dialog"),
     props: defined({
       open: props.open,
       defaultOpen: props.defaultOpen,

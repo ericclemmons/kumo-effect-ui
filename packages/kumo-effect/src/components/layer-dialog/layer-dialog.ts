@@ -35,6 +35,7 @@ import { Icon } from "../../icons/icon.ts";
 import { CaretDownIcon } from "../../icons/phosphor/CaretDown.ts";
 import { XIcon } from "../../icons/phosphor/X.ts";
 import { cn } from "../../utils/cn.ts";
+import { scopedKey } from "../../utils/scoped-key.ts";
 import { PORTAL_TEXT } from "../tooltip/tooltip.ts";
 import { fragment } from "../../utils/overlay.ts";
 import type { Children } from "../../utils/props.ts";
@@ -337,7 +338,8 @@ const rootWith =
   (alert: boolean) =>
   <M>(h: Html.H<M>, props: LayerDialogRootProps<M>) =>
     LayerDialogRoot(h, {
-      ...(props.key !== undefined ? { key: props.key } : {}),
+      // Sibling instances would otherwise share a key, and only one would mount.
+      key: props.key ?? scopedKey(h, "layer-dialog", "layer-dialog"),
       props: defined({
         open: props.open,
         defaultOpen: props.defaultOpen,
