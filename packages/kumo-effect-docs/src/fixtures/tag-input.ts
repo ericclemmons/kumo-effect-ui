@@ -60,4 +60,12 @@ export const tagInputFixtures: ReadonlyArray<Fixture> = [
     component: "TagInput",
     props: { variant: "error", value: ["bad"], "aria-label": "Tags" },
   },
+  {
+    id: "tag-input/same-label",
+    component: "div",
+    children: [
+      { component: "TagInput", props: { label: "Domains" } },
+      { component: "TagInput", props: { label: "Domains" } },
+    ],
+  },
 ];

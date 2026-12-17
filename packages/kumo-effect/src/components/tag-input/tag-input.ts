@@ -9,6 +9,7 @@ import { Icon } from "../../icons/icon.ts";
 import { XIcon } from "../../icons/phosphor/X.ts";
 import { cn } from "../../utils/cn.ts";
 import { autoId } from "../../utils/id.ts";
+import { hintKey, scopedHint } from "../../utils/scoped-key.ts";
 import { passThrough, type PassThroughAttributes } from "../../utils/props.ts";
 import { Button } from "../button/button.ts";
 import {
@@ -342,7 +343,14 @@ export interface TagInputProps<M> extends PassThroughAttributes {
  */
 export const TagInput = <M>(h: Html.H<M>, props: TagInputProps<M>) => {
   const { id: _id, ...rest } = passThrough(props);
-  const hint = props.name ?? props.label ?? rest["aria-label"];
+  const hint = scopedHint(
+    h,
+    "tag-input",
+    props.name,
+    props.label,
+    rest["aria-label"],
+  );
+  const key = props.key ?? hintKey(hint);
   const attrs: Record<string, string> = {};
   for (const [k, v] of Object.entries({
     ...rest,
@@ -356,7 +364,7 @@ export const TagInput = <M>(h: Html.H<M>, props: TagInputProps<M>) => {
       ? { message: props.error, match: true }
       : props.error;
   return (KumoTagInput as any)(h, {
-    ...((props.key ?? hint) !== undefined ? { key: props.key ?? hint } : {}),
+    key,
     props: {
       controlled: props.value !== undefined,
       value: [...(props.value ?? props.defaultValue ?? [])],

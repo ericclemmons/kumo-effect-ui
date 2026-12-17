@@ -142,4 +142,18 @@ export const comboboxFixtures: ReadonlyArray<Fixture> = [
     component: "ComboboxCustomTriggerDemo",
     props: { caret, open: true },
   },
+  {
+    id: "combobox/same-label",
+    component: "div",
+    children: [
+      {
+        component: "ComboboxDemo",
+        props: { trigger: "input", items: fruits, root: { label: "Fruit" } },
+      },
+      {
+        component: "ComboboxDemo",
+        props: { trigger: "input", items: fruits, root: { label: "Fruit" } },
+      },
+    ],
+  },
 ];

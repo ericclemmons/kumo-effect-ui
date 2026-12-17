@@ -183,4 +183,18 @@ export const checkboxFixtures: ReadonlyArray<Fixture> = [
     component: "Checkbox.Item",
     props: { label: "Logs", value: "logs", appearance: "card", disabled: true },
   },
+  {
+    id: "checkbox/item-same-label",
+    component: "div",
+    children: [
+      {
+        component: "Checkbox.Item",
+        props: { label: "Logs", value: "logs", checked: true },
+      },
+      {
+        component: "Checkbox.Item",
+        props: { label: "Logs", value: "logs", checked: false },
+      },
+    ],
+  },
 ];

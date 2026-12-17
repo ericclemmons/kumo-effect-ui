@@ -115,4 +115,38 @@ export const switchFixtures: ReadonlyArray<Fixture> = [
       { component: "Switch.Item", props: { label: "Wi-Fi", checked: true } },
     ],
   },
+  {
+    id: "switch/same-label",
+    component: "div",
+    children: [
+      { component: "Switch", props: { label: "Switch", checked: false } },
+      { component: "Switch", props: { label: "Switch", checked: true } },
+    ],
+  },
+  {
+    id: "switch/group-same-label",
+    component: "div",
+    children: [
+      {
+        component: "Switch.Group",
+        props: { legend: "Alerts" },
+        children: [
+          {
+            component: "Switch.Item",
+            props: { label: "Email", checked: true },
+          },
+        ],
+      },
+      {
+        component: "Switch.Group",
+        props: { legend: "Alerts" },
+        children: [
+          {
+            component: "Switch.Item",
+            props: { label: "Email", checked: false },
+          },
+        ],
+      },
+    ],
+  },
 ];

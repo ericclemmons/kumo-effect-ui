@@ -17,6 +17,7 @@ import {
   type PassThroughAttributes,
 } from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
+import { hintKey, scopedHint } from "../../utils/scoped-key.ts";
 import {
   visuallyHidden,
   visuallyHiddenInput,
@@ -245,12 +246,12 @@ const SwitchBase = <M>(h: Html.H<M>, props: SwitchProps<M>) => {
   } = props;
   const { id: _id, ...attrs } = passThrough(props);
   const labelHint = typeof label === "string" ? label : undefined;
-  const id =
-    props.id ?? autoId(h, "switch", name, labelHint, attrs["aria-label"]);
+  const hint = scopedHint(h, "switch", name, labelHint, attrs["aria-label"]);
+  const id = props.id ?? autoId(h, "switch", hint);
   const hasLabel = Boolean(label);
 
   return controllable<M, boolean>(h, {
-    key: props.key ?? name ?? labelHint ?? attrs["aria-label"],
+    key: props.key ?? hintKey(hint),
     value: props.checked,
     defaultValue: props.defaultChecked ?? false,
     onChange: props.onCheckedChange,
@@ -314,9 +315,17 @@ export interface SwitchItemProps<M> {
   readonly value?: string | undefined;
 }
 
+/**
+ * Item props with the item's id hint, taken once by `Switch.Item` (see
+ * `scopedHint`) and reused when `Switch.Group` draws it again.
+ */
+interface DrawnItemProps<M> extends SwitchItemProps<M> {
+  readonly idHint: string | number | undefined;
+}
+
 const drawItem = <M>(
   h: Html.H<M>,
-  props: SwitchItemProps<M>,
+  props: DrawnItemProps<M>,
   controlFirst: boolean,
   groupDisabled: boolean,
 ) => {
@@ -330,9 +339,10 @@ const drawItem = <M>(
     required,
     value,
   } = props;
-  const labelHint = typeof label === "string" ? label : undefined;
+  const { idHint } = props;
+  const id = autoId(h, "switch-item", idHint);
   return controllable<M, boolean>(h, {
-    key: props.key ?? name ?? value ?? labelHint,
+    key: props.key ?? hintKey(idHint),
     value: props.checked,
     defaultValue: props.defaultChecked ?? false,
     onChange: props.onCheckedChange,
@@ -358,7 +368,7 @@ const drawItem = <M>(
             required: Boolean(required),
             size,
             variant,
-            id: autoId(h, "switch", name, value, labelHint),
+            id,
             name,
             value,
             transitioning: props.transitioning,
@@ -373,37 +383,59 @@ const drawItem = <M>(
   });
 };
 
-const SwitchItem = <M>(h: Html.H<M>, props: SwitchItemProps<M>) =>
-  tagCompound(drawItem(h, props, true, false), "Switch.Item", props);
+const SwitchItem = <M>(h: Html.H<M>, props: SwitchItemProps<M>) => {
+  const drawn: DrawnItemProps<M> = {
+    ...props,
+    idHint: scopedHint(
+      h,
+      "switch-item",
+      props.name,
+      props.value,
+      typeof props.label === "string" ? props.label : undefined,
+    ),
+  };
+  return tagCompound(drawItem(h, drawn, true, false), "Switch.Item", drawn);
+};
 
 export interface SwitchLegendProps<M> {
   readonly children?: Children<M> | undefined;
   readonly className?: string | undefined;
 }
 
-const legendId = <M>(h: Html.H<M>, children: unknown) =>
-  autoId(h, "legend", typeof children === "string" ? children : undefined);
+/** A legend's id hint, taken once per legend (see `scopedHint`). */
+const legendHint = <M>(h: Html.H<M>, children: unknown) =>
+  scopedHint(
+    h,
+    "switch-legend",
+    typeof children === "string" ? children : undefined,
+  );
+
+const legendId = <M>(h: Html.H<M>, hint: string | number | undefined) =>
+  autoId(h, "legend", hint);
 
 const legend = <M>(
   h: Html.H<M>,
   className: string | undefined,
   children: unknown,
   disabled: boolean,
+  hint: string | number | undefined,
 ) =>
   h.div
     .class(cn("text-base font-medium text-kumo-default", className))
     .attrs({
-      id: legendId(h, children),
+      id: legendId(h, hint),
       "data-disabled": flag(disabled),
     })
     .children(children as any);
 
-const SwitchLegend = <M>(h: Html.H<M>, props: SwitchLegendProps<M>) =>
-  tagCompound(
-    legend(h, props.className, props.children, false),
+const SwitchLegend = <M>(h: Html.H<M>, props: SwitchLegendProps<M>) => {
+  const hint = legendHint(h, props.children);
+  return tagCompound(
+    legend(h, props.className, props.children, false, hint),
     "Switch.Legend",
-    props,
+    { ...props, hint },
   );
+};
 
 /** Switch.Group props. Mirrors `@cloudflare/kumo`'s `SwitchGroupProps`. */
 export interface SwitchGroupProps<M> {
@@ -431,17 +463,18 @@ const SwitchGroup = <M>(h: Html.H<M>, props: SwitchGroupProps<M>) => {
     (child) => compoundOf(child)?.kind === "Switch.Legend",
   );
   // Base UI's Fieldset points aria-labelledby at its legend after mount.
+  const textHint = legendText ? legendHint(h, legendText) : undefined;
   const labelledBy = legendText
-    ? legendId(h, legendText)
+    ? legendId(h, textHint)
     : legendChild
-      ? legendId(h, compoundOf(legendChild)!.props.children)
+      ? legendId(h, compoundOf(legendChild)!.props.hint)
       : undefined;
   return h.fieldset
     .class(cn("flex flex-col gap-4", className))
     .attrs({ "aria-labelledby": labelledBy, "data-disabled": flag(disabled) })
     .disabled(disabled)
     .children(
-      legendText ? legend(h, undefined, legendText, disabled) : null,
+      legendText ? legend(h, undefined, legendText, disabled, textHint) : null,
       ...children
         .filter((child) => compoundOf(child)?.kind === "Switch.Legend")
         .map((child) => {
@@ -451,6 +484,7 @@ const SwitchGroup = <M>(h: Html.H<M>, props: SwitchGroupProps<M>) => {
             legendProps.className,
             legendProps.children,
             disabled,
+            legendProps.hint,
           );
         }),
       h.div

@@ -2,7 +2,9 @@ import type { Html } from "effect/ui/html";
 import { Icon } from "../../icons/icon.ts";
 import { InfoIcon } from "../../icons/phosphor/Info.ts";
 import { cn } from "../../utils/cn.ts";
+import { autoId } from "../../utils/id.ts";
 import type { Children } from "../../utils/props.ts";
+import { scopedHint } from "../../utils/scoped-key.ts";
 import { Button } from "../button/button.ts";
 
 /** Label variant definitions (currently empty, reserved for future additions). */
@@ -37,10 +39,18 @@ export interface LabelProps<M> extends KumoLabelVariantsProps {
   readonly asContent?: boolean | undefined;
 }
 
-/** The label content, shared by `Label` and `Field`. */
+const hasTooltip = (tooltip: unknown) =>
+  tooltip !== undefined && tooltip !== "" && tooltip !== 0;
+
+/**
+ * The label content, shared by `Label` and `Field`. The caller derives
+ * `tooltipId`, the info tooltip trigger's id, once per instance (see
+ * `scopedHint`), so same-label siblings don't share it.
+ */
 export const labelContent = <M>(
   h: Html.H<M>,
   props: LabelProps<M>,
+  tooltipId: string | undefined,
 ): ReadonlyArray<any> => {
   const {
     children,
@@ -56,7 +66,7 @@ export const labelContent = <M>(
           .class("font-normal text-kumo-subtle")
           .children((optionalLabel ?? "(optional)") as any)
       : null,
-    tooltip !== undefined && tooltip !== "" && tooltip !== 0
+    hasTooltip(tooltip)
       ? // Kumo's `<Tooltip render={<Button />}>` hands `cursor-default` to the
         // Button as a prop, so Button's cn merges it (dropping cursor-pointer).
         // TODO(overlays): switch to the real Tooltip once it takes a trigger.
@@ -66,7 +76,7 @@ export const labelContent = <M>(
           shape: "square",
           "aria-label": tooltipAriaLabel ?? "More information",
           className: "cursor-default",
-          id: h.id("tooltip-trigger"),
+          id: tooltipId,
           attrs: { "data-base-ui-tooltip-trigger": "" },
           children: Icon(h, InfoIcon, { className: "size-4" }),
         })
@@ -84,13 +94,20 @@ export const labelContent = <M>(
  */
 export const Label = <M>(h: Html.H<M>, props: LabelProps<M>) => {
   const { className, htmlFor, asContent = false } = props;
+  const tooltipId = hasTooltip(props.tooltip)
+    ? autoId(
+        h,
+        "label-tooltip-trigger",
+        scopedHint(h, "label", htmlFor, props.children),
+      )
+    : undefined;
   if (asContent) {
     return h.span
       .class(cn(labelContentVariants(), className))
-      .children(...labelContent(h, props));
+      .children(...labelContent(h, props, tooltipId));
   }
   return h.label
     .class(cn(labelVariants(), labelContentVariants(), className))
     .attrs({ for: htmlFor })
-    .children(...labelContent(h, props));
+    .children(...labelContent(h, props, tooltipId));
 };

@@ -13,6 +13,7 @@ import { Html } from "effect/ui/html";
 import { Slider as KitSlider } from "effect/ui/kit";
 import { cn } from "../../utils/cn.ts";
 import { autoId } from "../../utils/id.ts";
+import { hintKey, scopedHint } from "../../utils/scoped-key.ts";
 import { passThrough, type PassThroughAttributes } from "../../utils/props.ts";
 
 export const KUMO_SLIDER_VARIANTS = {
@@ -325,12 +326,13 @@ export const Slider = <M>(h: Html.H<M>, props: SliderProps<M>) => {
   const value = props.value ?? props.defaultValue ?? min;
   const count = typeof value === "number" ? 1 : value.length;
   const { id: _id, ...rest } = passThrough(props);
-  const hint = props.name ?? label ?? rest["aria-label"];
+  const hint = scopedHint(h, "slider", props.name, label, rest["aria-label"]);
+  const key = props.key ?? hintKey(hint);
   const attrs: Record<string, string> = {};
   for (const [k, v] of Object.entries(rest)) if (v !== undefined) attrs[k] = v;
   const indexes = Array.from({ length: count }, (_, index) => index);
   return (KumoSlider as any)(h, {
-    ...((props.key ?? hint) ? { key: props.key ?? hint } : {}),
+    key,
     props: {
       controlled: props.value !== undefined,
       value: typeof value === "number" ? value : [...value],

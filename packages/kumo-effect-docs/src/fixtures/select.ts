@@ -138,4 +138,12 @@ export const selectFixtures: ReadonlyArray<Fixture> = [
     },
     viewport: { width: 320, height: 240 },
   },
+  {
+    id: "select/same-label",
+    component: "div",
+    children: [
+      { component: "Select", props: { items: fruits, label: "Fruit" } },
+      { component: "Select", props: { items: fruits, label: "Fruit" } },
+    ],
+  },
 ];

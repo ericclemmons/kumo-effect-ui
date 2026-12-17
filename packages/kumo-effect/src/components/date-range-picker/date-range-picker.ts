@@ -11,6 +11,7 @@ import { CaretLeftIcon } from "../../icons/phosphor/CaretLeft.ts";
 import { CaretRightIcon } from "../../icons/phosphor/CaretRight.ts";
 import { GlobeHemisphereWestIcon } from "../../icons/phosphor/GlobeHemisphereWest.ts";
 import { cn } from "../../utils/cn.ts";
+import { hintKey, scopedHint } from "../../utils/scoped-key.ts";
 
 export const KUMO_DATE_RANGE_PICKER_VARIANTS = {
   size: {
@@ -507,7 +508,7 @@ export const DateRangePicker = <M>(
   const toDate = (time: number | null) =>
     time === null ? null : new Date(time);
   return (KumoDateRangePicker as any)(h, {
-    ...(props.key !== undefined ? { key: props.key } : {}),
+    key: props.key ?? hintKey(scopedHint(h, "date-range-picker")),
     props: {
       size: props.size ?? KUMO_DATE_RANGE_PICKER_DEFAULT_VARIANTS.size,
       variant: props.variant ?? KUMO_DATE_RANGE_PICKER_DEFAULT_VARIANTS.variant,

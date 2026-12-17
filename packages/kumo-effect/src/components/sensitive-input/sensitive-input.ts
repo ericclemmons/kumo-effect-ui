@@ -10,6 +10,7 @@ import { EyeIcon } from "../../icons/phosphor/Eye.ts";
 import { EyeSlashIcon } from "../../icons/phosphor/EyeSlash.ts";
 import { cn } from "../../utils/cn.ts";
 import { autoId } from "../../utils/id.ts";
+import { hintKey, scopedHint } from "../../utils/scoped-key.ts";
 import {
   type Children,
   passThrough,
@@ -433,9 +434,14 @@ export const SensitiveInput = <M>(
   } = props;
   const { id: _id, ...rest } = passThrough(props);
   const labelHint = typeof label === "string" ? label : undefined;
-  const inputId =
-    props.id ??
-    autoId(h, "sensitive-input", props.name, labelHint, rest["aria-label"]);
+  const hint = scopedHint(
+    h,
+    "sensitive-input",
+    props.name,
+    labelHint,
+    rest["aria-label"],
+  );
+  const inputId = props.id ?? autoId(h, "sensitive-input", hint);
   const attrs: Record<string, string> = {};
   for (const [k, v] of Object.entries({
     ...rest,
@@ -444,10 +450,10 @@ export const SensitiveInput = <M>(
   })) {
     if (v !== undefined) attrs[k] = v;
   }
-  const key = props.key ?? props.name ?? labelHint ?? rest["aria-label"];
+  const key = props.key ?? hintKey(hint);
   const control = (aria: FieldControlAria = {}) =>
     (KumoSensitiveInput as any)(h, {
-      ...(key !== undefined ? { key } : {}),
+      key,
       props: {
         controlled: props.value !== undefined,
         value: props.value ?? props.defaultValue ?? "",
