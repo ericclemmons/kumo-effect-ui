@@ -501,6 +501,9 @@ importers:
       github-slugger:
         specifier: 2.0.0
         version: 2.0.0
+      match-sorter:
+        specifier: ^8.2.0
+        version: 8.2.0
     devDependencies:
       '@astrojs/internal-helpers':
         specifier: 0.13.1

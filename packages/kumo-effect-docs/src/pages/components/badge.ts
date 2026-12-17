@@ -1,0 +1,111 @@
+// Port of kumo-docs-astro/src/pages/components/badge.mdx (drafted by scripts/port-mdx.mjs).
+import { ComponentExample } from "../../components/docs/ComponentExample.ts";
+import { PropsTable } from "../../components/docs/PropsTable.ts";
+import {
+  BadgeColorVariantsDemo,
+  BadgeDotDemo,
+  BadgeIconDemo,
+  BadgeInSentenceDemo,
+  BadgeLinkDemo,
+  BadgeSemanticVariantsDemo,
+} from "../../demos/BadgeDemo.ts";
+import { demoCode, highlight } from "../../lib/highlight.ts";
+import { definePage } from "../../lib/page.ts";
+
+export default definePage({
+  slug: "badge",
+  title: "Badge",
+  description:
+    "Displays a small label for status, categorization, or metadata.",
+  sourceFile: "components/badge",
+  content: (d) => {
+    const { h } = d;
+    return [
+      ComponentExample(h, {
+        code: demoCode("BadgeSemanticVariantsDemo"),
+        children: [BadgeSemanticVariantsDemo(h)],
+      }),
+      d.h2("Installation"),
+      d.h3("Barrel"),
+      d.code(highlight("tsx", `import { Badge } from "@cloudflare/kumo";`)),
+      d.h3("Granular"),
+      d.code(
+        highlight(
+          "tsx",
+          `import { Badge } from "@cloudflare/kumo/components/badge";`,
+        ),
+      ),
+      d.h2("Usage"),
+      d.code(
+        highlight(
+          "tsx",
+          `import { Badge } from "@cloudflare/kumo";
+
+export default function Example() {
+  return <Badge variant="secondary">New</Badge>;
+}`,
+        ),
+      ),
+      d.h2("Examples"),
+      d.h3("Primary Badges"),
+      ComponentExample(h, {
+        code: demoCode("BadgeSemanticVariantsDemo"),
+        key: "BadgeSemanticVariantsDemo-2",
+        children: [BadgeSemanticVariantsDemo(h)],
+      }),
+      d.h3("Other color variants"),
+      h.p.children(
+        "Other color variants for specific products/use cases where the semantic badges aren’t enough to convey intended meaning or status.",
+      ),
+      ComponentExample(h, {
+        code: demoCode("BadgeColorVariantsDemo"),
+        children: [BadgeColorVariantsDemo(h)],
+      }),
+      d.h3("Dot badges"),
+      h.p.children(
+        "Use ",
+        h.code('appearance="dot"'),
+        " for a subtle status indicator with a colored dot. Supported with ",
+        h.code("success"),
+        ", ",
+        h.code("warning"),
+        ", ",
+        h.code("error"),
+        ", and ",
+        h.code("neutral"),
+        " variants.",
+      ),
+      ComponentExample(h, {
+        code: demoCode("BadgeDotDemo"),
+        children: [BadgeDotDemo(h)],
+      }),
+      d.h3("In a sentence"),
+      ComponentExample(h, {
+        code: demoCode("BadgeInSentenceDemo"),
+        children: [BadgeInSentenceDemo(h)],
+      }),
+      d.h3("With an icon"),
+      h.p.children(
+        "Filled badges accept a Phosphor icon component or React element through ",
+        h.code("icon"),
+        ". Dot badges use their status dot and do not accept icons.",
+      ),
+      ComponentExample(h, {
+        code: demoCode("BadgeIconDemo"),
+        children: [BadgeIconDemo(h)],
+      }),
+      d.h3("Linked badge"),
+      h.p.children(
+        "Wrap a badge in ",
+        h.a.attr("href", "/components/link").children(h.code("Link")),
+        " to make it navigable. The badge adds a ring when its ancestor link is hovered.",
+      ),
+      ComponentExample(h, {
+        code: demoCode("BadgeLinkDemo"),
+        children: [BadgeLinkDemo(h)],
+      }),
+      d.h2("API Reference"),
+      PropsTable(h, { component: "Badge" }),
+    ];
+  },
+});

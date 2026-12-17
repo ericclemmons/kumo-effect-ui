@@ -1,0 +1,486 @@
+// Port of kumo-docs-astro/src/pages/components/dialog.mdx (drafted by scripts/port-mdx.mjs).
+import { Banner } from "@kumo-effect/kumo";
+import { CodeBlock } from "../../components/docs/CodeBlock.ts";
+import {
+  ComponentExample,
+  ComponentSection,
+} from "../../components/docs/ComponentExample.ts";
+import { PropsTable } from "../../components/docs/PropsTable.ts";
+import {
+  DialogAlertDemo,
+  DialogBasicDemo,
+  DialogConfirmationDemo,
+  DialogMaxWidthDemo,
+  DialogSizesDemo,
+  DialogWithActionsDemo,
+  DialogWithComboboxDemo,
+  DialogWithDropdownDemo,
+  DialogWithSelectDemo,
+} from "../../demos/DialogDemo.ts";
+import { demoCode, highlight } from "../../lib/highlight.ts";
+import { definePage } from "../../lib/page.ts";
+
+export default definePage({
+  slug: "dialog",
+  title: "Dialog",
+  description:
+    "A window overlaid on either the primary window or another dialog window, rendering the content underneath inert.",
+  sourceFile: "components/dialog",
+  baseUIComponent: "dialog",
+  content: (d) => {
+    const { h } = d;
+    return [
+      ComponentSection(h, [
+        Banner(h, {
+          variant: "alert",
+          title: "Dialog is deprecated",
+          description:
+            "Use LayerDialog for new dialogs. Dialog still works for existing code, but it will be removed in a future major release. See the migration guide below.",
+        }),
+      ]),
+      ComponentSection(h, [
+        ComponentExample(h, {
+          code: demoCode("DialogWithActionsDemo"),
+          children: [DialogWithActionsDemo(h)],
+        }),
+      ]),
+      ComponentSection(h, [
+        d.h2("Installation"),
+        d.h3("Barrel"),
+        CodeBlock(h, {
+          code: highlight("tsx", `import { Dialog } from "@cloudflare/kumo";`),
+        }),
+        d.h3("Granular"),
+        CodeBlock(h, {
+          code: highlight(
+            "tsx",
+            `import { Dialog } from "@cloudflare/kumo/components/dialog";`,
+          ),
+        }),
+      ]),
+      ComponentSection(h, [
+        d.h2("Usage"),
+        d.code(
+          highlight(
+            "tsx",
+            `import { Dialog, Button } from "@cloudflare/kumo";
+
+export default function Example() {
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger render={(p) => <Button {...p}>Open</Button>} />
+      <Dialog>
+        <Dialog.Title>Dialog Title</Dialog.Title>
+        <Dialog.Description>Dialog content goes here.</Dialog.Description>
+        <div className="flex justify-end gap-2 mt-4">
+          <Dialog.Close
+            render={(p) => (
+              <Button variant="secondary" {...p}>
+                Cancel
+              </Button>
+            )}
+          />
+        </div>
+      </Dialog>
+    </Dialog.Root>
+  );
+}`,
+          ),
+        ),
+      ]),
+      ComponentSection(h, [
+        d.h2("Dialog vs Alert Dialog"),
+        h.p,
+        h.p.children(
+          "The Dialog component supports two ARIA roles to properly convey semantic\nmeaning to assistive technologies:",
+        ),
+        h.p,
+        h.div
+          .attrs({
+            class: "overflow-hidden rounded-lg border border-kumo-hairline",
+          })
+          .children(
+            h.table
+              .attrs({ class: "w-full text-sm" })
+              .children(
+                h.thead
+                  .attrs({ class: "bg-kumo-elevated" })
+                  .children(
+                    h.tr.children(
+                      h.th
+                        .attrs({ class: "px-4 py-3 text-left font-medium" })
+                        .children("Role"),
+                      h.th
+                        .attrs({ class: "px-4 py-3 text-left font-medium" })
+                        .children("Use Case"),
+                      h.th
+                        .attrs({ class: "px-4 py-3 text-left font-medium" })
+                        .children("Behavior"),
+                    ),
+                  ),
+                h.tbody
+                  .attrs({ class: "divide-y divide-kumo-hairline" })
+                  .children(
+                    h.tr.children(
+                      h.td
+                        .attrs({ class: "px-4 py-3" })
+                        .children(
+                          h.p.children(
+                            h.code('role="dialog"'),
+                            "\n",
+                            h.span
+                              .attrs({ class: "ml-2 text-kumo-subtle" })
+                              .children("(default)"),
+                          ),
+                        ),
+                      h.td
+                        .attrs({ class: "px-4 py-3" })
+                        .children(
+                          h.p.children(
+                            "General-purpose modals, forms, content display",
+                          ),
+                        ),
+                      h.td
+                        .attrs({ class: "px-4 py-3" })
+                        .children("Dismissible by default"),
+                    ),
+                    h.tr.children(
+                      h.td
+                        .attrs({ class: "px-4 py-3" })
+                        .children(h.code('role="alertdialog"')),
+                      h.td
+                        .attrs({ class: "px-4 py-3" })
+                        .children(
+                          h.p.children(
+                            "Destructive actions, confirmations, critical warnings",
+                          ),
+                        ),
+                      h.td
+                        .attrs({ class: "px-4 py-3" })
+                        .children("Requires explicit user acknowledgment"),
+                    ),
+                  ),
+              ),
+          ),
+      ]),
+      ComponentSection(h, [
+        d.h2("Examples"),
+        d.h3("Basic Dialog"),
+        ComponentExample(h, {
+          code: demoCode("DialogBasicDemo"),
+          children: [DialogBasicDemo(h)],
+        }),
+        d.h3("Sizes"),
+        h.p,
+        h.p.children(
+          "The ",
+          h.code("size"),
+          " prop controls the fixed width of the dialog on desktop. Content\nthat overflows the dialog width will scroll horizontally within the dialog\nrather than stretching it.",
+        ),
+        h.p,
+        ComponentExample(h, {
+          code: demoCode("DialogSizesDemo"),
+          children: [DialogSizesDemo(h)],
+        }),
+        d.h3('Alert Dialog (`role="alertdialog"`)'),
+        h.p,
+        h.p.children(
+          "For destructive or confirmation dialogs, use ",
+          h.code('role="alertdialog"'),
+          " on\n",
+          h.code("Dialog.Root"),
+          ". This provides proper accessibility semantics by rendering the\ndialog with ",
+          h.code('role="alertdialog"'),
+          " instead of ",
+          h.code('role="dialog"'),
+          ".",
+        ),
+        h.p,
+        h.div
+          .attrs({
+            class:
+              "mb-4 rounded-lg border border-kumo-info/30 bg-kumo-info/10 p-4 text-sm text-kumo-info",
+          })
+          .children(
+            h.p
+              .attrs({ class: "font-medium mb-2 text-sm" })
+              .children("When to use ", h.code('role="alertdialog"'), ":"),
+            h.ul
+              .attrs({ class: "list-disc list-inside space-y-1 ml-2 mb-0" })
+              .children(
+                h.li.children("Destructive actions (delete, discard, remove)"),
+                h.li.children(
+                  "Confirmation flows requiring explicit user acknowledgment",
+                ),
+                h.li.children("Actions that cannot be undone"),
+                h.li.children("Critical warnings or errors"),
+              ),
+          ),
+        ComponentExample(h, {
+          code: demoCode("DialogAlertDemo"),
+          children: [DialogAlertDemo(h)],
+        }),
+        d.h3("Confirmation Dialog (with `disablePointerDismissal`)"),
+        h.p,
+        h.p.children(
+          "For confirmation dialogs that should not be dismissed by clicking outside, use\n",
+          h.code("disablePointerDismissal"),
+          " on ",
+          h.code("Dialog.Root"),
+          ". This can be combined with\n",
+          h.code('role="alertdialog"'),
+          " for proper accessibility.",
+        ),
+        h.p,
+        ComponentExample(h, {
+          code: demoCode("DialogConfirmationDemo"),
+          children: [DialogConfirmationDemo(h)],
+        }),
+        d.h3("With Actions"),
+        h.p.children(
+          "Dialog with a primary action and a cancel button in the footer, alongside a header close button.",
+        ),
+        ComponentExample(h, {
+          code: demoCode("DialogWithActionsDemo"),
+          key: "DialogWithActionsDemo-2",
+          children: [DialogWithActionsDemo(h)],
+        }),
+        d.h3("Custom Max Width"),
+        h.p,
+        h.p.children(
+          "Consumer max-width utilities such as ",
+          h.code("max-w-lg"),
+          " should cap the dialog on\ndesktop, even when the dialog contains wide intrinsic content.",
+        ),
+        h.p,
+        ComponentExample(h, {
+          code: demoCode("DialogMaxWidthDemo"),
+          vrSection: "custom-max-width",
+          vrTitle: "Custom Max Width",
+          children: [DialogMaxWidthDemo(h)],
+        }),
+        d.h3("With Select"),
+        h.p.children("Dialog containing a Select dropdown."),
+        ComponentExample(h, {
+          code: demoCode("DialogWithSelectDemo"),
+          children: [DialogWithSelectDemo(h)],
+        }),
+        d.h3("With Combobox"),
+        h.p.children("Dialog containing a Combobox for searchable selection."),
+        ComponentExample(h, {
+          code: demoCode("DialogWithComboboxDemo"),
+          children: [DialogWithComboboxDemo(h)],
+        }),
+        d.h3("With Dropdown"),
+        h.p.children("Dialog containing a Dropdown menu."),
+        ComponentExample(h, {
+          code: demoCode("DialogWithDropdownDemo"),
+          children: [DialogWithDropdownDemo(h)],
+        }),
+      ]),
+      ComponentSection(h, [
+        d.h2("Migrating to LayerDialog"),
+        h.p.children(
+          h.code("LayerDialog"),
+          " replaces ",
+          h.code("Dialog"),
+          ". It has a fixed layout: a sticky title, a scrollable body, and a footer that adds its own Close or Cancel button. You no longer build the footer yourself.",
+        ),
+        h.table.children(
+          h.thead.children(
+            h.tr.children(
+              h.th.children("Dialog"),
+              h.th.children("LayerDialog"),
+            ),
+          ),
+          h.tbody.children(
+            h.tr.children(
+              h.td.children(h.code("Dialog.Root")),
+              h.td.children(h.code("LayerDialog.Root")),
+            ),
+            h.tr.children(
+              h.td.children(h.code('Dialog.Root role="alertdialog"')),
+              h.td.children(h.code("LayerDialog.Alert")),
+            ),
+            h.tr.children(
+              h.td.children(h.code("Dialog.Trigger")),
+              h.td.children(h.code("LayerDialog.Trigger")),
+            ),
+            h.tr.children(
+              h.td.children(h.code("Dialog"), " (the popup)"),
+              h.td.children(h.code("LayerDialog.Content")),
+            ),
+            h.tr.children(
+              h.td.children(h.code("Dialog.Title")),
+              h.td.children(h.code("LayerDialog.Title")),
+            ),
+            h.tr.children(
+              h.td.children(h.code("Dialog.Description")),
+              h.td.children(h.code("LayerDialog.Description")),
+            ),
+            h.tr.children(
+              h.td.children("Content placed between header/footer"),
+              h.td.children(h.code("LayerDialog.Body")),
+            ),
+            h.tr.children(
+              h.td.children(h.code("Dialog.Close"), " + action buttons"),
+              h.td.children(
+                h.code("LayerDialog.Actions"),
+                " with one ",
+                h.code("LayerDialog.Action"),
+              ),
+            ),
+            h.tr.children(
+              h.td.children(h.code("size")),
+              h.td.children(
+                h.code("size"),
+                " on ",
+                h.code("LayerDialog.Content"),
+              ),
+            ),
+          ),
+        ),
+        d.code(
+          highlight(
+            "tsx",
+            `// Before (deprecated)
+<Dialog.Root>
+  <Dialog.Trigger render={(p) => <Button {...p}>Edit</Button>} />
+  <Dialog>
+    <Dialog.Title>Edit profile</Dialog.Title>
+    <Dialog.Description>Update your name.</Dialog.Description>
+    <Input label="Name" />
+    <div className="mt-4 flex justify-end gap-2">
+      <Dialog.Close render={(p) => <Button variant="secondary" {...p}>Cancel</Button>} />
+      <Button variant="primary" onClick={save}>Save</Button>
+    </div>
+  </Dialog>
+</Dialog.Root>
+
+// After
+<LayerDialog.Root>
+  <LayerDialog.Trigger render={(p) => <Button {...p}>Edit</Button>} />
+  <LayerDialog.Content>
+    <LayerDialog.Title>Edit profile</LayerDialog.Title>
+    <LayerDialog.Description>Update your name.</LayerDialog.Description>
+    <LayerDialog.Body>
+      <Input label="Name" />
+    </LayerDialog.Body>
+    <LayerDialog.Actions>
+      <LayerDialog.Action onClick={save}>Save</LayerDialog.Action>
+    </LayerDialog.Actions>
+  </LayerDialog.Content>
+</LayerDialog.Root>`,
+          ),
+        ),
+        h.p.children(
+          "See the ",
+          h.a
+            .attr("href", "/components/layer-dialog")
+            .children("LayerDialog docs"),
+          " for composition rules, forms, and alert dialogs.",
+        ),
+      ]),
+      ComponentSection(h, [
+        d.h2("API Reference"),
+        d.h3("Dialog"),
+        h.p.children(
+          "The main dialog container that renders the modal overlay and popup.",
+        ),
+        PropsTable(h, { component: "Dialog" }),
+        d.h3("Dialog.Root"),
+        h.p,
+        h.p.children(
+          "Controls the open state of the dialog. Doesn’t render its own HTML element.",
+        ),
+        h.p,
+        h.div
+          .attrs({
+            class:
+              "mb-4 overflow-hidden rounded-lg border border-kumo-hairline",
+          })
+          .children(
+            h.table
+              .attrs({ class: "w-full text-sm" })
+              .children(
+                h.thead
+                  .attrs({ class: "bg-kumo-elevated" })
+                  .children(
+                    h.tr.children(
+                      h.th
+                        .attrs({ class: "px-4 py-2 text-left font-medium" })
+                        .children("Prop"),
+                      h.th
+                        .attrs({ class: "px-4 py-2 text-left font-medium" })
+                        .children("Type"),
+                      h.th
+                        .attrs({ class: "px-4 py-2 text-left font-medium" })
+                        .children("Default"),
+                      h.th
+                        .attrs({ class: "px-4 py-2 text-left font-medium" })
+                        .children("Description"),
+                    ),
+                  ),
+                h.tbody
+                  .attrs({ class: "divide-y divide-kumo-hairline" })
+                  .children(
+                    h.tr.children(
+                      h.td
+                        .attrs({ class: "px-4 py-2 font-mono text-xs" })
+                        .children("role"),
+                      h.td
+                        .attrs({ class: "px-4 py-2 font-mono text-xs" })
+                        .children('”dialog” | “alertdialog"'),
+                      h.td
+                        .attrs({ class: "px-4 py-2 font-mono text-xs" })
+                        .children('"dialog”'),
+                      h.td
+                        .attrs({ class: "px-4 py-2 text-kumo-subtle" })
+                        .children(
+                          h.p.children(
+                            "The ARIA role for the dialog. Use ",
+                            h.code('"alertdialog"'),
+                            " for destructive or\nconfirmation flows.",
+                          ),
+                        ),
+                    ),
+                    h.tr.children(
+                      h.td
+                        .attrs({ class: "px-4 py-2 font-mono text-xs" })
+                        .children("disablePointerDismissal"),
+                      h.td
+                        .attrs({ class: "px-4 py-2 font-mono text-xs" })
+                        .children("boolean"),
+                      h.td
+                        .attrs({ class: "px-4 py-2 font-mono text-xs" })
+                        .children("false"),
+                      h.td
+                        .attrs({ class: "px-4 py-2 text-kumo-subtle" })
+                        .children(
+                          h.p.children(
+                            "When true, prevents the dialog from being dismissed by clicking\noutside.",
+                          ),
+                        ),
+                    ),
+                  ),
+              ),
+          ),
+        PropsTable(h, { component: "Dialog.Root" }),
+        d.h3("Dialog.Trigger"),
+        h.p.children("A button that opens the dialog when clicked."),
+        PropsTable(h, { component: "Dialog.Trigger" }),
+        d.h3("Dialog.Title"),
+        h.p.children("A heading that labels the dialog for accessibility."),
+        PropsTable(h, { component: "Dialog.Title" }),
+        d.h3("Dialog.Description"),
+        h.p.children(
+          "A paragraph providing additional context about the dialog.",
+        ),
+        PropsTable(h, { component: "Dialog.Description" }),
+        d.h3("Dialog.Close"),
+        h.p.children("A button that closes the dialog when clicked."),
+        PropsTable(h, { component: "Dialog.Close" }),
+      ]),
+    ];
+  },
+});

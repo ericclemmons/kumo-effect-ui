@@ -145,6 +145,8 @@ export interface ToolbarProps<M> extends CommonProps {
   /** @default true */
   readonly loopFocus?: boolean | undefined;
   readonly disabled?: boolean | undefined;
+  /** Tells apart two toolbars rendered in one component. */
+  readonly key?: string | undefined;
 }
 
 /**
@@ -194,6 +196,7 @@ const Root = <M>(h: Html.H<M>, props: ToolbarProps<M>) => {
   );
 
   return KitToolbar(h, {
+    ...(props.key !== undefined ? { key: props.key } : {}),
     props: {
       items,
       ...(props.orientation ? { orientation: props.orientation } : {}),

@@ -35,6 +35,9 @@ const canonicalBody = () => {
     "aria-labelledby",
     "aria-controls",
     "for",
+    // Flow's generated node ids.
+    "data-node-id",
+    "data-testid",
   ]);
   const unwrap = new Set(["ASTRO-ISLAND", "ASTRO-SLOT"]);
   // Attributes Effect UI and its kit write to find their own elements, as in dom-parity.
@@ -46,6 +49,26 @@ const canonicalBody = () => {
     "data-select-value",
   ]);
   const lines: string[] = [];
+  // Adjacent text nodes read as one, since React splits text at each JSX
+  // expression and Effect UI joins it.
+  const walkChildren = (node: Node, depth: number) => {
+    let text = "";
+    const flush = () => {
+      const trimmed = text.replace(/\s+/g, " ").trim();
+      if (trimmed) lines.push(`${"  ".repeat(depth)}"${trimmed}"`);
+      text = "";
+    };
+    node.childNodes.forEach((c) => {
+      if (c.nodeType === 3) text += c.textContent;
+      // React's SSR separates text with `<!-- -->`.
+      else if (c.nodeType === 8) return;
+      else {
+        flush();
+        walk(c, depth);
+      }
+    });
+    flush();
+  };
   const walk = (node: Node, depth: number) => {
     if (node.nodeType === 3) {
       const text = node.textContent!.replace(/\s+/g, " ");
@@ -68,7 +91,7 @@ const canonicalBody = () => {
       el.hasAttribute("data-kumo-fragment") ||
       (el.id === "app" && el.getAttribute("style") === "display: contents")
     ) {
-      el.childNodes.forEach((c) => walk(c, depth));
+      walkChildren(el, depth);
       return;
     }
     const attrs = [...el.attributes]
@@ -83,6 +106,12 @@ const canonicalBody = () => {
         if (a.name === "style")
           value = value.replace(/\s*([:;,])\s*/g, "$1").replace(/;$/, "");
         if (a.name === "class") value = value.trim().replace(/\s+/g, " ");
+        // SVG references to generated ids, such as a marker's `url(#…)`.
+        value = value.replace(
+          /url\(#([^)]+)\)/g,
+          (_, v: string) =>
+            `url(#${ids.get(v) ?? (ids.set(v, `id${ids.size}`), `id${ids.size - 1}`)})`,
+        );
         if (
           (idLike.has(a.name) && value.startsWith("base-ui-")) ||
           (idLike.has(a.name) && /[:_]/.test(value))
@@ -101,7 +130,7 @@ const canonicalBody = () => {
     lines.push(
       `${"  ".repeat(depth)}<${el.tagName.toLowerCase()} ${attrs.join(" ")}>`,
     );
-    el.childNodes.forEach((c) => walk(c, depth + 1));
+    walkChildren(el, depth + 1);
   };
   walk(document.body, 0);
   return lines.join("\n");
@@ -109,6 +138,23 @@ const canonicalBody = () => {
 
 const settle = async (page: Page) => {
   await page.evaluate(() => document.fonts.ready);
+  // Hydrated: the theme toggle has left its "Select theme" placeholder.
+  await page
+    .waitForFunction(
+      () => !document.querySelector('button[aria-label="Select theme"]'),
+      undefined,
+      { timeout: 60_000 },
+    )
+    .catch(() => undefined);
+  // Astro hydrates `client:visible` demos as they scroll into view, and
+  // some (CodeHighlighted) render differently once hydrated.
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight) {
+      window.scrollTo(0, y);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    window.scrollTo(0, 0);
+  });
   await page.waitForTimeout(1500);
   // Playwright's `animations: "disabled"` skips SMIL, so Loader spinners
   // would differ by load time.
@@ -150,15 +196,31 @@ const open = async (page: Page, url: string, theme: string) => {
   await settle(page);
 };
 
+/** Line diff on the longest common subsequence, so one extra line doesn't shift the rest. */
 const diffLines = (a: string, b: string) => {
   const al = a.split("\n");
   const bl = b.split("\n");
+  const n = al.length;
+  const m = bl.length;
+  const lcs = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
+  for (let i = n - 1; i >= 0; i--)
+    for (let j = m - 1; j >= 0; j--)
+      lcs[i]![j] =
+        al[i] === bl[j]
+          ? lcs[i + 1]![j + 1]! + 1
+          : Math.max(lcs[i + 1]![j]!, lcs[i]![j + 1]!);
   const lines: string[] = [];
-  for (let i = 0; i < Math.max(al.length, bl.length); i++) {
-    if (al[i] !== bl[i])
-      lines.push(
-        `${i}\n  - astro:  ${al[i] ?? ""}\n  + effect: ${bl[i] ?? ""}`,
-      );
+  let i = 0;
+  let j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && al[i] === bl[j]) {
+      i++;
+      j++;
+    } else if (j < m && (i === n || lcs[i]![j + 1]! >= lcs[i + 1]![j]!)) {
+      lines.push(`${j}\n  + effect: ${bl[j++]}`);
+    } else {
+      lines.push(`${i}\n  - astro:  ${al[i++]}`);
+    }
   }
   return lines;
 };
