@@ -19,6 +19,7 @@ import { linkFixtures } from "./link.ts";
 import { menuBarFixtures } from "./menubar.ts";
 import { meterFixtures } from "./meter.ts";
 import { popoverFixtures } from "./popover.ts";
+import { sidebarFixtures } from "./sidebar.ts";
 import { skeletonLineFixtures } from "./skeleton-line.ts";
 import { tabsFixtures } from "./tabs.ts";
 import { textFixtures } from "./text.ts";
@@ -48,6 +49,7 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...menuBarFixtures,
   ...meterFixtures,
   ...popoverFixtures,
+  ...sidebarFixtures,
   ...skeletonLineFixtures,
   ...tabsFixtures,
   ...textFixtures,

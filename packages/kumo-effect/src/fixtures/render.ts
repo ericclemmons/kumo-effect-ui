@@ -33,6 +33,11 @@ import { Link } from "../components/link/link.ts";
 import { Loader } from "../components/loader/loader.ts";
 import { Meter } from "../components/meter/meter.ts";
 import { SkeletonLine } from "../components/skeleton-line/skeleton-line.ts";
+import {
+  Sidebar,
+  type SidebarCollapseParts,
+  type SidebarParts,
+} from "../components/sidebar/sidebar.ts";
 import { Surface } from "../components/surface/surface.ts";
 import { Tabs } from "../components/tabs/tabs.ts";
 import { Text } from "../components/text/text.ts";
@@ -60,7 +65,8 @@ interface LazyRenderer {
   readonly lazy: <M>(
     h: Html.H<M>,
     props: Record<string, unknown>,
-    children: () => any,
+    /** Renders the children, with `extra` renderers added to the scope. */
+    children: (extra?: Scope) => any,
   ) => unknown;
 }
 
@@ -157,6 +163,39 @@ const compounds: Record<string, CompoundRenderer> = {
           "Dialog.Close": (h, props) => Dialog.Close(h, dialog, props as never),
         }),
     } as never),
+  "Sidebar.Provider": (h, props, children, render) =>
+    Sidebar.Provider(h, {
+      ...(props as object),
+      children: (sidebar: SidebarParts) =>
+        render(h, children, {
+          Sidebar: (h, props) => Sidebar(h, sidebar, props as never),
+          "Sidebar.MenuButton": (h, props) =>
+            Sidebar.MenuButton(h, sidebar, props as never),
+          "Sidebar.Trigger": (h, props) =>
+            Sidebar.Trigger(h, sidebar, props as never),
+          "Sidebar.Close": (h, props) =>
+            Sidebar.Close(h, sidebar, props as never),
+          "Sidebar.Rail": (h, props) =>
+            Sidebar.Rail(h, sidebar, props as never),
+          "Sidebar.ResizeHandle": (h, props) =>
+            Sidebar.ResizeHandle(h, sidebar, props as never),
+          "Sidebar.Collapsible": {
+            lazy: (h, props, children) =>
+              Sidebar.Collapsible(h, sidebar, {
+                ...props,
+                children: (collapse: SidebarCollapseParts) =>
+                  children({
+                    "Sidebar.CollapsibleTrigger": (h, props) =>
+                      Sidebar.CollapsibleTrigger(h, collapse, props as never),
+                    "Sidebar.CollapsibleContent": (h, props) =>
+                      Sidebar.CollapsibleContent(h, collapse, props as never),
+                    "Sidebar.MenuChevron": (h, props) =>
+                      Sidebar.MenuChevron(h, collapse, props as never),
+                  }),
+              } as never),
+          },
+        }),
+    } as never),
   Popover: (h, props, children, render) =>
     Popover.Root(h, {
       ...(props as object),
@@ -227,6 +266,24 @@ const renderers: Record<string, Renderer> = {
   Meter: (h, props) => Meter(h, props as never),
   PoweredByCloudflare: (h, props) => PoweredByCloudflare(h, props as never),
   RefreshButton: (h, props) => RefreshButton(h, props as never),
+  "Sidebar.Content": (h, props) => Sidebar.Content(h, props as never),
+  "Sidebar.Footer": (h, props) => Sidebar.Footer(h, props as never),
+  "Sidebar.Group": (h, props) => Sidebar.Group(h, props as never),
+  "Sidebar.GroupLabel": (h, props) => Sidebar.GroupLabel(h, props as never),
+  "Sidebar.Header": (h, props) => Sidebar.Header(h, props as never),
+  "Sidebar.Loading": (h, props) => Sidebar.Loading(h, props as never),
+  "Sidebar.Menu": (h, props) => Sidebar.Menu(h, props as never),
+  "Sidebar.MenuBadge": (h, props) => Sidebar.MenuBadge(h, props as never),
+  "Sidebar.MenuChevron": (h, props) =>
+    Sidebar.MenuChevron(h, undefined, props as never),
+  "Sidebar.MenuItem": (h, props) => Sidebar.MenuItem(h, props as never),
+  "Sidebar.MenuSub": (h, props) => Sidebar.MenuSub(h, props as never),
+  "Sidebar.MenuSubButton": (h, props) =>
+    Sidebar.MenuSubButton(h, props as never),
+  "Sidebar.MenuSubItem": (h, props) => Sidebar.MenuSubItem(h, props as never),
+  "Sidebar.Separator": (h, props) => Sidebar.Separator(h, props as never),
+  "Sidebar.SlidingView": (h, props) => Sidebar.SlidingView(h, props as never),
+  "Sidebar.SlidingViews": (h, props) => Sidebar.SlidingViews(h, props as never),
   SkeletonLine: (h, props) => SkeletonLine(h, props as never),
   Surface: (h, props) => Surface(h, props as never),
   Tabs: (h, props) => Tabs(h, props as never),
@@ -343,10 +400,19 @@ const renderNode = <M>(
       renderChildren,
     );
   }
+  // A lowercase `component` is an HTML element, such as a demo's `main`.
+  if (/^[a-z]/.test(component)) {
+    const { className, ...attrs } = resolved;
+    return (h as any)[component]
+      .attrs({ ...attrs, class: className })
+      .children(renderNode(h, children, scope));
+  }
   const renderer = scope[component] ?? renderers[component];
   if (!renderer) throw new Error(`kumo-effect: ${component} isn't ported yet`);
   if ("lazy" in renderer)
-    return renderer.lazy(h, resolved, () => renderNode(h, children, scope));
+    return renderer.lazy(h, resolved, (extra) =>
+      renderNode(h, children, extra ? { ...scope, ...extra } : scope),
+    );
   if (children !== undefined)
     resolved.children = renderNode(h, children, scope);
   return renderer(h, resolved);
