@@ -246,7 +246,7 @@ export async function open(
   });
   try {
     if (options.fixtureApp) {
-      await page.goto(options.url, { waitUntil: "load" });
+      await page.goto(options.url, { waitUntil: "load", timeout: 15_000 });
       await page.waitForFunction(
         () => window.__parity !== undefined,
         undefined,

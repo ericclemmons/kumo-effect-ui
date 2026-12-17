@@ -1,10 +1,10 @@
 # Kumo on Effect UI: scoreboard
 
-Reference: `@cloudflare/kumo@latest` (2.21.0). Score = fixture states identical / total.
+Reference: `@cloudflare/kumo@latest` (2.22.0). Score = fixture states identical / total.
 "DOM" = `pnpm --filter @kumo-effect/kumo dom-parity` (React vs Effect UI SSR, canonical DOM).
 "Pixels" = the parity oracle (`pnpm parity`). Updated by the lead when a group PR merges.
 
-**Overall (pixels): not measured yet** (oracle not on main). Components ported: 4 / ~50.
+**Overall (pixels): 76.14%** (3042/3995 states; components 79.44%, docs pages 0% until the docs site is compared; 2026-12-17, kumo 2.22.0). Components ported: 40 / 63.
 
 | Group      | Component                                                                                                                                                               | DOM                             | Pixels | Docs page | Owner thread / PR                                                     |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ------ | --------- | --------------------------------------------------------------------- |

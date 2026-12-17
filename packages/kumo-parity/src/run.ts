@@ -200,12 +200,37 @@ function judge(
       status: "invalid",
       message: `reference: ${reference?.error ?? "step did not run"}`,
     };
+  // Without a candidate screenshot, still keep kumo's so the dashboard shows the target.
+  const referenceOnly = (): StateResult["images"] => {
+    if (!allImages || !reference.png) return undefined;
+    const file = path.join(
+      "images",
+      `${key.replace(/[^a-zA-Z0-9-]+/g, "_")}.reference.png`,
+    );
+    fs.writeFileSync(path.join(outDir, file), reference.png);
+    return { reference: file };
+  };
   if (!unit.candidateUrl || !candidate)
-    return { ...base, status: "missing", message: "no candidate" };
+    return {
+      ...base,
+      status: "missing",
+      message: "no candidate",
+      images: referenceOnly(),
+    };
   if (candidate.missing)
-    return { ...base, status: "missing", message: candidate.error };
+    return {
+      ...base,
+      status: "missing",
+      message: candidate.error,
+      images: referenceOnly(),
+    };
   if (candidate.error)
-    return { ...base, status: "error", message: candidate.error };
+    return {
+      ...base,
+      status: "error",
+      message: candidate.error,
+      images: referenceOnly(),
+    };
 
   const result: StateResult = { ...base };
   let identical = true;
