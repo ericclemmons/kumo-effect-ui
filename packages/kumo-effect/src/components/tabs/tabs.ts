@@ -643,7 +643,12 @@ export const Tabs = <M>(h: Html.H<M>, props: TabsProps<M>) => {
                 const inTabOrder = tab.elementAttrs?.tabindex === "0";
                 return tab
                   .attrs({
-                    "aria-disabled": item.disabled ? "true" : "false",
+                    // Base UI writes `aria-disabled="false"` on native buttons only.
+                    "aria-disabled": item.disabled
+                      ? "true"
+                      : tab.tag === "button"
+                        ? "false"
+                        : undefined,
                     "data-composite-item-active": inTabOrder ? "" : undefined,
                   })
                   .children(item.label as any);

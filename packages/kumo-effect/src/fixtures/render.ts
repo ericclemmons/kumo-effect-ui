@@ -9,6 +9,7 @@ import { Loader } from "../components/loader/loader.ts";
 import { Tabs } from "../components/tabs/tabs.ts";
 import { Icon, type IconData } from "../icons/icon.ts";
 import * as Icons from "../icons/phosphor/index.ts";
+import { CommandPaletteDemo } from "./navigation-demos.ts";
 import type { Fixture, FixtureNode } from "./types.ts";
 
 export type { Fixture, FixtureNode, FixtureStep } from "./types.ts";
@@ -22,6 +23,7 @@ type Renderer = <M>(h: Html.H<M>, props: Record<string, unknown>) => unknown;
  */
 const renderers: Record<string, Renderer> = {
   Button: (h, props) => Button(h, props as never),
+  CommandPaletteDemo: (h, props) => CommandPaletteDemo(h, props as never),
   LinkButton: (h, props) => LinkButton(h, props as never),
   RefreshButton: (h, props) => RefreshButton(h, props as never),
   Loader: (h, props) => Loader(h, props as never),

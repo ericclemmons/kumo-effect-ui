@@ -68,6 +68,9 @@ const Kumo = (await import("../../kumo/src/index.ts")) as unknown as Record<
   string,
   unknown
 >;
+const { makeNavigationDemos } =
+  await import("../../kumo-effect-docs/reference/navigation-demos.ts");
+const Components = { ...Kumo, ...makeNavigationDemos(React as never, Kumo) };
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
@@ -90,7 +93,9 @@ const reactNode = (
   if (typeof node === "string" || typeof node === "number") return node;
   if ("icon" in node) return React.createElement(reactProp(node) as any);
   const { component, props = {}, children } = node as any;
-  const type = component.split(".").reduce((o: any, k: string) => o?.[k], Kumo);
+  const type = component
+    .split(".")
+    .reduce((o: any, k: string) => o?.[k], Components);
   if (!type) throw new Error(`@cloudflare/kumo has no ${component}`);
   const resolved: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(props as object))
@@ -122,10 +127,15 @@ const idLike = new Set([
   "aria-describedby",
   "aria-labelledby",
   "aria-controls",
+  "aria-activedescendant",
   "for",
   "htmlFor",
 ]);
 
+// Attributes effect/ui/kit writes to find its own elements again. Kumo's
+// CSS never selects on them.
+const isKitWiring = (name: string) =>
+  name.startsWith("data-combobox-") || name.startsWith("data-dialog-");
 // DOM_PARITY_IGNORE=tabindex,… drops attributes a port sets as Base UI does
 // after hydration (the server markup differs), to check the rest.
 const ignored = new Set(
@@ -138,11 +148,25 @@ const canonical = (html: string): string => {
   const ids = new Map<string, string>();
   const walk = (node: any, depth: number): string => {
     const pad = "  ".repeat(depth);
+    // Base UI marks a live region's first text with a word joiner for 200ms.
     if (node.nodeType === 3)
-      return node.textContent.trim() ? `${pad}"${node.textContent}"\n` : "";
+      return node.textContent.trim()
+        ? `${pad}"${node.textContent.replace(/\u2060/g, "")}"\n`
+        : "";
     if (node.nodeType !== 1) return "";
+    // Effect UI views return one node, so overlays wrap their trigger and
+    // portal in a `display: contents` span. React renders them as siblings.
+    if (node.hasAttribute("data-kumo-fragment"))
+      return [...node.childNodes].map((c) => walk(c, depth)).join("");
+    // React portals popups out of the container; check those in a browser.
+    if (node.hasAttribute("data-base-ui-portal")) return "";
     const attrs = [...node.attributes]
-      .filter((a: any) => !ignored.has(a.name))
+      .filter((a: any) => !isKitWiring(a.name) && !ignored.has(a.name))
+      // Name order, so ids are numbered the same whatever order each side
+      // wrote the attributes in.
+      .sort((a: any, b: any) =>
+        a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
+      )
       .map((a: any) => {
         let value: string = a.value;
         if (a.name === "style")

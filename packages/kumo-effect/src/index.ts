@@ -1,4 +1,5 @@
 export * from "./components/button/button.ts";
+export * from "./components/command-palette/command-palette.ts";
 export * from "./components/loader/loader.ts";
 export * from "./components/tabs/tabs.ts";
 export {
