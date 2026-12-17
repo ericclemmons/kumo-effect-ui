@@ -54,6 +54,8 @@ export async function buildReferenceApp(
     root,
     logLevel: "error",
     configFile: false,
+    // kumo-docs-astro's tsconfig sets `jsx: "preserve"` for Astro; demo .tsx files need the React transform.
+    oxc: { jsx: { runtime: "automatic", importSource: "react" } },
     plugins: [...demoPlugins(), tailwindcss()],
     resolve: { alias: demoAliases, dedupe: demoDedupe },
     oxc: demoOxc,
@@ -141,6 +143,8 @@ export async function buildCandidateApp(
     root,
     logLevel: "error",
     configFile: false,
+    // kumo-docs-astro's tsconfig sets `jsx: "preserve"` for Astro; demo .tsx files need the React transform.
+    oxc: { jsx: { runtime: "automatic", importSource: "react" } },
     plugins: [virtual, ...demoPlugins(), tailwindcss()],
     resolve: { alias: demoAliases },
     build: { outDir, emptyOutDir: true, chunkSizeWarningLimit: 100_000 },
