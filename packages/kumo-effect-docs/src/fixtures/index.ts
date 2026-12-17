@@ -32,6 +32,7 @@ import { sensitiveInputFixtures } from "./sensitive-input.ts";
 import { skeletonLineFixtures } from "./skeleton-line.ts";
 import { sliderFixtures } from "./slider.ts";
 import { switchFixtures } from "./switch.ts";
+import { tableOfContentsFixtures } from "./table-of-contents.ts";
 import { tagInputFixtures } from "./tag-input.ts";
 import { textFixtures } from "./text.ts";
 import { toastFixtures } from "./toast.ts";
@@ -73,6 +74,7 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...skeletonLineFixtures,
   ...sliderFixtures,
   ...switchFixtures,
+  ...tableOfContentsFixtures,
   ...tagInputFixtures,
   ...textFixtures,
   ...toastFixtures,

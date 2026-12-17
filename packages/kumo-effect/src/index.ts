@@ -34,6 +34,7 @@ export * from "./components/skeleton-line/skeleton-line.ts";
 export * from "./components/slider/slider.ts";
 export * from "./components/surface/surface.ts";
 export * from "./components/switch/switch.ts";
+export * from "./components/table-of-contents/table-of-contents.ts";
 export * from "./components/tag-input/tag-input.ts";
 export * from "./components/text/text.ts";
 export * from "./components/toast/toast.ts";
