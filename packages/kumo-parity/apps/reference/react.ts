@@ -3,6 +3,7 @@ import * as Kumo from "@cloudflare/kumo";
 import * as Phosphor from "@phosphor-icons/react";
 import { createElement, Fragment, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
+import { demos } from "virtual:kumo-parity-demos";
 import type { FixtureNode, PropValue } from "../../fixtures/spec.ts";
 import { MissingComponentError, type Mount } from "../shared/harness.ts";
 
@@ -55,15 +56,23 @@ export function toElement(node: FixtureNode | string, key?: number): ReactNode {
   );
 }
 
-export const mountReact: Mount = (root, tree) =>
-  new Promise<void>((resolve, reject) => {
-    let element: ReactNode;
-    try {
-      element = toElement(tree);
-    } catch (error) {
-      reject(error);
-      return;
-    }
+/** A `$demo` node: the named export of the kumo-docs-astro demo file, rendered with no props. */
+async function demoElement(node: FixtureNode): Promise<ReactNode> {
+  const { file, name } = node.props as { file: string; name: string };
+  const load = (
+    demos as Record<string, () => Promise<Record<string, unknown>>>
+  )[file];
+  if (!load) throw new Error(`No demo file ${file}.tsx`);
+  const Demo = (await load())[name];
+  if (typeof Demo !== "function")
+    throw new Error(`${file}.tsx has no export ${name}`);
+  return createElement(Demo as () => ReactNode);
+}
+
+export const mountReact: Mount = async (root, tree) => {
+  const element =
+    tree.type === "$demo" ? await demoElement(tree) : toElement(tree);
+  return new Promise<void>((resolve, reject) => {
     const reactRoot = createRoot(root, {
       onUncaughtError: (error) => reject(error),
       onCaughtError: (error) => reject(error),
@@ -71,3 +80,4 @@ export const mountReact: Mount = (root, tree) =>
     reactRoot.render(element);
     requestAnimationFrame(() => resolve());
   });
+};
