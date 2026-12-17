@@ -87,6 +87,8 @@ const sizeStyles = {
   lg: { track: "h-5 w-10", thumb: "w-5", slide: "left-5" },
 };
 
+// Copied verbatim from Kumo's Switch, which uses these `dark:` classes too.
+/* oxlint-disable kumo/no-tailwind-dark-variant */
 const colors = (variant: SwitchVariant, checked: boolean) => {
   const isNeutral = variant === "neutral";
   return {
@@ -106,6 +108,7 @@ const colors = (variant: SwitchVariant, checked: boolean) => {
         : "bg-kumo-base dark:bg-neutral-850",
   };
 };
+/* oxlint-enable kumo/no-tailwind-dark-variant */
 
 interface ControlOptions {
   readonly checked: boolean;
@@ -170,9 +173,7 @@ const switchControl = <M>(h: Html.H<M>, o: ControlOptions) => {
         o.className,
       ),
     );
-  button = o.on(button, "click", (_: unknown, _current: boolean) =>
-    interactive ? !o.checked : NoChange,
-  );
+  button = o.on(button, "click", () => (interactive ? !o.checked : NoChange));
   const thumb = h.div.class(
     cn(
       "absolute top-0 bottom-0 shadow-[0_0_1px_0.5px_var(--color-kumo-shadow-edge),0_1px_2px_var(--color-kumo-shadow-drop)]",

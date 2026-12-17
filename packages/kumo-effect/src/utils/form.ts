@@ -68,12 +68,12 @@ export const nativeControlAttrs = (
   role: props.role,
 });
 
-interface EventTarget<M, B> {
+interface EventTarget<B> {
   on(event: string, handler: unknown): B;
 }
 
 /** Wires `ControlEventProps` onto an input or textarea builder. */
-export const withControlEvents = <M, B extends EventTarget<M, B>>(
+export const withControlEvents = <M, B extends EventTarget<B>>(
   builder: B,
   props: ControlEventProps<M>,
 ): B => {
