@@ -73,9 +73,10 @@ const Kumo = (await import("../../kumo/src/index.ts")) as unknown as Record<
 >;
 const { makeDemos } = await import("../../kumo-effect-docs/reference/demos.ts");
 
-// Plain objects only: a Date (DatePicker's props) passes through as is.
 const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && [Object.prototype, null].includes(Object.getPrototypeOf(v));
+  typeof v === "object" &&
+  v !== null &&
+  [Object.prototype, null].includes(Object.getPrototypeOf(v));
 
 const reactProp = (value: unknown): unknown => {
   // `{ node }`: a rendered node, such as an icon element; arrays and plain
@@ -107,12 +108,10 @@ const reactNode = (
   if (typeof node === "string" || typeof node === "number") return node;
   if ("icon" in node) return React.createElement(reactProp(node) as any);
   const { component, props = {}, children } = node as any;
-  const type = component
-    .split(".")
-    .reduce((o: any, k: string) => o?.[k], {
-      ...Kumo,
-      ...makeDemos(React as never, Kumo),
-    });
+  const type = component.split(".").reduce((o: any, k: string) => o?.[k], {
+    ...Kumo,
+    ...makeDemos(React as never, Kumo),
+  });
   if (!type) throw new Error(`@cloudflare/kumo has no ${component}`);
   const resolved: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(props as object))

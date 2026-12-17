@@ -273,9 +273,10 @@ const iconData = (name: string): IconData | undefined => {
   return icons[name.endsWith("Icon") ? name : `${name}Icon`];
 };
 
-// Plain objects only: a Date (DatePicker's props) passes through as is.
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && [Object.prototype, null].includes(Object.getPrototypeOf(value));
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" &&
+  v !== null &&
+  [Object.prototype, null].includes(Object.getPrototypeOf(v));
 
 const toProp = <M>(
   h: Html.H<M>,
