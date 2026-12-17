@@ -7,7 +7,11 @@ import {
   nativeControlAttrs,
   withControlEvents,
 } from "../../utils/form.ts";
-import { type Children, type CommonProps, passThrough } from "../../utils/props.ts";
+import {
+  type Children,
+  type CommonProps,
+  passThrough,
+} from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
 import { Field, type FieldError, normalizeFieldError } from "../field/field.ts";
 
@@ -69,8 +73,16 @@ export function inputVariants({
   return cn(
     "border-0 bg-kumo-control text-kumo-default ring ring-kumo-line outline-none focus:outline-hidden",
     "kumo-input-placeholder disabled:text-kumo-inactive",
-    resolveVariant(KUMO_INPUT_VARIANTS.size, size, KUMO_INPUT_DEFAULT_VARIANTS.size).classes,
-    resolveVariant(KUMO_INPUT_VARIANTS.variant, variant, KUMO_INPUT_DEFAULT_VARIANTS.variant).classes,
+    resolveVariant(
+      KUMO_INPUT_VARIANTS.size,
+      size,
+      KUMO_INPUT_DEFAULT_VARIANTS.size,
+    ).classes,
+    resolveVariant(
+      KUMO_INPUT_VARIANTS.variant,
+      variant,
+      KUMO_INPUT_DEFAULT_VARIANTS.variant,
+    ).classes,
     parentFocusIndicator && "has-focus-visible:outline-hidden",
     parentFocusIndicator &&
       (variant === "error"
@@ -85,7 +97,8 @@ export function inputVariants({
 
 /** Input props. Mirrors `@cloudflare/kumo`'s `InputProps`. */
 export interface InputProps<M>
-  extends CommonProps,
+  extends
+    CommonProps,
     NativeControlProps,
     ControlEventProps<M>,
     Pick<KumoInputVariantsProps, "size" | "variant"> {
@@ -101,11 +114,21 @@ export interface InputProps<M>
 /** Base UI `Input`'s `<input>`: an auto id, `data-disabled`, the value. */
 export const baseInput = <M>(
   h: Html.H<M>,
-  props: NativeControlProps & ControlEventProps<M> & { readonly id?: string | undefined },
+  props: NativeControlProps &
+    ControlEventProps<M> & { readonly id?: string | undefined },
 ) => {
   let input = h.input
     .attrs({
-      id: props.id ?? autoId(h, "input", props.name, (props as any)["aria-label"], (props as any).label, props.placeholder),
+      id:
+        props.id ??
+        autoId(
+          h,
+          "input",
+          props.name,
+          (props as any)["aria-label"],
+          (props as any).label,
+          props.placeholder,
+        ),
       ...nativeControlAttrs(props),
       "data-disabled": props.disabled ? "" : undefined,
     })

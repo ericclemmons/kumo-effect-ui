@@ -38,8 +38,13 @@ export interface KumoSliderVariantsProps {
   readonly size?: KumoSliderSize | undefined;
 }
 
-export function sliderVariants({ size = KUMO_SLIDER_DEFAULT_VARIANTS.size }: KumoSliderVariantsProps = {}) {
-  return cn("bg-kumo-recessed p-[3px] ring ring-kumo-line", KUMO_SLIDER_VARIANTS.size[size].classes);
+export function sliderVariants({
+  size = KUMO_SLIDER_DEFAULT_VARIANTS.size,
+}: KumoSliderVariantsProps = {}) {
+  return cn(
+    "bg-kumo-recessed p-[3px] ring ring-kumo-line",
+    KUMO_SLIDER_VARIANTS.size[size].classes,
+  );
 }
 
 export type SliderValue = number | ReadonlyArray<number>;
@@ -59,11 +64,16 @@ const Events = UiSchema.TaggedEnum({
 const THUMB = "1rem";
 
 const round = (fraction: number) => Number(fraction.toFixed(5));
-const position = (fraction: number) => `calc(${THUMB} / 2 + (100% - ${THUMB}) * ${round(fraction)})`;
-const span = (fraction: number) => `calc((100% - ${THUMB}) * ${round(fraction)})`;
+const position = (fraction: number) =>
+  `calc(${THUMB} / 2 + (100% - ${THUMB}) * ${round(fraction)})`;
+const span = (fraction: number) =>
+  `calc((100% - ${THUMB}) * ${round(fraction)})`;
 
-const formatNumber = (value: number, locale: string | undefined, format: Intl.NumberFormatOptions | undefined) =>
-  new Intl.NumberFormat(locale, format).format(value);
+const formatNumber = (
+  value: number,
+  locale: string | undefined,
+  format: Intl.NumberFormatOptions | undefined,
+) => new Intl.NumberFormat(locale, format).format(value);
 
 const KumoSlider = Html.component({
   name: "KumoSlider",
@@ -97,8 +107,11 @@ const KumoSlider = Html.component({
   update: ($, message) =>
     Message.match(message, {
       Moved: ({ value }) =>
-        ($.props.controlled ? $.set($.model) : $.evolve({ value })).emit(Events.ValueChanged({ value })),
-      Committed: ({ value }) => $.set($.model).emit(Events.ValueCommitted({ value })),
+        ($.props.controlled ? $.set($.model) : $.evolve({ value })).emit(
+          Events.ValueChanged({ value }),
+        ),
+      Committed: ({ value }) =>
+        $.set($.model).emit(Events.ValueCommitted({ value })),
     }),
   view: (h, model) => {
     const p = h.props;
@@ -108,7 +121,10 @@ const KumoSlider = Html.component({
     const format = p.format as Intl.NumberFormatOptions | undefined;
     const textSize = p.size === "sm" ? "text-xs" : "text-sm";
     const innerRadius = p.size === "sm" ? "rounded" : "rounded-md";
-    const fraction = (v: number) => (p.max === p.min ? 0 : (Math.min(Math.max(v, p.min), p.max) - p.min) / (p.max - p.min));
+    const fraction = (v: number) =>
+      p.max === p.min
+        ? 0
+        : (Math.min(Math.max(v, p.min), p.max) - p.min) / (p.max - p.min);
     const [first = p.min] = values;
     const last = values[values.length - 1] ?? p.min;
     const formatted = values.map((v) => formatNumber(v, p.locale, format));
@@ -126,7 +142,9 @@ const KumoSlider = Html.component({
         max: p.max,
         step: p.step,
         ...(p.largeStep !== undefined ? { largeStep: p.largeStep } : {}),
-        ...(p.minStepsBetweenValues !== undefined ? { minStepsBetweenValues: p.minStepsBetweenValues } : {}),
+        ...(p.minStepsBetweenValues !== undefined
+          ? { minStepsBetweenValues: p.minStepsBetweenValues }
+          : {}),
         disabled: p.disabled,
       },
       onEmit: {
@@ -141,7 +159,12 @@ const KumoSlider = Html.component({
             "aria-labelledby": p.label !== undefined ? p.labelId : undefined,
             ...p.attrs,
           })
-          .class(cn("flex w-full flex-col gap-2 data-disabled:opacity-50", p.className))
+          .class(
+            cn(
+              "flex w-full flex-col gap-2 data-disabled:opacity-50",
+              p.className,
+            ),
+          )
           .children(
             p.label !== undefined
               ? h.div
@@ -185,7 +208,9 @@ const KumoSlider = Html.component({
                             .attrs({
                               id: p.thumbIds[index],
                               style: `position:absolute;inset-inline-start:var(--position);top:50%;translate:-50% -50%;${
-                                slider.activeThumbIndex === index ? `z-index:${isRange ? 2 : 1};` : ""
+                                slider.activeThumbIndex === index
+                                  ? `z-index:${isRange ? 2 : 1};`
+                                  : ""
                               }--position:${position(fraction(v))}`,
                             })
                             .class(
@@ -211,7 +236,12 @@ const KumoSlider = Html.component({
                                 .children(
                                   slider
                                     .value(h.output)
-                                    .attr("for", p.inputIds.slice(0, values.length).join(" "))
+                                    .attr(
+                                      "for",
+                                      p.inputIds
+                                        .slice(0, values.length)
+                                        .join(" "),
+                                    )
                                     .children(formatted[index] ?? ""),
                                 ),
                             ),
@@ -220,7 +250,10 @@ const KumoSlider = Html.component({
                             name: p.name,
                             "aria-label": p.ariaLabels[index] ?? undefined,
                             "aria-labelledby":
-                              p.label !== undefined && p.ariaLabels[index] == null ? p.labelId : undefined,
+                              p.label !== undefined &&
+                              p.ariaLabels[index] == null
+                                ? p.labelId
+                                : undefined,
                             "aria-valuetext": valueText(index),
                           } as Record<string, string | undefined>),
                         }),
@@ -230,7 +263,12 @@ const KumoSlider = Html.component({
             ),
             h.div
               .attr("aria-hidden", "true")
-              .class(cn("flex justify-between text-kumo-subtle tabular-nums", textSize))
+              .class(
+                cn(
+                  "flex justify-between text-kumo-subtle tabular-nums",
+                  textSize,
+                ),
+              )
               .children(
                 h.span.children(formatNumber(p.min, p.locale, format)),
                 h.span.children(formatNumber(p.max, p.locale, format)),
@@ -241,7 +279,8 @@ const KumoSlider = Html.component({
 });
 
 /** Slider props. Mirrors `@cloudflare/kumo`'s `SliderProps`. */
-export interface SliderProps<M> extends KumoSliderVariantsProps, PassThroughAttributes {
+export interface SliderProps<M>
+  extends KumoSliderVariantsProps, PassThroughAttributes {
   /** Instance key, needed when a parent draws more than one. */
   readonly key?: string | undefined;
   readonly label?: string | undefined;
@@ -249,7 +288,9 @@ export interface SliderProps<M> extends KumoSliderVariantsProps, PassThroughAttr
   readonly value?: SliderValue | undefined;
   readonly defaultValue?: SliderValue | undefined;
   readonly onValueChange?: ((value: SliderValue) => M | undefined) | undefined;
-  readonly onValueCommitted?: ((value: SliderValue) => M | undefined) | undefined;
+  readonly onValueCommitted?:
+    | ((value: SliderValue) => M | undefined)
+    | undefined;
   /** @default 0 */
   readonly min?: number | undefined;
   /** @default 100 */
@@ -274,7 +315,13 @@ export interface SliderProps<M> extends KumoSliderVariantsProps, PassThroughAttr
  * ```
  */
 export const Slider = <M>(h: Html.H<M>, props: SliderProps<M>) => {
-  const { label, min = 0, max = 100, step = 1, size = KUMO_SLIDER_DEFAULT_VARIANTS.size } = props;
+  const {
+    label,
+    min = 0,
+    max = 100,
+    step = 1,
+    size = KUMO_SLIDER_DEFAULT_VARIANTS.size,
+  } = props;
   const value = props.value ?? props.defaultValue ?? min;
   const count = typeof value === "number" ? 1 : value.length;
   const { id: _id, ...rest } = passThrough(props);
@@ -283,7 +330,7 @@ export const Slider = <M>(h: Html.H<M>, props: SliderProps<M>) => {
   for (const [k, v] of Object.entries(rest)) if (v !== undefined) attrs[k] = v;
   const indexes = Array.from({ length: count }, (_, index) => index);
   return (KumoSlider as any)(h, {
-    ...(props.key ?? hint ? { key: props.key ?? hint } : {}),
+    ...((props.key ?? hint) ? { key: props.key ?? hint } : {}),
     props: {
       controlled: props.value !== undefined,
       value: typeof value === "number" ? value : [...value],
@@ -291,7 +338,9 @@ export const Slider = <M>(h: Html.H<M>, props: SliderProps<M>) => {
       max,
       step,
       ...(props.largeStep !== undefined ? { largeStep: props.largeStep } : {}),
-      ...(props.minStepsBetweenValues !== undefined ? { minStepsBetweenValues: props.minStepsBetweenValues } : {}),
+      ...(props.minStepsBetweenValues !== undefined
+        ? { minStepsBetweenValues: props.minStepsBetweenValues }
+        : {}),
       disabled: Boolean(props.disabled),
       size,
       ...(props.className !== undefined ? { className: props.className } : {}),
@@ -302,13 +351,19 @@ export const Slider = <M>(h: Html.H<M>, props: SliderProps<M>) => {
       ariaLabels: indexes.map((index) => props.getAriaLabel?.(index) ?? null),
       rootId: props.id ?? autoId(h, "slider", hint),
       labelId: autoId(h, "slider-label", hint),
-      thumbIds: indexes.map((index) => autoId(h, "slider-thumb", `${hint ?? ""}-${index}`)),
-      inputIds: indexes.map((index) => autoId(h, "slider-input", `${hint ?? ""}-${index}`)),
+      thumbIds: indexes.map((index) =>
+        autoId(h, "slider-thumb", `${hint ?? ""}-${index}`),
+      ),
+      inputIds: indexes.map((index) =>
+        autoId(h, "slider-input", `${hint ?? ""}-${index}`),
+      ),
       attrs,
     },
     onEmit: {
-      ValueChanged: ({ value: next }: { value: SliderValue }) => props.onValueChange?.(next),
-      ValueCommitted: ({ value: next }: { value: SliderValue }) => props.onValueCommitted?.(next),
+      ValueChanged: ({ value: next }: { value: SliderValue }) =>
+        props.onValueChange?.(next),
+      ValueCommitted: ({ value: next }: { value: SliderValue }) =>
+        props.onValueCommitted?.(next),
     },
   });
 };

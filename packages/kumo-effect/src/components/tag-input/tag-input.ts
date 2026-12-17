@@ -11,7 +11,11 @@ import { cn } from "../../utils/cn.ts";
 import { autoId } from "../../utils/id.ts";
 import { passThrough, type PassThroughAttributes } from "../../utils/props.ts";
 import { Button } from "../button/button.ts";
-import { Field, type FieldControlAria, type FieldErrorMatch } from "../field/field.ts";
+import {
+  Field,
+  type FieldControlAria,
+  type FieldErrorMatch,
+} from "../field/field.ts";
 import { inputVariants, type KumoInputVariant } from "../input/input.ts";
 
 export const KUMO_TAG_INPUT_VARIANTS = {
@@ -36,7 +40,9 @@ export interface TagInputLabels {
   readonly maxValuesReached?: ((maxValues: number) => string) | undefined;
 }
 
-const DEFAULT_LABELS: Required<{ [K in keyof TagInputLabels]: NonNullable<TagInputLabels[K]> }> = {
+const DEFAULT_LABELS: Required<{
+  [K in keyof TagInputLabels]: NonNullable<TagInputLabels[K]>;
+}> = {
   input: "Add tag",
   removeValue: (value) => `Remove ${value}`,
   invalidValue: (value) => `"${value}" is not valid.`,
@@ -63,7 +69,10 @@ const Tags = Schema.Array(Schema.String);
 
 const Message = UiSchema.TaggedEnum({
   Typed: { value: Schema.String },
-  Selected: { start: Schema.NullOr(Schema.Number), end: Schema.NullOr(Schema.Number) },
+  Selected: {
+    start: Schema.NullOr(Schema.Number),
+    end: Schema.NullOr(Schema.Number),
+  },
   PressedKey: { key: Schema.String },
   Pasted: { text: Schema.String },
   Blurred: {},
@@ -83,7 +92,9 @@ const KumoTagInput = Html.component({
     label: Schema.optional(Schema.String),
     labelTooltip: Schema.optional(Schema.String),
     description: Schema.optional(Schema.String),
-    error: Schema.optional(Schema.Struct({ message: Schema.String, match: Schema.Unknown })),
+    error: Schema.optional(
+      Schema.Struct({ message: Schema.String, match: Schema.Unknown }),
+    ),
     variant: Schema.optional(Schema.Literals(["default", "error"])),
     disabled: Schema.Boolean,
     readOnly: Schema.Boolean,
@@ -108,12 +119,19 @@ const KumoTagInput = Html.component({
   update: ($, message) => {
     const p = $.props;
     const labels = resolveLabels(p.labels);
-    const validateValue = p.validateValue as ((value: string, accepted: Array<string>) => boolean) | undefined;
+    const validateValue = p.validateValue as
+      | ((value: string, accepted: Array<string>) => boolean)
+      | undefined;
     const values = p.controlled ? p.value : $.model.value;
-    const setValues = (next: ReadonlyArray<string>, patch: { draft?: string; message?: string | undefined } = {}) =>
-      $.set({ ...$.model, ...patch, value: p.controlled ? $.model.value : next }).emit(
-        Events.ValueChanged({ value: next }),
-      );
+    const setValues = (
+      next: ReadonlyArray<string>,
+      patch: { draft?: string; message?: string | undefined } = {},
+    ) =>
+      $.set({
+        ...$.model,
+        ...patch,
+        value: p.controlled ? $.model.value : next,
+      }).emit(Events.ValueChanged({ value: next }));
     // React's `commit`: adds each entry until one is over the limit or
     // invalid, which stays in the draft with a message.
     const commit = (raw: string) => {
@@ -129,18 +147,23 @@ const KumoTagInput = Html.component({
           });
         }
         if (validateValue && !validateValue(entry, next)) {
-          return setValues(next, { draft: entries.slice(index).join(", "), message: labels.invalidValue(entry) });
+          return setValues(next, {
+            draft: entries.slice(index).join(", "),
+            message: labels.invalidValue(entry),
+          });
         }
         next.push(entry);
       }
       return setValues(next, { draft: "", message: undefined });
     };
     return Message.match(message, {
-      Typed: ({ value }) => $.set({ ...$.model, draft: value, message: undefined }),
+      Typed: ({ value }) =>
+        $.set({ ...$.model, draft: value, message: undefined }),
       Selected: ({ start, end }) => $.evolve({ start, end }),
       PressedKey: ({ key }) => {
         if (p.readOnly) return $.set($.model);
-        if (!$.model.draft && key === "Backspace") return setValues(values.slice(0, -1));
+        if (!$.model.draft && key === "Backspace")
+          return setValues(values.slice(0, -1));
         return commit($.model.draft);
       },
       Pasted: ({ text }) => {
@@ -150,14 +173,19 @@ const KumoTagInput = Html.component({
         return commit(draft.slice(0, start) + text + draft.slice(end));
       },
       Blurred: () => (p.readOnly ? $.set($.model) : commit($.model.draft)),
-      Removed: ({ item }) => setValues(values.filter((value) => value !== item)),
+      Removed: ({ item }) =>
+        setValues(values.filter((value) => value !== item)),
     });
   },
   view: (h, model) => {
     const p = h.props;
     const labels = resolveLabels(p.labels);
     const values = p.controlled ? p.value : model.value;
-    const fieldError = p.error ?? (model.message !== undefined ? { message: model.message, match: true } : undefined);
+    const fieldError =
+      p.error ??
+      (model.message !== undefined
+        ? { message: model.message, match: true }
+        : undefined);
     const inputVariant = p.variant ?? (fieldError ? "error" : "default");
     const hasField = Boolean(p.label || p.description || fieldError);
     const chipClassName = cn(
@@ -177,7 +205,12 @@ const KumoTagInput = Html.component({
           form: p.form,
           required: p.required && values.length === 0 ? "" : undefined,
         } as Record<string, string | undefined>)
-        .class(cn("min-w-32 flex-1 border-0 bg-transparent outline-none", "px-1 py-0.5"))
+        .class(
+          cn(
+            "min-w-32 flex-1 border-0 bg-transparent outline-none",
+            "px-1 py-0.5",
+          ),
+        )
         .disabled(p.disabled)
         .value(draft)
         .on("input", ({ value }) => Message.Typed({ value }))
@@ -188,22 +221,34 @@ const KumoTagInput = Html.component({
           "keydown",
           ({ key, composing }) => {
             if (p.readOnly || composing) return undefined;
-            if (!draft && key === "Backspace") return Message.PressedKey({ key });
-            if (!draft || !["Enter", ",", "Tab"].includes(key)) return undefined;
+            if (!draft && key === "Backspace")
+              return Message.PressedKey({ key });
+            if (!draft || !["Enter", ",", "Tab"].includes(key))
+              return undefined;
             // A Tab that can't add its entry keeps focus here, like React.
             return Message.PressedKey({ key });
           },
           { preventDefault: true },
         )
-        .on("paste", ({ text }) => (p.readOnly || !/[\n,]/.test(text) ? undefined : Message.Pasted({ text })), {
-          preventDefault: true,
-        })
+        .on(
+          "paste",
+          ({ text }) =>
+            p.readOnly || !/[\n,]/.test(text)
+              ? undefined
+              : Message.Pasted({ text }),
+          {
+            preventDefault: true,
+          },
+        )
         .on("blur", () => Message.Blurred());
 
       const control = h.div
         .class(
           cn(
-            inputVariants({ variant: inputVariant, parentFocusIndicator: true }),
+            inputVariants({
+              variant: inputVariant,
+              parentFocusIndicator: true,
+            }),
             "flex h-auto min-h-9 flex-wrap items-center gap-x-2 gap-y-1.5 px-2 py-1.5",
             p.className,
           ),
@@ -213,15 +258,17 @@ const KumoTagInput = Html.component({
             h.span.class(cn(chipClassName, "text-kumo-default")).children(
               h.span.class("truncate").children(item),
               // `Button` without a `title` is always the builder.
-              (Button(h, {
-                "aria-label": labels.removeValue(item),
-                icon: (hh) => Icon(hh, XIcon, { size: 10 }),
-                shape: "square",
-                size: "xs",
-                variant: "ghost",
-                disabled: p.disabled || p.readOnly,
-                onClick: () => Message.Removed({ item }),
-              }) as typeof h.button).on("mousedown", () => undefined, { preventDefault: "always" }),
+              (
+                Button(h, {
+                  "aria-label": labels.removeValue(item),
+                  icon: (hh) => Icon(hh, XIcon, { size: 10 }),
+                  shape: "square",
+                  size: "xs",
+                  variant: "ghost",
+                  disabled: p.disabled || p.readOnly,
+                  onClick: () => Message.Removed({ item }),
+                }) as typeof h.button
+              ).on("mousedown", () => undefined, { preventDefault: "always" }),
               p.name
                 ? h.input
                     .attrs({ type: "hidden", name: p.name, form: p.form })
@@ -240,7 +287,10 @@ const KumoTagInput = Html.component({
       label: p.label,
       labelTooltip: p.labelTooltip,
       description: p.description,
-      error: fieldError && { message: fieldError.message, match: fieldError.match as FieldErrorMatch },
+      error: fieldError && {
+        message: fieldError.message,
+        match: fieldError.match as FieldErrorMatch,
+      },
       filled: draft !== "",
       controlId: p.inputId,
       children: drawControl,
@@ -254,14 +304,21 @@ export interface TagInputProps<M> extends PassThroughAttributes {
   readonly key?: string | undefined;
   readonly value?: ReadonlyArray<string> | undefined;
   readonly defaultValue?: ReadonlyArray<string> | undefined;
-  readonly onValueChange?: ((value: ReadonlyArray<string>) => M | undefined) | undefined;
-  readonly validateValue?: ((value: string, acceptedValues: Array<string>) => boolean) | undefined;
+  readonly onValueChange?:
+    | ((value: ReadonlyArray<string>) => M | undefined)
+    | undefined;
+  readonly validateValue?:
+    | ((value: string, acceptedValues: Array<string>) => boolean)
+    | undefined;
   readonly maxValues?: number | undefined;
   readonly labels?: TagInputLabels | undefined;
   readonly label?: string | undefined;
   readonly labelTooltip?: string | undefined;
   readonly description?: string | undefined;
-  readonly error?: string | { readonly message: string; readonly match: FieldErrorMatch } | undefined;
+  readonly error?:
+    | string
+    | { readonly message: string; readonly match: FieldErrorMatch }
+    | undefined;
   readonly variant?: KumoInputVariant | undefined;
   readonly disabled?: boolean | undefined;
   readonly readOnly?: boolean | undefined;
@@ -294,18 +351,27 @@ export const TagInput = <M>(h: Html.H<M>, props: TagInputProps<M>) => {
   })) {
     if (v !== undefined) attrs[k] = v;
   }
-  const error = typeof props.error === "string" ? { message: props.error, match: true } : props.error;
+  const error =
+    typeof props.error === "string"
+      ? { message: props.error, match: true }
+      : props.error;
   return (KumoTagInput as any)(h, {
     ...((props.key ?? hint) !== undefined ? { key: props.key ?? hint } : {}),
     props: {
       controlled: props.value !== undefined,
       value: [...(props.value ?? props.defaultValue ?? [])],
       ...(props.maxValues !== undefined ? { maxValues: props.maxValues } : {}),
-      ...(props.validateValue !== undefined ? { validateValue: props.validateValue } : {}),
+      ...(props.validateValue !== undefined
+        ? { validateValue: props.validateValue }
+        : {}),
       ...(props.labels !== undefined ? { labels: props.labels } : {}),
       ...(props.label !== undefined ? { label: props.label } : {}),
-      ...(props.labelTooltip !== undefined ? { labelTooltip: props.labelTooltip } : {}),
-      ...(props.description !== undefined ? { description: props.description } : {}),
+      ...(props.labelTooltip !== undefined
+        ? { labelTooltip: props.labelTooltip }
+        : {}),
+      ...(props.description !== undefined
+        ? { description: props.description }
+        : {}),
       ...(error !== undefined ? { error } : {}),
       ...(props.variant !== undefined ? { variant: props.variant } : {}),
       disabled: Boolean(props.disabled),
@@ -317,6 +383,9 @@ export const TagInput = <M>(h: Html.H<M>, props: TagInputProps<M>) => {
       inputId: props.id ?? autoId(h, "tag-input", hint),
       attrs,
     },
-    onEmit: { ValueChanged: ({ value }: { value: ReadonlyArray<string> }) => props.onValueChange?.(value) },
+    onEmit: {
+      ValueChanged: ({ value }: { value: ReadonlyArray<string> }) =>
+        props.onValueChange?.(value),
+    },
   });
 };

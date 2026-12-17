@@ -5,7 +5,10 @@ const input = (props: Record<string, unknown> = {}) => ({
   component: "InputGroup.Input",
   props: { placeholder: "Search", "aria-label": "Search", ...props },
 });
-const searchAddon = { component: "InputGroup.Addon", children: { icon: "MagnifyingGlass" } };
+const searchAddon = {
+  component: "InputGroup.Addon",
+  children: { icon: "MagnifyingGlass" },
+};
 
 export const inputGroupFixtures: ReadonlyArray<Fixture> = [
   ...sizes.map((size) => ({
@@ -17,12 +20,22 @@ export const inputGroupFixtures: ReadonlyArray<Fixture> = [
   {
     id: "input-group/addon-end-text",
     component: "InputGroup",
-    children: [input({ placeholder: "example" }), { component: "InputGroup.Addon", props: { align: "end" }, children: ".com" }],
+    children: [
+      input({ placeholder: "example" }),
+      {
+        component: "InputGroup.Addon",
+        props: { align: "end" },
+        children: ".com",
+      },
+    ],
   },
   {
     id: "input-group/suffix",
     component: "InputGroup",
-    children: [input({ value: "my-worker" }), { component: "InputGroup.Suffix", children: ".workers.dev" }],
+    children: [
+      input({ value: "my-worker" }),
+      { component: "InputGroup.Suffix", children: ".workers.dev" },
+    ],
   },
   {
     id: "input-group/label-description",
@@ -41,25 +54,51 @@ export const inputGroupFixtures: ReadonlyArray<Fixture> = [
       {
         component: "InputGroup.Addon",
         props: { align: "end" },
-        children: { component: "InputGroup.Button", props: { "aria-label": "Clear", icon: { icon: "X" } } },
+        children: {
+          component: "InputGroup.Button",
+          props: { "aria-label": "Clear", icon: { icon: "X" } },
+        },
       },
     ],
   },
   {
     id: "input-group/individual",
     component: "InputGroup",
-    children: [input(), { component: "InputGroup.Button", props: { variant: "secondary" }, children: "Copy" }],
+    children: [
+      input(),
+      {
+        component: "InputGroup.Button",
+        props: { variant: "secondary" },
+        children: "Copy",
+      },
+    ],
   },
   {
     id: "input-group/hybrid",
     component: "InputGroup",
-    children: [searchAddon, input(), { component: "InputGroup.Button", props: { variant: "primary" }, children: "Go" }],
+    children: [
+      searchAddon,
+      input(),
+      {
+        component: "InputGroup.Button",
+        props: { variant: "primary" },
+        children: "Go",
+      },
+    ],
   },
   {
     id: "input-group/hybrid-label",
     component: "InputGroup",
     props: { label: "Search" },
-    children: [searchAddon, input(), { component: "InputGroup.Button", props: { variant: "primary" }, children: "Go" }],
+    children: [
+      searchAddon,
+      input(),
+      {
+        component: "InputGroup.Button",
+        props: { variant: "primary" },
+        children: "Go",
+      },
+    ],
   },
   {
     id: "input-group/label",
@@ -83,6 +122,13 @@ export const inputGroupFixtures: ReadonlyArray<Fixture> = [
     id: "input-group/individual-label",
     component: "InputGroup",
     props: { label: "Token" },
-    children: [input(), { component: "InputGroup.Button", props: { variant: "secondary" }, children: "Copy" }],
+    children: [
+      input(),
+      {
+        component: "InputGroup.Button",
+        props: { variant: "secondary" },
+        children: "Copy",
+      },
+    ],
   },
 ];

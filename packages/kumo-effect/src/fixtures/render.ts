@@ -46,7 +46,8 @@ const renderers: Record<string, Renderer> = {
   InputGroup: (h, props) => InputGroup(h, props as never),
   "InputGroup.Addon": (h, props) => InputGroup.Addon(h, props as never),
   "InputGroup.Button": (h, props) => InputGroup.Button(h, props as never),
-  "InputGroup.Description": (h, props) => InputGroup.Description(h, props as never),
+  "InputGroup.Description": (h, props) =>
+    InputGroup.Description(h, props as never),
   "InputGroup.Input": (h, props) => InputGroup.Input(h, props as never),
   "InputGroup.Label": (h, props) => InputGroup.Label(h, props as never),
   "InputGroup.Suffix": (h, props) => InputGroup.Suffix(h, props as never),

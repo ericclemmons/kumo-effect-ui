@@ -107,7 +107,10 @@ export const RadioSegmentedLegendDemo = <M>(h: Html.H<M>) =>
     appearance: "segmented",
     defaultValue: "automatic",
     children: [
-      Radio.Legend(h, { className: "text-sm font-normal text-kumo-subtle", children: "Configuration mode" }),
+      Radio.Legend(h, {
+        className: "text-sm font-normal text-kumo-subtle",
+        children: "Configuration mode",
+      }),
       Radio.Item(h, { label: "Automatic", value: "automatic" }),
       Radio.Item(h, { label: "Manual", value: "manual" }),
     ],
@@ -149,7 +152,11 @@ export const RadioErrorDemo = <M>(h: Html.H<M>) =>
       legend: "Payment method",
       error: "Please select a payment method to continue",
       children: [
-        Radio.Item(h, { label: "Credit Card", value: "card", variant: "error" }),
+        Radio.Item(h, {
+          label: "Credit Card",
+          value: "card",
+          variant: "error",
+        }),
         Radio.Item(h, { label: "PayPal", value: "paypal", variant: "error" }),
       ],
     }),
@@ -183,7 +190,10 @@ export const RadioDisabledDemo = <M>(h: Html.H<M>) =>
       legend: "Disabled group",
       disabled: true,
       defaultValue: "a",
-      children: [Radio.Item(h, { label: "Option A", value: "a" }), Radio.Item(h, { label: "Option B", value: "b" })],
+      children: [
+        Radio.Item(h, { label: "Option A", value: "a" }),
+        Radio.Item(h, { label: "Option B", value: "b" }),
+      ],
     }),
     Radio.Group(h, {
       key: "radio-disabled-item",
@@ -191,7 +201,11 @@ export const RadioDisabledDemo = <M>(h: Html.H<M>) =>
       defaultValue: "available",
       children: [
         Radio.Item(h, { label: "Available", value: "available" }),
-        Radio.Item(h, { label: "Unavailable", value: "unavailable", disabled: true }),
+        Radio.Item(h, {
+          label: "Unavailable",
+          value: "unavailable",
+          disabled: true,
+        }),
       ],
     }),
     Radio.Group(h, {
@@ -201,8 +215,16 @@ export const RadioDisabledDemo = <M>(h: Html.H<M>) =>
       disabled: true,
       defaultValue: "a",
       children: [
-        Radio.Item(h, { label: "Option A", description: "This option is disabled.", value: "a" }),
-        Radio.Item(h, { label: "Option B", description: "This option is disabled.", value: "b" }),
+        Radio.Item(h, {
+          label: "Option A",
+          description: "This option is disabled.",
+          value: "a",
+        }),
+        Radio.Item(h, {
+          label: "Option B",
+          description: "This option is disabled.",
+          value: "b",
+        }),
       ],
     }),
     Radio.Group(h, {
@@ -211,7 +233,11 @@ export const RadioDisabledDemo = <M>(h: Html.H<M>) =>
       appearance: "card",
       defaultValue: "available",
       children: [
-        Radio.Item(h, { label: "Available", description: "This option can be selected.", value: "available" }),
+        Radio.Item(h, {
+          label: "Available",
+          description: "This option can be selected.",
+          value: "available",
+        }),
         Radio.Item(h, {
           label: "Unavailable",
           description: "This option is not available.",
@@ -238,7 +264,8 @@ export const RadioControlPositionDemo = <M>(h: Html.H<M>) =>
 const planItems = <M>(h: Html.H<M>) => [
   Radio.Item(h, {
     label: "Free",
-    description: "For personal or hobby projects that aren't business-critical.",
+    description:
+      "For personal or hobby projects that aren't business-critical.",
     value: "free",
   }),
   Radio.Item(h, {
@@ -246,10 +273,15 @@ const planItems = <M>(h: Html.H<M>) => [
     description: "For professional websites that aren't business-critical.",
     value: "pro",
   }),
-  Radio.Item(h, { label: "Business", description: "For small businesses operating online.", value: "business" }),
+  Radio.Item(h, {
+    label: "Business",
+    description: "For small businesses operating online.",
+    value: "business",
+  }),
   Radio.Item(h, {
     label: "Contract",
-    description: "For mission-critical applications that are core to your business.",
+    description:
+      "For mission-critical applications that are core to your business.",
     value: "contract",
   }),
 ];
@@ -282,7 +314,10 @@ export const RadioLegendCustomDemo = <M>(h: Html.H<M>) =>
     key: "radio-legend-custom",
     defaultValue: "email",
     children: [
-      Radio.Legend(h, { className: "text-sm font-normal text-kumo-subtle", children: "Notification preference" }),
+      Radio.Legend(h, {
+        className: "text-sm font-normal text-kumo-subtle",
+        children: "Notification preference",
+      }),
       Radio.Item(h, { label: "Email", value: "email" }),
       Radio.Item(h, { label: "SMS", value: "sms" }),
       Radio.Item(h, { label: "Push notification", value: "push" }),

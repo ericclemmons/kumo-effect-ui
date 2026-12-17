@@ -4,12 +4,29 @@
 import type { Html } from "effect/ui/html";
 import { Icon, type IconData } from "../../icons/icon.ts";
 import { cn } from "../../utils/cn.ts";
-import { compoundOf, flattenChildren, tagCompound } from "../../utils/compound.ts";
+import {
+  compoundOf,
+  flattenChildren,
+  tagCompound,
+} from "../../utils/compound.ts";
 import { autoId } from "../../utils/id.ts";
-import { type Children, type CommonProps, passThrough } from "../../utils/props.ts";
+import {
+  type Children,
+  type CommonProps,
+  passThrough,
+} from "../../utils/props.ts";
 import { Button as KumoButton, type ButtonProps } from "../button/button.ts";
-import { Field, type FieldControlAria, type FieldError } from "../field/field.ts";
-import { Input as KumoInput, type InputProps, inputVariants, type KumoInputSize } from "../input/input.ts";
+import {
+  Field,
+  type FieldControlAria,
+  type FieldError,
+} from "../field/field.ts";
+import {
+  Input as KumoInput,
+  type InputProps,
+  inputVariants,
+  type KumoInputSize,
+} from "../input/input.ts";
 import { tooltipTrigger } from "../tooltip/tooltip.ts";
 
 export interface InputGroupSizeTokens {
@@ -124,7 +141,11 @@ export type InputGroupInputProps<M> = Omit<
   "label" | "labelTooltip" | "description" | "error" | "size" | "disabled"
 >;
 
-const drawInput = <M>(h: Html.H<M>, props: InputGroupInputProps<M>, context: GroupContext | undefined) => {
+const drawInput = <M>(
+  h: Html.H<M>,
+  props: InputGroupInputProps<M>,
+  context: GroupContext | undefined,
+) => {
   const size = context?.size ?? "base";
   const tokens = INPUT_GROUP_SIZE[size];
   const isIndividual = context?.focusMode === "individual";
@@ -165,28 +186,53 @@ export type InputGroupButtonProps<M> = ButtonProps<M> & {
   readonly tooltipSide?: "top" | "bottom" | "left" | "right" | undefined;
 };
 
-const drawButton = <M>(h: Html.H<M>, props: InputGroupButtonProps<M>, context: GroupContext | undefined) => {
-  const { className, variant, size, disabled, tooltip, tooltipSide: _side, icon, ...rest } = props;
+const drawButton = <M>(
+  h: Html.H<M>,
+  props: InputGroupButtonProps<M>,
+  context: GroupContext | undefined,
+) => {
+  const {
+    className,
+    variant,
+    size,
+    disabled,
+    tooltip,
+    tooltipSide: _side,
+    icon,
+    ...rest
+  } = props;
   const isDisabled = disabled ?? context?.disabled;
-  const isIndividual = context?.focusMode === "individual" || context?.focusMode === "hybrid";
-  const tooltipAriaLabel = typeof tooltip === "string" && !props["aria-label"] ? tooltip : undefined;
-  const iconSize = context ? INPUT_GROUP_SIZE[context.size].iconSize : undefined;
+  const isIndividual =
+    context?.focusMode === "individual" || context?.focusMode === "hybrid";
+  const tooltipAriaLabel =
+    typeof tooltip === "string" && !props["aria-label"] ? tooltip : undefined;
+  const iconSize = context
+    ? INPUT_GROUP_SIZE[context.size].iconSize
+    : undefined;
   const sizedIcon =
-    icon && iconSize && typeof icon === "object" ? ((hh: Html.H<M>) => iconWithSize(hh, icon, iconSize)) : icon;
+    icon && iconSize && typeof icon === "object"
+      ? (hh: Html.H<M>) => iconWithSize(hh, icon, iconSize)
+      : icon;
   const button = KumoButton(h, {
     type: "button",
     disabled: isDisabled,
-    ...(tooltipAriaLabel !== undefined ? { "aria-label": tooltipAriaLabel } : {}),
+    ...(tooltipAriaLabel !== undefined
+      ? { "aria-label": tooltipAriaLabel }
+      : {}),
     ...rest,
     icon: sizedIcon,
     variant: variant ?? "ghost",
     size:
-      size ?? (isIndividual ? (context?.size ?? "sm") : (COMPACT_BUTTON_SIZE[context?.size ?? "base"] ?? "sm")),
+      size ??
+      (isIndividual
+        ? (context?.size ?? "sm")
+        : (COMPACT_BUTTON_SIZE[context?.size ?? "base"] ?? "sm")),
     className: cn(
       "pointer-events-auto",
       "shadow-none",
       "focus:ring-0",
-      !isIndividual && "focus-visible:ring-[1.5px] focus-visible:ring-kumo-focus/50",
+      !isIndividual &&
+        "focus-visible:ring-[1.5px] focus-visible:ring-kumo-focus/50",
       isIndividual && [
         "relative h-full! rounded-none border border-kumo-line ring-0 focus-visible:ring-0",
         "first:rounded-l-[inherit] last:rounded-r-[inherit]",
@@ -200,7 +246,15 @@ const drawButton = <M>(h: Html.H<M>, props: InputGroupButtonProps<M>, context: G
     ),
   });
   // `Button` without a `title` is always the builder.
-  return (tooltip ? tooltipTrigger(h, button as Parameters<typeof tooltipTrigger>[1], tooltip) : button) as typeof button;
+  return (
+    tooltip
+      ? tooltipTrigger(
+          h,
+          button as Parameters<typeof tooltipTrigger>[1],
+          tooltip,
+        )
+      : button
+  ) as typeof button;
 };
 
 const Button = <M>(h: Html.H<M>, props: InputGroupButtonProps<M>) =>
@@ -208,13 +262,23 @@ const Button = <M>(h: Html.H<M>, props: InputGroupButtonProps<M>) =>
 
 // --- InputGroup.Addon / Suffix ----------------------------------------------
 
-const iconWithSize = <M>(h: Html.H<M>, icon: IconData, size: number) => Icon(h, icon, { size });
+const iconWithSize = <M>(h: Html.H<M>, icon: IconData, size: number) =>
+  Icon(h, icon, { size });
 
 // React clones each child element without a `size` prop with the group's icon
 // size. A built icon is an `<svg>` whose size is still the default `1em`.
 const sizeChild = (child: unknown, size: number): unknown => {
-  const b = child as { tag?: string; elementAttrs?: Record<string, string>; attr?: Function };
-  if (b && b.tag === "svg" && b.elementAttrs?.width === "1em" && typeof b.attr === "function") {
+  const b = child as {
+    tag?: string;
+    elementAttrs?: Record<string, string>;
+    attr?: Function;
+  };
+  if (
+    b &&
+    b.tag === "svg" &&
+    b.elementAttrs?.width === "1em" &&
+    typeof b.attr === "function"
+  ) {
     return (b as any).attr("width", String(size)).attr("height", String(size));
   }
   return child;
@@ -226,15 +290,27 @@ export interface InputGroupAddonProps<M> {
   readonly children?: Children<M> | undefined;
 }
 
-const drawAddon = <M>(h: Html.H<M>, props: InputGroupAddonProps<M>, context: GroupContext | undefined) => {
+const drawAddon = <M>(
+  h: Html.H<M>,
+  props: InputGroupAddonProps<M>,
+  context: GroupContext | undefined,
+) => {
   const { align = "start", className } = props;
   const size = context?.size ?? "base";
   const tokens = INPUT_GROUP_SIZE[size];
   const children = flattenChildren(props.children);
-  const containsButton = children.some((child) => compoundOf(child)?.kind === "InputGroup.Button");
-  const addonContext: GroupContext | undefined = context && { ...context, inAddon: true };
+  const containsButton = children.some(
+    (child) => compoundOf(child)?.kind === "InputGroup.Button",
+  );
+  const addonContext: GroupContext | undefined = context && {
+    ...context,
+    inAddon: true,
+  };
   return h.div
-    .attr("data-slot", align === "start" ? "input-group-addon-start" : "input-group-addon-end")
+    .attr(
+      "data-slot",
+      align === "start" ? "input-group-addon-start" : "input-group-addon-end",
+    )
     .class(
       cn(
         "pointer-events-none relative z-[1] flex shrink-0 items-center gap-1.5",
@@ -242,15 +318,28 @@ const drawAddon = <M>(h: Html.H<M>, props: InputGroupAddonProps<M>, context: Gro
         tokens.fontSize,
         "*:pointer-events-auto",
         align === "start"
-          ? cn("-order-1", containsButton ? tokens.addonButtonOuterStart : tokens.addonOuterStart, "pr-0")
-          : cn("order-1", "pl-0", containsButton ? tokens.addonButtonOuterEnd : tokens.addonOuterEnd),
+          ? cn(
+              "-order-1",
+              containsButton
+                ? tokens.addonButtonOuterStart
+                : tokens.addonOuterStart,
+              "pr-0",
+            )
+          : cn(
+              "order-1",
+              "pl-0",
+              containsButton
+                ? tokens.addonButtonOuterEnd
+                : tokens.addonOuterEnd,
+            ),
         className,
       ),
     )
     .children(
       ...children.map((child) => {
         const compound = compoundOf(child);
-        if (compound?.kind === "InputGroup.Button") return drawButton(h, compound.props, addonContext);
+        if (compound?.kind === "InputGroup.Button")
+          return drawButton(h, compound.props, addonContext);
         return sizeChild(child, tokens.iconSize) as any;
       }),
     );
@@ -264,7 +353,11 @@ export interface InputGroupSuffixProps<M> {
   readonly children?: Children<M> | undefined;
 }
 
-const drawSuffix = <M>(h: Html.H<M>, props: InputGroupSuffixProps<M>, context: GroupContext | undefined) => {
+const drawSuffix = <M>(
+  h: Html.H<M>,
+  props: InputGroupSuffixProps<M>,
+  context: GroupContext | undefined,
+) => {
   const tokens = INPUT_GROUP_SIZE[context?.size ?? "base"];
   return h.div
     .attr("data-slot", "input-group-suffix")
@@ -282,8 +375,15 @@ const drawSuffix = <M>(h: Html.H<M>, props: InputGroupSuffixProps<M>, context: G
 const Suffix = <M>(h: Html.H<M>, props: InputGroupSuffixProps<M>) =>
   tagCompound(drawSuffix(h, props, undefined), "InputGroup.Suffix", props);
 
-const Label = <M>(h: Html.H<M>, props: Omit<InputGroupAddonProps<M>, "align">) =>
-  tagCompound(drawAddon(h, { ...props, align: "start" }, undefined), "InputGroup.Addon", { ...props, align: "start" });
+const Label = <M>(
+  h: Html.H<M>,
+  props: Omit<InputGroupAddonProps<M>, "align">,
+) =>
+  tagCompound(
+    drawAddon(h, { ...props, align: "start" }, undefined),
+    "InputGroup.Addon",
+    { ...props, align: "start" },
+  );
 
 const Description = <M>(h: Html.H<M>, props: InputGroupSuffixProps<M>) =>
   tagCompound(drawSuffix(h, props, undefined), "InputGroup.Suffix", props);
@@ -298,7 +398,8 @@ const detectFocusMode = (children: ReadonlyArray<unknown>): FocusMode => {
     if (compound?.kind === "InputGroup.Addon") hasAddon = true;
     if (compound?.kind === "InputGroup.Button") {
       const variant = compound.props.variant;
-      if (variant !== undefined && variant !== "ghost") hasNonGhostDirectButton = true;
+      if (variant !== undefined && variant !== "ghost")
+        hasNonGhostDirectButton = true;
     }
   }
   if (hasNonGhostDirectButton && hasAddon) return "hybrid";
@@ -306,7 +407,11 @@ const detectFocusMode = (children: ReadonlyArray<unknown>): FocusMode => {
   return "container";
 };
 
-const drawChild = <M>(h: Html.H<M>, child: unknown, context: GroupContext): any => {
+const drawChild = <M>(
+  h: Html.H<M>,
+  child: unknown,
+  context: GroupContext,
+): any => {
   const compound = compoundOf(child);
   switch (compound?.kind) {
     case "InputGroup.Input":
@@ -336,7 +441,16 @@ export interface InputGroupProps<M> extends CommonProps {
 }
 
 const Root = <M>(h: Html.H<M>, props: InputGroupProps<M>) => {
-  const { size = "base", className, disabled = false, label, description, error, required, labelTooltip } = props;
+  const {
+    size = "base",
+    className,
+    disabled = false,
+    label,
+    description,
+    error,
+    required,
+    labelTooltip,
+  } = props;
   const children = flattenChildren(props.children);
   const focusMode = detectFocusMode(children);
   const hint = typeof label === "string" ? label : undefined;
@@ -346,7 +460,10 @@ const Root = <M>(h: Html.H<M>, props: InputGroupProps<M>) => {
   const inputId = controlId ?? autoId(h, "input-group", hint);
   const filled = children.some((child) => {
     const compound = compoundOf(child);
-    return compound?.kind === "InputGroup.Input" && String(compound.props.value ?? compound.props.defaultValue ?? "") !== "";
+    return (
+      compound?.kind === "InputGroup.Input" &&
+      String(compound.props.value ?? compound.props.defaultValue ?? "") !== ""
+    );
   });
   const draw = (child: unknown, ctx: GroupContext) => drawChild(h, child, ctx);
 
@@ -355,7 +472,10 @@ const Root = <M>(h: Html.H<M>, props: InputGroupProps<M>) => {
     inputVariants({ size }),
     "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
     focusMode === "container"
-      ? ["overflow-hidden", "focus-within:ring-[1.5px] focus-within:ring-kumo-focus/50 has-focus-visible:outline-hidden"]
+      ? [
+          "overflow-hidden",
+          "focus-within:ring-[1.5px] focus-within:ring-kumo-focus/50 has-focus-visible:outline-hidden",
+        ]
       : "isolate overflow-visible shadow-none ring-0",
     "has-[input[aria-invalid=true]]:ring-kumo-danger",
     "px-0",
@@ -375,18 +495,39 @@ const Root = <M>(h: Html.H<M>, props: InputGroupProps<M>) => {
     ...passThrough(props),
   };
   const build = (aria: FieldControlAria | undefined) => {
-    const context: GroupContext = { size, focusMode, disabled, error, inputId, inAddon: false, aria };
+    const context: GroupContext = {
+      size,
+      focusMode,
+      disabled,
+      error,
+      inputId,
+      inAddon: false,
+      aria,
+    };
     return focusMode === "hybrid" ? drawHybrid(context) : drawFlat(context);
   };
   const withField = (container: (aria: FieldControlAria | undefined) => any) =>
     label
-      ? Field(h, { label, description, error, required, labelTooltip, controlId, filled, children: container })
+      ? Field(h, {
+          label,
+          description,
+          error,
+          required,
+          labelTooltip,
+          controlId,
+          filled,
+          children: container,
+        })
       : container(undefined);
 
   const drawHybrid = (context: GroupContext) => {
     const zoneContext: GroupContext = { ...context, focusMode: "container" };
-    const containerZone = children.filter((child) => compoundOf(child)?.kind !== "InputGroup.Button");
-    const individualZone = children.filter((child) => compoundOf(child)?.kind === "InputGroup.Button");
+    const containerZone = children.filter(
+      (child) => compoundOf(child)?.kind !== "InputGroup.Button",
+    );
+    const individualZone = children.filter(
+      (child) => compoundOf(child)?.kind === "InputGroup.Button",
+    );
     return h.div
       .attrs(dataProps)
       .class(containerClassName)
@@ -432,7 +573,9 @@ const Root = <M>(h: Html.H<M>, props: InputGroupProps<M>) => {
         .attrs(dataProps)
         .class(containerClassName)
         .children(
-          h.label.attrs({ for: inputId, "aria-hidden": "true" }).class("absolute inset-0 z-0 mb-0!"),
+          h.label
+            .attrs({ for: inputId, "aria-hidden": "true" })
+            .class("absolute inset-0 z-0 mb-0!"),
           ...drawn,
         );
     }
@@ -442,7 +585,10 @@ const Root = <M>(h: Html.H<M>, props: InputGroupProps<M>) => {
         .class(cn(containerClassName, "mb-0!"))
         .children(...drawn);
     }
-    return h.div.attrs(dataProps).class(containerClassName).children(...drawn);
+    return h.div
+      .attrs(dataProps)
+      .class(containerClassName)
+      .children(...drawn);
   };
 
   return withField(build);

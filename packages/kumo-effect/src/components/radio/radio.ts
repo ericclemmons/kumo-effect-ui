@@ -11,11 +11,18 @@ import { Schema } from "effect";
 import { Component, UiSchema } from "effect/ui";
 import { Html, HtmlCommand } from "effect/ui/html";
 import { cn } from "../../utils/cn.ts";
-import { compoundOf, flattenChildren, tagCompound } from "../../utils/compound.ts";
+import {
+  compoundOf,
+  flattenChildren,
+  tagCompound,
+} from "../../utils/compound.ts";
 import { autoId } from "../../utils/id.ts";
 import type { Children } from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
-import { visuallyHidden, visuallyHiddenInput } from "../../utils/visually-hidden.ts";
+import {
+  visuallyHidden,
+  visuallyHiddenInput,
+} from "../../utils/visually-hidden.ts";
 
 export const KUMO_RADIO_VARIANTS = {
   variant: {
@@ -36,12 +43,14 @@ export const KUMO_RADIO_VARIANTS = {
     card: {
       classes:
         "rounded-lg border border-kumo-hairline bg-kumo-base p-3 hover:not-has-data-checked:bg-kumo-elevated has-data-checked:border-kumo-interact has-data-checked:bg-kumo-tint",
-      description: "Choice card appearance with border, padding, and highlighted selection state",
+      description:
+        "Choice card appearance with border, padding, and highlighted selection state",
     },
     segmented: {
       classes:
         "group relative z-0 my-0 mr-0 -ml-px first:ml-0 inline-flex h-8.5 shrink-0 cursor-pointer items-center border-r last:border-r-0 border-kumo-line/60 bg-transparent px-3 first:pl-2.75 last:pr-2.75 first:rounded-l-lg last:rounded-r-lg text-sm font-medium whitespace-nowrap text-kumo-default select-none has-data-checked:text-kumo-inverse has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-kumo-brand before:absolute before:-z-10 before:left-0 first:before:-left-px before:-right-px before:-inset-y-px first:before:rounded-l-[9px] last:before:rounded-r-[9px] hover:not-has-data-disabled:not-has-data-checked:before:bg-kumo-contrast/7 has-data-checked:before:bg-kumo-contrast",
-      description: "Compact grouped-button appearance for short, mutually exclusive options",
+      description:
+        "Compact grouped-button appearance for short, mutually exclusive options",
     },
   },
 } as const;
@@ -65,8 +74,16 @@ export function radioVariants({
   appearance = KUMO_RADIO_DEFAULT_VARIANTS.appearance,
 }: KumoRadioVariantsProps = {}) {
   return cn(
-    resolveVariant(KUMO_RADIO_VARIANTS.variant, variant, KUMO_RADIO_DEFAULT_VARIANTS.variant).classes,
-    resolveVariant(KUMO_RADIO_VARIANTS.appearance, appearance, KUMO_RADIO_DEFAULT_VARIANTS.appearance).classes,
+    resolveVariant(
+      KUMO_RADIO_VARIANTS.variant,
+      variant,
+      KUMO_RADIO_DEFAULT_VARIANTS.variant,
+    ).classes,
+    resolveVariant(
+      KUMO_RADIO_VARIANTS.appearance,
+      appearance,
+      KUMO_RADIO_DEFAULT_VARIANTS.appearance,
+    ).classes,
   );
 }
 
@@ -79,7 +96,9 @@ const RadioMessage = UiSchema.TaggedEnum({
   Picked: { value: Schema.String },
   PressedArrow: { from: Schema.String, step: Schema.Number },
 });
-const RadioEvents = UiSchema.TaggedEnum({ ValueChanged: { value: Schema.String } });
+const RadioEvents = UiSchema.TaggedEnum({
+  ValueChanged: { value: Schema.String },
+});
 
 const RadioRef = Html.ref("KumoRadioGroup.item", "span");
 const silent = () => Component.noop;
@@ -103,10 +122,15 @@ const KumoRadioGroup = Html.component({
     const current = $.props.controlled ? $.props.value : $.model.value;
     const pick = (value: string) => {
       if (value === current) return $.set($.model);
-      return ($.props.controlled ? $.set($.model) : $.evolve({ value })).emit(RadioEvents.ValueChanged({ value }));
+      return ($.props.controlled ? $.set($.model) : $.evolve({ value })).emit(
+        RadioEvents.ValueChanged({ value }),
+      );
     };
     return RadioMessage.match(message, {
-      Picked: ({ value }) => ($.props.locked || !$.props.enabled.includes(value) ? $.set($.model) : pick(value)),
+      Picked: ({ value }) =>
+        $.props.locked || !$.props.enabled.includes(value)
+          ? $.set($.model)
+          : pick(value),
       PressedArrow: ({ from, step }) => {
         const { enabled } = $.props;
         if (enabled.length === 0) return $.set($.model);
@@ -119,22 +143,34 @@ const KumoRadioGroup = Html.component({
   parts: (p, model) => {
     const value = p.props.controlled ? p.props.value : model.value;
     // Base UI keeps the checked radio tabbable even when it's disabled.
-    const active = value !== null && p.props.values.includes(value) ? value : (p.props.enabled[0] ?? null);
+    const active =
+      value !== null && p.props.values.includes(value)
+        ? value
+        : (p.props.enabled[0] ?? null);
     return {
       value,
       active,
       item: p.part((b, itemValue: string, disabled: boolean) =>
         (b as any)
           .ref(RadioRef.at(itemValue))
-          .on("click", disabled ? () => undefined : RadioMessage.Picked({ value: itemValue }), {
-            preventDefault: "always",
-          })
+          .on(
+            "click",
+            disabled
+              ? () => undefined
+              : RadioMessage.Picked({ value: itemValue }),
+            {
+              preventDefault: "always",
+            },
+          )
           .on(
             "keydown",
             ({ key }: Html.KeyPayload) => {
-              if (key === "ArrowDown" || key === "ArrowRight") return RadioMessage.PressedArrow({ from: itemValue, step: 1 });
-              if (key === "ArrowUp" || key === "ArrowLeft") return RadioMessage.PressedArrow({ from: itemValue, step: -1 });
-              if (key === " " && !disabled) return RadioMessage.Picked({ value: itemValue });
+              if (key === "ArrowDown" || key === "ArrowRight")
+                return RadioMessage.PressedArrow({ from: itemValue, step: 1 });
+              if (key === "ArrowUp" || key === "ArrowLeft")
+                return RadioMessage.PressedArrow({ from: itemValue, step: -1 });
+              if (key === " " && !disabled)
+                return RadioMessage.Picked({ value: itemValue });
               return undefined;
             },
             { preventDefault: true },
@@ -177,14 +213,30 @@ interface GroupContext {
 
 const flag = (on: boolean) => (on ? "" : undefined);
 
-const drawItem = <M>(h: Html.H<M>, props: RadioItemProps<M>, group: GroupContext | undefined) => {
-  const { className, disabled, variant = "default", appearance: appearanceProp, label, description, value } = props;
+const drawItem = <M>(
+  h: Html.H<M>,
+  props: RadioItemProps<M>,
+  group: GroupContext | undefined,
+) => {
+  const {
+    className,
+    disabled,
+    variant = "default",
+    appearance: appearanceProp,
+    label,
+    description,
+    value,
+  } = props;
   const groupAppearance = group?.appearance ?? "default";
   const orientation = group?.orientation ?? null;
-  const appearance = groupAppearance === "segmented" ? groupAppearance : (appearanceProp ?? groupAppearance);
+  const appearance =
+    groupAppearance === "segmented"
+      ? groupAppearance
+      : (appearanceProp ?? groupAppearance);
   const isCard = appearance === "card";
   const isJoined = isCard && groupAppearance === "card" && orientation !== null;
-  const controlPosition: RadioControlPosition = group?.controlPosition ?? (isCard ? "end" : "start");
+  const controlPosition: RadioControlPosition =
+    group?.controlPosition ?? (isCard ? "end" : "start");
 
   const checked = group?.value === value;
   const isDisabled = Boolean(disabled || group?.disabled);
@@ -202,21 +254,19 @@ const drawItem = <M>(h: Html.H<M>, props: RadioItemProps<M>, group: GroupContext
   const labelId = autoId(h, "item-label", hint);
 
   const root = (className: string, withIndicator: boolean) => {
-    let span: any = h.span
-      .class(className)
-      .attrs({
-        id: autoId(h, "radio", hint),
-        role: "radio",
-        "aria-checked": String(checked),
-        "aria-disabled": isDisabled ? "true" : undefined,
-        "aria-readonly": readOnly ? "true" : undefined,
-        tabindex: group?.active === value ? "0" : "-1",
-        "data-composite-item-active": flag(checked),
-        "data-kumo-component": "Radio",
-        "data-kumo-part": "item",
-        "aria-labelledby": labelId,
-        ...state,
-      } as Record<string, string | undefined>);
+    let span: any = h.span.class(className).attrs({
+      id: autoId(h, "radio", hint),
+      role: "radio",
+      "aria-checked": String(checked),
+      "aria-disabled": isDisabled ? "true" : undefined,
+      "aria-readonly": readOnly ? "true" : undefined,
+      tabindex: group?.active === value ? "0" : "-1",
+      "data-composite-item-active": flag(checked),
+      "data-kumo-component": "Radio",
+      "data-kumo-part": "item",
+      "aria-labelledby": labelId,
+      ...state,
+    } as Record<string, string | undefined>);
     if (group) span = group.item(span, value, isDisabled || readOnly);
     return withIndicator
       ? span.children(
@@ -243,7 +293,11 @@ const drawItem = <M>(h: Html.H<M>, props: RadioItemProps<M>, group: GroupContext
     .disabled(isDisabled);
   if (group && !isDisabled && !readOnly) input = group.input(input, value);
 
-  const labelAttrs = { id: labelId, "data-kumo-component": "Radio", "data-kumo-part": "item-label" };
+  const labelAttrs = {
+    id: labelId,
+    "data-kumo-component": "Radio",
+    "data-kumo-part": "item-label",
+  };
 
   if (appearance === "segmented") {
     return h.label
@@ -278,27 +332,44 @@ const drawItem = <M>(h: Html.H<M>, props: RadioItemProps<M>, group: GroupContext
             : "rounded-lg border border-kumo-hairline has-data-checked:border-kumo-interact",
           controlAtStart && "flex-row-reverse",
           variant === "error" &&
-            cn("has-data-checked:bg-kumo-base", !isJoined && "border-kumo-danger has-data-checked:border-kumo-danger"),
+            cn(
+              "has-data-checked:bg-kumo-base",
+              !isJoined &&
+                "border-kumo-danger has-data-checked:border-kumo-danger",
+            ),
           disabled
             ? "cursor-not-allowed opacity-50"
             : cn(
                 "cursor-pointer has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50",
-                variant !== "error" && "hover:not-has-data-disabled:not-has-data-checked:bg-kumo-elevated",
+                variant !== "error" &&
+                  "hover:not-has-data-disabled:not-has-data-checked:bg-kumo-elevated",
               ),
           className,
         ),
       )
       .children(
-        h.div.class("flex min-w-0 flex-1 flex-col gap-0.5").children(
-          h.span.class("text-base font-medium text-kumo-default").children(label as any),
-          description ? h.span.class("text-sm leading-snug text-pretty text-kumo-subtle").children(description as any) : null,
-        ),
+        h.div
+          .class("flex min-w-0 flex-1 flex-col gap-0.5")
+          .children(
+            h.span
+              .class("text-base font-medium text-kumo-default")
+              .children(label as any),
+            description
+              ? h.span
+                  .class("text-sm leading-snug text-pretty text-kumo-subtle")
+                  .children(description as any)
+              : null,
+          ),
         root(
           cn(
             "relative mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-0 bg-kumo-base ring focus:ring-kumo-focus focus:outline-hidden focus-visible:ring-2 focus-visible:ring-kumo-brand",
             variant === "error" ? "ring-kumo-danger" : "ring-kumo-line",
-            !disabled && variant !== "error" && "group-hover:ring-kumo-hairline focus-visible:outline-offset-3",
-            !disabled && variant === "error" && "focus-visible:outline-offset-3",
+            !disabled &&
+              variant !== "error" &&
+              "group-hover:ring-kumo-hairline focus-visible:outline-offset-3",
+            !disabled &&
+              variant === "error" &&
+              "focus-visible:outline-offset-3",
             "data-checked:bg-kumo-contrast",
           ),
           true,
@@ -350,7 +421,12 @@ export interface RadioLegendProps<M> {
 const legendId = <M>(h: Html.H<M>, children: unknown) =>
   autoId(h, "legend", typeof children === "string" ? children : undefined);
 
-const legend = <M>(h: Html.H<M>, className: string | undefined, children: unknown, disabled: boolean) =>
+const legend = <M>(
+  h: Html.H<M>,
+  className: string | undefined,
+  children: unknown,
+  disabled: boolean,
+) =>
   h.div
     .class(cn("text-base font-medium text-kumo-default", className))
     .attrs({
@@ -360,7 +436,11 @@ const legend = <M>(h: Html.H<M>, className: string | undefined, children: unknow
     .children(children as any);
 
 const RadioLegend = <M>(h: Html.H<M>, props: RadioLegendProps<M>) =>
-  tagCompound(legend(h, props.className, props.children, false), "Radio.Legend", props);
+  tagCompound(
+    legend(h, props.className, props.children, false),
+    "Radio.Legend",
+    props,
+  );
 
 /** Radio.Group props. Mirrors `@cloudflare/kumo`'s `RadioGroupProps`. */
 export interface RadioGroupProps<M> {
@@ -401,7 +481,9 @@ const RadioGroup = <M>(h: Html.H<M>, props: RadioGroupProps<M>) => {
     className,
   } = props;
   const children = flattenChildren(props.children);
-  const legends = children.filter((child) => compoundOf(child)?.kind === "Radio.Legend");
+  const legends = children.filter(
+    (child) => compoundOf(child)?.kind === "Radio.Legend",
+  );
   // Base UI's Fieldset points aria-labelledby at its legend after mount.
   const [firstLegend] = legends;
   const labelledBy = legendText
@@ -409,7 +491,9 @@ const RadioGroup = <M>(h: Html.H<M>, props: RadioGroupProps<M>) => {
     : firstLegend
       ? legendId(h, compoundOf(firstLegend)!.props.children)
       : undefined;
-  const items = children.filter((child) => compoundOf(child)?.kind !== "Radio.Legend");
+  const items = children.filter(
+    (child) => compoundOf(child)?.kind !== "Radio.Legend",
+  );
   const itemProps = items
     .map((child) => compoundOf(child))
     .filter((c) => c?.kind === "Radio.Item")
@@ -423,11 +507,21 @@ const RadioGroup = <M>(h: Html.H<M>, props: RadioGroupProps<M>) => {
       value: props.value ?? null,
       initial: props.defaultValue ?? null,
       values: itemProps.map((p) => p.value),
-      enabled: disabled ? [] : itemProps.filter((p) => !p.disabled).map((p) => p.value),
+      enabled: disabled
+        ? []
+        : itemProps.filter((p) => !p.disabled).map((p) => p.value),
       locked: readOnly || disabled,
     },
-    onEmit: { ValueChanged: ({ value }: { value: string }) => props.onValueChange?.(value) },
-    view: (radioGroup: { value: string | null; active: string | null; item: any; input: any }) => {
+    onEmit: {
+      ValueChanged: ({ value }: { value: string }) =>
+        props.onValueChange?.(value),
+    },
+    view: (radioGroup: {
+      value: string | null;
+      active: string | null;
+      item: any;
+      input: any;
+    }) => {
       const group: GroupContext = {
         controlPosition,
         appearance,
@@ -454,16 +548,30 @@ const RadioGroup = <M>(h: Html.H<M>, props: RadioGroupProps<M>) => {
           "data-readonly": flag(readOnly),
         } as Record<string, string | undefined>)
         .class(
-          cn("flex flex-col p-0", appearance === "card" || appearance === "segmented" ? "gap-2" : "gap-4", className),
+          cn(
+            "flex flex-col p-0",
+            appearance === "card" || appearance === "segmented"
+              ? "gap-2"
+              : "gap-4",
+            className,
+          ),
         )
         .children(
           legendText ? legend(h, undefined, legendText, disabled) : null,
           ...legends.map((child) => {
             const { props: legendProps } = compoundOf(child)!;
-            return legend(h, legendProps.className, legendProps.children, disabled);
+            return legend(
+              h,
+              legendProps.className,
+              legendProps.children,
+              disabled,
+            );
           }),
           h.div
-            .attrs({ "data-kumo-component": "Radio", "data-kumo-part": "items" })
+            .attrs({
+              "data-kumo-component": "Radio",
+              "data-kumo-part": "items",
+            })
             .class(
               cn(
                 appearance === "segmented"
@@ -480,11 +588,17 @@ const RadioGroup = <M>(h: Html.H<M>, props: RadioGroupProps<M>) => {
             .children(
               ...items.map((child) => {
                 const compound = compoundOf(child);
-                return compound?.kind === "Radio.Item" ? drawItem(h, compound.props, group) : (child as any);
+                return compound?.kind === "Radio.Item"
+                  ? drawItem(h, compound.props, group)
+                  : (child as any);
               }),
             ),
           error ? h.p.class("text-sm text-kumo-danger").children(error) : null,
-          description ? h.p.class("text-sm leading-snug text-pretty text-kumo-subtle").children(description as any) : null,
+          description
+            ? h.p
+                .class("text-sm leading-snug text-pretty text-kumo-subtle")
+                .children(description as any)
+            : null,
         );
     },
   });

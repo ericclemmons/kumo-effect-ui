@@ -38,12 +38,23 @@ export interface LabelProps<M> extends KumoLabelVariantsProps {
 }
 
 /** The label content, shared by `Label` and `Field`. */
-export const labelContent = <M>(h: Html.H<M>, props: LabelProps<M>): ReadonlyArray<any> => {
-  const { children, showOptional = false, optionalLabel, tooltip, tooltipAriaLabel } = props;
+export const labelContent = <M>(
+  h: Html.H<M>,
+  props: LabelProps<M>,
+): ReadonlyArray<any> => {
+  const {
+    children,
+    showOptional = false,
+    optionalLabel,
+    tooltip,
+    tooltipAriaLabel,
+  } = props;
   return [
     children as any,
     showOptional
-      ? h.span.class("font-normal text-kumo-subtle").children((optionalLabel ?? "(optional)") as any)
+      ? h.span
+          .class("font-normal text-kumo-subtle")
+          .children((optionalLabel ?? "(optional)") as any)
       : null,
     tooltip !== undefined && tooltip !== "" && tooltip !== 0
       ? // Kumo's `<Tooltip render={<Button />}>` hands `cursor-default` to the
@@ -74,7 +85,9 @@ export const labelContent = <M>(h: Html.H<M>, props: LabelProps<M>): ReadonlyArr
 export const Label = <M>(h: Html.H<M>, props: LabelProps<M>) => {
   const { className, htmlFor, asContent = false } = props;
   if (asContent) {
-    return h.span.class(cn(labelContentVariants(), className)).children(...labelContent(h, props));
+    return h.span
+      .class(cn(labelContentVariants(), className))
+      .children(...labelContent(h, props));
   }
   return h.label
     .class(cn(labelVariants(), labelContentVariants(), className))

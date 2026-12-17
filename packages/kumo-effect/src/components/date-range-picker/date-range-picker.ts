@@ -59,8 +59,10 @@ export const KUMO_DATE_RANGE_PICKER_DEFAULT_VARIANTS = {
   variant: "default",
 } as const;
 
-export type KumoDateRangePickerSize = keyof typeof KUMO_DATE_RANGE_PICKER_VARIANTS.size;
-export type KumoDateRangePickerVariant = keyof typeof KUMO_DATE_RANGE_PICKER_VARIANTS.variant;
+export type KumoDateRangePickerSize =
+  keyof typeof KUMO_DATE_RANGE_PICKER_VARIANTS.size;
+export type KumoDateRangePickerVariant =
+  keyof typeof KUMO_DATE_RANGE_PICKER_VARIANTS.variant;
 
 export interface KumoDateRangePickerVariantsProps {
   /** @default "base" */
@@ -127,11 +129,16 @@ const getDateFromIndex = (date: Date, monthOffset: number, index: number) => {
     previousMonth.setDate(1);
     previousMonth.setDate(previousMonth.getDate() - (startingDay - index));
     return previousMonth;
-  } else if (index > getNumberOfDaysInMonth(date, monthOffset) + startingDay - 1) {
+  } else if (
+    index >
+    getNumberOfDaysInMonth(date, monthOffset) + startingDay - 1
+  ) {
     const nextMonth = new Date(date);
     nextMonth.setMonth(nextMonth.getMonth() + monthOffset);
     nextMonth.setMonth(nextMonth.getMonth() + 1);
-    nextMonth.setDate(index - getNumberOfDaysInMonth(date, monthOffset) - startingDay + 1);
+    nextMonth.setDate(
+      index - getNumberOfDaysInMonth(date, monthOffset) - startingDay + 1,
+    );
     return nextMonth;
   } else {
     const newDate = new Date(date);
@@ -156,14 +163,27 @@ const cellMode = (
 ) => {
   const date = getDateFromIndex(viewingMonth, offset, index);
   const startingDay = getMonthsStartingDay(viewingMonth, offset);
-  const lastIndex = getNumberOfDaysInMonth(viewingMonth, offset) + startingDay - 1;
-  const inRange = Boolean(startDate && endDate && date >= startDate && date <= endDate);
-  if (inRange && (index > lastIndex || index < startingDay)) return DateRangeCellMode.SELECTED_OUT_OF_RANGE;
-  if (index < startingDay || index > lastIndex) return DateRangeCellMode.OUT_OF_RANGE;
-  if (isDateEqual(date, startDate)) return DateRangeCellMode.SELECTED_START_NODE;
+  const lastIndex =
+    getNumberOfDaysInMonth(viewingMonth, offset) + startingDay - 1;
+  const inRange = Boolean(
+    startDate && endDate && date >= startDate && date <= endDate,
+  );
+  if (inRange && (index > lastIndex || index < startingDay))
+    return DateRangeCellMode.SELECTED_OUT_OF_RANGE;
+  if (index < startingDay || index > lastIndex)
+    return DateRangeCellMode.OUT_OF_RANGE;
+  if (isDateEqual(date, startDate))
+    return DateRangeCellMode.SELECTED_START_NODE;
   if (isDateEqual(date, endDate)) return DateRangeCellMode.SELECTED_END_NODE;
   if (inRange) return DateRangeCellMode.SELECTED;
-  if (startDate && !endDate && hoveringDate && hoveringDate > startDate && date <= hoveringDate && date > startDate) {
+  if (
+    startDate &&
+    !endDate &&
+    hoveringDate &&
+    hoveringDate > startDate &&
+    date <= hoveringDate &&
+    date > startDate
+  ) {
     return DateRangeCellMode.SELECTED;
   }
   return DateRangeCellMode.ENABLED;
@@ -248,12 +268,21 @@ const KumoDateRangePicker = Html.component({
     endDate: NullableTime,
     hoveringDate: NullableTime,
     // What the user typed in each month input, until the month changes.
-    drafts: Schema.Tuple([Schema.NullOr(Schema.String), Schema.NullOr(Schema.String)]),
+    drafts: Schema.Tuple([
+      Schema.NullOr(Schema.String),
+      Schema.NullOr(Schema.String),
+    ]),
   }),
   message: Message,
   events: Events,
 }).make({
-  init: () => ({ viewingMonth: Date.now(), startDate: null, endDate: null, hoveringDate: null, drafts: [null, null] }),
+  init: () => ({
+    viewingMonth: Date.now(),
+    startDate: null,
+    endDate: null,
+    hoveringDate: null,
+    drafts: [null, null],
+  }),
   update: ($, message) => {
     const m = $.model;
     const viewing = new Date(m.viewingMonth);
@@ -276,7 +305,9 @@ const KumoDateRangePicker = Html.component({
     return Message.match(message, {
       ClickedDay: ({ time }) => {
         if (m.startDate === null || time < m.startDate) {
-          return $.evolve({ startDate: time, hoveringDate: time }).emit(Events.StartChanged({ time }));
+          return $.evolve({ startDate: time, hoveringDate: time }).emit(
+            Events.StartChanged({ time }),
+          );
         }
         return $.evolve({ endDate: time }).emit(Events.EndChanged({ time }));
       },
@@ -287,7 +318,9 @@ const KumoDateRangePicker = Html.component({
       ClickedPrevious: () => adjustMonth(-1),
       ClickedNext: () => adjustMonth(1),
       EditedMonth: ({ calendar, value }) =>
-        $.evolve({ drafts: calendar === 0 ? [value, m.drafts[1]] : [m.drafts[0], value] }),
+        $.evolve({
+          drafts: calendar === 0 ? [value, m.drafts[1]] : [m.drafts[0], value],
+        }),
       LeftMonth: ({ calendar }) => {
         const value = m.drafts[calendar];
         if (value == null || value.length === 0) return $.set(m);
@@ -307,17 +340,29 @@ const KumoDateRangePicker = Html.component({
     const p = h.props;
     const sizeConfig = KUMO_DATE_RANGE_PICKER_VARIANTS.size[p.size];
     const viewingMonth = new Date(model.viewingMonth);
-    const toDate = (time: number | null) => (time === null ? null : new Date(time));
+    const toDate = (time: number | null) =>
+      time === null ? null : new Date(time);
     const startDate = toDate(model.startDate);
     const endDate = toDate(model.endDate);
     const hoveringDate = toDate(model.hoveringDate);
 
     const dayCell = (offset: number, index: number) => {
       const date = getDateFromIndex(viewingMonth, offset, index);
-      const mode = cellMode(viewingMonth, offset, index, startDate, endDate, hoveringDate);
+      const mode = cellMode(
+        viewingMonth,
+        offset,
+        index,
+        startDate,
+        endDate,
+        hoveringDate,
+      );
       const time = date.getTime();
       return h.button
-        .attrs({ type: "button", "aria-label": ariaLabel(date, mode), id: date.toDateString() })
+        .attrs({
+          type: "button",
+          "aria-label": ariaLabel(date, mode),
+          id: date.toDateString(),
+        })
         .class(
           cn(
             sizeConfig.cellHeight,
@@ -325,7 +370,8 @@ const KumoDateRangePicker = Html.component({
             sizeConfig.textSize,
             "cursor-pointer text-center text-kumo-default transition-all duration-[50]",
             `leading-[${sizeConfig.cellHeight.replace("h-[", "").replace("]", "")}]`,
-            mode !== DateRangeCellMode.OUT_OF_RANGE && mode !== DateRangeCellMode.SELECTED_OUT_OF_RANGE
+            mode !== DateRangeCellMode.OUT_OF_RANGE &&
+              mode !== DateRangeCellMode.SELECTED_OUT_OF_RANGE
               ? "hover:bg-kumo-interact"
               : "",
             backgroundColor(mode),
@@ -340,65 +386,87 @@ const KumoDateRangePicker = Html.component({
 
     const monthHeader = (offset: number) =>
       h.div.children(
-        h.div
-          .class("mb-3 text-center")
-          .children(
-            h.input
-              .attr("aria-label", "Edit month and year")
-              .value(model.drafts[offset] ?? `${getMonthName(viewingMonth, offset)} ${getDateYear(viewingMonth, offset)}`)
-              .class(
-                cn(
-                  "w-full rounded-md border-none bg-transparent py-1.5 text-center font-semibold text-kumo-default transition-all duration-200 focus:ring-[1.5px] focus:ring-kumo-focus/50 focus:outline-hidden",
-                  sizeConfig.textSize,
-                ),
-              )
-              .on("input", ({ value }) => Message.EditedMonth({ calendar: offset, value }))
-              .on("blur", Message.LeftMonth({ calendar: offset })),
-          ),
+        h.div.class("mb-3 text-center").children(
+          h.input
+            .attr("aria-label", "Edit month and year")
+            .value(
+              model.drafts[offset] ??
+                `${getMonthName(viewingMonth, offset)} ${getDateYear(viewingMonth, offset)}`,
+            )
+            .class(
+              cn(
+                "w-full rounded-md border-none bg-transparent py-1.5 text-center font-semibold text-kumo-default transition-all duration-200 focus:ring-[1.5px] focus:ring-kumo-focus/50 focus:outline-hidden",
+                sizeConfig.textSize,
+              ),
+            )
+            .on("input", ({ value }) =>
+              Message.EditedMonth({ calendar: offset, value }),
+            )
+            .on("blur", Message.LeftMonth({ calendar: offset })),
+        ),
         h.div
           .class("mt-2 grid grid-cols-7 gap-1")
           .children(
             ...DAYS_OF_WEEK.map((day) =>
               h.div
-                .class(cn("h-[22px] text-center text-kumo-subtle", sizeConfig.cellWidth, sizeConfig.textSize))
+                .class(
+                  cn(
+                    "h-[22px] text-center text-kumo-subtle",
+                    sizeConfig.cellWidth,
+                    sizeConfig.textSize,
+                  ),
+                )
                 .children(day),
             ),
           ),
       );
 
     const calendar = (offset: number) =>
-      h.div
-        .class(cn("relative", sizeConfig.calendarWidth))
-        .children(
-          offset === 0
-            ? h.button
-                .attrs({ type: "button", "aria-label": "Previous month" })
-                .class("absolute top-0 left-0 cursor-pointer rounded bg-kumo-interact/85 p-1.5 hover:bg-kumo-interact")
-                .on("click", Message.ClickedPrevious())
-                .children(Icon(h, CaretLeftIcon, { size: sizeConfig.iconSize }))
-            : h.button
-                .attrs({ type: "button", "aria-label": "Next month" })
-                .class("absolute top-0 right-0 cursor-pointer rounded bg-kumo-interact/85 p-1.5 hover:bg-kumo-interact")
-                .on("click", Message.ClickedNext())
-                .children(Icon(h, CaretRightIcon, { size: sizeConfig.iconSize })),
-          monthHeader(offset),
-          h.div
-            .class("grid grid-cols-7 gap-0 gap-y-0.5")
-            .children(...Array.from({ length: 42 }, (_, index) => dayCell(offset, index))),
-        );
+      h.div.class(cn("relative", sizeConfig.calendarWidth)).children(
+        offset === 0
+          ? h.button
+              .attrs({ type: "button", "aria-label": "Previous month" })
+              .class(
+                "absolute top-0 left-0 cursor-pointer rounded bg-kumo-interact/85 p-1.5 hover:bg-kumo-interact",
+              )
+              .on("click", Message.ClickedPrevious())
+              .children(Icon(h, CaretLeftIcon, { size: sizeConfig.iconSize }))
+          : h.button
+              .attrs({ type: "button", "aria-label": "Next month" })
+              .class(
+                "absolute top-0 right-0 cursor-pointer rounded bg-kumo-interact/85 p-1.5 hover:bg-kumo-interact",
+              )
+              .on("click", Message.ClickedNext())
+              .children(Icon(h, CaretRightIcon, { size: sizeConfig.iconSize })),
+        monthHeader(offset),
+        h.div
+          .class("grid grid-cols-7 gap-0 gap-y-0.5")
+          .children(
+            ...Array.from({ length: 42 }, (_, index) => dayCell(offset, index)),
+          ),
+      );
 
     return h.div
-      .class(cn(dateRangePickerVariants({ size: p.size, variant: p.variant }), p.className))
+      .class(
+        cn(
+          dateRangePickerVariants({ size: p.size, variant: p.variant }),
+          p.className,
+        ),
+      )
       .children(
         h.div.class("flex gap-4").children(calendar(0), calendar(1)),
         h.div
-          .class(cn("flex items-center gap-2 text-kumo-subtle", sizeConfig.textSize))
+          .class(
+            cn("flex items-center gap-2 text-kumo-subtle", sizeConfig.textSize),
+          )
           .children(
             Icon(h, GlobeHemisphereWestIcon, { size: sizeConfig.iconSize }),
             h.span.class("flex-1").children("Timezone: ", p.timezone),
             h.button
               .attr("type", "button")
-              .class("cursor-pointer font-semibold text-kumo-default underline underline-offset-2")
+              .class(
+                "cursor-pointer font-semibold text-kumo-default underline underline-offset-2",
+              )
               .on("click", Message.ClickedReset())
               .children("Reset Dates"),
           ),
@@ -411,11 +479,15 @@ const KumoDateRangePicker = Html.component({
  *
  * @deprecated Use `DatePicker` with `mode: "range"` instead.
  */
-export interface DateRangePickerProps<M> extends KumoDateRangePickerVariantsProps {
+export interface DateRangePickerProps<
+  M,
+> extends KumoDateRangePickerVariantsProps {
   /** Instance key, needed when a parent draws more than one. */
   readonly key?: string | undefined;
   /** Receives `null` on reset. */
-  readonly onStartDateChange?: ((date: Date | null) => M | undefined) | undefined;
+  readonly onStartDateChange?:
+    | ((date: Date | null) => M | undefined)
+    | undefined;
   /** Receives `null` on reset. */
   readonly onEndDateChange?: ((date: Date | null) => M | undefined) | undefined;
   /** @default "New York, NY, USA (GMT-4)" */
@@ -428,8 +500,12 @@ export interface DateRangePickerProps<M> extends KumoDateRangePickerVariantsProp
  *
  * @deprecated Use `DatePicker` with `mode: "range"` instead.
  */
-export const DateRangePicker = <M>(h: Html.H<M>, props: DateRangePickerProps<M> = {}) => {
-  const toDate = (time: number | null) => (time === null ? null : new Date(time));
+export const DateRangePicker = <M>(
+  h: Html.H<M>,
+  props: DateRangePickerProps<M> = {},
+) => {
+  const toDate = (time: number | null) =>
+    time === null ? null : new Date(time);
   return (KumoDateRangePicker as any)(h, {
     ...(props.key !== undefined ? { key: props.key } : {}),
     props: {
@@ -439,8 +515,10 @@ export const DateRangePicker = <M>(h: Html.H<M>, props: DateRangePickerProps<M> 
       ...(props.className !== undefined ? { className: props.className } : {}),
     },
     onEmit: {
-      StartChanged: ({ time }: { time: number | null }) => props.onStartDateChange?.(toDate(time)),
-      EndChanged: ({ time }: { time: number | null }) => props.onEndDateChange?.(toDate(time)),
+      StartChanged: ({ time }: { time: number | null }) =>
+        props.onStartDateChange?.(toDate(time)),
+      EndChanged: ({ time }: { time: number | null }) =>
+        props.onEndDateChange?.(toDate(time)),
     },
   });
 };

@@ -39,10 +39,13 @@ export interface ControlEventProps<M> {
 }
 
 const boolAttr = (value: boolean | undefined) => (value ? "" : undefined);
-const str = (value: string | number | undefined) => (value === undefined ? undefined : String(value));
+const str = (value: string | number | undefined) =>
+  value === undefined ? undefined : String(value);
 
 /** `props`' native attributes, as HTML attributes (`value` excluded). */
-export const nativeControlAttrs = (props: NativeControlProps): Record<string, string | undefined> => ({
+export const nativeControlAttrs = (
+  props: NativeControlProps,
+): Record<string, string | undefined> => ({
   name: props.name,
   placeholder: props.placeholder,
   type: props.type,
@@ -59,24 +62,30 @@ export const nativeControlAttrs = (props: NativeControlProps): Record<string, st
   maxlength: str(props.maxLength),
   form: props.form,
   list: props.list,
-  spellcheck: props.spellCheck === undefined ? undefined : String(props.spellCheck),
+  spellcheck:
+    props.spellCheck === undefined ? undefined : String(props.spellCheck),
   title: props.title,
   role: props.role,
 });
 
-interface EventTarget<M, B> {
+interface EventTarget<B> {
   on(event: string, handler: unknown): B;
 }
 
 /** Wires `ControlEventProps` onto an input or textarea builder. */
-export const withControlEvents = <M, B extends EventTarget<M, B>>(builder: B, props: ControlEventProps<M>): B => {
+export const withControlEvents = <M, B extends EventTarget<B>>(
+  builder: B,
+  props: ControlEventProps<M>,
+): B => {
   let b = builder;
   const { onValueChange, onChange, onInput } = props;
   if (onValueChange || onChange || onInput) {
     b = b.on("input", (payload: Html.InputPayload) => {
       if (onValueChange) return onValueChange(payload.value);
       const handler = (onChange ?? onInput)!;
-      return typeof handler === "function" ? (handler as (p: Html.InputPayload) => M)(payload) : handler;
+      return typeof handler === "function"
+        ? (handler as (p: Html.InputPayload) => M)(payload)
+        : handler;
     });
   }
   if (props.onFocus !== undefined) b = b.on("focus", props.onFocus);

@@ -10,9 +10,23 @@ import { EyeIcon } from "../../icons/phosphor/Eye.ts";
 import { EyeSlashIcon } from "../../icons/phosphor/EyeSlash.ts";
 import { cn } from "../../utils/cn.ts";
 import { autoId } from "../../utils/id.ts";
-import { type Children, passThrough, type PassThroughAttributes } from "../../utils/props.ts";
-import { Field, type FieldControlAria, type FieldError, normalizeFieldError } from "../field/field.ts";
-import { inputVariants, KUMO_INPUT_VARIANTS, type KumoInputSize, type KumoInputVariant } from "../input/input.ts";
+import {
+  type Children,
+  passThrough,
+  type PassThroughAttributes,
+} from "../../utils/props.ts";
+import {
+  Field,
+  type FieldControlAria,
+  type FieldError,
+  normalizeFieldError,
+} from "../field/field.ts";
+import {
+  inputVariants,
+  KUMO_INPUT_VARIANTS,
+  type KumoInputSize,
+  type KumoInputVariant,
+} from "../input/input.ts";
 
 export const KUMO_SENSITIVE_INPUT_VARIANTS = KUMO_INPUT_VARIANTS;
 
@@ -37,30 +51,46 @@ const Message = UiSchema.TaggedEnum({
   ExpiredCopied: { attempt: Schema.Number },
   Ignored: {},
 });
-const Events = UiSchema.TaggedEnum({ ValueChanged: { value: Schema.String }, Copied: {} });
+const Events = UiSchema.TaggedEnum({
+  ValueChanged: { value: Schema.String },
+  Copied: {},
+});
 
-const CopyText = Command.make("KumoSensitiveInput.copy", { args: { text: Schema.String, attempt: Schema.Number } }, ({ text, attempt }) =>
-  Effect.tryPromise(() => navigator.clipboard.writeText(text)).pipe(
-    Effect.match({
-      onSuccess: () => Message.SucceededCopy({ attempt }),
-      onFailure: () => Message.FailedCopy(),
-    }),
-  ),
+const CopyText = Command.make(
+  "KumoSensitiveInput.copy",
+  { args: { text: Schema.String, attempt: Schema.Number } },
+  ({ text, attempt }) =>
+    Effect.tryPromise(() => navigator.clipboard.writeText(text)).pipe(
+      Effect.match({
+        onSuccess: () => Message.SucceededCopy({ attempt }),
+        onFailure: () => Message.FailedCopy(),
+      }),
+    ),
 );
 
-const ExpireCopied = Command.make("KumoSensitiveInput.expireCopied", { args: { attempt: Schema.Number } }, ({ attempt }) =>
-  Effect.sleep("2 seconds").pipe(Effect.as(Message.ExpiredCopied({ attempt }))),
+const ExpireCopied = Command.make(
+  "KumoSensitiveInput.expireCopied",
+  { args: { attempt: Schema.Number } },
+  ({ attempt }) =>
+    Effect.sleep("2 seconds").pipe(
+      Effect.as(Message.ExpiredCopied({ attempt })),
+    ),
 );
 
 // React masks on the input's blur unless focus went to a button inside the
 // container. Focus lands after focusout, so the check waits a task.
-const CheckFocus = Command.make("KumoSensitiveInput.checkFocus", { args: { inputId: Schema.String } }, ({ inputId }) =>
-  Effect.sleep(0).pipe(
-    Effect.map(() => {
-      const container = document.getElementById(inputId)?.parentElement;
-      return container && container.contains(document.activeElement) ? Message.Ignored() : Message.LeftContainer();
-    }),
-  ),
+const CheckFocus = Command.make(
+  "KumoSensitiveInput.checkFocus",
+  { args: { inputId: Schema.String } },
+  ({ inputId }) =>
+    Effect.sleep(0).pipe(
+      Effect.map(() => {
+        const container = document.getElementById(inputId)?.parentElement;
+        return container && container.contains(document.activeElement)
+          ? Message.Ignored()
+          : Message.LeftContainer();
+      }),
+    ),
 );
 
 const InputRef = Html.ref("KumoSensitiveInput.input", "input");
@@ -85,18 +115,31 @@ const SensitiveProps = Schema.Struct({
 const KumoSensitiveInput = Html.component({
   name: "KumoSensitiveInput",
   props: SensitiveProps,
-  model: Schema.Struct({ value: Schema.String, mode: Mode, copied: Schema.Boolean, attempt: Schema.Number }),
+  model: Schema.Struct({
+    value: Schema.String,
+    mode: Mode,
+    copied: Schema.Boolean,
+    attempt: Schema.Number,
+  }),
   message: Message,
   events: Events,
 }).make({
-  init: ($) => ({ value: $.props.value, mode: $.props.value.length > 0 ? "masked" : "empty", copied: false, attempt: 0 }),
+  init: ($) => ({
+    value: $.props.value,
+    mode: $.props.value.length > 0 ? "masked" : "empty",
+    copied: false,
+    attempt: 0,
+  }),
   update: ($, message) => {
     const value = $.props.controlled ? $.props.value : $.model.value;
     const hasValue = value.length > 0;
-    const mode = !hasValue && $.model.mode === "masked" ? "empty" : $.model.mode;
+    const mode =
+      !hasValue && $.model.mode === "masked" ? "empty" : $.model.mode;
     const reveal = () => {
       const step = $.evolve({ mode: "revealed" });
-      return $.props.readOnly ? step : step.run(HtmlCommand.focus(InputRef, silent));
+      return $.props.readOnly
+        ? step
+        : step.run(HtmlCommand.focus(InputRef, silent));
     };
     return Message.match(message, {
       UpdatedValue: ({ value: next }) =>
@@ -104,13 +147,23 @@ const KumoSensitiveInput = Html.component({
           value: $.props.controlled ? $.model.value : next,
           mode: mode === "empty" && next.length > 0 ? "revealed" : mode,
         }).emit(Events.ValueChanged({ value: next })),
-      BlurredInput: () => $.set($.model).run(CheckFocus.make({ inputId: $.props.inputId })),
-      LeftContainer: () => (hasValue ? $.evolve({ mode: "masked" }) : $.set($.model)),
-      ClickedContainer: () => (!$.props.disabled && mode === "masked" && hasValue ? reveal() : $.set($.model)),
-      PressedContainerKey: () => (!$.props.disabled && mode === "masked" && hasValue ? reveal() : $.set($.model)),
+      BlurredInput: () =>
+        $.set($.model).run(CheckFocus.make({ inputId: $.props.inputId })),
+      LeftContainer: () =>
+        hasValue ? $.evolve({ mode: "masked" }) : $.set($.model),
+      ClickedContainer: () =>
+        !$.props.disabled && mode === "masked" && hasValue
+          ? reveal()
+          : $.set($.model),
+      PressedContainerKey: () =>
+        !$.props.disabled && mode === "masked" && hasValue
+          ? reveal()
+          : $.set($.model),
       PressedInputKey: ({ key }) =>
         mode === "revealed" && key === "Escape"
-          ? $.evolve({ mode: "masked" }).run(HtmlCommand.focus(ContainerRef, silent))
+          ? $.evolve({ mode: "masked" }).run(
+              HtmlCommand.focus(ContainerRef, silent),
+            )
           : $.set($.model),
       ClickedToggle: () =>
         mode === "revealed"
@@ -120,14 +173,21 @@ const KumoSensitiveInput = Html.component({
             : $.set($.model),
       ClickedCopy: () => {
         const attempt = $.model.attempt + 1;
-        return $.evolve({ attempt }).run(CopyText.make({ text: value, attempt }));
+        return $.evolve({ attempt }).run(
+          CopyText.make({ text: value, attempt }),
+        );
       },
       SucceededCopy: ({ attempt }) =>
         attempt === $.model.attempt
-          ? $.evolve({ copied: true }).emit(Events.Copied()).run(ExpireCopied.make({ attempt }))
+          ? $.evolve({ copied: true })
+              .emit(Events.Copied())
+              .run(ExpireCopied.make({ attempt }))
           : $.set($.model),
       FailedCopy: () => $.evolve({ copied: false }),
-      ExpiredCopied: ({ attempt }) => (attempt === $.model.attempt ? $.evolve({ copied: false }) : $.set($.model)),
+      ExpiredCopied: ({ attempt }) =>
+        attempt === $.model.attempt
+          ? $.evolve({ copied: false })
+          : $.set($.model),
       Ignored: () => $.set($.model),
     });
   },
@@ -138,7 +198,8 @@ const KumoSensitiveInput = Html.component({
     const hasValue = value.length > 0;
     const mode = !hasValue && model.mode === "masked" ? "empty" : model.mode;
     const isMaskedWithValue = mode === "masked" && hasValue;
-    const showEyeButton = !disabled && (mode === "revealed" || (mode === "empty" && hasValue));
+    const showEyeButton =
+      !disabled && (mode === "revealed" || (mode === "empty" && hasValue));
     const iconSize = size === "xs" || size === "sm" ? "size-3" : "size-4";
     const liveRegionId = h.id("live-region");
     const maskedInstructionId = h.id("masked-instruction");
@@ -178,7 +239,9 @@ const KumoSensitiveInput = Html.component({
       .value(value)
       .disabled(disabled)
       .on("input", ({ value: next }) => Message.UpdatedValue({ value: next }))
-      .on("keydown", ({ key }) => (key === "Escape" ? Message.PressedInputKey({ key }) : undefined))
+      .on("keydown", ({ key }) =>
+        key === "Escape" ? Message.PressedInputKey({ key }) : undefined,
+      )
       .on("focusout", () => Message.BlurredInput());
 
     const mask = h.span
@@ -201,18 +264,27 @@ const KumoSensitiveInput = Html.component({
         ),
       )
       .children(
-        h.span.class("relative").children(
-          h.span
-            .attr("class", cn(isMaskedWithValue && !disabled && "group-focus-within/container:invisible group-hover/mask:invisible"))
-            .children("••••••••"),
-          isMaskedWithValue && !disabled
-            ? h.span
-                .class(
-                  "invisible absolute top-0 left-0 whitespace-nowrap text-kumo-subtle group-focus-within/container:visible group-hover/mask:visible",
-                )
-                .children("Click to reveal")
-            : null,
-        ),
+        h.span
+          .class("relative")
+          .children(
+            h.span
+              .attr(
+                "class",
+                cn(
+                  isMaskedWithValue &&
+                    !disabled &&
+                    "group-focus-within/container:invisible group-hover/mask:invisible",
+                ),
+              )
+              .children("••••••••"),
+            isMaskedWithValue && !disabled
+              ? h.span
+                  .class(
+                    "invisible absolute top-0 left-0 whitespace-nowrap text-kumo-subtle group-focus-within/container:visible group-hover/mask:visible",
+                  )
+                  .children("Click to reveal")
+              : null,
+          ),
       );
 
     const eye = h.button
@@ -237,7 +309,11 @@ const KumoSensitiveInput = Html.component({
       )
       .on("click", Message.ClickedToggle())
       .on("keydown", () => Message.Ignored())
-      .children(Icon(h, mode === "revealed" ? EyeSlashIcon : EyeIcon, { className: "size-full" }));
+      .children(
+        Icon(h, mode === "revealed" ? EyeSlashIcon : EyeIcon, {
+          className: "size-full",
+        }),
+      );
 
     const copy =
       hasValue && !disabled
@@ -269,25 +345,40 @@ const KumoSensitiveInput = Html.component({
         "data-kumo-part": isMaskedWithValue ? "masked-container" : undefined,
         tabindex: isMaskedWithValue ? (disabled ? "-1" : "0") : undefined,
         "aria-label": isMaskedWithValue ? `${p.ariaLabel}, masked.` : undefined,
-        "aria-describedby": isMaskedWithValue ? `${maskedInstructionId} ${liveRegionId}` : undefined,
+        "aria-describedby": isMaskedWithValue
+          ? `${maskedInstructionId} ${liveRegionId}`
+          : undefined,
         "aria-disabled": isMaskedWithValue ? String(disabled) : undefined,
       } as Record<string, string | undefined>)
       .class(containerClassName)
-      .on("click", () => (isMaskedWithValue ? Message.ClickedContainer() : undefined))
+      .on("click", () =>
+        isMaskedWithValue ? Message.ClickedContainer() : undefined,
+      )
       .on(
         "keydown",
-        ({ key }) => (isMaskedWithValue && (key === "Enter" || key === " ") ? Message.PressedContainerKey({ key }) : undefined),
+        ({ key }) =>
+          isMaskedWithValue && (key === "Enter" || key === " ")
+            ? Message.PressedContainerKey({ key })
+            : undefined,
         { preventDefault: true },
       )
       .children(...content);
 
     return h.div.children(
       container,
-      isMaskedWithValue ? h.span.id(maskedInstructionId).class("sr-only").children("Click or press Enter to reveal.") : null,
+      isMaskedWithValue
+        ? h.span
+            .id(maskedInstructionId)
+            .class("sr-only")
+            .children("Click or press Enter to reveal.")
+        : null,
       h.span
         .id(liveRegionId)
         .attrs({ class: "sr-only", "aria-live": "polite" })
-        .children(mode === "masked" && hasValue ? "Value hidden" : null, model.copied ? "Copied to clipboard" : null),
+        .children(
+          mode === "masked" && hasValue ? "Value hidden" : null,
+          model.copied ? "Copied to clipboard" : null,
+        ),
     );
   },
 });
@@ -327,37 +418,58 @@ export interface SensitiveInputProps<M> extends PassThroughAttributes {
  * SensitiveInput(h, { label: "API key", defaultValue: token, onCopy: () => Msg.CopiedToken() })
  * ```
  */
-export const SensitiveInput = <M>(h: Html.H<M>, props: SensitiveInputProps<M>) => {
-  const { label, labelTooltip, description, error, required, variant: variantProp, size = "base" } = props;
+export const SensitiveInput = <M>(
+  h: Html.H<M>,
+  props: SensitiveInputProps<M>,
+) => {
+  const {
+    label,
+    labelTooltip,
+    description,
+    error,
+    required,
+    variant: variantProp,
+    size = "base",
+  } = props;
   const { id: _id, ...rest } = passThrough(props);
   const labelHint = typeof label === "string" ? label : undefined;
-  const inputId = props.id ?? autoId(h, "sensitive-input", props.name, labelHint, rest["aria-label"]);
+  const inputId =
+    props.id ??
+    autoId(h, "sensitive-input", props.name, labelHint, rest["aria-label"]);
   const attrs: Record<string, string> = {};
-  for (const [k, v] of Object.entries({ ...rest, name: props.name, placeholder: props.placeholder })) {
+  for (const [k, v] of Object.entries({
+    ...rest,
+    name: props.name,
+    placeholder: props.placeholder,
+  })) {
     if (v !== undefined) attrs[k] = v;
   }
   const key = props.key ?? props.name ?? labelHint ?? rest["aria-label"];
-  const control = (aria: FieldControlAria = {}) => (KumoSensitiveInput as any)(h, {
-    ...(key !== undefined ? { key } : {}),
-    props: {
-      controlled: props.value !== undefined,
-      value: props.value ?? props.defaultValue ?? "",
-      size,
-      variant: variantProp ?? (error ? "error" : "default"),
-      disabled: Boolean(props.disabled),
-      readOnly: Boolean(props.readOnly),
-      required: Boolean(required),
-      inputId,
-      autoComplete: props.autoComplete ?? "off",
-      ...(props.className !== undefined ? { className: props.className } : {}),
-      ariaLabel: labelHint ?? "Sensitive value",
-      attrs: { ...attrs, ...definedOnly(aria) },
-    },
-    onEmit: {
-      ValueChanged: ({ value }: { value: string }) => props.onValueChange?.(value),
-      Copied: () => props.onCopy?.(),
-    },
-  });
+  const control = (aria: FieldControlAria = {}) =>
+    (KumoSensitiveInput as any)(h, {
+      ...(key !== undefined ? { key } : {}),
+      props: {
+        controlled: props.value !== undefined,
+        value: props.value ?? props.defaultValue ?? "",
+        size,
+        variant: variantProp ?? (error ? "error" : "default"),
+        disabled: Boolean(props.disabled),
+        readOnly: Boolean(props.readOnly),
+        required: Boolean(required),
+        inputId,
+        autoComplete: props.autoComplete ?? "off",
+        ...(props.className !== undefined
+          ? { className: props.className }
+          : {}),
+        ariaLabel: labelHint ?? "Sensitive value",
+        attrs: { ...attrs, ...definedOnly(aria) },
+      },
+      onEmit: {
+        ValueChanged: ({ value }: { value: string }) =>
+          props.onValueChange?.(value),
+        Copied: () => props.onCopy?.(),
+      },
+    });
   if (label) {
     return Field(h, {
       label,

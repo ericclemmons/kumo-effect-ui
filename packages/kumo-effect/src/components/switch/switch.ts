@@ -5,11 +5,22 @@
 // without a label draws its hidden input inside the button.
 import type { Html } from "effect/ui/html";
 import { cn } from "../../utils/cn.ts";
-import { compoundOf, flattenChildren, tagCompound } from "../../utils/compound.ts";
+import {
+  compoundOf,
+  flattenChildren,
+  tagCompound,
+} from "../../utils/compound.ts";
 import { autoId } from "../../utils/id.ts";
-import { type Children, passThrough, type PassThroughAttributes } from "../../utils/props.ts";
+import {
+  type Children,
+  passThrough,
+  type PassThroughAttributes,
+} from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
-import { visuallyHidden, visuallyHiddenInput } from "../../utils/visually-hidden.ts";
+import {
+  visuallyHidden,
+  visuallyHiddenInput,
+} from "../../utils/visually-hidden.ts";
 import { controllable, NoChange, type On } from "../../primitives/state.ts";
 import { Field } from "../field/field.ts";
 
@@ -17,11 +28,20 @@ export const KUMO_SWITCH_VARIANTS = {
   size: {
     sm: { classes: "h-5.5 w-8.5", description: "Small switch for compact UIs" },
     base: { classes: "h-6.5 w-10.5", description: "Default switch size" },
-    lg: { classes: "h-7.5 w-12.5", description: "Large switch for prominent toggles" },
+    lg: {
+      classes: "h-7.5 w-12.5",
+      description: "Large switch for prominent toggles",
+    },
   },
   variant: {
-    default: { classes: "", description: "Default switch with squircle shape and brand blue color" },
-    neutral: { classes: "", description: "Monochrome switch with squircle shape for subtle toggles" },
+    default: {
+      classes: "",
+      description: "Default switch with squircle shape and brand blue color",
+    },
+    neutral: {
+      classes: "",
+      description: "Monochrome switch with squircle shape for subtle toggles",
+    },
   },
 } as const;
 
@@ -42,15 +62,24 @@ export function switchVariants({
   size = KUMO_SWITCH_DEFAULT_VARIANTS.size,
   variant = KUMO_SWITCH_DEFAULT_VARIANTS.variant,
 }: KumoSwitchVariantsProps = {}) {
-  const sizeConfig = resolveVariant(KUMO_SWITCH_VARIANTS.size, size, KUMO_SWITCH_DEFAULT_VARIANTS.size);
-  const variantConfig = resolveVariant(KUMO_SWITCH_VARIANTS.variant, variant, KUMO_SWITCH_DEFAULT_VARIANTS.variant);
+  const sizeConfig = resolveVariant(
+    KUMO_SWITCH_VARIANTS.size,
+    size,
+    KUMO_SWITCH_DEFAULT_VARIANTS.size,
+  );
+  const variantConfig = resolveVariant(
+    KUMO_SWITCH_VARIANTS.variant,
+    variant,
+    KUMO_SWITCH_DEFAULT_VARIANTS.variant,
+  );
   return cn(sizeConfig.classes, variantConfig.classes);
 }
 
 export type SwitchSize = KumoSwitchSize;
 export type SwitchVariant = KumoSwitchVariant;
 
-const squircleRadius = "rounded-[5px] supports-[corner-shape:squircle]:rounded-[10px] [corner-shape:squircle]";
+const squircleRadius =
+  "rounded-[5px] supports-[corner-shape:squircle]:rounded-[10px] [corner-shape:squircle]";
 
 const sizeStyles = {
   sm: { track: "h-4 w-8", thumb: "w-4", slide: "left-4" },
@@ -58,6 +87,8 @@ const sizeStyles = {
   lg: { track: "h-5 w-10", thumb: "w-5", slide: "left-5" },
 };
 
+// Copied verbatim from Kumo's Switch, which uses these `dark:` classes too.
+/* oxlint-disable kumo/no-tailwind-dark-variant */
 const colors = (variant: SwitchVariant, checked: boolean) => {
   const isNeutral = variant === "neutral";
   return {
@@ -77,6 +108,7 @@ const colors = (variant: SwitchVariant, checked: boolean) => {
         : "bg-kumo-base dark:bg-neutral-850",
   };
 };
+/* oxlint-enable kumo/no-tailwind-dark-variant */
 
 interface ControlOptions {
   readonly checked: boolean;
@@ -141,7 +173,7 @@ const switchControl = <M>(h: Html.H<M>, o: ControlOptions) => {
         o.className,
       ),
     );
-  button = o.on(button, "click", (_: unknown, _current: boolean) => (interactive ? !o.checked : NoChange));
+  button = o.on(button, "click", () => (interactive ? !o.checked : NoChange));
   const thumb = h.div.class(
     cn(
       "absolute top-0 bottom-0 shadow-[0_0_1px_0.5px_var(--color-kumo-shadow-edge),0_1px_2px_var(--color-kumo-shadow-drop)]",
@@ -213,7 +245,8 @@ const SwitchBase = <M>(h: Html.H<M>, props: SwitchProps<M>) => {
   } = props;
   const { id: _id, ...attrs } = passThrough(props);
   const labelHint = typeof label === "string" ? label : undefined;
-  const id = props.id ?? autoId(h, "switch", name, labelHint, attrs["aria-label"]);
+  const id =
+    props.id ?? autoId(h, "switch", name, labelHint, attrs["aria-label"]);
   const hasLabel = Boolean(label);
 
   return controllable<M, boolean>(h, {
@@ -222,30 +255,31 @@ const SwitchBase = <M>(h: Html.H<M>, props: SwitchProps<M>) => {
     defaultValue: props.defaultChecked ?? false,
     onChange: props.onCheckedChange,
     render: (checked, on) => {
-      const control = (aria: Record<string, string | undefined> = {}) => switchControl(h, {
-        checked,
-        disabled,
-        readOnly,
-        required: Boolean(required),
-        size,
-        variant,
-        id,
-        name,
-        value,
-        form: props.form,
-        transitioning,
-        item: false,
-        className,
-        attrs: {
-          ...attrs,
-          role: props.role,
-          "aria-label": attrs["aria-label"] ?? labelHint ?? "Switch",
-          ...aria,
-          "data-filled": hasLabel && checked ? "" : undefined,
-        },
-        on,
-        inputInside: !hasLabel && props.checked === undefined,
-      });
+      const control = (aria: Record<string, string | undefined> = {}) =>
+        switchControl(h, {
+          checked,
+          disabled,
+          readOnly,
+          required: Boolean(required),
+          size,
+          variant,
+          id,
+          name,
+          value,
+          form: props.form,
+          transitioning,
+          item: false,
+          className,
+          attrs: {
+            ...attrs,
+            role: props.role,
+            "aria-label": attrs["aria-label"] ?? labelHint ?? "Switch",
+            ...aria,
+            "data-filled": hasLabel && checked ? "" : undefined,
+          },
+          on,
+          inputInside: !hasLabel && props.checked === undefined,
+        });
       if (!hasLabel) {
         const drawn = control();
         return drawn.length === 1 ? drawn[0] : drawn;
@@ -280,8 +314,22 @@ export interface SwitchItemProps<M> {
   readonly value?: string | undefined;
 }
 
-const drawItem = <M>(h: Html.H<M>, props: SwitchItemProps<M>, controlFirst: boolean, groupDisabled: boolean) => {
-  const { className, disabled, size = "base", variant = "default", label, name, required, value } = props;
+const drawItem = <M>(
+  h: Html.H<M>,
+  props: SwitchItemProps<M>,
+  controlFirst: boolean,
+  groupDisabled: boolean,
+) => {
+  const {
+    className,
+    disabled,
+    size = "base",
+    variant = "default",
+    label,
+    name,
+    required,
+    value,
+  } = props;
   const labelHint = typeof label === "string" ? label : undefined;
   return controllable<M, boolean>(h, {
     key: props.key ?? name ?? value ?? labelHint,
@@ -290,7 +338,10 @@ const drawItem = <M>(h: Html.H<M>, props: SwitchItemProps<M>, controlFirst: bool
     onChange: props.onCheckedChange,
     render: (checked, on) =>
       h.label
-        .attrs({ "data-kumo-component": "Switch", "data-kumo-part": "item-label" })
+        .attrs({
+          "data-kumo-component": "Switch",
+          "data-kumo-part": "item-label",
+        })
         .class(
           cn(
             "relative m-0 inline-flex items-center gap-2",
@@ -315,7 +366,9 @@ const drawItem = <M>(h: Html.H<M>, props: SwitchItemProps<M>, controlFirst: bool
             attrs: {},
             on,
           }),
-          h.span.class("text-base font-medium text-kumo-default").children(label as any),
+          h.span
+            .class("text-base font-medium text-kumo-default")
+            .children(label as any),
         ),
   });
 };
@@ -331,7 +384,12 @@ export interface SwitchLegendProps<M> {
 const legendId = <M>(h: Html.H<M>, children: unknown) =>
   autoId(h, "legend", typeof children === "string" ? children : undefined);
 
-const legend = <M>(h: Html.H<M>, className: string | undefined, children: unknown, disabled: boolean) =>
+const legend = <M>(
+  h: Html.H<M>,
+  className: string | undefined,
+  children: unknown,
+  disabled: boolean,
+) =>
   h.div
     .class(cn("text-base font-medium text-kumo-default", className))
     .attrs({
@@ -341,7 +399,11 @@ const legend = <M>(h: Html.H<M>, className: string | undefined, children: unknow
     .children(children as any);
 
 const SwitchLegend = <M>(h: Html.H<M>, props: SwitchLegendProps<M>) =>
-  tagCompound(legend(h, props.className, props.children, false), "Switch.Legend", props);
+  tagCompound(
+    legend(h, props.className, props.children, false),
+    "Switch.Legend",
+    props,
+  );
 
 /** Switch.Group props. Mirrors `@cloudflare/kumo`'s `SwitchGroupProps`. */
 export interface SwitchGroupProps<M> {
@@ -356,9 +418,18 @@ export interface SwitchGroupProps<M> {
 }
 
 const SwitchGroup = <M>(h: Html.H<M>, props: SwitchGroupProps<M>) => {
-  const { legend: legendText, error, description, disabled = false, controlFirst = true, className } = props;
+  const {
+    legend: legendText,
+    error,
+    description,
+    disabled = false,
+    controlFirst = true,
+    className,
+  } = props;
   const children = flattenChildren(props.children);
-  const legendChild = children.find((child) => compoundOf(child)?.kind === "Switch.Legend");
+  const legendChild = children.find(
+    (child) => compoundOf(child)?.kind === "Switch.Legend",
+  );
   // Base UI's Fieldset points aria-labelledby at its legend after mount.
   const labelledBy = legendText
     ? legendId(h, legendText)
@@ -375,7 +446,12 @@ const SwitchGroup = <M>(h: Html.H<M>, props: SwitchGroupProps<M>) => {
         .filter((child) => compoundOf(child)?.kind === "Switch.Legend")
         .map((child) => {
           const { props: legendProps } = compoundOf(child)!;
-          return legend(h, legendProps.className, legendProps.children, disabled);
+          return legend(
+            h,
+            legendProps.className,
+            legendProps.children,
+            disabled,
+          );
         }),
       h.div
         .attrs({ "data-kumo-component": "Switch", "data-kumo-part": "items" })
@@ -393,7 +469,11 @@ const SwitchGroup = <M>(h: Html.H<M>, props: SwitchGroupProps<M>) => {
             }),
         ),
       error ? h.p.class("text-sm text-kumo-danger").children(error) : null,
-      description ? h.p.class("text-sm leading-snug text-pretty text-kumo-subtle").children(description as any) : null,
+      description
+        ? h.p
+            .class("text-sm leading-snug text-pretty text-kumo-subtle")
+            .children(description as any)
+        : null,
     );
 };
 

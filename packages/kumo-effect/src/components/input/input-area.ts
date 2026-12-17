@@ -8,12 +8,17 @@ import {
   nativeControlAttrs,
   withControlEvents,
 } from "../../utils/form.ts";
-import { type Children, type CommonProps, passThrough } from "../../utils/props.ts";
+import {
+  type Children,
+  type CommonProps,
+  passThrough,
+} from "../../utils/props.ts";
 import { Field, type FieldError, normalizeFieldError } from "../field/field.ts";
 import { inputVariants } from "./input.ts";
 
 /** InputArea props. Mirrors `@cloudflare/kumo`'s `InputAreaProps`. */
-export interface InputAreaProps<M> extends CommonProps, NativeControlProps, ControlEventProps<M> {
+export interface InputAreaProps<M>
+  extends CommonProps, NativeControlProps, ControlEventProps<M> {
   readonly variant?: "default" | "error" | undefined;
   readonly size?: "xs" | "sm" | "base" | "lg" | undefined;
   readonly label?: Children<M> | undefined;
