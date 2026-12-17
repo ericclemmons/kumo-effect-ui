@@ -6,7 +6,14 @@ import type { Html } from "effect/ui/html";
  * (a name, value, label…) tells calls apart and stays stable across renders.
  * Two calls with the same hints in one instance share an id.
  */
-export const autoId = <M>(h: Html.H<M>, name: string, ...hints: ReadonlyArray<unknown>): string => {
-  const hint = hints.find((value) => (typeof value === "string" && value !== "") || typeof value === "number");
+export const autoId = <M>(
+  h: Html.H<M>,
+  name: string,
+  ...hints: ReadonlyArray<unknown>
+): string => {
+  const hint = hints.find(
+    (value) =>
+      (typeof value === "string" && value !== "") || typeof value === "number",
+  );
   return hint === undefined ? h.id(name) : h.id(name, hint as string | number);
 };

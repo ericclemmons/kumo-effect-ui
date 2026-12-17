@@ -4,7 +4,11 @@ import { App } from "./App.ts";
 import { fixtures } from "./fixtures/index.ts";
 import { AppRoute } from "./routes.ts";
 
-export default layerHttp(App, { routes: AppRoute, document, base: import.meta.env.BASE_URL });
+export default layerHttp(App, {
+  routes: AppRoute,
+  document,
+  base: import.meta.env.BASE_URL,
+});
 
 export const prerender = [
   AppRoute.Home.href(),
