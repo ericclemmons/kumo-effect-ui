@@ -22,6 +22,28 @@ if (
   !fs.readdirSync(CACHE_DIR).some((f) => /^fixtures-.*\.json$/.test(f))
 )
   run("node", [path.join("src", "cli.ts"), "--fixtures-only"]);
+// Vite pre-bundles the port and never rebuilds it when its source changes, so
+// drop the cache when any port source file is newer than it.
+const viteCache = path.join(PACKAGE_DIR, "node_modules", ".vite");
+const newest = (dir: string): number =>
+  fs
+    .readdirSync(dir, { withFileTypes: true })
+    .reduce(
+      (max, entry) =>
+        Math.max(
+          max,
+          entry.isDirectory()
+            ? newest(path.join(dir, entry.name))
+            : fs.statSync(path.join(dir, entry.name)).mtimeMs,
+        ),
+      0,
+    );
+if (
+  fs.existsSync(viteCache) &&
+  newest(path.join(PACKAGE_DIR, "..", "kumo-effect", "src")) >
+    fs.statSync(viteCache).mtimeMs
+)
+  fs.rmSync(viteCache, { recursive: true, force: true });
 const ui = vitestArgs.includes("--ui");
 run(
   "vp",
