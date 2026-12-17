@@ -256,7 +256,8 @@ const drawPageSize = <M>(
       Select(h, {
         key: "pagination-page-size",
         "aria-label": context.labels.pageSize,
-        value: String(value),
+        // The oracle can drop `value` (React then renders an empty Select).
+        value: value === undefined ? undefined : String(value),
         onValueChange: (next: string) => onChange?.(Number(next)),
         children: (select) =>
           options.map((size) =>
