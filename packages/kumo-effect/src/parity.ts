@@ -119,10 +119,9 @@ const renderIntrinsic = <M>(
     else if (value !== false && text !== undefined)
       attrs[ATTRIBUTE_NAMES[key] ?? key] = text;
   }
-  return h
-    .el(tag as never)
-    .attrs(attrs as never)
-    .children(...kids);
+  // The tag's own builder has `.style()`, which `h.el` lacks; `render` targets need it.
+  const builder = (h as any)[tag] ?? h.el(tag as never);
+  return builder.attrs(attrs as never).children(...kids);
 };
 
 const intrinsicScope: FixtureScope = new Proxy(
