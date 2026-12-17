@@ -18,6 +18,7 @@ import { menuBarFixtures } from "./menubar.ts";
 import { meterFixtures } from "./meter.ts";
 import { popoverFixtures } from "./popover.ts";
 import { skeletonLineFixtures } from "./skeleton-line.ts";
+import { tableOfContentsFixtures } from "./table-of-contents.ts";
 import { textFixtures } from "./text.ts";
 import { toastFixtures } from "./toast.ts";
 import { toolbarFixtures } from "./toolbar.ts";
@@ -44,6 +45,7 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...meterFixtures,
   ...popoverFixtures,
   ...skeletonLineFixtures,
+  ...tableOfContentsFixtures,
   ...textFixtures,
   ...toastFixtures,
   ...toolbarFixtures,

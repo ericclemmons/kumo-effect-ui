@@ -19,6 +19,7 @@ export * from "./components/meter/meter.ts";
 export * from "./components/popover/popover.ts";
 export * from "./components/skeleton-line/skeleton-line.ts";
 export * from "./components/surface/surface.ts";
+export * from "./components/table-of-contents/table-of-contents.ts";
 export * from "./components/text/text.ts";
 export * from "./components/toast/toast.ts";
 export * from "./components/toolbar/toolbar.ts";

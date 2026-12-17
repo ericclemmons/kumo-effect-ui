@@ -14,5 +14,5 @@
     "noEmit": true,
     "types": ["vite/client", "effect/ui/html/HtmlServerViteDocument"]
   },
-  "include": ["src/**/*", "vite.config.ts"]
+  "include": ["src/**/*", "plugins/**/*", "scripts/**/*", "vite.config.ts"]
 }
