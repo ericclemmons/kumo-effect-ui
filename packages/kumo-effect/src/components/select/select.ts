@@ -522,7 +522,9 @@ const drawSelect = <M>(
 
   const valueChildren = (): Children<M> => {
     if (!props.renderValue) return undefined;
-    if (!filled)
+    // Kumo shows the placeholder only for null or "": an empty multiple
+    // selection still goes through renderValue.
+    if (selected === null || selected === "")
       return placeholder != null
         ? h.span.class("text-kumo-placeholder").children(placeholder)
         : null;

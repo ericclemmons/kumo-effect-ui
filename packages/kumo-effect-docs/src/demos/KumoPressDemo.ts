@@ -517,8 +517,6 @@ const statCard = (h: Html.H<Msg>, label: string, value: number) =>
 const view = (h: Html.H<Msg>, model: Model) => {
   const filteredPosts = filterPosts(model);
   const selected = new Set(model.selected);
-  // TODO(kumopress): no fragments in Effect UI, so the theme <style> is the
-  // themed div's first child instead of its sibling. It renders nothing.
   return h.div
     .attrs({
       "data-theme": "wordpress",
@@ -528,7 +526,6 @@ const view = (h: Html.H<Msg>, model: Model) => {
       "flex h-[720px] overflow-hidden rounded-xl border border-kumo-hairline bg-kumo-elevated font-sans shadow-lg",
     )
     .children(
-      h.el("style").children(wpThemeStyles),
       h.div
         .class("flex-none cursor-pointer")
         .on("click", Msg.ToggledSidebar())
@@ -739,4 +736,8 @@ const KumoPress = Html.component({
   view,
 });
 
-export const KumoPressDemo = <M>(h: Html.H<M>) => KumoPress(h, {});
+// React's fragment: the theme <style> beside the themed dashboard.
+export const KumoPressDemo = <M>(h: Html.H<M>) => [
+  h.el("style").children(wpThemeStyles),
+  KumoPress(h, {}),
+];
