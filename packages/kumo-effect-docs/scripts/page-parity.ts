@@ -35,6 +35,9 @@ const canonicalBody = () => {
     "aria-labelledby",
     "aria-controls",
     "for",
+    // Flow's generated node ids.
+    "data-node-id",
+    "data-testid",
   ]);
   const unwrap = new Set(["ASTRO-ISLAND", "ASTRO-SLOT"]);
   // Attributes Effect UI and its kit write to find their own elements, as in dom-parity.
@@ -45,6 +48,26 @@ const canonicalBody = () => {
     "data-menu-trigger",
   ]);
   const lines: string[] = [];
+  // Adjacent text nodes read as one, since React splits text at each JSX
+  // expression and Effect UI joins it.
+  const walkChildren = (node: Node, depth: number) => {
+    let text = "";
+    const flush = () => {
+      const trimmed = text.replace(/\s+/g, " ").trim();
+      if (trimmed) lines.push(`${"  ".repeat(depth)}"${trimmed}"`);
+      text = "";
+    };
+    node.childNodes.forEach((c) => {
+      if (c.nodeType === 3) text += c.textContent;
+      // React's SSR separates text with `<!-- -->`.
+      else if (c.nodeType === 8) return;
+      else {
+        flush();
+        walk(c, depth);
+      }
+    });
+    flush();
+  };
   const walk = (node: Node, depth: number) => {
     if (node.nodeType === 3) {
       const text = node.textContent!.replace(/\s+/g, " ");
@@ -67,7 +90,7 @@ const canonicalBody = () => {
       el.hasAttribute("data-kumo-fragment") ||
       (el.id === "app" && el.getAttribute("style") === "display: contents")
     ) {
-      el.childNodes.forEach((c) => walk(c, depth));
+      walkChildren(el, depth);
       return;
     }
     const attrs = [...el.attributes]
@@ -77,6 +100,12 @@ const canonicalBody = () => {
         if (a.name === "style")
           value = value.replace(/\s*([:;,])\s*/g, "$1").replace(/;$/, "");
         if (a.name === "class") value = value.trim().replace(/\s+/g, " ");
+        // SVG references to generated ids, such as a marker's `url(#…)`.
+        value = value.replace(
+          /url\(#([^)]+)\)/g,
+          (_, v: string) =>
+            `url(#${ids.get(v) ?? (ids.set(v, `id${ids.size}`), `id${ids.size - 1}`)})`,
+        );
         if (
           (idLike.has(a.name) && value.startsWith("base-ui-")) ||
           (idLike.has(a.name) && /[:_]/.test(value))
@@ -95,7 +124,7 @@ const canonicalBody = () => {
     lines.push(
       `${"  ".repeat(depth)}<${el.tagName.toLowerCase()} ${attrs.join(" ")}>`,
     );
-    el.childNodes.forEach((c) => walk(c, depth + 1));
+    walkChildren(el, depth + 1);
   };
   walk(document.body, 0);
   return lines.join("\n");
