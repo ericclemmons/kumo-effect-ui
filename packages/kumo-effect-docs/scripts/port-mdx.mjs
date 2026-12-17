@@ -294,6 +294,12 @@ const port = async (slug) => {
         }
         return [`PropsTable(h, { ${props.join(", ")} })`];
       }
+      case "KeyboardShortcuts": {
+        used.add("KeyboardShortcuts");
+        const v = literal(attr("shortcuts")?.value ?? "");
+        if (!Array.isArray(v)) return [todo("KeyboardShortcuts shortcuts", n)];
+        return [`KeyboardShortcuts(h, { shortcuts: ${JSON.stringify(v)} })`];
+      }
       case "CodeBlock": {
         used.add("CodeBlock");
         const code = attr("code");
@@ -344,7 +350,20 @@ const port = async (slug) => {
     return [todo(`<${n.name}>`, n)];
   };
 
-  const body = flow(tree.children);
+  let body = flow(tree.children);
+  // A demo exported as an `Html.component` takes props.
+  for (const demo of demos) {
+    const isComponent = execSync(
+      `grep -l "export const ${demo} = Html.component" src/demos/*.ts || true`,
+      { cwd: docsDir },
+    )
+      .toString()
+      .trim();
+    if (isComponent)
+      body = body.map((line) =>
+        line.replaceAll(`${demo}(h)`, `${demo}(h, {})`),
+      );
+  }
   const demoFiles = new Map();
   for (const demo of demos) {
     const file = execSync(
@@ -370,6 +389,9 @@ const port = async (slug) => {
       : null,
     fromExample.length
       ? `import { ${fromExample.join(", ")} } from "../../components/docs/ComponentExample.ts";`
+      : null,
+    used.has("KeyboardShortcuts")
+      ? `import { KeyboardShortcuts } from "../../components/docs/KeyboardShortcuts.ts";`
       : null,
     used.has("PropsTable")
       ? `import { PropsTable } from "../../components/docs/PropsTable.ts";`
