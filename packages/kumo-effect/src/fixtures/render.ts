@@ -230,8 +230,10 @@ const iconData = (name: string): IconData | undefined => {
   return icons[name.endsWith("Icon") ? name : `${name}Icon`];
 };
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" &&
+  v !== null &&
+  [Object.prototype, null].includes(Object.getPrototypeOf(v));
 
 const toProp = <M>(
   h: Html.H<M>,
