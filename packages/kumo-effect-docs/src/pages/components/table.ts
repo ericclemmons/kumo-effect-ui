@@ -3,7 +3,6 @@ import {
   ComponentExample,
   ComponentSection,
 } from "../../components/docs/ComponentExample.ts";
-import { CodeBlock } from "../../components/docs/CodeBlock.ts";
 import { PropsTable } from "../../components/docs/PropsTable.ts";
 import {
   TableBasicDemo,
@@ -116,7 +115,9 @@ export default function Example() {
         }),
 
         d.h3("Selected Row"),
-        d.p('Use `variant="selected"` on `Table.Row` to highlight selected rows.'),
+        d.p(
+          'Use `variant="selected"` on `Table.Row` to highlight selected rows.',
+        ),
         // TODO(forms #5): TableSelectedRowDemo needs Checkbox
 
         d.h3("Fixed Layout with Column Sizes"),

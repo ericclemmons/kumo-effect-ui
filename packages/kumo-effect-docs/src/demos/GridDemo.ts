@@ -91,46 +91,44 @@ export const GridAsymmetricDemo = <M>(h: Html.H<M>) =>
   );
 
 export const GridGapDemo = <M>(h: Html.H<M>) =>
-  h.div
-    .class("flex flex-col gap-8")
-    .children(
-      labeled(
-        h,
-        'gap="none"',
-        Grid(h, {
-          variant: "side-by-side",
-          gap: "none",
-          children: numbered(h, 2),
-        }),
-      ),
-      labeled(
-        h,
-        'gap="sm"',
-        Grid(h, {
-          variant: "side-by-side",
-          gap: "sm",
-          children: numbered(h, 2),
-        }),
-      ),
-      labeled(
-        h,
-        'gap="base" (default, responsive)',
-        Grid(h, {
-          variant: "side-by-side",
-          gap: "base",
-          children: numbered(h, 2),
-        }),
-      ),
-      labeled(
-        h,
-        'gap="lg"',
-        Grid(h, {
-          variant: "side-by-side",
-          gap: "lg",
-          children: numbered(h, 2),
-        }),
-      ),
-    );
+  h.div.class("flex flex-col gap-8").children(
+    labeled(
+      h,
+      'gap="none"',
+      Grid(h, {
+        variant: "side-by-side",
+        gap: "none",
+        children: numbered(h, 2),
+      }),
+    ),
+    labeled(
+      h,
+      'gap="sm"',
+      Grid(h, {
+        variant: "side-by-side",
+        gap: "sm",
+        children: numbered(h, 2),
+      }),
+    ),
+    labeled(
+      h,
+      'gap="base" (default, responsive)',
+      Grid(h, {
+        variant: "side-by-side",
+        gap: "base",
+        children: numbered(h, 2),
+      }),
+    ),
+    labeled(
+      h,
+      'gap="lg"',
+      Grid(h, {
+        variant: "side-by-side",
+        gap: "lg",
+        children: numbered(h, 2),
+      }),
+    ),
+  );
 
 export const GridMobileDividerDemo = <M>(h: Html.H<M>) =>
   Grid(h, {
