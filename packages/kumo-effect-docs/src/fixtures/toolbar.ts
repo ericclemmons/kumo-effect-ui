@@ -59,4 +59,35 @@ export const toolbarFixtures: ReadonlyArray<Fixture> = [
       { component: "Toolbar.Button", children: "Two" },
     ],
   })),
+  {
+    id: "toolbar/input",
+    component: "Toolbar",
+    props: { "aria-label": "Records" },
+    children: [
+      {
+        component: "Toolbar.Input",
+        props: { "aria-label": "Search records", placeholder: "Search" },
+      },
+      { component: "Toolbar.Button", children: "Filter" },
+    ],
+  },
+  {
+    id: "toolbar/input-group",
+    component: "Toolbar",
+    props: { "aria-label": "Subdomain" },
+    children: [
+      {
+        component: "Toolbar.InputGroup",
+        props: { "aria-label": "Worker subdomain", className: "flex-1" },
+        children: [
+          {
+            component: "InputGroup.Input",
+            props: { placeholder: "my-worker" },
+          },
+          { component: "InputGroup.Suffix", children: ".workers.dev" },
+        ],
+      },
+      { component: "Toolbar.Button", children: "Save" },
+    ],
+  },
 ];
