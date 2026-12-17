@@ -153,6 +153,7 @@ export const App = Html.component({
                 sourceFile: page.sourceFile,
                 baseUIComponent: page.baseUIComponent,
                 headings,
+                scrapedHeadings: page.scrapedHeadings,
                 sidebarOpen: sidebarState.sidebarOpen,
                 showStickyTitle,
                 onShowStickyTitle: (show) =>

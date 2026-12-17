@@ -76,6 +76,8 @@ export interface DocLayoutProps<M, C extends View.Children<M>> {
   /** Path in packages/kumo/src, e.g. `"components/button"`; links to GitHub. */
   readonly sourceFile?: string | undefined;
   readonly headings: ReadonlyArray<TocHeading>;
+  /** See `DocPage.scrapedHeadings`. */
+  readonly scrapedHeadings?: boolean | undefined;
   readonly sidebarOpen: boolean;
   readonly showStickyTitle: boolean;
   readonly onShowStickyTitle: (show: boolean) => M;
@@ -190,7 +192,11 @@ export const DocLayout = <M, C extends View.Children<M>>(
                 hasHeadings &&
                   TableOfContents(h, {
                     key: `${key}:select`,
-                    props: { headings, layout: "select" },
+                    props: {
+                      headings,
+                      layout: "select",
+                      scraped: props.scrapedHeadings ?? false,
+                    },
                   }),
               ),
             ),

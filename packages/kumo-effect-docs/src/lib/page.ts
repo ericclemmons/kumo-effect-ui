@@ -19,6 +19,12 @@ export interface DocPage {
   readonly sourceFile?: string | undefined;
   /** e.g. `"dialog"`; links to base-ui.com. */
   readonly baseUIComponent?: string | undefined;
+  /**
+   * The page is an `.astro` page, whose table of contents scrapes its
+   * headings after hydration, so React selects the jump menu's option as a
+   * property and writes no `selected` attribute.
+   */
+  readonly scrapedHeadings?: boolean | undefined;
   /** The page body, what the `.mdx` renders inside `MdxDocLayout`. */
   readonly content: <M>(d: Doc<M>) => View.Children<M>;
 }
@@ -43,12 +49,15 @@ export const inline = <M>(h: Html.H<M>, text: string): Array<any> =>
  */
 export interface Doc<M> {
   readonly h: Html.H<M>;
-  /** `## text` */
-  readonly h2: (text: string) => any;
+  /**
+   * `## text`; `className` and `id` are an `.astro` page's `<Heading class
+   * id>`, where the id is written by hand rather than slugged.
+   */
+  readonly h2: (text: string, className?: string, id?: string) => any;
   /** `### text` */
-  readonly h3: (text: string) => any;
+  readonly h3: (text: string, className?: string, id?: string) => any;
   /** `#### text` */
-  readonly h4: (text: string) => any;
+  readonly h4: (text: string, className?: string, id?: string) => any;
   /** A Markdown paragraph, with inline `code` and **strong**. */
   readonly p: (text: string) => any;
   /**
@@ -66,11 +75,13 @@ export const makeDoc = <M>(
 ): { readonly doc: Doc<M>; readonly headings: Array<TocHeading> } => {
   const slugger = new GithubSlugger();
   const headings: Array<TocHeading> = [];
-  const heading = (level: 2 | 3 | 4) => (text: string) => {
-    const id = slugger.slug(text);
-    headings.push({ depth: level, slug: id, text });
-    return Heading(h, { level, id, text });
-  };
+  const heading =
+    (level: 2 | 3 | 4) =>
+    (text: string, className?: string, given?: string) => {
+      const id = given ?? slugger.slug(text);
+      headings.push({ depth: level, slug: id, text });
+      return Heading(h, { level, id, text, className });
+    };
   const p = (text: string) => h.p.children(...inline(h, text));
   return {
     headings,

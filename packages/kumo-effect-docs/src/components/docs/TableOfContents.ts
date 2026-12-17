@@ -140,6 +140,8 @@ export const TableOfContents = Html.component({
   props: Schema.Struct({
     headings: Schema.Array(TocHeading),
     layout: Schema.optional(Schema.Literals(["sidebar", "select"])),
+    /** Headings React scraped after hydration: no `selected` attribute. */
+    scraped: Schema.optional(Schema.Boolean),
   }),
   model: Schema.Struct({ activeId: Schema.NullOr(Schema.String) }),
   message: TableOfContentsMessage,
@@ -177,13 +179,13 @@ export const TableOfContents = Html.component({
                   .children(
                     h.option
                       .attr("value", group.h2.slug)
-                      .selected(value === group.h2.slug)
+                      .selected(!h.props.scraped && value === group.h2.slug)
                       .children(group.h2.text),
                     ...group.h3s.map((h3) =>
                       h.option
                         .key(h3.slug)
                         .attr("value", h3.slug)
-                        .selected(value === h3.slug)
+                        .selected(!h.props.scraped && value === h3.slug)
                         .children("  ", h3.text),
                     ),
                   ),

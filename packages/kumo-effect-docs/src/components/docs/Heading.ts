@@ -1,4 +1,4 @@
-import { cn, Icon } from "@kumo-effect/kumo";
+import { Icon } from "@kumo-effect/kumo";
 import { LinkSimpleIcon } from "@kumo-effect/kumo/icons/LinkSimple";
 import type { Html } from "effect/ui/html";
 
@@ -22,7 +22,12 @@ export const Heading = <M>(
 ) =>
   h[`h${level}`]
     .id(id)
-    .class(cn("group relative scroll-mt-24", levelStyles[level], className))
+    // Astro's `class:list` joins without merging conflicting utilities.
+    .class(
+      ["group relative scroll-mt-24", levelStyles[level], className]
+        .filter(Boolean)
+        .join(" "),
+    )
     .children(
       h.a
         .attrs({ href: `#${id}`, "aria-label": `Link to section: ${text}` })

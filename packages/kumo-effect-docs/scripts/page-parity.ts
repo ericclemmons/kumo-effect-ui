@@ -35,6 +35,7 @@ const canonicalBody = () => {
     "aria-labelledby",
     "aria-controls",
     "for",
+    "data-id",
   ]);
   const unwrap = new Set(["ASTRO-ISLAND", "ASTRO-SLOT"]);
   // Attributes Effect UI and its kit write to find their own elements, as in dom-parity.
@@ -47,7 +48,16 @@ const canonicalBody = () => {
   const lines: string[] = [];
   const walk = (node: Node, depth: number) => {
     if (node.nodeType === 3) {
-      const text = node.textContent!.replace(/\s+/g, " ");
+      // React keeps adjacent strings as separate text nodes (with a comment
+      // between them on the server); Effect UI joins them. Read a run as one.
+      const isText = (n: Node | null) => n?.nodeType === 3 || n?.nodeType === 8;
+      let before = node.previousSibling;
+      while (before?.nodeType === 8) before = before.previousSibling;
+      if (before?.nodeType === 3) return;
+      let run = "";
+      for (let n: Node | null = node; isText(n); n = n!.nextSibling)
+        if (n!.nodeType === 3) run += n!.textContent;
+      const text = run.replace(/\s+/g, " ");
       if (text.trim()) lines.push(`${"  ".repeat(depth)}"${text.trim()}"`);
       return;
     }
@@ -71,12 +81,45 @@ const canonicalBody = () => {
       return;
     }
     const attrs = [...el.attributes]
-      .filter((a) => !a.name.startsWith("data-astro") && !kitWiring.has(a.name))
+      .filter(
+        (a) =>
+          !a.name.startsWith("data-astro") &&
+          !a.name.startsWith("data-scroll-area-") &&
+          !kitWiring.has(a.name),
+      )
       .map((a) => {
         let value = a.value;
         if (a.name === "style")
-          value = value.replace(/\s*([:;,])\s*/g, "$1").replace(/;$/, "");
-        if (a.name === "class") value = value.trim().replace(/\s+/g, " ");
+          value = value
+            .replace(/\s*([:;,])\s*/g, "$1")
+            .replace(/;$/, "")
+            // SkeletonLine draws these at random, on both sides.
+            .replace(
+              /(--skeleton-width|--shimmer-duration|--shimmer-delay):[^;]*/g,
+              "$1:*",
+            )
+            // The kit hides ScrollArea's native scrollbar inline, Base UI
+            // with a class, and writes its measurements in another order.
+            .split(";")
+            .filter((d) => d !== "scrollbar-width:none")
+            // Float noise: ScrollArea's thumb maths, and React writes styles
+            // through the CSSOM, which rounds `11.200000000000001px`.
+            .map((d) =>
+              d.replace(/\d+\.\d{6,}/g, (n) => String(+Number(n).toFixed(4))),
+            )
+            .map((d) =>
+              d.replace(/var\((--scroll-area-[a-z-]+),0px\)/g, "var($1)"),
+            )
+            .sort()
+            .join(";");
+        if (a.name === "class")
+          value = value
+            .trim()
+            .replace(/\s+/g, " ")
+            .replace(/\s*\bbase-ui-disable-scrollbar\b/, "");
+        // Base UI's ScrollArea suffixes its id.
+        if (a.name === "data-id")
+          value = value.replace(/-(viewport|scrollbar)$/, "");
         if (
           (idLike.has(a.name) && value.startsWith("base-ui-")) ||
           (idLike.has(a.name) && /[:_]/.test(value))
