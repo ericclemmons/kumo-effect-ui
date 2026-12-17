@@ -31,6 +31,7 @@ import { GitCommitIcon } from "../../icons/phosphor/GitCommit.ts";
 import { GitDiffIcon } from "../../icons/phosphor/GitDiff.ts";
 import { LockSimpleIcon } from "../../icons/phosphor/LockSimple.ts";
 import { cn } from "../../utils/cn.ts";
+import type { Children } from "../../utils/props.ts";
 import { fragment } from "../../utils/overlay.ts";
 import {
   ArtifactsCloneButton,
@@ -488,7 +489,7 @@ export interface ArtifactsRepoHeaderProps<M> {
    * Replaces the ⋮ menu and Clone. Compose the action parts with your own
    * Kumo Button props. Include `ArtifactsRepoMenu` for phone file actions.
    */
-  actions?: View.Input<M, any> | undefined;
+  actions?: Children<M> | null | undefined;
 }
 
 /** Reports whether the description is clamped. */

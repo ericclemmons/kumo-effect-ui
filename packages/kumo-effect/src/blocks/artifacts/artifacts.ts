@@ -11,6 +11,7 @@ import { Duration, Effect, Queue, Schema, Stream } from "effect";
 import { Command, Mount, Subscription, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { cn } from "../../utils/cn.ts";
+import type { Children } from "../../utils/props.ts";
 import {
   FocusArrival,
   LoadAuthor,
@@ -94,6 +95,14 @@ export interface ArtifactsBlockProps<M> extends Omit<
   readonly authors?: ArtifactsAuthorDirectory | undefined;
   /** Tells several blocks under one parent apart. */
   readonly key?: string | undefined;
+  /**
+   * Draws the open repository in place of the default browser, from the
+   * exported parts (React's `<ArtifactsLayout repository={…}>`). The list and
+   * create routes keep their defaults.
+   */
+  readonly repository?:
+    | (<R>(h: Html.H<R>, view: ArtifactsView<R>) => Children<R>)
+    | undefined;
 }
 
 type Config = ArtifactsBlockProps<unknown>;
@@ -715,13 +724,13 @@ export const ArtifactsRoot = Html.component({
       .class(
         cn(
           "@container/artifacts flex w-full min-w-0 flex-col text-sm text-kumo-default",
-          view.hasFileSidebar && "h-full",
+          !config.repository && view.hasFileSidebar && "h-full",
           config.className,
         ),
       )
       .children(
         view.location
-          ? ArtifactsRepoBrowser(h, view)
+          ? (config.repository ?? ArtifactsRepoBrowser)(h, view)
           : ArtifactsRepoList(h, view),
       );
     const denied = isAccessDenied(view.queries.repo?.error);

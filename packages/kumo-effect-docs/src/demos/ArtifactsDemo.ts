@@ -1,7 +1,7 @@
 // Port of kumo-docs-astro/src/components/demos/ArtifactsDemo.tsx.
 // The viewport review (ArtifactsViewportFrame, ArtifactsViewportsReview)
 // belongs to kumo-docs-astro's /tests pages and isn't ported.
-import { Icon, Select, Text } from "@kumo-effect/kumo";
+import { Badge, Icon, Select, Text } from "@kumo-effect/kumo";
 import {
   Artifacts,
   formatLocation,
@@ -10,6 +10,17 @@ import {
   type ArtifactsPreview,
   type ArtifactsProps,
 } from "@kumo-effect/kumo/blocks/artifacts/artifacts";
+import {
+  ArtifactsCloneButton,
+  ArtifactsForkButton,
+  ArtifactsRepoMenu,
+} from "@kumo-effect/kumo/blocks/artifacts/artifacts-actions";
+import {
+  ArtifactsPathBar,
+  ArtifactsRepoContent,
+  ArtifactsRepoHeader,
+  ArtifactsRepoTabs,
+} from "@kumo-effect/kumo/blocks/artifacts/artifacts-repo-browser";
 import {
   ARTIFACTS_DEFAULT_LABELS,
   type ArtifactsLabels,
@@ -515,10 +526,6 @@ const FRENCH: Partial<ArtifactsLabels> = {
 
 const composedApi = createDemoApi({ namespace: "acme-agents" });
 
-// TODO(artifacts): React composes its own repository layout with
-// ArtifactsProvider and ArtifactsLayout (header, tabs, path bar and content
-// beside an "À propos" sidebar with a Fork button). The Effect block has no
-// layout slot yet, so this shows the default layout with the French copy.
 const ComposedDemo = controlled(
   "ArtifactsComposedDemo",
   { repo: "agent-checkout-app", tab: "commits" },
@@ -529,6 +536,55 @@ const ComposedDemo = controlled(
       location,
       onLocationChange,
       className: "min-h-[520px]",
+      repository: (h, view) =>
+        h.div.class("grid gap-4 md:grid-cols-[1fr_16rem]").children(
+          h.div
+            .class(
+              "flex min-w-0 flex-col overflow-hidden rounded-lg border border-kumo-hairline bg-kumo-base",
+            )
+            .children(
+              ArtifactsRepoHeader(h, view, {
+                actions: [
+                  ArtifactsRepoMenu(h, view, {
+                    className: "@min-[640px]/artifacts:hidden",
+                  }),
+                  ArtifactsCloneButton(h, view, {
+                    variant: "primary",
+                    size: "sm",
+                    className: "@max-[640px]/artifacts:hidden",
+                  }),
+                ],
+              }),
+              ArtifactsRepoTabs(h, view),
+              ArtifactsPathBar(h, view),
+              ArtifactsRepoContent(h, view),
+            ),
+          h.aside
+            .class(
+              "flex flex-col gap-2 rounded-lg border border-kumo-hairline bg-kumo-elevated p-4",
+            )
+            .children(
+              Text(h, { bold: true, children: "À propos" }),
+              Text(h, {
+                variant: "secondary",
+                size: "sm",
+                children: "Une barre latérale à vous, dans le même contexte.",
+              }),
+              h.div.class("flex flex-wrap gap-2").children(
+                Badge(h, {
+                  variant: "secondary",
+                  children:
+                    location && "tab" in location
+                      ? (location.tab ?? "files")
+                      : "files",
+                }),
+              ),
+              ArtifactsForkButton(h, view, {
+                variant: "outline",
+                label: "Dupliquer ce dépôt",
+              }),
+            ),
+        ),
     }),
 );
 
