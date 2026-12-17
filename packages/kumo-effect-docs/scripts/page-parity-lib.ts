@@ -198,6 +198,16 @@ export const open = async (page: Page, url: string, theme: string) => {
   );
   // tsx (esbuild keepNames) wraps functions passed to `evaluate` in `__name`.
   await page.addInitScript("window.__name = (f) => f");
+  // Chart demos build their data from `Date.now()` and `Math.random()`:
+  // one fixed clock and one seeded sequence give both sites the same data.
+  await page.clock.setFixedTime(new Date("2026-01-15T12:00:00Z"));
+  await page.addInitScript(() => {
+    let seed = 1;
+    Math.random = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+  });
   await page.goto(url, { waitUntil: "load", timeout: 180_000 });
   // Astro hydrates `client:visible` demos once they scroll into view.
   await page.evaluate(async () => {
