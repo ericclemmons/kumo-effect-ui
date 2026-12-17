@@ -30,8 +30,9 @@ export default defineConfig({
   test: {
     include: ["test/**/*.browser.test.ts"],
     testTimeout: 120_000,
-    // One worker per test file: 8 component shards and 4 docs-page shards.
-    maxWorkers: 12,
+    // One worker per test file: 4 component shards and 2 docs-page shards.
+    // More kept Eric's Mac above load 40 alongside the other agents.
+    maxWorkers: 6,
     // Starts both docs sites for test/docs.ts (skipped for a components-only filter).
     globalSetup: ["./src/docs-parity.ts"],
     browser: {
@@ -45,7 +46,10 @@ export default defineConfig({
       viewport: { width: 1280, height: 900 },
       // Failures keep a Playwright trace (open it from Vitest UI or `npx playwright show-trace`).
       trace: { mode: "retain-on-failure", tracesDir: ".vitest-traces" },
-      screenshotFailures: true,
+      // Off: tests attach both sides' screenshots and the diff themselves, and
+      // a shot of the tester page (hidden iframes) shows nothing yet can time out
+      // for seconds per failure.
+      screenshotFailures: false,
     },
   },
 });

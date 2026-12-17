@@ -24,6 +24,7 @@ import {
   componentPageBySlug,
   guidePageBySlug,
 } from "./pages/registry.ts";
+import { changelogPage } from "./pages/changelog.ts";
 import { AppRoute } from "./routes.ts";
 
 export const AppMessage = UiSchema.TaggedEnum({
@@ -53,6 +54,8 @@ const pageMeta = (route: typeof AppRoute.Type) =>
     Charts: () => docPageMeta(chartPageBySlug.get("index")),
     Chart: (route) => docPageMeta(chartPage(route.params.name)),
     Guide: (route) => docPageMeta(guidePageBySlug.get(route.params.name)),
+    Changelog: () => docPageMeta(changelogPage(1)),
+    ChangelogPage: (route) => docPageMeta(changelogPage(route.params.page)),
     Fixture: () => undefined,
     NotFound: () => ({
       title: notFoundTitle,
@@ -181,6 +184,8 @@ export const App = Html.component({
         Charts: () => docPage(chartPageBySlug.get("index")),
         Chart: (route) => docPage(chartPage(route.params.name)),
         Guide: (route) => docPage(guidePageBySlug.get(route.params.name)),
+        Changelog: () => docPage(changelogPage(1)),
+        ChangelogPage: (route) => docPage(changelogPage(route.params.page)),
         NotFound: () => MainLayout(h, { sidebar, children: [NotFoundPage(h)] }),
       }),
     );

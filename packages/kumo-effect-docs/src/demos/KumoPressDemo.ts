@@ -3,6 +3,7 @@
 import {
   Badge,
   Button,
+  cn,
   DropdownMenu,
   type DropdownMenuTriggerProps,
   Icon,
@@ -35,7 +36,6 @@ import {
   UsersIcon,
   WrenchIcon,
 } from "@kumo-effect/kumo/icons";
-import { cn } from "cn";
 import { Schema } from "effect";
 import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
@@ -517,185 +517,181 @@ const statCard = (h: Html.H<Msg>, label: string, value: number) =>
 const view = (h: Html.H<Msg>, model: Model) => {
   const filteredPosts = filterPosts(model);
   const selected = new Set(model.selected);
-  return [
-    h.style.children(wpThemeStyles),
-    h.div
-      .attrs({
-        "data-theme": "wordpress",
-        "data-mode": model.darkMode ? "dark" : undefined,
-      } as Record<string, string | undefined>)
-      .class(
-        "flex h-[720px] overflow-hidden rounded-xl border border-kumo-hairline bg-kumo-elevated font-sans shadow-lg",
-      )
-      .children(
-        h.div
-          .class("flex-none cursor-pointer")
-          .on("click", Msg.ToggledSidebar())
-          .children(WPSidebar(h, model.sidebarCollapsed)),
-        h.div.class("flex flex-1 flex-col overflow-hidden").children(
-          WPTopBar(h, model.darkMode),
-          h.div.class("flex-1 overflow-y-auto bg-kumo-elevated p-6").children(
-            h.div.class("mb-4 flex items-center gap-1 text-sm").children(
-              ...statusTabs.map((tab, idx, arr) =>
-                h.span.class("flex items-center").children(
-                  h.button
-                    .attr("type", "button")
-                    .on("click", Msg.ChangedStatusFilter({ status: tab.key }))
-                    .class(
-                      cn(
-                        "transition-colors hover:text-kumo-default",
-                        model.statusFilter === tab.key
-                          ? "font-semibold text-kumo-default"
-                          : "text-kumo-link",
-                      ),
-                    )
-                    .children(
-                      tab.label,
-                      h.span
-                        .class("ml-1 text-kumo-subtle")
-                        .children(`(${statusCounts[tab.key] || 0})`),
+  // TODO(kumopress): no fragments in Effect UI, so the theme <style> is the
+  // themed div's first child instead of its sibling. It renders nothing.
+  return h.div
+    .attrs({
+      "data-theme": "wordpress",
+      "data-mode": model.darkMode ? "dark" : undefined,
+    } as Record<string, string | undefined>)
+    .class(
+      "flex h-[720px] overflow-hidden rounded-xl border border-kumo-hairline bg-kumo-elevated font-sans shadow-lg",
+    )
+    .children(
+      h.el("style").children(wpThemeStyles),
+      h.div
+        .class("flex-none cursor-pointer")
+        .on("click", Msg.ToggledSidebar())
+        .children(WPSidebar(h, model.sidebarCollapsed)),
+      h.div.class("flex flex-1 flex-col overflow-hidden").children(
+        WPTopBar(h, model.darkMode),
+        h.div.class("flex-1 overflow-y-auto bg-kumo-elevated p-6").children(
+          h.div.class("mb-4 flex items-center gap-1 text-sm").children(
+            ...statusTabs.map((tab, idx, arr) =>
+              h.span.class("flex items-center").children(
+                h.button
+                  .attr("type", "button")
+                  .on("click", Msg.ChangedStatusFilter({ status: tab.key }))
+                  .class(
+                    cn(
+                      "transition-colors hover:text-kumo-default",
+                      model.statusFilter === tab.key
+                        ? "font-semibold text-kumo-default"
+                        : "text-kumo-link",
                     ),
-                  idx < arr.length - 1 &&
-                    h.span.class("mx-2 text-kumo-subtle").children("|"),
-                ),
+                  )
+                  .children(
+                    tab.label,
+                    h.span
+                      .class("ml-1 text-kumo-subtle")
+                      .children(`(${statusCounts[tab.key] || 0})`),
+                  ),
+                idx < arr.length - 1 &&
+                  h.span.class("mx-2 text-kumo-subtle").children("|"),
               ),
             ),
-            h.div.class("mb-4 flex items-center gap-3").children(
-              Select(h, {
-                key: "kumopress-bulk",
-                "aria-label": "Bulk actions",
-                placeholder: "Bulk actions",
-                className: "w-[160px]",
-                value: model.bulkAction,
-                onValueChange: (v: string | null) =>
-                  Msg.ChangedBulkAction({ action: v }),
-                items: { edit: "Edit", trash: "Move to Trash" },
-              }),
-              Button(h, {
-                variant: "secondary",
-                size: "sm",
-                disabled: !model.bulkAction || selected.size === 0,
-                children: "Apply",
-              }),
-              h.div.class("flex-1"),
-              Select(h, {
-                key: "kumopress-category",
-                "aria-label": "Filter by category",
-                placeholder: "All categories",
-                className: "w-[180px]",
-                value:
-                  model.categoryFilter === "all" ? null : model.categoryFilter,
-                onValueChange: (v: string | null) =>
-                  Msg.ChangedCategoryFilter({ category: v || "all" }),
-                items: Object.fromEntries(
-                  allCategories.map((cat) => [cat, cat]),
-                ),
-              }),
-              Button(h, {
-                variant: "secondary",
-                size: "sm",
-                onClick: Msg.ChangedCategoryFilter({ category: "all" }),
-                children: "Filter",
-              }),
-            ),
-            LayerCard(h, {
-              children: LayerCard.Primary(h, {
-                className: "w-full overflow-x-auto p-0",
-                children: Table(h, {
-                  layout: "fixed",
-                  children: [
-                    h.colgroup.children(
-                      h.col.style({ width: "40px" }),
-                      h.col,
-                      h.col.style({ width: "120px" }),
-                      h.col.style({ width: "160px" }),
-                      h.col.style({ width: "120px" }),
-                      h.col.style({ width: "70px" }),
-                      h.col.style({ width: "130px" }),
-                      h.col.style({ width: "50px" }),
-                    ),
-                    Table.Header(h, {
-                      children: Table.Row(h, {
-                        children: [
-                          Table.CheckHead(h, {
-                            checked:
-                              filteredPosts.length > 0 &&
-                              selected.size === filteredPosts.length,
-                            indeterminate:
-                              selected.size > 0 &&
-                              selected.size < filteredPosts.length,
-                            onValueChange: () => Msg.ToggledAll(),
-                            "aria-label": "Select all posts",
-                          }),
-                          Table.Head(h, { children: "Title" }),
-                          Table.Head(h, { children: "Author" }),
-                          Table.Head(h, { children: "Categories" }),
-                          Table.Head(h, { children: "Tags" }),
-                          Table.Head(h, {
-                            children: h.span
-                              .class("flex items-center gap-1")
-                              .children(Icon(h, ChatCircleIcon, { size: 14 })),
-                          }),
-                          Table.Head(h, { children: "Date" }),
-                          Table.Head(h),
-                        ],
-                      }),
-                    }),
-                    Table.Body(h, {
-                      children:
-                        filteredPosts.length === 0
-                          ? Table.Row(h, {
-                              children: Table.Cell(h, {
-                                colSpan: 8,
-                                className: "py-12 text-center text-kumo-subtle",
-                                children: "No posts found.",
-                              }),
-                            })
-                          : filteredPosts.map((post) =>
-                              postRow(h, post, selected),
-                            ),
-                    }),
-                  ],
-                }),
-              }),
+          ),
+          h.div.class("mb-4 flex items-center gap-3").children(
+            Select(h, {
+              key: "kumopress-bulk",
+              "aria-label": "Bulk actions",
+              placeholder: "Bulk actions",
+              className: "w-[160px]",
+              value: model.bulkAction,
+              onValueChange: (v: string | null) =>
+                Msg.ChangedBulkAction({ action: v }),
+              items: { edit: "Edit", trash: "Move to Trash" },
             }),
-            h.div.class("mt-4").children(
-              Pagination(h, {
-                page: model.page,
-                setPage: (page: number) => Msg.ChangedPage({ page }),
-                perPage: model.perPage,
-                totalCount: filteredPosts.length,
+            Button(h, {
+              variant: "secondary",
+              size: "sm",
+              disabled: !model.bulkAction || selected.size === 0,
+              children: "Apply",
+            }),
+            h.div.class("flex-1"),
+            Select(h, {
+              key: "kumopress-category",
+              "aria-label": "Filter by category",
+              placeholder: "All categories",
+              className: "w-[180px]",
+              value:
+                model.categoryFilter === "all" ? null : model.categoryFilter,
+              onValueChange: (v: string | null) =>
+                Msg.ChangedCategoryFilter({ category: v || "all" }),
+              items: Object.fromEntries(allCategories.map((cat) => [cat, cat])),
+            }),
+            Button(h, {
+              variant: "secondary",
+              size: "sm",
+              onClick: Msg.ChangedCategoryFilter({ category: "all" }),
+              children: "Filter",
+            }),
+          ),
+          LayerCard(h, {
+            children: LayerCard.Primary(h, {
+              className: "w-full overflow-x-auto p-0",
+              children: Table(h, {
+                layout: "fixed",
                 children: [
-                  Pagination.Info(h),
-                  Pagination.Separator(h),
-                  Pagination.PageSize(h, {
-                    value: model.perPage,
-                    onChange: (perPage: number) =>
-                      Msg.ChangedPerPage({ perPage }),
-                    options: [10, 20, 50],
+                  h.colgroup.children(
+                    h.col.style({ width: "40px" }),
+                    h.col,
+                    h.col.style({ width: "120px" }),
+                    h.col.style({ width: "160px" }),
+                    h.col.style({ width: "120px" }),
+                    h.col.style({ width: "70px" }),
+                    h.col.style({ width: "130px" }),
+                    h.col.style({ width: "50px" }),
+                  ),
+                  Table.Header(h, {
+                    children: Table.Row(h, {
+                      children: [
+                        Table.CheckHead(h, {
+                          checked:
+                            filteredPosts.length > 0 &&
+                            selected.size === filteredPosts.length,
+                          indeterminate:
+                            selected.size > 0 &&
+                            selected.size < filteredPosts.length,
+                          onValueChange: () => Msg.ToggledAll(),
+                          "aria-label": "Select all posts",
+                        }),
+                        Table.Head(h, { children: "Title" }),
+                        Table.Head(h, { children: "Author" }),
+                        Table.Head(h, { children: "Categories" }),
+                        Table.Head(h, { children: "Tags" }),
+                        Table.Head(h, {
+                          children: h.span
+                            .class("flex items-center gap-1")
+                            .children(Icon(h, ChatCircleIcon, { size: 14 })),
+                        }),
+                        Table.Head(h, { children: "Date" }),
+                        Table.Head(h),
+                      ],
+                    }),
                   }),
-                  Pagination.Controls(h),
+                  Table.Body(h, {
+                    children:
+                      filteredPosts.length === 0
+                        ? Table.Row(h, {
+                            children: Table.Cell(h, {
+                              colSpan: 8,
+                              className: "py-12 text-center text-kumo-subtle",
+                              children: "No posts found.",
+                            }),
+                          })
+                        : filteredPosts.map((post) =>
+                            postRow(h, post, selected),
+                          ),
+                  }),
                 ],
               }),
-            ),
-            h.div
-              .class(
-                "mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4",
-              )
-              .children(
-                statCard(h, "Published", statusCounts.published || 0),
-                statCard(h, "Drafts", statusCounts.draft || 0),
-                statCard(
-                  h,
-                  "Total Comments",
-                  samplePosts.reduce((sum, p) => sum + p.comments, 0),
-                ),
-                statCard(h, "Categories", allCategories.length),
-              ),
+            }),
+          }),
+          h.div.class("mt-4").children(
+            Pagination(h, {
+              page: model.page,
+              setPage: (page: number) => Msg.ChangedPage({ page }),
+              perPage: model.perPage,
+              totalCount: filteredPosts.length,
+              children: [
+                Pagination.Info(h),
+                Pagination.Separator(h),
+                Pagination.PageSize(h, {
+                  value: model.perPage,
+                  onChange: (perPage: number) =>
+                    Msg.ChangedPerPage({ perPage }),
+                  options: [10, 20, 50],
+                }),
+                Pagination.Controls(h),
+              ],
+            }),
           ),
+          h.div
+            .class("mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4")
+            .children(
+              statCard(h, "Published", statusCounts.published || 0),
+              statCard(h, "Drafts", statusCounts.draft || 0),
+              statCard(
+                h,
+                "Total Comments",
+                samplePosts.reduce((sum, p) => sum + p.comments, 0),
+              ),
+              statCard(h, "Categories", allCategories.length),
+            ),
         ),
       ),
-  ];
+    );
 };
 
 const KumoPress = Html.component({

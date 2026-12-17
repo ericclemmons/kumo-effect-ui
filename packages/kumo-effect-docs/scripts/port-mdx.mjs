@@ -219,6 +219,8 @@ const port = async (arg) => {
             return inline(n.children.filter((c) => c.type !== "text"));
           return [`h.p.children(${inline(n.children).join(", ")})`];
         }
+        case "blockquote":
+          return [`h.blockquote.children(${flow(n.children).join(", ")})`];
         case "code":
           return [`d.code(highlight(${q(n.lang ?? "txt")}, ${tpl(n.value)}))`];
         case "list": {

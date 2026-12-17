@@ -418,6 +418,13 @@ export async function snapshot(
         if (manualClock.has(page)) await settle(page);
         else await page.evaluate(() => window.__parityIdle!(300));
       }
+      // Measure once more from the base viewport, now that the page has settled.
+      // A `min-h-screen` page never shrinks below the viewport, so a height read
+      // during a passing growth stuck: the docs layer-card self-check once
+      // captured 15 px of blank page bottom on one side only.
+      await growToPage(page);
+      if (manualClock.has(page)) await settle(page);
+      else await page.evaluate(() => window.__parityIdle!(300));
     }
     // SMIL animations (the Loader spinner) ignore CSS: pause them at t=0.
     const manual = manualClock.has(page);
