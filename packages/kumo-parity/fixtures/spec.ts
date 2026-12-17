@@ -19,11 +19,17 @@ export type PropValue =
   | PropValue[]
   | { [key: string]: PropValue }
   | IconRef
-  | ElementRef;
+  | ElementRef
+  | ModuleRef;
 
 /** A Phosphor icon component, by its `…Icon` export name (for example `PlusIcon`). */
 export interface IconRef {
   $icon: string;
+}
+
+/** A module the consumer imports and passes in, such as `echarts={echarts}`. */
+export interface ModuleRef {
+  $module: "echarts";
 }
 
 /** A prop whose value is an element, for example `icon={<PlusIcon />}`. */

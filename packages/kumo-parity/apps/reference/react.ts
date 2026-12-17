@@ -1,3 +1,4 @@
+import * as echarts from "echarts";
 import * as Kumo from "@cloudflare/kumo";
 import * as Phosphor from "@phosphor-icons/react";
 import { createElement, Fragment, type ReactNode } from "react";
@@ -24,6 +25,7 @@ function toProp(value: PropValue): unknown {
   if (value && typeof value === "object") {
     if ("$icon" in value && typeof value.$icon === "string")
       return resolveType(value.$icon);
+    if ("$module" in value) return echarts;
     if ("$element" in value) return toElement(value.$element as FixtureNode);
     return Object.fromEntries(
       Object.entries(value).map(([key, inner]) => [

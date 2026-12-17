@@ -1,3 +1,4 @@
+import * as echarts from "echarts";
 // Entry point for the parity oracle (packages/kumo-parity). The oracle builds a
 // page around this module and calls `mount` with one fixture tree.
 // Contract: packages/kumo-parity/fixtures/spec.ts.
@@ -36,6 +37,7 @@ const toProp = (value: PropValue): unknown => {
   if (value && typeof value === "object") {
     if ("$icon" in value && typeof value.$icon === "string")
       return { icon: value.$icon };
+    if ("$module" in value) return echarts;
     if ("$element" in value) return toNode(value.$element as SpecNode);
     return Object.fromEntries(
       Object.entries(value).map(([key, inner]) => [
