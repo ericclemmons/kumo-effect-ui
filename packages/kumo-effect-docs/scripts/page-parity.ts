@@ -89,7 +89,12 @@ const canonicalBody = () => {
     }
     if (node.nodeType !== 1) return;
     const el = node as Element;
-    if (["SCRIPT", "STYLE", "LINK", "TEMPLATE"].includes(el.tagName)) return;
+    if (
+      ["SCRIPT", "STYLE", "LINK", "TEMPLATE", "ASTRO-DEV-TOOLBAR"].includes(
+        el.tagName,
+      )
+    )
+      return;
     // An empty toast viewport: Base UI mounts it on <body> once per provider
     // that hydrated, Effect UI in place for every provider. Shown toasts
     // still compare.
@@ -193,6 +198,13 @@ const settle = async (page: Page) => {
     window.scrollTo(0, 0);
   });
   await page.waitForTimeout(1500);
+  // Scrolling lays out text that may start a font load after the first
+  // `fonts.ready`; Flow re-measures its nodes in a frame once it lands.
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    for (let i = 0; i < 2; i++)
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+  });
   // Playwright's `animations: "disabled"` skips SMIL, so Loader spinners
   // would differ by load time.
   await page.evaluate(() =>
@@ -301,6 +313,8 @@ for (const route of routes) {
         ]);
         const diff = diffLines(domA, domB);
         await writeFile(join(out, `${slug}.dom.diff`), diff.join("\n"));
+        await writeFile(join(out, `${slug}.astro.dom`), domA);
+        await writeFile(join(out, `${slug}.effect.dom`), domB);
         summary.push(
           `${route} DOM: ${diff.length === 0 ? "identical" : `${diff.length} differing lines (.parity/${slug}.dom.diff)`}`,
         );

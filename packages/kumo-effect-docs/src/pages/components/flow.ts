@@ -95,7 +95,7 @@ export default function Example() {
         ComponentExample(h, {
           code: demoCode("FlowParallelDemo"),
           key: "FlowParallelDemo-2",
-          children: [FlowParallelDemo(h)],
+          children: [FlowParallelDemo(h, "flow-parallel-2")],
         }),
         d.h3("Vertical Orientation"),
         h.p,
