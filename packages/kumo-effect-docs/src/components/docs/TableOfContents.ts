@@ -140,6 +140,12 @@ export const TableOfContents = Html.component({
   props: Schema.Struct({
     headings: Schema.Array(TocHeading),
     layout: Schema.optional(Schema.Literals(["sidebar", "select"])),
+    /**
+     * The headings an `.astro` page's TableOfContents scrapes after mount:
+     * React renders the select on the client, setting the options' `selected`
+     * property and no attribute.
+     */
+    scraped: Schema.optional(Schema.Boolean),
   }),
   model: Schema.Struct({ activeId: Schema.NullOr(Schema.String) }),
   message: TableOfContentsMessage,
@@ -160,6 +166,13 @@ export const TableOfContents = Html.component({
 
     if (h.props.layout === "select") {
       const value = activeId ?? headings[0]?.slug ?? "";
+      const option = (key: string | undefined, slug: string) => {
+        const builder = (key ? h.option.key(key) : h.option).attr(
+          "value",
+          slug,
+        );
+        return h.props.scraped ? builder : builder.selected(value === slug);
+      };
       return h.nav
         .attr("aria-label", "Table of contents")
         .class("relative")
@@ -175,16 +188,9 @@ export const TableOfContents = Html.component({
                   .key(group.h2.slug)
                   .attr("label", group.h2.text)
                   .children(
-                    h.option
-                      .attr("value", group.h2.slug)
-                      .selected(value === group.h2.slug)
-                      .children(group.h2.text),
+                    option(undefined, group.h2.slug).children(group.h2.text),
                     ...group.h3s.map((h3) =>
-                      h.option
-                        .key(h3.slug)
-                        .attr("value", h3.slug)
-                        .selected(value === h3.slug)
-                        .children("  ", h3.text),
+                      option(h3.slug, h3.slug).children("  ", h3.text),
                     ),
                   ),
               ),

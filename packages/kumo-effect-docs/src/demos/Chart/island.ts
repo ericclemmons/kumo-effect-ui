@@ -1,0 +1,182 @@
+// What a chart demo's Astro island does on kumo-ui.com: `client:visible`
+// renders the server HTML until the island scrolls into view, then hydrates;
+// the React demos then follow the page's theme with `useIsDarkMode` (ECharts
+// and legend dots take colors from `isDarkMode`, not CSS tokens).
+import {
+  Chart,
+  TimeseriesChart,
+  type ChartProps,
+  type TimeseriesChartProps,
+} from "@kumo-effect/kumo";
+import { Effect, Queue, Schema, Stream } from "effect";
+import { Component, Mount, Subscription, UiSchema } from "effect/ui";
+import { Html, HtmlMount } from "effect/ui/html";
+
+const getIsDark = () => {
+  const root = document.documentElement;
+  const mode = root.getAttribute("data-mode");
+  if (mode === "dark") return true;
+  if (mode === "light") return false;
+  if (root.classList.contains("dark")) return true;
+  if (root.classList.contains("light")) return false;
+  return window.matchMedia?.("(prefers-color-scheme: dark)")?.matches ?? false;
+};
+
+/** Port of `useIsDarkMode`: the current mode, then every change. */
+export const darkModeSubscription = <M>(toMessage: (isDark: boolean) => M) =>
+  Subscription.make(
+    "darkMode",
+    Stream.callback<M>((queue) =>
+      Effect.acquireRelease(
+        Effect.sync(() => {
+          const update = () => Queue.offerUnsafe(queue, toMessage(getIsDark()));
+          update();
+          const observer = new MutationObserver(update);
+          observer.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ["data-mode", "class"],
+          });
+          const mql = window.matchMedia?.("(prefers-color-scheme: dark)");
+          mql?.addEventListener("change", update);
+          return { observer, mql, update };
+        }),
+        ({ observer, mql, update }) =>
+          Effect.sync(() => {
+            mql?.removeEventListener("change", update);
+            observer.disconnect();
+          }),
+      ),
+    ),
+  );
+
+/** `client:visible`: sends `message` once the element is on screen. */
+export const onScreen = <M>(message: M) =>
+  HtmlMount.OnScreen({}).pipe(
+    Mount.map((on) => (on ? message : Component.noop)),
+  );
+
+/** The island state every chart demo holds. */
+export const IslandFields = {
+  /** Hydrated: on screen once (`client:visible`) or from the start (`client:only`). */
+  hydrated: Schema.Boolean,
+  isDarkMode: Schema.Boolean,
+};
+
+export const IslandMessages = {
+  Hydrated: {},
+  ChangedDarkMode: { isDarkMode: Schema.Boolean },
+};
+
+export interface Island {
+  readonly hydrated: boolean;
+  readonly isDarkMode: boolean;
+}
+
+/**
+ * Runs the island's behavior around a stateful demo's view: until hydrated,
+ * the view (rendered without mounts) gets an on-screen mount on its root;
+ * once hydrated, the demo follows dark mode.
+ */
+export const island = <H, D>(
+  model: Island,
+  messages: {
+    readonly Hydrated: () => H;
+    readonly ChangedDarkMode: (args: { isDarkMode: boolean }) => D;
+  },
+) => ({
+  subscriptions: model.hydrated
+    ? [
+        darkModeSubscription((isDarkMode) =>
+          messages.ChangedDarkMode({ isDarkMode }),
+        ),
+      ]
+    : [],
+  root: <B>(builder: B): B =>
+    model.hydrated || builder == null
+      ? builder
+      : (builder as any).onMount(onScreen(messages.Hydrated())),
+});
+
+const DemoMessage = UiSchema.TaggedEnum(IslandMessages);
+
+/**
+ * A demo whose view only depends on the island state. `hydrated` is `false`
+ * until the island would hydrate; the view renders `ChartSlot`/
+ * `TimeseriesSlot` for its charts, which stay empty containers until then.
+ */
+export const islandDemo = (
+  name: string,
+  view: (h: Html.H<typeof DemoMessage.Type>, island: Island) => any,
+  /** `eager`: `client:load` or `client:only`, hydrated from the start. */
+  options: { readonly eager?: boolean } = {},
+) => {
+  const component = Html.component({
+    name,
+    model: Schema.Struct(IslandFields),
+    message: DemoMessage,
+  }).make({
+    init: () => ({ hydrated: options.eager ?? false, isDarkMode: false }),
+    update: {
+      Hydrated: ($) => $.evolve({ hydrated: true }),
+      ChangedDarkMode: ($, { isDarkMode }) => $.evolve({ isDarkMode }),
+    },
+    subscriptions: ({ model }) => island(model, DemoMessage).subscriptions,
+    view: (h, model) => island(model, DemoMessage).root(view(h, model)),
+  });
+  // `key` tells apart two instances on one page.
+  return <M>(h: Html.H<M>, key?: string) =>
+    component(h, key === undefined ? {} : { key });
+};
+
+/**
+ * `Chart`, or before hydration the container React's SSR sends (the same
+ * element without its ECharts mount).
+ */
+export const ChartSlot = <M>(
+  h: Html.H<M>,
+  hydrated: boolean,
+  props: ChartProps<M>,
+) =>
+  hydrated
+    ? Chart(h, props)
+    : h.div
+        .class("w-full")
+        .style({ height: `${props.height ?? 350}px` } as Html.Style);
+
+/**
+ * `TimeseriesChart`, or before hydration the markup React's SSR sends (the
+ * same elements without the ECharts mount).
+ */
+export const TimeseriesSlot = <M>(
+  h: Html.H<M>,
+  hydrated: boolean,
+  props: TimeseriesChartProps<M>,
+) => {
+  if (hydrated || props.loading) return TimeseriesChart(h, props);
+  const height = `${props.height ?? 350}px`;
+  return h.div
+    .class("relative w-full")
+    .style({ height })
+    .attrs({
+      id: h.id("timeseries-chart-trigger"),
+      "data-base-ui-tooltip-trigger": "",
+    })
+    .children(
+      h.div
+        .class("w-full")
+        .style({ height })
+        .attrs({ tabindex: "0", role: "img" }),
+    );
+};
+
+/**
+ * Caches a value per dark mode, like React's `useMemo(…, [isDarkMode])`:
+ * `TimeseriesChart` keeps its ECharts options while `data` is the same array.
+ */
+export const perMode = <T>(make: (isDarkMode: boolean) => T) => {
+  const cache = new Map<boolean, T>();
+  return (isDarkMode: boolean): T => {
+    if (!cache.has(isDarkMode)) cache.set(isDarkMode, make(isDarkMode));
+    return cache.get(isDarkMode)!;
+  };
+};
