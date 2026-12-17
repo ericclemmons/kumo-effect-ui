@@ -12,6 +12,11 @@ import {
   LinkButton,
   type LinkButtonProps,
 } from "../button/button.ts";
+import {
+  InputGroup,
+  type InputGroupProps,
+} from "../input-group/input-group.ts";
+import { Input, type InputProps } from "../input/input.ts";
 
 /** @deprecated Toolbar size customization is deprecated. Omit `size` to use the default base size. */
 export const KUMO_TOOLBAR_VARIANTS = {
@@ -50,6 +55,25 @@ export type ToolbarButtonProps<M> = Omit<ButtonProps<M>, "size" | "variant"> & {
 
 export type ToolbarLinkProps<M> = Omit<LinkButtonProps<M>, "size" | "variant">;
 
+export type ToolbarInputProps<M> = Omit<
+  InputProps<M>,
+  | "size"
+  | "variant"
+  | "label"
+  | "labelTooltip"
+  | "description"
+  | "hideLabel"
+  | "error"
+> & {
+  /** @default true */
+  readonly focusableWhenDisabled?: boolean | undefined;
+};
+
+export type ToolbarInputGroupProps<M> = Omit<
+  InputGroupProps<M>,
+  "size" | "label" | "labelTooltip" | "description" | "error" | "wrapInput"
+>;
+
 // Toolbar.Button and Toolbar.Link return items that the Toolbar draws with
 // the kit's roving-focus parts (React reads the toolbar from context).
 type ToolbarChildren<M> =
@@ -59,8 +83,12 @@ type ToolbarChildren<M> =
 
 class ToolbarItem<M> {
   constructor(
-    readonly kind: "button" | "link",
-    readonly props: ToolbarButtonProps<M> | ToolbarLinkProps<M>,
+    readonly kind: "button" | "link" | "input" | "inputGroup",
+    readonly props:
+      | ToolbarButtonProps<M>
+      | ToolbarLinkProps<M>
+      | ToolbarInputProps<M>
+      | ToolbarInputGroupProps<M>,
   ) {}
 }
 
@@ -68,6 +96,12 @@ const ToolbarButton = <M>(_h: Html.H<M>, props: ToolbarButtonProps<M>) =>
   new ToolbarItem<M>("button", props);
 const ToolbarLink = <M>(_h: Html.H<M>, props: ToolbarLinkProps<M>) =>
   new ToolbarItem<M>("link", props);
+const ToolbarInput = <M>(_h: Html.H<M>, props: ToolbarInputProps<M>) =>
+  new ToolbarItem<M>("input", props);
+const ToolbarInputGroup = <M>(
+  _h: Html.H<M>,
+  props: ToolbarInputGroupProps<M>,
+) => new ToolbarItem<M>("inputGroup", props);
 
 export interface ToolbarProps<M> extends CommonProps {
   /** Toolbar controls (`Toolbar.Button`, `Toolbar.Link`) rendered as one grouped card. */
@@ -86,8 +120,9 @@ export interface ToolbarProps<M> extends CommonProps {
  * Groups toolbar controls into one compact card with one Tab stop and arrow
  * key navigation (the kit's `Toolbar`, as Base UI's).
  *
- * TODO(forms): `Toolbar.Input` and `Toolbar.InputGroup` come with the Input
- * and InputGroup ports.
+ * `Toolbar.InputGroup` makes each `InputGroup.Input` inside it a toolbar
+ * item, with the group's `aria-label` or `aria-labelledby` unless the input
+ * has its own.
  */
 const Root = <M>(h: Html.H<M>, props: ToolbarProps<M>) => {
   const { className, size = KUMO_TOOLBAR_DEFAULT_VARIANTS.size, style } = props;
@@ -99,6 +134,17 @@ const Root = <M>(h: Html.H<M>, props: ToolbarProps<M>) => {
       ? [
           {
             value: String(i),
+            ...(child.kind === "input"
+              ? {
+                  disabled: Boolean(
+                    (child.props as ToolbarInputProps<M>).disabled,
+                  ),
+                  ...((child.props as ToolbarInputProps<M>)
+                    .focusableWhenDisabled === false
+                    ? { focusableWhenDisabled: false }
+                    : {}),
+                }
+              : {}),
             ...(child.kind === "button"
               ? {
                   disabled: Boolean(
@@ -128,6 +174,43 @@ const Root = <M>(h: Html.H<M>, props: ToolbarProps<M>) => {
       const renderItem = (child: unknown, i: number): any => {
         if (!(child instanceof ToolbarItem)) return child;
         const value = String(i);
+        if (child.kind === "input") {
+          const {
+            className,
+            focusableWhenDisabled: _,
+            ...rest
+          } = child.props as ToolbarInputProps<M>;
+          return toolbar
+            .input({
+              element: Input(h, {
+                ...rest,
+                size,
+                className: cn(className, TOOLBAR_CONTROL_STYLES),
+                attrs: {
+                  ...rest.attrs,
+                  "data-kumo-component": "Toolbar.Input",
+                },
+              }) as any,
+              value,
+            })
+            .attr("data-kumo-toolbar-input", "");
+        }
+        if (child.kind === "inputGroup") {
+          const groupProps = child.props as ToolbarInputGroupProps<M>;
+          return InputGroup(h, {
+            ...groupProps,
+            size,
+            className: cn(TOOLBAR_CONTROL_STYLES, groupProps.className),
+            wrapInput: (input, inputProps) =>
+              toolbar.input({ element: input, value }).attrs({
+                "aria-label":
+                  inputProps["aria-label"] ?? groupProps["aria-label"],
+                "aria-labelledby":
+                  inputProps["aria-labelledby"] ??
+                  groupProps["aria-labelledby"],
+              }),
+          });
+        }
         if (child.kind === "link") {
           const { children, className, shape, icon, ...rest } =
             child.props as ToolbarLinkProps<M>;
@@ -207,4 +290,6 @@ const Root = <M>(h: Html.H<M>, props: ToolbarProps<M>) => {
 export const Toolbar = Object.assign(Root, {
   Button: ToolbarButton,
   Link: ToolbarLink,
+  Input: ToolbarInput,
+  InputGroup: ToolbarInputGroup,
 });

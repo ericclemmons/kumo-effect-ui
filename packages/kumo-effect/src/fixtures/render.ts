@@ -2,6 +2,7 @@ import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { Badge } from "../components/badge/badge.ts";
 import { Banner } from "../components/banner/banner.ts";
+import { Breadcrumbs } from "../components/breadcrumbs/breadcrumbs.ts";
 import {
   Button,
   LinkButton,
@@ -12,10 +13,28 @@ import {
   DropdownMenu,
   type DropdownMenuParts,
 } from "../components/dropdown/dropdown.ts";
+import { Loader } from "../components/loader/loader.ts";
 import { MenuBar } from "../components/menubar/menubar.ts";
 import { Popover, type PopoverParts } from "../components/popover/popover.ts";
 import { Toasty } from "../components/toast/toast.ts";
 import { Tooltip } from "../components/tooltip/tooltip.ts";
+import { Checkbox } from "../components/checkbox/checkbox.ts";
+import { DatePicker } from "../components/date-picker/date-picker.ts";
+import { DateRangePicker } from "../components/date-range-picker/date-range-picker.ts";
+import { Field } from "../components/field/field.ts";
+import { InputGroup } from "../components/input-group/input-group.ts";
+import { InputArea } from "../components/input/input-area.ts";
+import { Input } from "../components/input/input.ts";
+import { Label } from "../components/label/label.ts";
+import { Radio } from "../components/radio/radio.ts";
+import { Select, type SelectParts } from "../components/select/select.ts";
+import { SensitiveInput } from "../components/sensitive-input/sensitive-input.ts";
+import { Slider } from "../components/slider/slider.ts";
+import { Switch } from "../components/switch/switch.ts";
+import { TagInput } from "../components/tag-input/tag-input.ts";
+import * as Icons from "../icons/phosphor/index.ts";
+import { AutocompleteDemo } from "./autocomplete-demo.ts";
+import { ComboboxDemo } from "./combobox-demo.ts";
 import { ButtonGroup } from "../components/button-group/button-group.ts";
 import { ClipboardText } from "../components/clipboard-text/clipboard-text.ts";
 import {
@@ -29,15 +48,20 @@ import { Flow } from "../components/flow/flow.ts";
 import { InlineCopyText } from "../components/inline-copy-text/inline-copy-text.ts";
 import { LayerCard } from "../components/layer-card/layer-card.ts";
 import { Link } from "../components/link/link.ts";
-import { Loader } from "../components/loader/loader.ts";
 import { Meter } from "../components/meter/meter.ts";
 import { SkeletonLine } from "../components/skeleton-line/skeleton-line.ts";
+import {
+  Sidebar,
+  type SidebarCollapseParts,
+  type SidebarParts,
+} from "../components/sidebar/sidebar.ts";
 import { Surface } from "../components/surface/surface.ts";
 import { TableOfContents } from "../components/table-of-contents/table-of-contents.ts";
+import { Tabs } from "../components/tabs/tabs.ts";
 import { Text } from "../components/text/text.ts";
 import { Toolbar } from "../components/toolbar/toolbar.ts";
 import { Icon, type IconData, type IconOptions } from "../icons/icon.ts";
-import * as Icons from "../icons/phosphor/index.ts";
+import { CommandPaletteDemo } from "./navigation-demos.ts";
 import { ToastDemo } from "./toast-demo.ts";
 import type { Fixture, FixtureNode } from "./types.ts";
 
@@ -58,7 +82,8 @@ interface LazyRenderer {
   readonly lazy: <M>(
     h: Html.H<M>,
     props: Record<string, unknown>,
-    children: () => any,
+    /** Renders the children, with `extra` renderers added to the scope. */
+    children: (extra?: Scope) => any,
   ) => unknown;
 }
 
@@ -155,6 +180,53 @@ const compounds: Record<string, CompoundRenderer> = {
           "Dialog.Close": (h, props) => Dialog.Close(h, dialog, props as never),
         }),
     } as never),
+  Select: (h, props, children, render) =>
+    Select(h, {
+      ...(props as object),
+      children: (select: SelectParts) =>
+        render(h, children, {
+          "Select.Option": (h, props) =>
+            Select.Option(h, select, props as never),
+          "Select.Group": (h, props) => Select.Group(h, select, props as never),
+          "Select.GroupLabel": (h, props) =>
+            Select.GroupLabel(h, select, props as never),
+          "Select.Separator": (h, props) =>
+            Select.Separator(h, select, props as never),
+        }),
+    } as never),
+  "Sidebar.Provider": (h, props, children, render) =>
+    Sidebar.Provider(h, {
+      ...(props as object),
+      children: (sidebar: SidebarParts) =>
+        render(h, children, {
+          Sidebar: (h, props) => Sidebar(h, sidebar, props as never),
+          "Sidebar.MenuButton": (h, props) =>
+            Sidebar.MenuButton(h, sidebar, props as never),
+          "Sidebar.Trigger": (h, props) =>
+            Sidebar.Trigger(h, sidebar, props as never),
+          "Sidebar.Close": (h, props) =>
+            Sidebar.Close(h, sidebar, props as never),
+          "Sidebar.Rail": (h, props) =>
+            Sidebar.Rail(h, sidebar, props as never),
+          "Sidebar.ResizeHandle": (h, props) =>
+            Sidebar.ResizeHandle(h, sidebar, props as never),
+          "Sidebar.Collapsible": {
+            lazy: (h, props, children) =>
+              Sidebar.Collapsible(h, sidebar, {
+                ...props,
+                children: (collapse: SidebarCollapseParts) =>
+                  children({
+                    "Sidebar.CollapsibleTrigger": (h, props) =>
+                      Sidebar.CollapsibleTrigger(h, collapse, props as never),
+                    "Sidebar.CollapsibleContent": (h, props) =>
+                      Sidebar.CollapsibleContent(h, collapse, props as never),
+                    "Sidebar.MenuChevron": (h, props) =>
+                      Sidebar.MenuChevron(h, collapse, props as never),
+                  }),
+              } as never),
+          },
+        }),
+    } as never),
   Popover: (h, props, children, render) =>
     Popover.Root(h, {
       ...(props as object),
@@ -186,10 +258,37 @@ const renderers: Record<string, Renderer> = {
   Badge: (h, props) => Badge(h, props as never),
   Banner: (h, props) => Banner(h, props as never),
   "Banner.Action": (h, props) => Banner.Action(h, props as never),
+  Breadcrumbs: (h, props) => Breadcrumbs(h, props as never),
+  "Breadcrumbs.Clipboard": (h, props) =>
+    Breadcrumbs.Clipboard(h, props as never),
+  "Breadcrumbs.Current": (h, props) => Breadcrumbs.Current(h, props as never),
+  "Breadcrumbs.Link": (h, props) => Breadcrumbs.Link(h, props as never),
+  "Breadcrumbs.Separator": (h) => Breadcrumbs.Separator(h),
   Button: (h, props) => Button(h, props as never),
+  AutocompleteDemo: (h, props) => AutocompleteDemo(h, props as never),
+  Checkbox: (h, props) => Checkbox(h, props as never),
+  "Checkbox.Group": (h, props) => Checkbox.Group(h, props as never),
+  "Checkbox.Item": (h, props) => Checkbox.Item(h, props as never),
+  "Checkbox.Legend": (h, props) => Checkbox.Legend(h, props as never),
+  ComboboxDemo: (h, props) => ComboboxDemo(h, props as never),
+  DatePicker: (h, props) => DatePicker(h, props as never),
+  DateRangePicker: (h, props) => DateRangePicker(h, props as never),
+  Field: (h, props) => Field(h, props as never),
+  Input: (h, props) => Input(h, props as never),
+  InputArea: (h, props) => InputArea(h, props as never),
+  InputGroup: (h, props) => InputGroup(h, props as never),
+  "InputGroup.Addon": (h, props) => InputGroup.Addon(h, props as never),
+  "InputGroup.Button": (h, props) => InputGroup.Button(h, props as never),
+  "InputGroup.Description": (h, props) =>
+    InputGroup.Description(h, props as never),
+  "InputGroup.Input": (h, props) => InputGroup.Input(h, props as never),
+  "InputGroup.Label": (h, props) => InputGroup.Label(h, props as never),
+  "InputGroup.Suffix": (h, props) => InputGroup.Suffix(h, props as never),
+  Label: (h, props) => Label(h, props as never),
   ButtonGroup: (h, props) => ButtonGroup(h, props as never),
   ClipboardText: (h, props) => ClipboardText(h, props as never),
   CloudflareLogo: (h, props) => CloudflareLogo(h, props as never),
+  CommandPaletteDemo: (h, props) => CommandPaletteDemo(h, props as never),
   Code: (h, props) => Code(h, props as never),
   "Code.Block": (h, props) => Code.Block(h, props as never),
   CodeBlock: (h, props) => CodeBlock(h, props as never),
@@ -215,9 +314,41 @@ const renderers: Record<string, Renderer> = {
   LinkButton: (h, props) => LinkButton(h, props as never),
   Loader: (h, props) => Loader(h, props as never),
   MenuBar: (h, props) => MenuBar(h, props as never),
+  ToastDemo: (h, props) => ToastDemo(h, props as never),
+  Toasty: (h, props) => Toasty(h, props as never),
+  Tooltip: (h, props) => Tooltip(h, props as never),
+  Radio: (h, props) => Radio(h, props as never),
+  "Radio.Group": (h, props) => Radio.Group(h, props as never),
+  "Radio.Item": (h, props) => Radio.Item(h, props as never),
+  "Radio.Legend": (h, props) => Radio.Legend(h, props as never),
+  SensitiveInput: (h, props) => SensitiveInput(h, props as never),
+  Slider: (h, props) => Slider(h, props as never),
+  Switch: (h, props) => Switch(h, props as never),
+  "Switch.Group": (h, props) => Switch.Group(h, props as never),
+  "Switch.Item": (h, props) => Switch.Item(h, props as never),
+  "Switch.Legend": (h, props) => Switch.Legend(h, props as never),
+  TagInput: (h, props) => TagInput(h, props as never),
   Meter: (h, props) => Meter(h, props as never),
   PoweredByCloudflare: (h, props) => PoweredByCloudflare(h, props as never),
   RefreshButton: (h, props) => RefreshButton(h, props as never),
+  "Sidebar.Content": (h, props) => Sidebar.Content(h, props as never),
+  "Sidebar.Footer": (h, props) => Sidebar.Footer(h, props as never),
+  "Sidebar.Group": (h, props) => Sidebar.Group(h, props as never),
+  "Sidebar.GroupLabel": (h, props) => Sidebar.GroupLabel(h, props as never),
+  "Sidebar.Header": (h, props) => Sidebar.Header(h, props as never),
+  "Sidebar.Loading": (h, props) => Sidebar.Loading(h, props as never),
+  "Sidebar.Menu": (h, props) => Sidebar.Menu(h, props as never),
+  "Sidebar.MenuBadge": (h, props) => Sidebar.MenuBadge(h, props as never),
+  "Sidebar.MenuChevron": (h, props) =>
+    Sidebar.MenuChevron(h, undefined, props as never),
+  "Sidebar.MenuItem": (h, props) => Sidebar.MenuItem(h, props as never),
+  "Sidebar.MenuSub": (h, props) => Sidebar.MenuSub(h, props as never),
+  "Sidebar.MenuSubButton": (h, props) =>
+    Sidebar.MenuSubButton(h, props as never),
+  "Sidebar.MenuSubItem": (h, props) => Sidebar.MenuSubItem(h, props as never),
+  "Sidebar.Separator": (h, props) => Sidebar.Separator(h, props as never),
+  "Sidebar.SlidingView": (h, props) => Sidebar.SlidingView(h, props as never),
+  "Sidebar.SlidingViews": (h, props) => Sidebar.SlidingViews(h, props as never),
   SkeletonLine: (h, props) => SkeletonLine(h, props as never),
   Surface: (h, props) => Surface(h, props as never),
   TableOfContents: (h, props) => TableOfContents(h, props as never),
@@ -227,13 +358,13 @@ const renderers: Record<string, Renderer> = {
   "TableOfContents.List": (h, props) => TableOfContents.List(h, props as never),
   "TableOfContents.Title": (h, props) =>
     TableOfContents.Title(h, props as never),
+  Tabs: (h, props) => Tabs(h, props as never),
   Text: (h, props) => Text(h, props as never),
-  ToastDemo: (h, props) => ToastDemo(h, props as never),
-  Toasty: (h, props) => Toasty(h, props as never),
   "Toolbar.Button": (h, props) => Toolbar.Button(h, props as never),
+  "Toolbar.Input": (h, props) => Toolbar.Input(h, props as never),
+  "Toolbar.InputGroup": (h, props) => Toolbar.InputGroup(h, props as never),
   "Toolbar.Link": (h, props) => Toolbar.Link(h, props as never),
   Toolbar: (h, props) => Toolbar(h, props as never),
-  Tooltip: (h, props) => Tooltip(h, props as never),
 };
 
 export const isRendered = (component: string): boolean =>
@@ -340,10 +471,19 @@ const renderNode = <M>(
       renderChildren,
     );
   }
+  // A lowercase `component` is an HTML element, such as a demo's `main`.
+  if (/^[a-z]/.test(component)) {
+    const { className, ...attrs } = resolved;
+    return (h as any)[component]
+      .attrs({ ...attrs, class: className })
+      .children(renderNode(h, children, scope));
+  }
   const renderer = scope[component] ?? renderers[component];
   if (!renderer) throw new Error(`kumo-effect: ${component} isn't ported yet`);
   if ("lazy" in renderer)
-    return renderer.lazy(h, resolved, () => renderNode(h, children, scope));
+    return renderer.lazy(h, resolved, (extra) =>
+      renderNode(h, children, extra ? { ...scope, ...extra } : scope),
+    );
   if (children !== undefined)
     resolved.children = renderNode(h, children, scope);
   return renderer(h, resolved);

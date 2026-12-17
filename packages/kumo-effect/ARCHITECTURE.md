@@ -68,6 +68,15 @@ one of them:
   Banner), or a **headless** `parts` closure when the caller draws the markup.
   The namespace object stays (`Dialog.Root`, `Select.Option`) so docs examples
   read the same.
+  - Slots are built with `tagCompound` (`utils/compound.ts`). A view
+    function's children are built before the parent runs, so the parent can't
+    hand them context as React does. Instead a slot (`Checkbox.Item`,
+    `Radio.Item`, `InputGroup.Addon`) returns its builder tagged with its kind
+    and props, and the parent finds it with `compoundOf` and draws it again
+    with the context it owns (group name, size, focus mode).
+  - Parts closures are for kit-backed widgets (Popover, Dialog, DropdownMenu,
+    Select, Combobox, Autocomplete): `children` is a function of the root's
+    parts, and fixtures draw them through `compounds` in `src/fixtures/render.ts`.
 - The returned value is the root element's builder, so callers can still chain
   `.attr()`, `.on()`, `.key()`.
 - `className` is merged with `cn`; `.class()` on the builder only appends.

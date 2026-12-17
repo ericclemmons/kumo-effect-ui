@@ -1,4 +1,4 @@
-import { Toolbar } from "@kumo-effect/kumo";
+import { Icon, InputGroup, Toolbar } from "@kumo-effect/kumo";
 import {
   BookOpenIcon,
   DownloadSimpleIcon,
@@ -14,8 +14,14 @@ export const ToolbarDemo = <M>(h: Html.H<M>) =>
   Toolbar(h, {
     className: "w-full max-w-md",
     children: [
-      // TODO(toolbar): InputGroup — Toolbar.InputGroup aria-label="Search DNS records" className="flex-1"
-      // with InputGroup.Addon (MagnifyingGlassIcon) and InputGroup.Input placeholder="Search DNS records".
+      Toolbar.InputGroup(h, {
+        "aria-label": "Search DNS records",
+        className: "flex-1",
+        children: [
+          InputGroup.Addon(h, { children: Icon(h, MagnifyingGlassIcon) }),
+          InputGroup.Input(h, { placeholder: "Search DNS records" }),
+        ],
+      }),
       Toolbar.Button(h, { icon: FunnelSimpleIcon, "aria-label": "Filter" }),
       Toolbar.Button(h, { icon: GearSixIcon, "aria-label": "Settings" }),
     ],
@@ -32,7 +38,10 @@ export const ToolbarSizesDemo = <M>(h: Html.H<M>) =>
           size,
           className: "w-fit",
           children: [
-            // TODO(toolbar): Input — Toolbar.Input aria-label={`${size} search`} placeholder="Search...".
+            Toolbar.Input(h, {
+              "aria-label": `${size} search`,
+              placeholder: "Search...",
+            }),
             Toolbar.Button(h, { children: "Apply" }),
           ],
         }),
@@ -45,8 +54,11 @@ export const ToolbarMixedControlsDemo = <M>(h: Html.H<M>) =>
   Toolbar(h, {
     className: "w-full max-w-md",
     children: [
-      // TODO(toolbar): Input — Toolbar.Input aria-label="Search DNS records"
-      // placeholder="Search DNS records" className="flex-1".
+      Toolbar.Input(h, {
+        "aria-label": "Search DNS records",
+        placeholder: "Search DNS records",
+        className: "flex-1",
+      }),
       Toolbar.Button(h, { icon: FunnelSimpleIcon, "aria-label": "Filter" }),
       Toolbar.Button(h, { icon: GearSixIcon, "aria-label": "Settings" }),
     ],
@@ -57,8 +69,14 @@ export const ToolbarInputGroupDemo = <M>(h: Html.H<M>) =>
   Toolbar(h, {
     className: "w-full max-w-lg",
     children: [
-      // TODO(toolbar): InputGroup — Toolbar.InputGroup aria-label="Worker subdomain" className="flex-1"
-      // with InputGroup.Input placeholder="my-worker" and InputGroup.Suffix ".workers.dev".
+      Toolbar.InputGroup(h, {
+        "aria-label": "Worker subdomain",
+        className: "flex-1",
+        children: [
+          InputGroup.Input(h, { placeholder: "my-worker" }),
+          InputGroup.Suffix(h, { children: ".workers.dev" }),
+        ],
+      }),
       Toolbar.Button(h, { children: "Visit" }),
     ],
   });
@@ -90,7 +108,11 @@ export const ToolbarLabelsDemo = <M>(h: Html.H<M>) =>
   Toolbar(h, {
     className: "w-full max-w-lg",
     children: [
-      // TODO(toolbar): Input — Toolbar.Input aria-label="Search records" className="flex-1" placeholder="Search".
+      Toolbar.Input(h, {
+        "aria-label": "Search records",
+        className: "flex-1",
+        placeholder: "Search",
+      }),
       Toolbar.Button(h, { icon: MagnifyingGlassIcon, "aria-label": "Search" }),
     ],
   });
@@ -102,6 +124,7 @@ export const ToolbarSelectDemo = <M>(h: Html.H<M>) =>
       Toolbar.Button(h, { icon: FunnelSimpleIcon, children: "Filter" }),
       // TODO(select): Select aria-label="Sort records" defaultValue="name"
       // items={{ name: "Name", created: "Created date", status: "Status" }} render={<Toolbar.Button />}.
+      // Select doesn't take a `render` trigger yet.
       Toolbar.Button(h, { icon: GearSixIcon, "aria-label": "View settings" }),
     ],
   });
@@ -114,7 +137,8 @@ export const ToolbarComboboxDemo = <M>(h: Html.H<M>) =>
       Toolbar.Button(h, { icon: FunnelSimpleIcon, children: "Status" }),
       // TODO(combobox): Combobox items={["All records", "Active", "Paused", "Failed"]} with
       // Combobox.TriggerInput aria-label="Filter status" className="flex-1" placeholder="Filter status…"
-      // render={<Toolbar.Input />} (TODO(toolbar): Input), and Combobox.Content > Combobox.List of
+      // render={<Toolbar.Input />}, and Combobox.Content > Combobox.List of
       // Combobox.Item plus Combobox.Empty "No matching statuses.".
+      // Combobox.TriggerInput doesn't take a `render` input yet.
     ],
   });
