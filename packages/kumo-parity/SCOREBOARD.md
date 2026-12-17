@@ -46,6 +46,7 @@ Known gaps (fix when `effect/ui/kit` allows it, not with local focus hacks):
 - Dialog `role: "alertdialog"`: after a backdrop press, the kit keeps focus on the popup; Base UI blurs to body.
 - Toast: F6 after Escape closes the focused toast. Base UI returns to the viewport; the kit goes to the page.
 - Toast: the kit's toast data holds strings only, so `content`, `actions` and the update bump aren't supported.
+- Menu: the kit's `radioItemIndicator` writes `aria-checked` on the indicator `<span>`; Base UI writes it on the radio item only. DropdownMenu removes it (#14); the kit should stop writing it.
 - Tooltip / MenuBar: the kit's `Positioning.popupSize()` uses integer `offsetWidth`, so a popup with a fractional width can sit 1px off.
 
 Known DOM diffs, forms (no pixel difference unless noted):
