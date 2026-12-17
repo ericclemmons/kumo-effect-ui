@@ -179,7 +179,12 @@ const canonical = (html: string): string => {
     // in the browser.
     if (node.hasAttribute("data-base-ui-portal")) return "";
     const attrs = [...node.attributes]
-      .filter((a: any) => !kitWiring.has(a.name) && !ignored.has(a.name))
+      .filter(
+        (a: any) =>
+          !kitWiring.has(a.name) &&
+          !a.name.startsWith("data-combobox-") &&
+          !ignored.has(a.name),
+      )
       .map((a: any) => {
         let value: string = a.value;
         if (a.name === "style")

@@ -1,5 +1,6 @@
 export * from "./components/button/button.ts";
 export * from "./components/checkbox/checkbox.ts";
+export * from "./components/combobox/combobox.ts";
 export * from "./components/date-picker/date-picker.ts";
 export * from "./components/date-range-picker/date-range-picker.ts";
 export * from "./components/dialog/dialog.ts";

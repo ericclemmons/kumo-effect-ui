@@ -1,6 +1,7 @@
 import type { Fixture } from "@kumo-effect/kumo/fixtures";
 import { buttonFixtures } from "./button.ts";
 import { checkboxFixtures } from "./checkbox.ts";
+import { comboboxFixtures } from "./combobox.ts";
 import { datePickerFixtures } from "./date-picker.ts";
 import { dateRangePickerFixtures } from "./date-range-picker.ts";
 import { dialogFixtures } from "./dialog.ts";
@@ -25,6 +26,7 @@ import { tooltipFixtures } from "./tooltip.ts";
 export const fixtures: ReadonlyArray<Fixture> = [
   ...buttonFixtures,
   ...checkboxFixtures,
+  ...comboboxFixtures,
   ...datePickerFixtures,
   ...dateRangePickerFixtures,
   ...dialogFixtures,
