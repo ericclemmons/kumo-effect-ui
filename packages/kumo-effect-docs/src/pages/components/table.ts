@@ -8,7 +8,10 @@ import {
   TableBasicDemo,
   TableCompactStickyDemo,
   TableFixedLayoutDemo,
+  TableFullDemo,
+  TableSelectedRowDemo,
   TableStickyColumnDemo,
+  TableWithCheckboxDemo,
   TableWithCompactHeaderDemo,
 } from "../../demos/TableDemo.ts";
 import { demoCode, highlight } from "../../lib/highlight.ts";
@@ -103,7 +106,10 @@ export default function Example() {
 />`,
           ),
         ),
-        // TODO(forms #5): TableWithCheckboxDemo needs Checkbox
+        ComponentExample(h, {
+          code: demoCode("TableWithCheckboxDemo"),
+          children: [TableWithCheckboxDemo(h)],
+        }),
 
         d.h3("Compact Header"),
         ...d.jsxP(
@@ -118,7 +124,10 @@ export default function Example() {
         d.p(
           'Use `variant="selected"` on `Table.Row` to highlight selected rows.',
         ),
-        // TODO(forms #5): TableSelectedRowDemo needs Checkbox
+        ComponentExample(h, {
+          code: demoCode("TableSelectedRowDemo"),
+          children: [TableSelectedRowDemo(h)],
+        }),
 
         d.h3("Fixed Layout with Column Sizes"),
         ...d.jsxP(
@@ -151,7 +160,10 @@ export default function Example() {
         ...d.jsxP(
           "Complete table with checkboxes, badges, action buttons, and fixed column\nwidths.",
         ),
-        // TODO(forms #5): TableFullDemo needs Checkbox
+        ComponentExample(h, {
+          code: demoCode("TableFullDemo"),
+          children: [TableFullDemo(h)],
+        }),
       ]),
 
       ComponentSection(h, [

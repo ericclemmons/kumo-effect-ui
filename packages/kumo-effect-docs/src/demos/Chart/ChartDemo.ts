@@ -3,6 +3,7 @@ import {
   ChartLegend,
   ChartPalette,
   LayerCard,
+  Select,
   TimeseriesChart,
   type KumoChartOption,
 } from "@kumo-effect/kumo";
@@ -477,7 +478,7 @@ export const LoadingBarChartDemo = islandDemo(
   { eager: true },
 );
 
-// TODO: needs Switch — LoadingToggleChartDemo (not shown on any chart page).
+// LoadingToggleChartDemo is only on kumo-docs-astro's tests/timeseries page; not ported.
 
 const percentileData = perMode((isDarkMode) => [
   {
@@ -855,25 +856,76 @@ const followCursorData = perMode((isDarkMode) => [
   },
 ]);
 
+const FOLLOW_CURSOR_OPTIONS = [
+  { label: "Both axes", value: "both" },
+  { label: "X-axis only", value: "x" },
+] as const;
+
+const FollowCursor = Schema.Literals(["both", "x"]);
+
+const TooltipFollowCursorMessage = UiSchema.TaggedEnum({
+  ...IslandMessages,
+  SelectedFollowCursor: { value: FollowCursor },
+});
+
+const TooltipFollowCursor = Html.component({
+  name: "TooltipFollowCursorDemo",
+  model: Schema.Struct({ ...IslandFields, selected: FollowCursor }),
+  message: TooltipFollowCursorMessage,
+}).make({
+  init: () => ({
+    hydrated: false,
+    isDarkMode: false,
+    selected: "both" as const,
+  }),
+  update: {
+    Hydrated: ($) => $.evolve({ hydrated: true }),
+    ChangedDarkMode: ($, { isDarkMode }) => $.evolve({ isDarkMode }),
+    SelectedFollowCursor: ($, { value }) => $.evolve({ selected: value }),
+  },
+  subscriptions: ({ model }) =>
+    island(model, TooltipFollowCursorMessage).subscriptions,
+  view: (h, model) => {
+    const { hydrated, isDarkMode, selected } = model;
+    return island(model, TooltipFollowCursorMessage).root(
+      h.div.class("flex w-full flex-col gap-4").children(
+        Select(h, {
+          key: "follow-cursor",
+          label: "Tooltip follow cursor",
+          value: selected,
+          onValueChange: (v: "both" | "x" | null) =>
+            v
+              ? TooltipFollowCursorMessage.SelectedFollowCursor({ value: v })
+              : undefined,
+          renderValue: (v: "both" | "x") =>
+            FOLLOW_CURSOR_OPTIONS.find((opt) => opt.value === v)?.label ?? "",
+          children: (select) =>
+            FOLLOW_CURSOR_OPTIONS.map((opt) =>
+              Select.Option(h, select, {
+                value: opt.value,
+                children: opt.label,
+              }),
+            ),
+        }),
+        TimeseriesSlot(h, hydrated, {
+          echarts,
+          isDarkMode,
+          data: followCursorData(isDarkMode),
+          xAxisName: "Time (UTC)",
+          yAxisName: "Latency (ms)",
+          tooltipFollowCursor: selected,
+        }),
+      ),
+    );
+  },
+});
+
 /**
- * Interactive demo showing the `tooltipFollowCursor` prop.
+ * Interactive demo showing the `tooltipFollowCursor` prop. Use the dropdown to
+ * switch between cursor-tracking modes and see how the tooltip behaves.
  */
-export const TooltipFollowCursorDemo = islandDemo(
-  "TooltipFollowCursorDemo",
-  (h, { hydrated, isDarkMode }) =>
-    h.div.class("flex w-full flex-col gap-4").children(
-      // TODO: needs Select — the "Tooltip follow cursor" picker between
-      // "Both axes" and "X-axis only". The chart stays on "both".
-      TimeseriesSlot(h, hydrated, {
-        echarts,
-        isDarkMode,
-        data: followCursorData(isDarkMode),
-        xAxisName: "Time (UTC)",
-        yAxisName: "Latency (ms)",
-        tooltipFollowCursor: "both",
-      }),
-    ),
-);
+export const TooltipFollowCursorDemo = <M>(h: Html.H<M>) =>
+  TooltipFollowCursor(h, {});
 
 /** Reports the element it's mounted on, like a React callback ref. */
 const ElementRef = Mount.makeStream("ElementRef", {}, (node: HTMLElement) =>

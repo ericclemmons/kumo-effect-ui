@@ -12,7 +12,10 @@ import { DotsThreeIcon } from "@kumo-effect/kumo/icons/DotsThree";
 import { EyeIcon } from "@kumo-effect/kumo/icons/Eye";
 import { PencilSimpleIcon } from "@kumo-effect/kumo/icons/PencilSimple";
 import { TrashIcon } from "@kumo-effect/kumo/icons/Trash";
-import type { Html } from "effect/ui/html";
+import { EnvelopeSimpleIcon } from "@kumo-effect/kumo/icons/EnvelopeSimple";
+import { Schema } from "effect";
+import { UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 
 // Sample data for demos
 const emailData: ReadonlyArray<{
@@ -88,7 +91,113 @@ export const TableBasicDemo = <M>(h: Html.H<M>) =>
     }),
   });
 
-// TODO(forms #5): TableWithCheckboxDemo needs Checkbox (Table.CheckHead / Table.CheckCell).
+const SelectionMessage = UiSchema.TaggedEnum({
+  ToggledRow: { id: Schema.String },
+  ToggledAll: {},
+});
+type SelectionMessage = typeof SelectionMessage.Type;
+
+/** A demo holding the selected row ids, as React's `useState<Set<string>>`. */
+const selectionComponent = (
+  name: string,
+  rows: typeof emailData,
+  initial: ReadonlyArray<string>,
+  view: (h: Html.H<SelectionMessage>, selected: ReadonlySet<string>) => any,
+) =>
+  Html.component({
+    name,
+    model: Schema.Struct({ selected: Schema.Array(Schema.String) }),
+    message: SelectionMessage,
+  }).make({
+    init: () => ({ selected: initial }),
+    update: {
+      ToggledRow: ($, { id }) =>
+        $.evolve({
+          selected: $.model.selected.includes(id)
+            ? $.model.selected.filter((selected) => selected !== id)
+            : [...$.model.selected, id],
+        }),
+      ToggledAll: ($) =>
+        $.evolve({
+          selected:
+            $.model.selected.length === rows.length
+              ? []
+              : rows.map((row) => row.id),
+        }),
+    },
+    view: (h, model) => view(h, new Set(model.selected)),
+  });
+
+const checkHead = (
+  h: Html.H<SelectionMessage>,
+  rows: typeof emailData,
+  selected: ReadonlySet<string>,
+) =>
+  Table.CheckHead(h, {
+    checked: selected.size === rows.length,
+    indeterminate: selected.size > 0 && selected.size < rows.length,
+    onCheckedChange: () => SelectionMessage.ToggledAll(),
+    "aria-label": "Select all rows",
+  });
+
+const checkCell = (
+  h: Html.H<SelectionMessage>,
+  row: (typeof emailData)[number],
+  selected: ReadonlySet<string>,
+) =>
+  Table.CheckCell(h, {
+    key: row.id,
+    checked: selected.has(row.id),
+    onCheckedChange: () => SelectionMessage.ToggledRow({ id: row.id }),
+    "aria-label": `Select ${row.subject}`,
+  });
+
+const selectableTable = (
+  name: string,
+  initial: ReadonlyArray<string>,
+  highlightSelected: boolean,
+) => {
+  const rows = emailData.slice(0, 3);
+  return selectionComponent(name, rows, initial, (h, selected) =>
+    LayerCard(h, {
+      className: "p-0",
+      children: Table(h, {
+        children: [
+          Table.Header(h, {
+            children: Table.Row(h, {
+              children: [
+                checkHead(h, rows, selected),
+                Table.Head(h, { children: "Subject" }),
+                Table.Head(h, { children: "From" }),
+                Table.Head(h, { children: "Date" }),
+              ],
+            }),
+          }),
+          Table.Body(h, {
+            children: rows.map((row) =>
+              Table.Row(h, {
+                ...(highlightSelected
+                  ? { variant: selected.has(row.id) ? "selected" : "default" }
+                  : {}),
+                children: [
+                  checkCell(h, row, selected),
+                  Table.Cell(h, { children: row.subject }),
+                  Table.Cell(h, { children: row.from }),
+                  Table.Cell(h, { children: row.date }),
+                ],
+              }),
+            ),
+          }),
+        ],
+      }),
+    }),
+  );
+};
+
+const TableWithCheckbox = selectableTable("TableWithCheckboxDemo", [], false);
+
+export const TableWithCheckboxDemo = <M>(h: Html.H<M>) =>
+  TableWithCheckbox(h, {});
 
 export const TableWithCompactHeaderDemo = <M>(h: Html.H<M>) =>
   LayerCard(h, {
@@ -101,7 +210,10 @@ export const TableWithCompactHeaderDemo = <M>(h: Html.H<M>) =>
     }),
   });
 
-// TODO(forms #5): TableSelectedRowDemo needs Checkbox (Table.CheckHead / Table.CheckCell).
+const TableSelectedRow = selectableTable("TableSelectedRowDemo", ["2"], true);
+
+export const TableSelectedRowDemo = <M>(h: Html.H<M>) =>
+  TableSelectedRow(h, {});
 
 export const TableFixedLayoutDemo = <M>(h: Html.H<M>) =>
   LayerCard(h, {
@@ -231,4 +343,75 @@ export const TableCompactStickyDemo = <M>(h: Html.H<M>) =>
 export const TableStickyColumnDemo = <M>(h: Html.H<M>) =>
   stickyTable(h, "sticky", "default");
 
-// TODO(forms #5): TableFullDemo needs Checkbox (Table.CheckHead / Table.CheckCell).
+const TableFull = selectionComponent(
+  "TableFullDemo",
+  emailData,
+  ["2"],
+  (h, selected) =>
+    LayerCard(h, {
+      className: "w-full overflow-x-auto p-0",
+      children: Table(h, {
+        layout: "fixed",
+        children: [
+          h.colgroup.children(
+            h.col,
+            " ",
+            h.col,
+            h.col.style({ width: "150px" }),
+            h.col.style({ width: "120px" }),
+            h.col.style({ width: "50px" }),
+          ),
+          Table.Header(h, {
+            children: Table.Row(h, {
+              children: [
+                checkHead(h, emailData, selected),
+                Table.Head(h, { children: "Subject" }),
+                Table.Head(h, { children: "From" }),
+                Table.Head(h, { children: "Date" }),
+                Table.Head(h),
+              ],
+            }),
+          }),
+          Table.Body(h, {
+            children: emailData.map((row) =>
+              Table.Row(h, {
+                variant: selected.has(row.id) ? "selected" : "default",
+                children: [
+                  checkCell(h, row, selected),
+                  Table.Cell(h, {
+                    children: h.div
+                      .class("flex items-center gap-2")
+                      .children(
+                        Icon(h, EnvelopeSimpleIcon, { size: 16 }),
+                        h.span.class("truncate").children(row.subject),
+                        row.tags
+                          ? h.div
+                              .class("ml-2 inline-flex gap-1")
+                              .children(
+                                ...row.tags.map((tag) =>
+                                  Badge(h, { children: tag }),
+                                ),
+                              )
+                          : null,
+                      ),
+                  }),
+                  Table.Cell(h, {
+                    children: h.span.class("truncate").children(row.from),
+                  }),
+                  Table.Cell(h, {
+                    children: h.span.class("truncate").children(row.date),
+                  }),
+                  Table.Cell(h, {
+                    className: "text-right",
+                    children: RowActions(h, `full-${row.id}`),
+                  }),
+                ],
+              }),
+            ),
+          }),
+        ],
+      }),
+    }),
+);
+
+export const TableFullDemo = <M>(h: Html.H<M>) => TableFull(h, {});

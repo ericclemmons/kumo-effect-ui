@@ -6,7 +6,7 @@
 // instance, which shows the page again whenever `page` changes, as React's
 // `useEffect(() => setEditingPage(String(page)), [page])` does.
 import { Schema } from "effect";
-import { UiSchema } from "effect/ui";
+import { UiSchema, View } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Icon } from "../../icons/icon.ts";
 import { CaretDoubleLeftIcon } from "../../icons/phosphor/CaretDoubleLeft.ts";
@@ -463,21 +463,24 @@ const PaginationRoot = <M>(h: Html.H<M>, props: PaginationProps<M>) => {
 
   const parts = flattenChildren(children);
   if (parts.length > 0) {
-    return root.children(
-      ...(parts.map((child) => {
-        const compound = compoundOf(child);
-        switch (compound?.kind) {
-          case "Pagination.Info":
-            return drawInfo(h, compound.props, context);
-          case "Pagination.PageSize":
-            return drawPageSize(h, compound.props, context);
-          case "Pagination.Controls":
-            return drawControls(h, compound.props, context);
-          default:
-            return child;
-        }
-      }) as Array<any>),
-    );
+    // React's context reaches parts nested in plain elements too, so an
+    // element holding parts is rebuilt with them drawn.
+    const draw = (child: unknown): unknown => {
+      const compound = compoundOf(child);
+      switch (compound?.kind) {
+        case "Pagination.Info":
+          return drawInfo(h, compound.props, context);
+        case "Pagination.PageSize":
+          return drawPageSize(h, compound.props, context);
+        case "Pagination.Controls":
+          return drawControls(h, compound.props, context);
+        case undefined:
+          return redrawContent(child, draw);
+        default:
+          return child;
+      }
+    };
+    return root.children(...(parts.map(draw) as Array<any>));
   }
 
   const info = text
@@ -501,17 +504,46 @@ const definedOnly = (labels: PaginationLabels | undefined): Partial<Labels> =>
     Object.entries(labels ?? {}).filter(([, value]) => value !== undefined),
   );
 
-// The root draws these with its context.
+// An element builder whose children include a part, rebuilt with `draw`
+// applied to them. `content` and `attrs` are Effect UI's builder API: `attrs`
+// copies the builder, and an element's children are its `content` nodes.
+const redrawContent = (
+  child: unknown,
+  draw: (child: unknown) => unknown,
+): unknown => {
+  const builder = child as {
+    readonly content?: ReadonlyArray<unknown>;
+    readonly attrs?: (attrs: object) => any;
+  };
+  const content = builder?.content;
+  if (
+    !Array.isArray(content) ||
+    typeof builder.attrs !== "function" ||
+    !content.some(function holdsPart(node: unknown): boolean {
+      if (compoundOf(node)?.kind.startsWith("Pagination.")) return true;
+      const inner = (node as { content?: unknown })?.content;
+      return Array.isArray(inner) && inner.some(holdsPart);
+    })
+  )
+    return child;
+  const copy = builder.attrs({});
+  copy.content = undefined;
+  return copy.children(...content.map(draw));
+};
+
+// The root draws these with its context. They tag a built node, not a
+// builder: a builder nested in an element is rebuilt into a new node, which
+// would drop the tag, while a node is kept as is.
 const PaginationInfo = <M>(h: Html.H<M>, props: PaginationInfoProps<M> = {}) =>
-  tagCompound(h.div, "Pagination.Info", props);
+  tagCompound(View.build(h.div, []), "Pagination.Info", props);
 const PaginationPageSize = <M>(
   h: Html.H<M>,
   props: PaginationPageSizeProps<M>,
-) => tagCompound(h.div, "Pagination.PageSize", props);
+) => tagCompound(View.build(h.div, []), "Pagination.PageSize", props);
 const PaginationControls = <M>(
   h: Html.H<M>,
   props: PaginationControlsProps = {},
-) => tagCompound(h.div, "Pagination.Controls", props);
+) => tagCompound(View.build(h.div, []), "Pagination.Controls", props);
 
 /**
  * Page navigation controls with page count display.

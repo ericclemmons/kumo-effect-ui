@@ -36,6 +36,10 @@ const canonicalBody = () => {
     "aria-controls",
     "for",
   ]);
+  const generated = (value: string) =>
+    value.startsWith("base-ui-") || /[:_]/.test(value);
+  const mapId = (v: string) =>
+    ids.get(v) ?? (ids.set(v, `id${ids.size}`), `id${ids.size - 1}`);
   const unwrap = new Set(["ASTRO-ISLAND", "ASTRO-SLOT"]);
   // Attributes Effect UI and its kit write to find their own elements, as in dom-parity.
   const kitWiring = new Set([
@@ -43,11 +47,19 @@ const canonicalBody = () => {
     "data-tooltip-trigger",
     "data-dialog-trigger",
     "data-menu-trigger",
+    "data-select-value",
   ]);
   const lines: string[] = [];
   const walk = (node: Node, depth: number) => {
     if (node.nodeType === 3) {
-      const text = node.textContent!.replace(/\s+/g, " ");
+      // Effect UI merges adjacent text, React SSR splits it with `<!-- -->`: read a run as one node.
+      let prev = node.previousSibling;
+      while (prev?.nodeType === 8) prev = prev.previousSibling;
+      if (prev?.nodeType === 3) return;
+      let run = "";
+      for (let n: Node | null = node; n && n.nodeType !== 1; n = n.nextSibling)
+        if (n.nodeType === 3) run += n.textContent;
+      const text = run.replace(/\s+/g, " ");
       if (text.trim()) lines.push(`${"  ".repeat(depth)}"${text.trim()}"`);
       return;
     }
@@ -77,18 +89,12 @@ const canonicalBody = () => {
         if (a.name === "style")
           value = value.replace(/\s*([:;,])\s*/g, "$1").replace(/;$/, "");
         if (a.name === "class") value = value.trim().replace(/\s+/g, " ");
-        if (
-          (idLike.has(a.name) && value.startsWith("base-ui-")) ||
-          (idLike.has(a.name) && /[:_]/.test(value))
-        )
-          value = value
-            .split(" ")
-            .map(
-              (v) =>
-                ids.get(v) ??
-                (ids.set(v, `id${ids.size}`), `id${ids.size - 1}`),
-            )
-            .join(" ");
+        // SVG references (`clip-path="url(#id)"`) point at generated ids too, as in dom-parity.
+        value = value.replace(/url\(#([^)]+)\)/g, (ref, id: string) =>
+          generated(id) ? `url(#${mapId(id)})` : ref,
+        );
+        if (idLike.has(a.name) && generated(value))
+          value = value.split(" ").map(mapId).join(" ");
         return `${a.name}="${value}"`;
       })
       .sort();
