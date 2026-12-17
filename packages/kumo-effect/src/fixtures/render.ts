@@ -35,6 +35,7 @@ import { Switch } from "../components/switch/switch.ts";
 import { TagInput } from "../components/tag-input/tag-input.ts";
 import { Icon, type IconData } from "../icons/icon.ts";
 import * as Icons from "../icons/phosphor/index.ts";
+import { AutocompleteDemo } from "./autocomplete-demo.ts";
 import { ComboboxDemo } from "./combobox-demo.ts";
 import { ToastDemo } from "./toast-demo.ts";
 import type { Fixture, FixtureNode } from "./types.ts";
@@ -228,6 +229,7 @@ const compounds: Record<string, CompoundRenderer> = {
  */
 const renderers: Record<string, Renderer> = {
   Button: (h, props) => Button(h, props as never),
+  AutocompleteDemo: (h, props) => AutocompleteDemo(h, props as never),
   Checkbox: (h, props) => Checkbox(h, props as never),
   "Checkbox.Group": (h, props) => Checkbox.Group(h, props as never),
   "Checkbox.Item": (h, props) => Checkbox.Item(h, props as never),

@@ -1,5 +1,6 @@
 import type { Fixture } from "@kumo-effect/kumo/fixtures";
 import { buttonFixtures } from "./button.ts";
+import { autocompleteFixtures } from "./autocomplete.ts";
 import { checkboxFixtures } from "./checkbox.ts";
 import { comboboxFixtures } from "./combobox.ts";
 import { datePickerFixtures } from "./date-picker.ts";
@@ -25,6 +26,7 @@ import { tooltipFixtures } from "./tooltip.ts";
 // Until packages/kumo-parity/fixtures lands, the fixture ids live here.
 export const fixtures: ReadonlyArray<Fixture> = [
   ...buttonFixtures,
+  ...autocompleteFixtures,
   ...checkboxFixtures,
   ...comboboxFixtures,
   ...datePickerFixtures,

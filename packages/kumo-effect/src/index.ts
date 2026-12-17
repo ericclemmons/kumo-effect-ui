@@ -1,3 +1,4 @@
+export * from "./components/autocomplete/autocomplete.ts";
 export * from "./components/button/button.ts";
 export * from "./components/checkbox/checkbox.ts";
 export * from "./components/combobox/combobox.ts";

@@ -78,5 +78,43 @@ export const makeDemos = (React: ReactLike, Kumo: Record<string, any>) => {
       ),
     );
   };
-  return { ComboboxDemo, ToastDemo };
+  interface AutocompleteDemoProps {
+    readonly items: ReadonlyArray<string | { readonly value: string; readonly label: string }>;
+    /** Item groups, drawn with Group, GroupLabel and Collection instead of `items`. */
+    readonly groups?: ComboboxDemoProps["groups"];
+    readonly placeholder?: string;
+    /** Draws Autocomplete.Empty with this text. */
+    readonly empty?: string;
+    readonly size?: string;
+    readonly root?: Record<string, unknown>;
+  }
+  /** An Autocomplete as Kumo's docs compose it. */
+  const AutocompleteDemo = ({ items, groups, placeholder, empty, size, root = {} }: AutocompleteDemoProps) => {
+    const A = Kumo.Autocomplete;
+    const item = (it: any) => React.createElement(A.Item, { key: keyOf(it), value: it }, labelOf(it));
+    return React.createElement(
+      A,
+      { items: groups ?? items, ...root },
+      React.createElement(A.InputGroup, { placeholder, size }),
+      React.createElement(
+        A.Content,
+        null,
+        empty === undefined ? null : React.createElement(A.Empty, null, empty),
+        React.createElement(
+          A.List,
+          null,
+          groups
+            ? (group: any) =>
+                React.createElement(
+                  A.Group,
+                  { key: group.value, items: group.items },
+                  React.createElement(A.GroupLabel, null, group.value),
+                  React.createElement(A.Collection, null, item),
+                )
+            : item,
+        ),
+      ),
+    );
+  };
+  return { AutocompleteDemo, ComboboxDemo, ToastDemo };
 };
