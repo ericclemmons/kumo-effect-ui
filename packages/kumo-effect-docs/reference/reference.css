@@ -1,3 +1,4 @@
 @import "tailwindcss";
 @import "../../kumo/src/styles/kumo.css";
 @source "../../kumo/src";
+@source "../src/fixtures";
