@@ -141,7 +141,13 @@ function domDiffs(a: Element, b: Element, path = "root", out: string[] = []) {
       .join("");
   if (textOf(a) !== textOf(b))
     out.push(`${path} text: "${textOf(a)}" → "${textOf(b)}"`);
-  const [ka, kb] = [[...a.children], [...b.children]];
+  // Effect UI views return one node, so overlays wrap their trigger and
+  // portal in a `display: contents` span; React renders them as siblings.
+  const children = (el: Element): Element[] =>
+    [...el.children].flatMap((child) =>
+      child.hasAttribute("data-kumo-fragment") ? children(child) : [child],
+    );
+  const [ka, kb] = [children(a), children(b)];
   if (ka.length !== kb.length)
     out.push(`${path}: ${ka.length} children → ${kb.length}`);
   ka.slice(0, kb.length).forEach((child, i) =>
