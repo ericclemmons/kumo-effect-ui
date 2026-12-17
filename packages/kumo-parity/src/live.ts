@@ -3,7 +3,7 @@
 //   node src/live.ts [--root DIR] [--interval 60]
 //
 // Run it in a checkout you don't edit: each round fast-forwards the checkout
-// to origin/main, runs `pnpm parity --all-images` into DIR/runs/<sha>, then
+// to origin/main, runs `pnpm parity` into DIR/runs/<sha>, then
 // points DIR/latest.json at it. DIR/status.json says what is being scored.
 // The dashboard (dashboard/vite.config.ts) watches both and updates live.
 import { execFileSync, spawn } from "node:child_process";
@@ -78,7 +78,7 @@ async function round() {
   await run("pnpm", ["install", "--frozen-lockfile"], REPO_DIR, log);
   const code = await run(
     "node",
-    ["src/cli.ts", "--all-images", "--out", dir],
+    ["src/cli.ts", "--out", dir],
     PACKAGE_DIR,
     log,
   );

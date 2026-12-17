@@ -2,3 +2,5 @@
 report/
 report-self/
 .live/
+dashboard/render/reference.css
+dashboard/render/candidate.css

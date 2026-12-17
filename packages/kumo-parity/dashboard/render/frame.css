@@ -1,0 +1,11 @@
+html,
+body {
+  margin: 0;
+}
+/* Shrink to the fixture, so each side crops to its own box. */
+#root {
+  padding: 8px;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+}
