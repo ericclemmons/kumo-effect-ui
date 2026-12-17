@@ -15,6 +15,7 @@ import { Effect, Queue, Schema, Stream } from "effect";
 import { Mount, UiSchema, type View } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Tabs as KitTabs } from "effect/ui/kit";
+import { scopedKey } from "../../utils/scoped-key.ts";
 import { cn } from "../../utils/cn.ts";
 import type { Children } from "../../utils/props.ts";
 
@@ -566,7 +567,9 @@ export const Tabs = <M>(h: Html.H<M>, props: TabsProps<M>) => {
   const isSm = size === "sm";
 
   return KumoTabs(h, {
-    ...(props.key !== undefined ? { key: props.key } : {}),
+    // Two Tabs in one view would otherwise share tab ids, and each indicator
+    // would measure the first one's active tab.
+    key: props.key ?? scopedKey(h, "tabs", "tabs"),
     props: {
       tabs: items.map((item) =>
         item.disabled
