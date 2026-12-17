@@ -34,4 +34,10 @@ export const selectFixtures: ReadonlyArray<Fixture> = [
       "aria-label": "Country",
     },
   },
+  {
+    id: "select/open",
+    component: "Select",
+    props: { items: fruits, defaultValue: "banana", defaultOpen: true, "aria-label": "Fruit" },
+    viewport: { width: 320, height: 240 },
+  },
 ];

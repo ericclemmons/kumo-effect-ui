@@ -14,6 +14,7 @@ export * from "./components/loader/loader.ts";
 export * from "./components/menubar/menubar.ts";
 export * from "./components/popover/popover.ts";
 export * from "./components/radio/radio.ts";
+export * from "./components/select/select.ts";
 export * from "./components/sensitive-input/sensitive-input.ts";
 export * from "./components/slider/slider.ts";
 export * from "./components/switch/switch.ts";

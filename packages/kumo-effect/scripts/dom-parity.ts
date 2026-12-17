@@ -154,6 +154,7 @@ const kitWiring = new Set([
   "data-tooltip-trigger",
   "data-dialog-trigger",
   "data-menu-trigger",
+  "data-select-value",
 ]);
 // DOM_PARITY_IGNORE=tabindex,… drops attributes a port sets as Base UI does
 // after hydration (the server markup differs), to check the rest.

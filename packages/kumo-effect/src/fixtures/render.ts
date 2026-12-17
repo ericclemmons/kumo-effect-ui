@@ -28,6 +28,7 @@ import { InputArea } from "../components/input/input-area.ts";
 import { Input } from "../components/input/input.ts";
 import { Label } from "../components/label/label.ts";
 import { Radio } from "../components/radio/radio.ts";
+import { Select } from "../components/select/select.ts";
 import { SensitiveInput } from "../components/sensitive-input/sensitive-input.ts";
 import { Slider } from "../components/slider/slider.ts";
 import { Switch } from "../components/switch/switch.ts";
@@ -254,6 +255,7 @@ const renderers: Record<string, Renderer> = {
   "Radio.Group": (h, props) => Radio.Group(h, props as never),
   "Radio.Item": (h, props) => Radio.Item(h, props as never),
   "Radio.Legend": (h, props) => Radio.Legend(h, props as never),
+  Select: (h, props) => Select(h, props as never),
   SensitiveInput: (h, props) => SensitiveInput(h, props as never),
   Slider: (h, props) => Slider(h, props as never),
   Switch: (h, props) => Switch(h, props as never),
