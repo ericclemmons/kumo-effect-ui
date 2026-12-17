@@ -23,12 +23,13 @@ interface ComponentInfo {
 const registry = registryJson as {
   readonly version: string;
   readonly components: Readonly<Record<string, ComponentInfo>>;
-  readonly search: {
+  // Absent from the empty stand-in plugins/registry.ts serves before a build.
+  readonly search?: {
     readonly byCategory: Readonly<Record<string, ReadonlyArray<string>>>;
   };
 };
 
-const categories = Object.keys(registry.search.byCategory).sort();
+const categories = Object.keys(registry.search?.byCategory ?? {}).sort();
 const byName = (a: ComponentInfo, b: ComponentInfo) =>
   a.name.localeCompare(b.name);
 
