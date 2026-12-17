@@ -76,9 +76,12 @@ const toNode = (node: SpecNode | string): FixtureNode => {
   };
 };
 
+// React sets `defaultChecked` and `defaultValue` as properties, which reflect these attributes.
 const ATTRIBUTE_NAMES: Record<string, string> = {
   htmlFor: "for",
   tabIndex: "tabindex",
+  defaultChecked: "checked",
+  defaultValue: "value",
 };
 
 /** A string for scalar prop values; objects and arrays are not valid attributes. */
@@ -104,6 +107,10 @@ const renderIntrinsic = <M>(
   props: Record<string, unknown>,
 ): any => {
   const { children, ...rest } = props;
+  if (tag === "textarea" && rest.defaultValue !== undefined) {
+    const { defaultValue, ...others } = rest;
+    return renderIntrinsic(h, tag, { ...others, children: defaultValue });
+  }
   const kids =
     children === undefined
       ? []
@@ -122,9 +129,12 @@ const renderIntrinsic = <M>(
       attrs[ATTRIBUTE_NAMES[key] ?? key] = text;
   }
   // The tag's own builder has `.style()`, which `h.el` lacks; `render` targets need it.
-  const builder = ((h as any)[tag] ?? h.el(tag as never)).attrs(attrs as never);
-  // Void elements (`input`, `col`) have no `.children`.
-  return kids.length ? builder.children(...kids) : builder;
+  // Void builders (`h.input`, `h.textarea`) have no `.children()`; a textarea's text needs `h.el`.
+  const builder = (h as any)[tag] ?? h.el(tag as never);
+  if (!kids.length) return builder.attrs(attrs as never);
+  const parent =
+    typeof builder.children === "function" ? builder : h.el(tag as never);
+  return parent.attrs(attrs as never).children(...kids);
 };
 
 const intrinsicScope: FixtureScope = new Proxy(

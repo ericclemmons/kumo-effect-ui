@@ -61,7 +61,41 @@ const CopyText = Command.make(
   "KumoSensitiveInput.copy",
   { args: { text: Schema.String, attempt: Schema.Number } },
   ({ text, attempt }) =>
-    Effect.tryPromise(() => navigator.clipboard.writeText(text)).pipe(
+    Effect.tryPromise(async () => {
+      try {
+        if (
+          typeof navigator !== "undefined" &&
+          typeof navigator.clipboard?.writeText === "function"
+        ) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+      } catch {
+        // Fall through to manual fallback.
+      }
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "absolute";
+      textarea.style.left = "-9999px";
+      document.body.appendChild(textarea);
+      const selection = document.getSelection();
+      const previousRange = selection?.rangeCount
+        ? selection.getRangeAt(0)
+        : null;
+      textarea.select();
+      try {
+        if (!document.execCommand("copy")) {
+          throw new Error("Copy command was not accepted");
+        }
+      } finally {
+        document.body.removeChild(textarea);
+        if (previousRange) {
+          selection?.removeAllRanges();
+          selection?.addRange(previousRange);
+        }
+      }
+    }).pipe(
       Effect.match({
         onSuccess: () => Message.SucceededCopy({ attempt }),
         onFailure: () => Message.FailedCopy(),
