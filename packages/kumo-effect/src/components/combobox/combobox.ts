@@ -48,7 +48,7 @@ import { XIcon } from "../../icons/phosphor/X.ts";
 import { cn } from "../../utils/cn.ts";
 import { autoId } from "../../utils/id.ts";
 import { fragment } from "../../utils/overlay.ts";
-import type { Children } from "../../utils/props.ts";
+import type { Children, PartsChildren } from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
 import { Field, type FieldErrorMatch } from "../field/field.ts";
 import { inputVariants, KUMO_INPUT_VARIANTS } from "../input/input.ts";
@@ -378,7 +378,7 @@ export interface ComboboxProps<M> extends KumoComboboxVariantsProps {
   readonly form?: string | undefined;
   readonly id?: string | undefined;
   /** The trigger and `Combobox.Content`, drawn with the combobox's parts. Must be pure. */
-  readonly children: (combobox: ComboboxParts) => Children<M>;
+  readonly children: (combobox: ComboboxParts) => PartsChildren<M>;
   readonly className?: string | undefined;
   readonly label?: string | undefined;
   readonly required?: boolean | undefined;

@@ -38,7 +38,6 @@ import { MagnifyingGlassIcon } from "@kumo-effect/kumo/icons/MagnifyingGlass";
 import { PlusIcon } from "@kumo-effect/kumo/icons/Plus";
 import { WarningIcon } from "@kumo-effect/kumo/icons/Warning";
 import { WarningOctagonIcon } from "@kumo-effect/kumo/icons/WarningOctagon";
-import { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { InputGroupDemo } from "../demos/InputGroupDemo.ts";
 
@@ -198,21 +197,20 @@ const tiles: ReadonlyArray<Tile> = [
           { id: "help-wanted", value: "help wanted" },
           { id: "good-first-issue", value: "good first issue" },
         ],
-        children: (combobox) =>
-          View.children([
-            Combobox.TriggerInput(h, combobox, {
-              placeholder: "Select an issue...",
+        children: (combobox) => [
+          Combobox.TriggerInput(h, combobox, {
+            placeholder: "Select an issue...",
+          }),
+          Combobox.Content(h, combobox, {
+            children: Combobox.List(h, combobox, {
+              children: (item: { id: string; value: string }) =>
+                Combobox.Item(h, combobox, {
+                  value: item.value,
+                  children: item.value,
+                }),
             }),
-            Combobox.Content(h, combobox, {
-              children: Combobox.List(h, combobox, {
-                children: (item: { id: string; value: string }) =>
-                  Combobox.Item(h, combobox, {
-                    value: item.value,
-                    children: item.value,
-                  }),
-              }),
-            }),
-          ]),
+          }),
+        ],
       }),
   },
   {

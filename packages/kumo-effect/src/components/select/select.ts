@@ -40,7 +40,7 @@ import { CheckIcon } from "../../icons/phosphor/Check.ts";
 import { cn } from "../../utils/cn.ts";
 import { autoId } from "../../utils/id.ts";
 import { fragment } from "../../utils/overlay.ts";
-import type { Children } from "../../utils/props.ts";
+import type { Children, PartsChildren } from "../../utils/props.ts";
 import { buttonVariants } from "../button/button.ts";
 import { Field, type FieldErrorMatch } from "../field/field.ts";
 import { KUMO_INPUT_VARIANTS, type KumoInputSize } from "../input/input.ts";
@@ -341,7 +341,7 @@ export interface SelectProps<M> extends KumoSelectVariantsProps {
   readonly key?: string | undefined;
   readonly items?: SelectItems | undefined;
   /** `Select.Option`, `Select.Group`, `Select.GroupLabel` and `Select.Separator`, drawn with the select's parts. Must be pure. */
-  readonly children?: ((select: SelectParts) => Children<M>) | undefined;
+  readonly children?: ((select: SelectParts) => PartsChildren<M>) | undefined;
   readonly value?: string | ReadonlyArray<string> | null | undefined;
   readonly defaultValue?: string | ReadonlyArray<string> | null | undefined;
   readonly onValueChange?: ((value: any) => M | undefined) | undefined;

@@ -21,6 +21,11 @@ export interface CommonProps extends PassThroughAttributes {
 /** React-style `children`, as Effect UI view children. */
 export type Children<M> = View.Children<M> | View.Input<M, any>;
 
+/** What a parts closure returns: parts, or arrays of them, each may draw nothing. */
+export type PartsChildren<M> =
+  | View.Input<M, any>
+  | ReadonlyArray<PartsChildren<M>>;
+
 const isPassThrough = (key: string) =>
   key.startsWith("aria-") || key.startsWith("data-");
 

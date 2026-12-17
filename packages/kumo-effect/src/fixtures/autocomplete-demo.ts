@@ -59,5 +59,5 @@ export const AutocompleteDemo = <M>(
         }),
       ];
     },
-  } as never);
+  });
 };
