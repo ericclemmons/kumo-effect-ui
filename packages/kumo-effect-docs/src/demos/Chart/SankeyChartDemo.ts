@@ -10,7 +10,13 @@ import * as echarts from "echarts";
 import { Schema } from "effect";
 import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
-import { IslandFields, IslandMessages, island, islandDemo } from "./island.ts";
+import {
+  IslandFields,
+  IslandMessages,
+  initialIsDark,
+  island,
+  islandDemo,
+} from "./island.ts";
 
 /**
  * `SankeyChart`, or before hydration the container React's SSR sends (the
@@ -426,7 +432,7 @@ const DrillDown = Html.component({
   // `client:load`: hydrated from the start.
   init: () => ({
     hydrated: true,
-    isDarkMode: false,
+    isDarkMode: initialIsDark(),
     selectedSource: null,
     selectedTarget: null,
   }),

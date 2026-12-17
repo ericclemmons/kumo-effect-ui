@@ -22,6 +22,14 @@ const getIsDark = () => {
   return window.matchMedia?.("(prefers-color-scheme: dark)")?.matches ?? false;
 };
 
+/**
+ * `useIsDarkMode`'s initial state (`useState(getIsDark)`): the page's mode in
+ * the browser, light on the server. Demos that draw random series per mode
+ * must start in the right one, or they draw the light series first.
+ */
+export const initialIsDark = () =>
+  typeof document === "undefined" ? false : getIsDark();
+
 /** Port of `useIsDarkMode`: the current mode, then every change. */
 export const darkModeSubscription = <M>(toMessage: (isDark: boolean) => M) =>
   Subscription.make(
@@ -115,7 +123,10 @@ export const islandDemo = (
     model: Schema.Struct(IslandFields),
     message: DemoMessage,
   }).make({
-    init: () => ({ hydrated: options.eager ?? false, isDarkMode: false }),
+    init: () => ({
+      hydrated: options.eager ?? false,
+      isDarkMode: initialIsDark(),
+    }),
     update: {
       Hydrated: ($) => $.evolve({ hydrated: true }),
       ChangedDarkMode: ($, { isDarkMode }) => $.evolve({ isDarkMode }),

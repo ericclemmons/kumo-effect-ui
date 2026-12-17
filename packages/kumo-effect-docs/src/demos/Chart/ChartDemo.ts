@@ -18,6 +18,7 @@ import {
   IslandMessages,
   TimeseriesSlot,
   island,
+  initialIsDark,
   islandDemo,
   onScreen,
   perMode,
@@ -491,7 +492,7 @@ const LoadingToggle = Html.component({
   model: Schema.Struct({ ...IslandFields, loading: Schema.Boolean }),
   message: LoadingToggleMessage,
 }).make({
-  init: () => ({ hydrated: true, isDarkMode: false, loading: true }),
+  init: () => ({ hydrated: true, isDarkMode: initialIsDark(), loading: true }),
   update: {
     Hydrated: ($) => $.evolve({ hydrated: true }),
     ChangedDarkMode: ($, { isDarkMode }) => $.evolve({ isDarkMode }),
@@ -668,7 +669,11 @@ const LegendHighlight = Html.component({
   }),
   message: LegendHighlightMessage,
 }).make({
-  init: () => ({ hydrated: false, isDarkMode: false, hoveredSeries: null }),
+  init: () => ({
+    hydrated: false,
+    isDarkMode: initialIsDark(),
+    hoveredSeries: null,
+  }),
   update: {
     Hydrated: ($) => $.evolve({ hydrated: true }),
     ChangedDarkMode: ($, { isDarkMode }) => $.evolve({ isDarkMode }),
@@ -755,7 +760,11 @@ const LegendOnClick = Html.component({
   }),
   message: LegendOnClickMessage,
 }).make({
-  init: () => ({ hydrated: false, isDarkMode: false, hiddenSeries: {} }),
+  init: () => ({
+    hydrated: false,
+    isDarkMode: initialIsDark(),
+    hiddenSeries: {},
+  }),
   update: {
     Hydrated: ($) => $.evolve({ hydrated: true }),
     // A theme switch re-inits the ECharts instance, resetting legend
@@ -937,7 +946,7 @@ const TooltipFollowCursor = Html.component({
 }).make({
   init: () => ({
     hydrated: false,
-    isDarkMode: false,
+    isDarkMode: initialIsDark(),
     selected: "both" as const,
   }),
   update: {
@@ -1009,7 +1018,11 @@ const TooltipBoundary = Html.component({
   model: Schema.Struct({ ...IslandFields, boundary: Schema.Any }),
   message: TooltipBoundaryMessage,
 }).make({
-  init: () => ({ hydrated: false, isDarkMode: false, boundary: null }),
+  init: () => ({
+    hydrated: false,
+    isDarkMode: initialIsDark(),
+    boundary: null,
+  }),
   update: {
     Hydrated: ($) => $.evolve({ hydrated: true }),
     ChangedDarkMode: ($, { isDarkMode }) => $.evolve({ isDarkMode }),
