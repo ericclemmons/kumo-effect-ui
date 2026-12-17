@@ -452,6 +452,12 @@ importers:
 
   packages/kumo-effect:
     dependencies:
+      '@shikijs/langs':
+        specifier: 4.3.1
+        version: 4.3.1
+      '@shikijs/themes':
+        specifier: 4.3.1
+        version: 4.3.1
       cn:
         specifier: 0.4.0
         version: 0.4.0
@@ -461,6 +467,9 @@ importers:
       effect:
         specifier: 4.2.1
         version: 4.2.1
+      shiki:
+        specifier: 4.3.1
+        version: 4.3.1
     devDependencies:
       '@phosphor-icons/react':
         specifier: 'catalog:'

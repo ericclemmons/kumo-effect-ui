@@ -9,19 +9,24 @@
     "./fixtures": "./src/fixtures/render.ts",
     "./styles": "./src/styles/kumo.css",
     "./icons": "./src/icons/phosphor/index.ts",
-    "./icons/*": "./src/icons/phosphor/*.ts"
+    "./icons/*": "./src/icons/phosphor/*.ts",
+    "./code": "./src/code/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vp test run",
     "prepare": "node scripts/gen-icons.mjs",
     "codegen:icons": "node scripts/gen-icons.mjs",
-    "dom-parity": "tsx --tsconfig ../kumo/tsconfig.json scripts/dom-parity.ts"
+    "dom-parity": "tsx --tsconfig ../kumo/tsconfig.json scripts/dom-parity.ts",
+    "react-html": "tsx --tsconfig ../kumo/tsconfig.json scripts/react-html.ts"
   },
   "dependencies": {
+    "@shikijs/langs": "4.3.1",
+    "@shikijs/themes": "4.3.1",
     "cn": "0.4.0",
     "d3-geo": "^3.1.1",
-    "effect": "4.2.1"
+    "effect": "4.2.1",
+    "shiki": "4.3.1"
   },
   "devDependencies": {
     "@phosphor-icons/react": "catalog:",
