@@ -109,6 +109,8 @@ export interface TableOfContentsItemProps<M> extends CommonProps {
   readonly active?: boolean | undefined;
   readonly href?: string | undefined;
   readonly onClick?: View.Handler<M, Html.PointerPayload> | undefined;
+  /** Element to draw the item with instead of an `<a>`, such as `h.button.attr("type", "button")`. */
+  readonly render?: View.PartTarget<"a" | "button"> | undefined;
 }
 
 /** A `<li>` with the item link. Returns the `<li>` builder. */
@@ -116,8 +118,16 @@ const TableOfContentsItem = <M>(
   h: Html.H<M>,
   props: TableOfContentsItemProps<M> = {},
 ) => {
-  const { active = false, className, children, href, onClick, style } = props;
-  let link = h.a
+  const {
+    active = false,
+    className,
+    children,
+    href,
+    onClick,
+    render,
+    style,
+  } = props;
+  let link = ((render as typeof h.a | undefined) ?? h.a)
     .attrs({
       "aria-current": active ? "true" : undefined,
       "data-kumo-component": "TableOfContents",

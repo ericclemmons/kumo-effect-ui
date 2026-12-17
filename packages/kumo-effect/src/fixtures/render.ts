@@ -736,9 +736,21 @@ const renderNode = <M>(
     );
   const {
     component,
-    props = {},
-    children,
+    props: given = {},
+    children: own,
   } = node as Exclude<FixtureNode, string | number | { icon: string }>;
+  // Base UI renders a part's children inside its `render` element
+  // (`<Popover.Trigger render={<Button />}>Open</Popover.Trigger>`).
+  const target = given.render;
+  const moves =
+    own !== undefined &&
+    isRecord(target) &&
+    typeof target.component === "string" &&
+    target.children === undefined;
+  const props = moves
+    ? { ...given, render: { ...target, children: own } }
+    : given;
+  const children = moves ? undefined : own;
   const scoped = scope[component];
   const raw = scoped && "raw" in scoped ? (scoped.raw ?? []) : [];
   const resolved: Record<string, unknown> = {};
