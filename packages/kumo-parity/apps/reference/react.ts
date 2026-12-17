@@ -4,6 +4,7 @@ import * as Phosphor from "@phosphor-icons/react";
 import { createElement, Fragment, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { demos } from "virtual:kumo-parity-demos";
+import worldGeoJson from "virtual:world-geojson";
 import type { FixtureNode, PropValue } from "../../fixtures/spec.ts";
 import { MissingComponentError, type Mount } from "../shared/harness.ts";
 
@@ -56,7 +57,7 @@ export function toElement(node: FixtureNode | string, key?: number): ReactNode {
   );
 }
 
-/** A `$demo` node: the named export of the kumo-docs-astro demo file, rendered with no props. */
+/** A `$demo` node: the named export of the kumo-docs-astro demo file, rendered with no props (map demos get the world GeoJSON). */
 async function demoElement(node: FixtureNode): Promise<ReactNode> {
   const { file, name } = node.props as { file: string; name: string };
   const load = (
@@ -66,7 +67,12 @@ async function demoElement(node: FixtureNode): Promise<ReactNode> {
   const Demo = (await load())[name];
   if (typeof Demo !== "function")
     throw new Error(`${file}.tsx has no export ${name}`);
-  return createElement(Demo as () => ReactNode);
+  // Map demos take the world GeoJSON their docs page fetches (charts/maps.astro);
+  // the port's demos read the same file from `virtual:world-geojson`.
+  return createElement(
+    Demo as (props: object) => ReactNode,
+    /MapDemo$/.test(file) ? { geoJson: worldGeoJson } : {},
+  );
 }
 
 /** The element for one fixture tree, for `mountReact` or a test `render()`. */
