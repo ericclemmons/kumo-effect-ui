@@ -36,17 +36,13 @@ export default definePage({
         ),
         h.div.class("space-y-4").children(
           h.div.children(
-            d.p("**1. Initialize Kumo config (first time only)**"),
-            d.code(highlight("bash", `npx @cloudflare/kumo init`)),
-          ),
-          h.div.children(
-            d.p("**2. Install the block**"),
+            d.p("**1. Install the block**"),
             d.code(
               highlight("bash", `npx @cloudflare/kumo add DeleteResource`),
             ),
           ),
           h.div.children(
-            d.p("**3. Import from your local path**"),
+            d.p("**2. Import from `src/App.tsx`**"),
             d.code(
               highlight(
                 "tsx",
