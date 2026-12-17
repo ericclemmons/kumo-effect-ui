@@ -120,8 +120,9 @@ const renderIntrinsic = <M>(
       attrs[ATTRIBUTE_NAMES[key] ?? key] = text;
   }
   // The tag's own builder has `.style()`, which `h.el` lacks; `render` targets need it.
-  const builder = (h as any)[tag] ?? h.el(tag as never);
-  return builder.attrs(attrs as never).children(...kids);
+  const builder = ((h as any)[tag] ?? h.el(tag as never)).attrs(attrs as never);
+  // Void elements (`input`, `col`) have no `.children`.
+  return kids.length ? builder.children(...kids) : builder;
 };
 
 const intrinsicScope: FixtureScope = new Proxy(
