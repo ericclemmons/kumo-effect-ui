@@ -10,11 +10,12 @@ const [first, ...rest] = process.argv.slice(2);
 const components = first && !first.startsWith("-") ? first : "";
 const vitestArgs = components ? rest : process.argv.slice(2);
 const run = (cmd: string, args: string[], env = {}) => {
-  const { status } = spawnSync(cmd, args, {
+  const { status, signal } = spawnSync(cmd, args, {
     cwd: PACKAGE_DIR,
     stdio: "inherit",
     env: { ...process.env, ...env },
   });
+  if (signal || status === null) process.exit(1);
   if (status) process.exit(status);
 };
 if (
