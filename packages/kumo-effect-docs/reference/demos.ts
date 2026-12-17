@@ -142,5 +142,55 @@ export const makeDemos = (React: ReactLike, Kumo: Record<string, any>) => {
       ),
     );
   };
-  return { AutocompleteDemo, ComboboxDemo, ToastDemo };
+  /** kumo-docs-astro's ToolbarSelectDemo: Select's trigger is a Toolbar.Button. */
+  const ToolbarSelectDemo = ({ open }: { readonly open?: boolean }) =>
+    React.createElement(
+      Kumo.Toolbar,
+      null,
+      React.createElement(Kumo.Toolbar.Button, null, "Filter"),
+      React.createElement(Kumo.Select, {
+        "aria-label": "Sort records",
+        defaultValue: "name",
+        defaultOpen: open,
+        items: { name: "Name", created: "Created date", status: "Status" },
+        render: React.createElement(Kumo.Toolbar.Button),
+      }),
+    );
+  /** kumo-docs-astro's ToolbarComboboxDemo: Combobox's input is a Toolbar.Input. */
+  const ToolbarComboboxDemo = ({ open }: { readonly open?: boolean }) => {
+    const C = Kumo.Combobox;
+    return React.createElement(
+      Kumo.Toolbar,
+      { className: "w-full max-w-md" },
+      React.createElement(Kumo.Toolbar.Button, null, "Status"),
+      React.createElement(
+        C,
+        {
+          items: ["All records", "Active", "Paused", "Failed"],
+          defaultOpen: open,
+        },
+        React.createElement(C.TriggerInput, {
+          "aria-label": "Filter status",
+          className: "flex-1",
+          placeholder: "Filter status…",
+          render: React.createElement(Kumo.Toolbar.Input),
+        }),
+        React.createElement(
+          C.Content,
+          null,
+          React.createElement(C.List, null, (item: string) =>
+            React.createElement(C.Item, { key: item, value: item }, item),
+          ),
+          React.createElement(C.Empty, null, "No matching statuses."),
+        ),
+      ),
+    );
+  };
+  return {
+    AutocompleteDemo,
+    ComboboxDemo,
+    ToastDemo,
+    ToolbarComboboxDemo,
+    ToolbarSelectDemo,
+  };
 };

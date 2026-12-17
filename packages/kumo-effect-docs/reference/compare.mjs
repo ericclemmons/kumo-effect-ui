@@ -1,5 +1,6 @@
 // Screenshots a fixture in the React reference (:4401) and the Effect UI docs
 // app (:4400) after its steps, diffs the pixels, and prints both body DOMs.
+// EFFECT_PORT and REACT_PORT override the ports.
 //
 //   pnpm --filter @kumo-effect/docs compare <fixture-id> [theme] [--dom]
 //
@@ -24,6 +25,8 @@ const steps = process.env.STEPS
 const out = new URL(`../.compare/`, import.meta.url);
 mkdirSync(out, { recursive: true });
 
+const effectPort = process.env.EFFECT_PORT ?? "4400";
+const reactPort = process.env.REACT_PORT ?? "4401";
 const browser = await chromium.launch();
 const shoot = async (url) => {
   const page = await browser.newPage({
@@ -34,7 +37,7 @@ const shoot = async (url) => {
     (m) =>
       (m.type() === "error" || m.type() === "warning") &&
       console.error(
-        `[${url.includes("4400") ? "effect" : "react"}] ${m.text()}`,
+        `[${url.includes(`:${effectPort}/`) ? "effect" : "react"}] ${m.text()}`,
       ),
   );
   page.on("pageerror", (e) => console.error(`[pageerror] ${e.message}`));
@@ -50,6 +53,7 @@ const shoot = async (url) => {
     if (step.hoverText)
       await page.getByText(step.hoverText, { exact: true }).first().hover();
     if (step.press) await page.keyboard.press(step.press);
+    if (step.type) await page.keyboard.type(step.type);
     if (step.mouse) await page.mouse.move(...step.mouse);
     await page.waitForTimeout(step.wait ?? (step.hover ? 900 : 100));
   }
@@ -62,9 +66,11 @@ const shoot = async (url) => {
   return { png: PNG.sync.read(png), dom };
 };
 const react = await shoot(
-  `http://localhost:4401/?id=${encodeURIComponent(id)}&theme=${theme}`,
+  `http://localhost:${reactPort}/?id=${encodeURIComponent(id)}&theme=${theme}`,
 );
-const effect = await shoot(`http://localhost:4400/fixture/${theme}/${id}`);
+const effect = await shoot(
+  `http://localhost:${effectPort}/fixture/${theme}/${id}`,
+);
 const { width, height } = react.png;
 const diff = new PNG({ width, height });
 const changed = pixelmatch(

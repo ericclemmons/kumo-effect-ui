@@ -4,6 +4,7 @@ import { Schema } from "effect";
 import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 
+// TODO(field): Field ids come from the label text, so same-label fields in one instance share ids.
 export const InputBasicDemo = <M>(h: Html.H<M>) =>
   Input(h, {
     label: "Email",

@@ -90,4 +90,16 @@ export const toolbarFixtures: ReadonlyArray<Fixture> = [
       { component: "Toolbar.Button", children: "Save" },
     ],
   },
+  { id: "toolbar/select", component: "ToolbarSelectDemo" },
+  {
+    id: "toolbar/select-open",
+    component: "ToolbarSelectDemo",
+    props: { open: true },
+  },
+  { id: "toolbar/combobox", component: "ToolbarComboboxDemo" },
+  {
+    id: "toolbar/combobox-open",
+    component: "ToolbarComboboxDemo",
+    props: { open: true },
+  },
 ];

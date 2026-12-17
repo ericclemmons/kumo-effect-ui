@@ -1,5 +1,8 @@
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
+import { DeleteResource } from "../blocks/delete-resource/delete-resource.ts";
+import { PageHeader } from "../blocks/page-header/page-header.ts";
+import { ResourceListPage } from "../blocks/resource-list/resource-list.ts";
 import { Badge } from "../components/badge/badge.ts";
 import { Banner } from "../components/banner/banner.ts";
 import { Breadcrumbs } from "../components/breadcrumbs/breadcrumbs.ts";
@@ -63,6 +66,7 @@ import { Toolbar } from "../components/toolbar/toolbar.ts";
 import { Icon, type IconData, type IconOptions } from "../icons/icon.ts";
 import { CommandPaletteDemo } from "./navigation-demos.ts";
 import { ToastDemo } from "./toast-demo.ts";
+import { ToolbarComboboxDemo, ToolbarSelectDemo } from "./toolbar-demo.ts";
 import type { Fixture, FixtureNode } from "./types.ts";
 
 export type { Fixture, FixtureNode, FixtureStep } from "./types.ts";
@@ -76,6 +80,8 @@ type RenderChildren = <M>(
   scope: Scope,
 ) => Array<any>;
 type Scope = Record<string, Renderer | LazyRenderer>;
+/** Extra renderers by node type, checked before the built-in ones (used by `../parity.ts`). */
+export type FixtureScope = Scope;
 
 /** A part that renders its children itself, later: they get a thunk. */
 interface LazyRenderer {
@@ -272,6 +278,7 @@ const renderers: Record<string, Renderer> = {
   "Checkbox.Legend": (h, props) => Checkbox.Legend(h, props as never),
   ComboboxDemo: (h, props) => ComboboxDemo(h, props as never),
   DatePicker: (h, props) => DatePicker(h, props as never),
+  DeleteResource: (h, props) => DeleteResource(h, props as never),
   DateRangePicker: (h, props) => DateRangePicker(h, props as never),
   Field: (h, props) => Field(h, props as never),
   Input: (h, props) => Input(h, props as never),
@@ -314,7 +321,10 @@ const renderers: Record<string, Renderer> = {
   LinkButton: (h, props) => LinkButton(h, props as never),
   Loader: (h, props) => Loader(h, props as never),
   MenuBar: (h, props) => MenuBar(h, props as never),
+  PageHeader: (h, props) => PageHeader(h, props as never),
   ToastDemo: (h, props) => ToastDemo(h, props as never),
+  ToolbarComboboxDemo: (h, props) => ToolbarComboboxDemo(h, props as never),
+  ToolbarSelectDemo: (h, props) => ToolbarSelectDemo(h, props as never),
   Toasty: (h, props) => Toasty(h, props as never),
   Tooltip: (h, props) => Tooltip(h, props as never),
   Radio: (h, props) => Radio(h, props as never),
@@ -331,6 +341,7 @@ const renderers: Record<string, Renderer> = {
   Meter: (h, props) => Meter(h, props as never),
   PoweredByCloudflare: (h, props) => PoweredByCloudflare(h, props as never),
   RefreshButton: (h, props) => RefreshButton(h, props as never),
+  ResourceListPage: (h, props) => ResourceListPage(h, props as never),
   "Sidebar.Content": (h, props) => Sidebar.Content(h, props as never),
   "Sidebar.Footer": (h, props) => Sidebar.Footer(h, props as never),
   "Sidebar.Group": (h, props) => Sidebar.Group(h, props as never),
@@ -468,7 +479,9 @@ const renderNode = <M>(
       h,
       resolved,
       nodes as ReadonlyArray<FixtureNode>,
-      renderChildren,
+      // Keep the caller's renderers available below the compound's own parts.
+      (h2, inner, partScope) =>
+        renderChildren(h2, inner, { ...scope, ...partScope }),
     );
   }
   // A lowercase `component` is an HTML element, such as a demo's `main`.
@@ -493,9 +506,14 @@ const renderNode = <M>(
 export const renderFixture = <M>(
   h: Html.H<M>,
   fixture: Fixture,
+  scope: Scope = {},
 ): View.Input<M, never> =>
-  renderNode(h, {
-    component: fixture.component,
-    ...(fixture.props ? { props: fixture.props } : {}),
-    ...(fixture.children !== undefined ? { children: fixture.children } : {}),
-  });
+  renderNode(
+    h,
+    {
+      component: fixture.component,
+      ...(fixture.props ? { props: fixture.props } : {}),
+      ...(fixture.children !== undefined ? { children: fixture.children } : {}),
+    },
+    scope,
+  );

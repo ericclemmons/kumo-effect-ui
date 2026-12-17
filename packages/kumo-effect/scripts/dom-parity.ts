@@ -71,10 +71,12 @@ const Phosphor = (await import(
     "/dist/index.es.js",
   )
 )) as Record<string, unknown>;
-const Kumo = (await import("../../kumo/src/index.ts")) as unknown as Record<
-  string,
-  unknown
->;
+const Kumo = {
+  ...(await import("../../kumo/src/index.ts")),
+  // Blocks `kumo add` installs; the package root doesn't export them.
+  ...(await import("../../kumo/src/blocks/page-header/index.ts")),
+  ...(await import("../../kumo/src/blocks/resource-list/index.ts")),
+} as unknown as Record<string, unknown>;
 const { makeDemos } = await import("../../kumo-effect-docs/reference/demos.ts");
 const { makeNavigationDemos } =
   await import("../../kumo-effect-docs/reference/navigation-demos.ts");

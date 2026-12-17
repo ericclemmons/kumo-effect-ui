@@ -52,6 +52,11 @@ import type { Children } from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
 import { Field, type FieldErrorMatch } from "../field/field.ts";
 import { inputVariants, KUMO_INPUT_VARIANTS } from "../input/input.ts";
+import {
+  TOOLBAR_CONTENTS_STYLES,
+  type ToolbarItem,
+  type ToolbarRenderProps,
+} from "../toolbar/toolbar.ts";
 import { PORTAL_STYLE } from "../tooltip/tooltip.ts";
 
 export const KUMO_COMBOBOX_VARIANTS = {
@@ -399,7 +404,13 @@ export interface ComboboxParts {
   readonly groups: ReadonlyMap<string, unknown>;
   readonly aria: Record<string, string | undefined>;
   readonly id: string;
-  readonly recorded: { inputInPopup: boolean; content: ContentProps };
+  readonly recorded: {
+    inputInPopup: boolean;
+    content: ContentProps;
+    inputRender?: ToolbarItem<any> | undefined;
+  };
+  /** Draws `Combobox.TriggerInput`'s input, set by its `render`. */
+  readonly drawInput?: ((props: ToolbarRenderProps<any>) => any) | undefined;
   readonly current: {
     group?:
       | {
@@ -690,6 +701,16 @@ const Content = <M>(
 const drawTriggerInput = <M>(d: Drawn<M>, props: any) => {
   const { h, kit, size, hasError, aria } = d;
   const styles = triggerInputIconStyles[size];
+  const inputAttrs = {
+    placeholder: props.placeholder,
+    "aria-label": props["aria-label"],
+  };
+  const inputClassName = cn(
+    inputVariants({ size, variant: hasError ? "error" : "default" }),
+    "w-full",
+    styles.padding,
+    "disabled:cursor-not-allowed",
+  );
   return h.div
     .class(
       cn(
@@ -701,22 +722,9 @@ const drawTriggerInput = <M>(d: Drawn<M>, props: any) => {
     .children(
       kit
         .input(
-          h.input
-            .attrs({
-              placeholder: props.placeholder,
-              "aria-label": props["aria-label"],
-            })
-            .class(
-              cn(
-                inputVariants({
-                  size,
-                  variant: hasError ? "error" : "default",
-                }),
-                "w-full",
-                styles.padding,
-                "disabled:cursor-not-allowed",
-              ),
-            ),
+          d.drawInput
+            ? d.drawInput({ className: inputClassName, attrs: inputAttrs })
+            : h.input.attrs(inputAttrs).class(inputClassName),
         )
         .attrs({
           "aria-labelledby": aria["aria-labelledby"],
@@ -758,6 +766,12 @@ const drawTriggerInput = <M>(d: Drawn<M>, props: any) => {
         .attrs({
           "aria-labelledby": aria["aria-labelledby"],
           "aria-describedby": aria["aria-describedby"],
+          // Inside a toolbar, Base UI's buttons write `aria-disabled`.
+          "aria-disabled": d.drawInput
+            ? kit.disabled
+              ? "true"
+              : "false"
+            : undefined,
         })
         .children(
           kit.icon(h.span.class("flex items-center")).children(
@@ -900,17 +914,21 @@ const drawTriggerMultiple = <M>(d: Drawn<M>, props: any) => {
 const part =
   <P>(
     draw: <M>(d: Drawn<M>, props: P) => unknown,
-    record?: (cb: ComboboxParts) => void,
+    record?: (cb: ComboboxParts, props: P) => void,
   ) =>
   <M>(h: Html.H<M>, cb: ComboboxParts, props: P) => {
     if (!cb.kit) {
-      record?.(cb);
+      record?.(cb, props);
       return null;
     }
     return draw({ ...cb, h, kit: cb.kit }, props) as View.Input<M, any>;
   };
 
-const Root = <M>(h: Html.H<M>, props: ComboboxProps<M>) => {
+const drawRoot = <M>(
+  h: Html.H<M>,
+  props: ComboboxProps<M>,
+  drawInput?: (props: ToolbarRenderProps<M>) => any,
+): any => {
   const size = props.size ?? KUMO_COMBOBOX_DEFAULT_VARIANTS.size;
 
   const knownItems: Array<Known> = [];
@@ -950,9 +968,14 @@ const Root = <M>(h: Html.H<M>, props: ComboboxProps<M>) => {
     id,
     recorded: { inputInPopup: false, content: {} },
     current: {},
+    drawInput,
   });
   const { recorded } = makeParts(null, {});
   props.children({ ...makeParts(null, {}), recorded });
+  if (recorded.inputRender && !drawInput)
+    return recorded.inputRender.compose((draw) => drawRoot(h, props, draw), {
+      disabled: Boolean(props.disabled),
+    });
   const { inputInPopup } = recorded;
   const contentProps = recorded.content;
   const controlled = props.value !== undefined;
@@ -1030,7 +1053,10 @@ const Root = <M>(h: Html.H<M>, props: ComboboxProps<M>) => {
         ChangedInputValue: ({ inputValue }: { inputValue: string }) =>
           props.onInputValueChange?.(inputValue),
       },
-      view: (kit) => fragment(h, ...draw(kit, aria)),
+      view: (kit) => {
+        const root = fragment(h, ...draw(kit, aria));
+        return drawInput ? root.class(TOOLBAR_CONTENTS_STYLES) : root;
+      },
     });
 
   if (props.label) {
@@ -1047,6 +1073,8 @@ const Root = <M>(h: Html.H<M>, props: ComboboxProps<M>) => {
   return control({});
 };
 
+const Root = <M>(h: Html.H<M>, props: ComboboxProps<M>) => drawRoot(h, props);
+
 interface TriggerInputProps {
   readonly placeholder?: string | undefined;
   readonly className?: string | undefined;
@@ -1055,6 +1083,12 @@ interface TriggerInputProps {
   /** @default "Show options" */
   readonly showOptionsLabel?: string | undefined;
   readonly "aria-label"?: string | undefined;
+  /**
+   * The element the input renders as, as Base UI's `render`:
+   * `Toolbar.Input(h, {})`. The Combobox is then a toolbar item, so it must
+   * be a direct child of a `Toolbar`.
+   */
+  readonly render?: ToolbarItem<any> | undefined;
 }
 
 interface TriggerValueProps {
@@ -1094,7 +1128,9 @@ export const Combobox = Object.assign(Root, {
   TriggerValue: part<TriggerValueProps>(drawTriggerValue, (cb) => {
     cb.recorded.inputInPopup = true;
   }),
-  TriggerInput: part<TriggerInputProps>(drawTriggerInput),
+  TriggerInput: part<TriggerInputProps>(drawTriggerInput, (cb, props) => {
+    cb.recorded.inputRender = props.render;
+  }),
   TriggerMultipleWithInput:
     part<TriggerMultipleWithInputProps>(drawTriggerMultiple),
   Chip,

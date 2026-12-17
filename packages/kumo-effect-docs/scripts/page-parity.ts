@@ -46,6 +46,7 @@ const canonicalBody = () => {
     "data-tooltip-trigger",
     "data-dialog-trigger",
     "data-menu-trigger",
+    "data-select-value",
   ]);
   const lines: string[] = [];
   // Adjacent text nodes read as one, since React splits text at each JSX
@@ -94,7 +95,12 @@ const canonicalBody = () => {
       return;
     }
     const attrs = [...el.attributes]
-      .filter((a) => !a.name.startsWith("data-astro") && !kitWiring.has(a.name))
+      .filter(
+        (a) =>
+          !a.name.startsWith("data-astro") &&
+          !a.name.startsWith("data-combobox-") &&
+          !kitWiring.has(a.name),
+      )
       .map((a) => {
         let value = a.value;
         if (a.name === "style")
@@ -168,6 +174,25 @@ const open = async (page: Page, url: string, theme: string) => {
   // tsx (esbuild keepNames) wraps functions passed to `evaluate` in `__name`.
   await page.addInitScript("window.__name = (f) => f");
   await page.goto(url, { waitUntil: "load", timeout: 180_000 });
+  // Astro hydrates `client:visible` demos once they scroll into view.
+  await page.evaluate(async () => {
+    for (const island of document.querySelectorAll(
+      "astro-island[client='visible']",
+    )) {
+      (island.firstElementChild ?? island).scrollIntoView();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    scrollTo(0, 0);
+  });
+  await page
+    .waitForFunction(
+      () => !document.querySelector("astro-island[client='visible'][ssr]"),
+      null,
+      { timeout: 10_000 },
+    )
+    .catch(() =>
+      console.warn(`${url}: some client:visible demos never hydrated`),
+    );
   await settle(page);
 };
 

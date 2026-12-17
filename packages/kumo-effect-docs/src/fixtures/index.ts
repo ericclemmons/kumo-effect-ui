@@ -14,6 +14,7 @@ import { comboboxFixtures } from "./combobox.ts";
 import { commandPaletteFixtures } from "./command-palette.ts";
 import { datePickerFixtures } from "./date-picker.ts";
 import { dateRangePickerFixtures } from "./date-range-picker.ts";
+import { deleteResourceFixtures } from "./delete-resource.ts";
 import { dialogFixtures } from "./dialog.ts";
 import { dropdownMenuFixtures } from "./dropdown-menu.ts";
 import { emptyFixtures } from "./empty.ts";
@@ -27,8 +28,10 @@ import { layerCardFixtures } from "./layer-card.ts";
 import { linkFixtures } from "./link.ts";
 import { menuBarFixtures } from "./menubar.ts";
 import { meterFixtures } from "./meter.ts";
+import { pageHeaderFixtures } from "./page-header.ts";
 import { popoverFixtures } from "./popover.ts";
 import { radioFixtures } from "./radio.ts";
+import { resourceListFixtures } from "./resource-list.ts";
 import { selectFixtures } from "./select.ts";
 import { sensitiveInputFixtures } from "./sensitive-input.ts";
 import { sidebarFixtures } from "./sidebar.ts";
@@ -60,6 +63,7 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...commandPaletteFixtures,
   ...datePickerFixtures,
   ...dateRangePickerFixtures,
+  ...deleteResourceFixtures,
   ...dialogFixtures,
   ...dropdownMenuFixtures,
   ...emptyFixtures,
@@ -73,8 +77,10 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...linkFixtures,
   ...menuBarFixtures,
   ...meterFixtures,
+  ...pageHeaderFixtures,
   ...popoverFixtures,
   ...radioFixtures,
+  ...resourceListFixtures,
   ...selectFixtures,
   ...sensitiveInputFixtures,
   ...sidebarFixtures,
