@@ -252,7 +252,7 @@ export function ArtifactsRepoBrowser<M>(
                 })
               : undefined,
           })
-        : [
+        : ([
             ArtifactsRepoHeader(h, view, {
               back,
               actions: beforePush ? ArtifactsRepoMenu(h, view) : undefined,
@@ -262,7 +262,7 @@ export function ArtifactsRepoBrowser<M>(
               ? []
               : [ArtifactsRepoTabs(h, view), ArtifactsPathBar(h, view)]),
             ArtifactsRepoContent(h, view),
-          ],
+          ] as View.Input<M, any>),
   });
 }
 
@@ -347,7 +347,7 @@ const RepoSwitcherComponent = Html.component({
   },
   view: (h, model) => {
     const config = h.props.config as SwitcherConfig;
-    const { labels, current } = config;
+    const { current } = config;
     const repos = resourceOf<ArtifactsPage<ArtifactsRepo>, undefined>(
       switcherSpec(config, model.open),
       model.results as RequestResults,
@@ -874,6 +874,16 @@ function ParentFolderPopover<M>(
   });
 }
 
+/**
+ * Breadcrumbs draws its children twice, once per breakpoint. A keyed child
+ * needs its own key in each copy, which Breadcrumbs hands to the child it
+ * builds per trail ("mobile" or "desktop"), as it does for its Clipboard.
+ */
+const perTrail = (render: (trail: string) => unknown) =>
+  ({
+    [Symbol.for("@kumo-effect/kumo/Breadcrumbs.Clipboard")]: render,
+  }) as never;
+
 /** Keep the root and current page visible. More than two folders use one popover. */
 export function ArtifactsBreadcrumbs<M>(
   h: Html.H<M>,
@@ -908,7 +918,12 @@ export function ArtifactsBreadcrumbs<M>(
           Breadcrumbs.Separator(h),
           ...(depth > 2
             ? [
-                ParentFolderPopover(h, view, { key: path, folders }),
+                perTrail((trail) =>
+                  ParentFolderPopover(h, view, {
+                    key: `${trail}:${path}`,
+                    folders,
+                  }),
+                ),
                 Breadcrumbs.Separator(h),
               ]
             : folders.flatMap((folder) => [
@@ -920,14 +935,16 @@ export function ArtifactsBreadcrumbs<M>(
                 }),
                 Breadcrumbs.Separator(h),
               ])),
-          Breadcrumbs.Current(h, {
-            children: location.file
-              ? ArtifactsFileLabel(h, {
-                  key: `crumb:${current}`,
-                  name: current,
-                })
-              : current,
-          }),
+          location.file
+            ? perTrail((trail) =>
+                Breadcrumbs.Current(h, {
+                  children: ArtifactsFileLabel(h, {
+                    key: `${trail}:${current}`,
+                    name: current,
+                  }),
+                }),
+              )
+            : Breadcrumbs.Current(h, { children: current }),
         ]
       : Breadcrumbs.Current(h, { children: location.repo }),
   });
@@ -1072,10 +1089,9 @@ export function ArtifactsRefPicker<M>(
     ...group,
     items: group.items.map(withValue),
   }));
-  const chosen =
-    items
-      .flatMap((group) => group.items)
-      .find((item) => item.ref === current) ?? withValue(currentChoice);
+  // React's `isItemEqualToValue` matches items by ref, but the hidden input
+  // keeps the `current:` key of the value it was given.
+  const chosen = withValue(currentChoice);
   const shown = (ref: string) =>
     h.span.class("flex min-w-0 items-center gap-1.5").children(
       Icon(h, GitBranchIcon, {

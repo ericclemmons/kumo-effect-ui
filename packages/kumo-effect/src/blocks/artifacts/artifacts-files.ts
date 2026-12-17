@@ -101,6 +101,10 @@ const fileIcon = <M>(
     previews: view.previews,
   });
 
+// Views here return arrays, as React returns fragments; children take them flat.
+const flat = (node: unknown): unknown[] =>
+  Array.isArray(node) ? node.flatMap(flat) : [node];
+
 /** React's `useArrivalFocus(ready)`: spread on the view's element. */
 const arrival = <M>(h: Html.H<M>) => arrivalAttrs(h.id("view"));
 
@@ -177,7 +181,7 @@ export function ArtifactsFiles<M>(
     })
     .class(cn("relative outline-none [overflow-anchor:none]", className))
     .onMount(view.arrivalMount(ready))
-    .children(body as any);
+    .children(...(flat(body) as any[]));
 }
 
 /** The open folder's README: its title bar and rendered contents, or its loading and error states. */
@@ -228,19 +232,21 @@ function ReadmeSection<M>(h: Html.H<M>, view: ArtifactsView<M>) {
   }
   return h.section.attr("aria-label", readmeEntry.name).children(
     title,
-    largeText && !preview
-      ? LargeTextFile(h, view, readmeFile, size)
-      : (PreviewSlot(h, view, {
-          preview,
-          file: readmeFile,
-          size,
-          // Markdown goes through the previews; without one, plain text.
-          fallback: ArtifactsMarkdown(h, view, {
-            source: readmeFile.file.contents,
-            path: readmeFile.path,
-            plain: true,
+    ...(flat(
+      largeText && !preview
+        ? LargeTextFile(h, view, readmeFile, size)
+        : PreviewSlot(h, view, {
+            preview,
+            file: readmeFile,
+            size,
+            // Markdown goes through the previews; without one, plain text.
+            fallback: ArtifactsMarkdown(h, view, {
+              source: readmeFile.file.contents,
+              path: readmeFile.path,
+              plain: true,
+            }),
           }),
-        }) as any),
+    ) as any[]),
   );
 }
 
@@ -680,32 +686,38 @@ export const ArtifactsFileActions = Html.component({
       icon: IconData;
       label: string;
     } | null;
-    const trigger = Button(h, {
-      size: "sm",
-      shape: "square",
-      variant: "ghost",
-      className: cn(
-        "shrink-0 aria-expanded:bg-kumo-tint",
-        !file && "text-kumo-default opacity-100",
-      ),
-      disabled: !file,
-      "aria-disabled": !file || undefined,
-      "aria-busy": !file || undefined,
-      "aria-label": labels.fileActions,
-      title: labels.fileActions,
-      children:
-        file && model.copied
-          ? Icon(h, CheckIcon, { className: "size-3.5" })
-          : Icon(h, DotsThreeVerticalIcon, {
-              weight: "bold",
-              className: "size-3.5",
-            }),
-    });
+    const trigger = (title: boolean) =>
+      Button(h, {
+        size: "sm",
+        shape: "square",
+        variant: "ghost",
+        className: cn(
+          "shrink-0 aria-expanded:bg-kumo-tint",
+          !file && "text-kumo-default opacity-100",
+        ),
+        disabled: !file,
+        "aria-disabled": !file || undefined,
+        "aria-busy": !file || undefined,
+        "aria-label": labels.fileActions,
+        // A menu trigger keeps its tooltip's marker; the menu owns the button.
+        ...(title && { title: labels.fileActions }),
+        children:
+          file && model.copied
+            ? Icon(h, CheckIcon, { className: "size-3.5" })
+            : Icon(h, DotsThreeVerticalIcon, {
+                weight: "bold",
+                className: "size-3.5",
+              }),
+      });
     // Keep the button in the layout, but unmount the previous file's menu.
-    if (!file) return trigger;
+    if (!file) return trigger(true);
     return DropdownMenu.Root(h, {
       children: (menu) => [
-        DropdownMenu.Trigger(h, menu, { render: trigger as any }),
+        DropdownMenu.Trigger(h, menu, {
+          render: (trigger(false) as any)
+            .attr("data-base-ui-tooltip-trigger", "")
+            .class("cursor-default"),
+        }),
         DropdownMenu.Content(h, menu, {
           align: "end",
           sideOffset: 6,
@@ -1110,7 +1122,7 @@ export function ArtifactsFileView<M>(
       ),
     )
     .onMount(view.arrivalMount(status !== "loading"))
-    .children(body as any);
+    .children(...(flat(body) as any[]));
 }
 
 // =============================================================================
@@ -1335,5 +1347,5 @@ export function ArtifactsFinder<M>(
         ),
       ),
     )
-    .children(body as any);
+    .children(...(flat(body) as any[]));
 }
