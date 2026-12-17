@@ -2,10 +2,12 @@
 import type { StateResult } from "../src/run.ts";
 import type { VitestParityResult } from "../test/parity.ts";
 import { groupOf, GROUP_ORDER } from "./groups.ts";
+import type { InventoryItem } from "./vite.config.ts";
 import { mountRow, type LiveResult, type LiveRow } from "./live.ts";
 
 interface Data {
   vitest: VitestParityResult[];
+  inventory: { kumoVersion: string; items: InventoryItem[] };
   dir: string;
   writtenAt: string;
   latest?: { sha?: string; subject?: string; finishedAt?: string };
@@ -59,56 +61,75 @@ const cell = (t: Tally) =>
 
 function home(d: Data): string {
   const overall = tally(d.results);
+  const items = d.inventory.items;
+  const byName = new Map(items.map((item) => [item.name, item]));
   const byGroup = new Map<string, Map<string, StateResult[]>>();
   const add = (group: string, name: string, list: StateResult[]) => {
     const comps = byGroup.get(group) ?? new Map<string, StateResult[]>();
     comps.set(name, [...(comps.get(name) ?? []), ...list]);
     byGroup.set(group, comps);
   };
+  // Everything in @cloudflare/kumo@latest shows, scored or not, so the breadth goal is visible.
+  for (const item of items)
+    add(
+      item.kind === "block part" ? "blocks" : groupOf(item.name, "components"),
+      item.name,
+      [],
+    );
   for (const r of d.results)
     add(groupOf(r.component, r.suite), r.component, [r]);
-  // Registry components with no fixtures still show, as not ported, so the breadth goal is visible.
-  for (const name of d.registry) add(groupOf(name, "components"), name, []);
-  const componentNames = new Set([
-    ...d.registry,
-    ...d.results
-      .filter((r) => r.suite === "components")
-      .map((r) => r.component),
-  ]);
-  const ported = [...componentNames].filter((name) =>
-    d.results.some(
-      (r) =>
-        r.suite === "components" &&
-        r.component === name &&
-        r.status !== "missing",
-    ),
-  );
+  const kinds = ["component", "chart", "block", "block part"] as const;
+  const count = (kind?: string) =>
+    items.filter((i) => !kind || i.kind === kind);
+  const totals = kinds
+    .map(
+      (kind) =>
+        `${count(kind).filter((i) => i.ported).length}/${count(kind).length} ${kind}s`,
+    )
+    .join(", ");
+  const ported = items.filter((i) => i.ported).length;
+  const skippedDemos = items.reduce((n, i) => n + i.skippedDemos.length, 0);
   const groups = GROUP_ORDER.filter((g) => byGroup.has(g));
   const groupRows = groups
     .map((g) => {
       const list = [...byGroup.get(g)!.values()].flat();
-      return `<tr><td><a href="#g-${esc(g)}">${esc(g)}</a></td><td>${list.length ? cell(tally(list)) : '<span class="np">not ported</span>'}</td></tr>`;
+      return `<tr><td><a href="#g-${esc(g)}">${esc(g)}</a></td><td>${list.length ? cell(tally(list)) : '<span class="np">no scored states</span>'}</td></tr>`;
     })
     .join("");
+  const portCell = (name: string) => {
+    const item = byName.get(name);
+    if (!item) return "";
+    return item.ported
+      ? `<span class="tag identical">ported</span>`
+      : `<span class="tag missing">not ported</span>`;
+  };
   const sections = groups
     .map((g) => {
       const rows = [...byGroup.get(g)!]
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([name, list]) => {
           const suite = list[0]?.suite ?? "components";
+          const item = byName.get(name);
           const fixtures = new Set(list.map((r) => r.fixtureId)).size;
-          return `<tr><td><a href="/c/${encodeURIComponent(suite)}/${encodeURIComponent(name)}">${esc(name)}</a></td><td>${list.length ? cell(tally(list)) : '<span class="np">not ported</span> <small>no fixtures yet</small>'}</td><td>${fixtures}</td></tr>`;
+          const demos = item?.skippedDemos.length
+            ? ` <small title="${esc(item.skippedDemos.map((s) => `#${s.index}: ${s.reason}`).join("\n"))}">+${item.skippedDemos.length} demos without fixtures</small>`
+            : "";
+          return `<tr><td><a href="/c/${encodeURIComponent(suite)}/${encodeURIComponent(name)}">${esc(name)}</a>${item && item.kind !== "component" ? ` <small>${esc(item.kind)}</small>` : ""}</td><td>${portCell(name)}</td><td>${list.length ? cell(tally(list)) : "<small>no fixtures yet</small>"}</td><td>${fixtures || item?.fixtures || 0}${demos}</td></tr>`;
         })
         .join("");
-      return `<h3 id="g-${esc(g)}">${esc(g)}</h3><table><tr><th>Component</th><th>Pixel score</th><th>Fixtures</th></tr>${rows}</table>`;
+      return `<h3 id="g-${esc(g)}">${esc(g)}</h3><table><tr><th>Name</th><th>Port</th><th>Pixel score (official run)</th><th>Fixtures</th></tr>${rows}</table>`;
     })
     .join("");
   const commit = d.latest?.sha
     ? ` Scored commit <code>${esc(d.latest.sha.slice(0, 8))}</code> ${esc(d.latest.subject)}.`
     : "";
+  const stale =
+    d.summary.kumoVersion !== d.inventory.kumoVersion
+      ? ` <b class="error">The official run used kumo ${esc(d.summary.kumoVersion)}; rerun it.</b>`
+      : "";
   return `<h1>Kumo parity: <b>${pct(overall)}</b></h1>
-<p>${overall.identical} of ${overall.total} states identical (pixels + ARIA + focus). Effect UI port vs <b>@cloudflare/kumo@${esc(d.summary.kumoVersion)}</b> (npm latest).${commit} Written ${esc(new Date(d.writtenAt).toLocaleString())}. Updates live.</p>
-<p><b>Ported: ${ported.length} of ${componentNames.size}</b> @cloudflare/kumo components and blocks render in the Effect UI port (any score).</p>
+<p>${overall.identical} of ${overall.total} states identical (pixels + ARIA + focus). Effect UI port vs <b>@cloudflare/kumo@${esc(d.inventory.kumoVersion)}</b> (npm latest).${stale}${commit} Written ${esc(new Date(d.writtenAt).toLocaleString())}. Updates live.</p>
+<p><b>Ported: ${ported} of ${items.length}</b> (${totals}). "Ported" means the Effect UI port renders it now, at any score. ${skippedDemos} registry demos have no fixture yet.</p>
 <table><tr><th>Group</th><th>Pixel score</th></tr>${groupRows}</table>${sections}`;
 }
 
