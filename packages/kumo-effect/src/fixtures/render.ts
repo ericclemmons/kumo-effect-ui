@@ -80,6 +80,8 @@ type RenderChildren = <M>(
   scope: Scope,
 ) => Array<any>;
 type Scope = Record<string, Renderer | LazyRenderer>;
+/** Extra renderers by node type, checked before the built-in ones (used by `../parity.ts`). */
+export type FixtureScope = Scope;
 
 /** A part that renders its children itself, later: they get a thunk. */
 interface LazyRenderer {
@@ -477,7 +479,9 @@ const renderNode = <M>(
       h,
       resolved,
       nodes as ReadonlyArray<FixtureNode>,
-      renderChildren,
+      // Keep the caller's renderers available below the compound's own parts.
+      (h2, inner, partScope) =>
+        renderChildren(h2, inner, { ...scope, ...partScope }),
     );
   }
   // A lowercase `component` is an HTML element, such as a demo's `main`.
@@ -502,9 +506,14 @@ const renderNode = <M>(
 export const renderFixture = <M>(
   h: Html.H<M>,
   fixture: Fixture,
+  scope: Scope = {},
 ): View.Input<M, never> =>
-  renderNode(h, {
-    component: fixture.component,
-    ...(fixture.props ? { props: fixture.props } : {}),
-    ...(fixture.children !== undefined ? { children: fixture.children } : {}),
-  });
+  renderNode(
+    h,
+    {
+      component: fixture.component,
+      ...(fixture.props ? { props: fixture.props } : {}),
+      ...(fixture.children !== undefined ? { children: fixture.children } : {}),
+    },
+    scope,
+  );

@@ -1,0 +1,3 @@
+/* Parity oracle page styles: Kumo first, then Tailwind (the order the @cloudflare/kumo README gives). */
+@import "./styles/kumo.css";
+@import "tailwindcss";
