@@ -175,7 +175,8 @@ const isGroup = (
 
 const known = (item: unknown, group?: string): Known => {
   if (typeof item === "object" && item !== null) {
-    const record = item as { value?: unknown; label?: unknown };
+    // Values and labels are strings or numbers.
+    const record = item as { value?: string | number; label?: string | number };
     const value = String(record.value ?? record.label ?? "");
     return {
       value,
@@ -190,7 +191,7 @@ const known = (item: unknown, group?: string): Known => {
 // Base UI compares an object item by reference, then by `value`.
 const toValue = (item: unknown): string =>
   typeof item === "object" && item !== null
-    ? String((item as { value?: unknown }).value ?? "")
+    ? String((item as { value?: string | number }).value ?? "")
     : String(item);
 
 // --- Root -------------------------------------------------------------------

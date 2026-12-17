@@ -100,7 +100,8 @@ const isGroup = (
 
 const known = (item: unknown, group?: string): Known => {
   if (typeof item === "object" && item !== null) {
-    const record = item as { value?: unknown; label?: unknown };
+    // Values and labels are strings or numbers.
+    const record = item as { value?: string | number; label?: string | number };
     const value = String(record.value ?? record.label ?? "");
     return {
       value,
@@ -272,8 +273,8 @@ const flatten = (children: unknown): ReadonlyArray<any> =>
 const toValue = (item: unknown): string =>
   typeof item === "object" && item !== null
     ? String(
-        (item as { value?: unknown; label?: unknown }).value ??
-          (item as { label?: unknown }).label ??
+        (item as { value?: string | number; label?: string | number }).value ??
+          (item as { label?: string | number }).label ??
           "",
       )
     : String(item);
