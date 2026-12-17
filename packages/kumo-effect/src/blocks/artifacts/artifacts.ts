@@ -296,10 +296,12 @@ function derive(model: Model, config: Config) {
       .map(([key]) => key.slice("repos:".length)),
   ];
   const repoLists = repoOwners.map((owner) => {
-    const query = String(
-      (owner === "list" ? ui["repos.filter"] : ui[`reposQuery:${owner}`]) ?? "",
+    const query = (
+      ((owner === "list" ? ui["repos.filter"] : ui[`reposQuery:${owner}`]) as
+        | string
+        | undefined) ?? ""
     ).trim();
-    const settled = String(ui[`reposSettled:${owner}`] ?? "");
+    const settled = (ui[`reposSettled:${owner}`] as string | undefined) ?? "";
     return {
       owner,
       query,

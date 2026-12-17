@@ -262,7 +262,7 @@ export function ArtifactsRepoBrowser<M>(
               ? []
               : [ArtifactsRepoTabs(h, view), ArtifactsPathBar(h, view)]),
             ArtifactsRepoContent(h, view),
-          ],
+          ].flat(),
   });
 }
 
@@ -347,7 +347,7 @@ const RepoSwitcherComponent = Html.component({
   },
   view: (h, model) => {
     const config = h.props.config as SwitcherConfig;
-    const { labels, current } = config;
+    const { current } = config;
     const repos = resourceOf<ArtifactsPage<ArtifactsRepo>, undefined>(
       switcherSpec(config, model.open),
       model.results as RequestResults,

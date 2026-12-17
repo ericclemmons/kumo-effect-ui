@@ -480,6 +480,7 @@ export interface ArtifactsPreview {
    * a function of the file's path; returning `null`, `undefined`, or `false`
    * falls back to the built-in file icon.
    */
+  // oxlint-disable-next-line typescript/no-redundant-type-constituents -- documents the function form
   icon?: ArtifactsNode | (<M>(h: Html.H<M>, path: string) => ArtifactsNode);
   /**
    * Renders the preview. If it throws, the block shows a note with a
