@@ -46,6 +46,113 @@ function vitestResults() {
   return [...byKey.values()];
 }
 
+const kumoDir = path.join(here, "../node_modules/@cloudflare/kumo");
+const portDir = path.join(here, "../../kumo-effect/src");
+
+/** Names the Effect UI port renders now, read from its fixture renderer (not from an old run). */
+function portedNames(): Set<string> {
+  const file = path.join(portDir, "fixtures/render.ts");
+  if (!fs.existsSync(file)) return new Set();
+  const names = [
+    ...fs
+      .readFileSync(file, "utf8")
+      .matchAll(/^\s+"?([A-Z][A-Za-z]*)(?:\.[A-Za-z]+)?"?:/gm),
+  ].map((m) => m[1]!);
+  return new Set(names);
+}
+
+// Artifacts files that are data, types or helpers, not parts a user sees.
+const NOT_PARTS =
+  /^(artifacts|artifacts-(context|data|refs|shared|tokens|types|utils|file-glyphs)|file-tree-model)$/;
+
+export interface InventoryItem {
+  name: string;
+  kind: "component" | "chart" | "block" | "block part";
+  category: string;
+  ported: boolean;
+  /** Fixtures in the inventory, and registry demos that have none yet (with why). */
+  fixtures: number;
+  skippedDemos: Array<{ index: number; reason: string }>;
+}
+
+/** Every component, chart, block and block part in the installed @cloudflare/kumo, with port status. */
+function inventory(): { kumoVersion: string; items: InventoryItem[] } {
+  const registry = readJson(registryFile) ?? {};
+  const kumoVersion = readJson(path.join(kumoDir, "package.json"))?.version;
+  const fixtures = readJson(fixturesFile() ?? "") as
+    | {
+        fixtures: Array<{ component: string }>;
+        skipped: Array<{ component: string; index: number; reason: string }>;
+      }
+    | undefined;
+  const port = portedNames();
+  const results = (readJson(path.join(runDir(), "results.json")) ??
+    []) as Array<{ component: string; status: string }>;
+  // Ported: the port has a renderer for it (some are registered as a `<Name>…Demo`
+  // wrapper), or its fixtures rendered in the last official run.
+  const ported = {
+    has: (name: string) =>
+      port.has(name) ||
+      [...port].some((key) => key.startsWith(name) && key.endsWith("Demo")) ||
+      results.some((r) => r.component === name && r.status !== "missing"),
+  };
+  const count = (name: string) =>
+    fixtures?.fixtures.filter((f) => f.component === name).length ?? 0;
+  const skipped = (name: string) =>
+    (fixtures?.skipped ?? [])
+      .filter((s) => s.component === name)
+      .map(({ index, reason }) => ({ index, reason }));
+  const items: InventoryItem[] = [];
+  for (const [name, entry] of Object.entries<any>(registry.components ?? {}))
+    items.push({
+      name,
+      kind: entry.category === "Data Visualization" ? "chart" : "component",
+      category: entry.category,
+      ported: ported.has(name),
+      fixtures: count(name),
+      skippedDemos: skipped(name),
+    });
+  for (const [name, entry] of Object.entries<any>(registry.blocks ?? {})) {
+    items.push({
+      name,
+      kind: "block",
+      category: entry.category,
+      ported: ported.has(name),
+      fixtures: count(name),
+      skippedDemos: skipped(name),
+    });
+    // A block's parts, from its published source (for example Artifacts › repo-browser).
+    const dir = path.join(
+      kumoDir,
+      "dist/blocks-source",
+      name.replace(/[A-Z]/g, (c, i) => `${i ? "-" : ""}${c.toLowerCase()}`),
+    );
+    if (!fs.existsSync(dir)) continue;
+    const portBlock = path.join(portDir, "blocks", path.basename(dir));
+    for (const file of fs.readdirSync(dir).sort()) {
+      const base = file.replace(/\.tsx?$/, "");
+      if (NOT_PARTS.test(base) || !file.endsWith(".tsx")) continue;
+      const part = base.replace(/^artifacts-/, "");
+      if (
+        part === path.basename(dir) ||
+        items.some((i) => i.name === `${name} › ${part}`)
+      )
+        continue;
+      items.push({
+        name: `${name} › ${part}`,
+        kind: "block part",
+        category: entry.category,
+        ported: [`${base}.ts`, `${part}.ts`].some((f) =>
+          fs.existsSync(path.join(portBlock, f)),
+        ),
+        fixtures: 0,
+        skippedDemos: [],
+      });
+    }
+  }
+  return { kumoVersion, items };
+}
+
 function data() {
   const dir = runDir();
   for (const name of ["summary.json", "results.json"])
@@ -67,6 +174,7 @@ function data() {
     summary,
     results,
     vitest: vitestResults(),
+    inventory: inventory(),
     registry: [
       ...Object.keys(registry.components ?? {}),
       ...Object.keys(registry.blocks ?? {}),

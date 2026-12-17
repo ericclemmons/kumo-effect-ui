@@ -1,4 +1,4 @@
-import { Button, Collapsible, Text } from "@kumo-effect/kumo";
+import { Button, Collapsible, Input, Text } from "@kumo-effect/kumo";
 import { Schema } from "effect";
 import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
@@ -91,6 +91,7 @@ const CollapsibleMultiple = Html.component({
   view: (h, model) =>
     h.div.class("w-full space-y-2").children(
       Collapsible.Root(h, {
+        key: "open1",
         open: model.open1,
         onOpenChange: (open) =>
           MultipleMessage.ChangedOpen({ item: "open1", open }),
@@ -104,6 +105,7 @@ const CollapsibleMultiple = Html.component({
         ],
       }),
       Collapsible.Root(h, {
+        key: "open2",
         open: model.open2,
         onOpenChange: (open) =>
           MultipleMessage.ChangedOpen({ item: "open2", open }),
@@ -118,6 +120,7 @@ const CollapsibleMultiple = Html.component({
         ],
       }),
       Collapsible.Root(h, {
+        key: "open3",
         open: model.open3,
         onOpenChange: (open) =>
           MultipleMessage.ChangedOpen({ item: "open3", open }),
@@ -148,8 +151,8 @@ const CollapsibleCustomTrigger = openComponent(
         open,
         onOpenChange: (open) => OpenMessage.ChangedOpen({ open }),
         children: [
-          // TODO(collapsible): render prop — React renders this trigger as <Button variant="secondary" size="sm" />.
           Collapsible.Trigger(h, {
+            render: Button(h, { variant: "secondary", size: "sm" }),
             children: open ? "Hide details" : "Show details",
           }),
           Collapsible.Panel(h, {
@@ -187,7 +190,7 @@ const CollapsibleKeepMounted = openComponent(
                 children:
                   "Type something below, then collapse and re-open — your input is preserved because the panel stays mounted.",
               }),
-              // TODO(input): Input label="Name" placeholder="Type here…".
+              Input(h, { label: "Name", placeholder: "Type here…" }),
             ],
           }),
         ],
@@ -213,8 +216,15 @@ const CollapsibleForm = openComponent("CollapsibleFormDemo", true, (h, open) =>
             .class("flex max-w-sm flex-col gap-4")
             .on("submit", () => undefined, { preventDefault: "always" })
             .children(
-              // TODO(input): Input label="Email" placeholder="user@example.com" type="email".
-              // TODO(input): Input label="Team name" placeholder="Design engineering".
+              Input(h, {
+                label: "Email",
+                placeholder: "user@example.com",
+                type: "email",
+              }),
+              Input(h, {
+                label: "Team name",
+                placeholder: "Design engineering",
+              }),
               Button(h, { type: "submit", children: "Save settings" }),
             ),
         }),

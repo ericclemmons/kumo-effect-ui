@@ -87,6 +87,7 @@ export default function Example() {
         ),
         ComponentExample(h, {
           code: demoCode("SliderRangeDemo"),
+          key: "SliderRangeDemo-2",
           children: [SliderRangeDemo(h)],
         }),
 

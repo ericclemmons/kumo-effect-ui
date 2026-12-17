@@ -208,6 +208,20 @@ const dropdownScope = (menu: DropdownMenuParts): Scope => ({
   "DropdownMenu.Content": (h, props) =>
     DropdownMenu.Content(h, menu, props as never),
   "DropdownMenu.Item": (h, props) => DropdownMenu.Item(h, menu, props as never),
+  "DropdownMenu.LinkItem": (h, props) =>
+    DropdownMenu.LinkItem(h, menu, props as never),
+  // A submenu's parts bind to the submenu inside it.
+  "DropdownMenu.Sub": {
+    lazy: (h, props, children) =>
+      DropdownMenu.Sub(h, menu, {
+        ...props,
+        children: (sub: DropdownMenuParts) => [children(dropdownScope(sub))],
+      } as never),
+  },
+  "DropdownMenu.SubTrigger": (h, props) =>
+    DropdownMenu.SubTrigger(h, menu, props as never),
+  "DropdownMenu.SubContent": (h, props) =>
+    DropdownMenu.SubContent(h, menu, props as never),
   "DropdownMenu.CheckboxItem": (h, props) =>
     DropdownMenu.CheckboxItem(h, menu, props as never),
   "DropdownMenu.RadioGroup": {

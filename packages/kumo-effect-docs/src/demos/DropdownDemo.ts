@@ -1,6 +1,16 @@
-import { Button, DropdownMenu, Icon } from "@kumo-effect/kumo";
 import {
+  Button,
+  DropdownMenu,
+  type DropdownMenuParts,
+  Icon,
+  type IconProp,
+} from "@kumo-effect/kumo";
+import {
+  ArrowSquareOutIcon,
   ArrowsClockwiseIcon,
+  BookOpenIcon,
+  ClockIcon,
+  GlobeIcon,
   CopyIcon,
   CreditCardIcon,
   GearIcon,
@@ -101,6 +111,67 @@ const DropdownCheckbox = Html.component({
 export const DropdownCheckboxDemo = <M>(h: Html.H<M>) =>
   DropdownCheckbox(h, {});
 
+const languages = [
+  { code: "de", label: "Deutsch" },
+  { code: "en", label: "English" },
+  { code: "es", label: "Español" },
+  { code: "fr", label: "Français" },
+  { code: "it", label: "Italiano" },
+  { code: "pt", label: "Português" },
+  { code: "ko", label: "한국어" },
+  { code: "ja", label: "日本語" },
+  { code: "zh-CN", label: "简体中文" },
+  { code: "zh-TW", label: "繁體中文" },
+];
+
+const timezones = [
+  { value: "America/Los_Angeles", label: "Pacific Time (PT)" },
+  { value: "America/Denver", label: "Mountain Time (MT)" },
+  { value: "America/Chicago", label: "Central Time (CT)" },
+  { value: "America/New_York", label: "Eastern Time (ET)" },
+  { value: "Europe/London", label: "Greenwich Mean Time (GMT)" },
+  { value: "Europe/Paris", label: "Central European Time (CET)" },
+  { value: "Asia/Tokyo", label: "Japan Standard Time (JST)" },
+];
+
+/** A submenu holding one radio group, as React's demo draws twice. */
+const radioSubmenu = <M>(
+  h: Html.H<M>,
+  menu: DropdownMenuParts,
+  props: {
+    readonly icon: IconProp<M>;
+    readonly label: string;
+    readonly defaultValue: string;
+    readonly options: ReadonlyArray<{ value: string; label: string }>;
+  },
+) =>
+  DropdownMenu.Sub(h, menu, {
+    children: (sub) => [
+      DropdownMenu.SubTrigger(h, sub, {
+        icon: props.icon,
+        children: props.label,
+      }),
+      DropdownMenu.SubContent(h, sub, {
+        children: DropdownMenu.Group(h, sub, {
+          children: () =>
+            DropdownMenu.RadioGroup(h, sub, {
+              defaultValue: props.defaultValue,
+              children: () =>
+                props.options.map((option) =>
+                  DropdownMenu.RadioItem(h, sub, {
+                    value: option.value,
+                    children: () => [
+                      option.label,
+                      DropdownMenu.RadioItemIndicator(h, sub),
+                    ],
+                  }),
+                ),
+            }),
+        }),
+      }),
+    ],
+  });
+
 export const DropdownNestedDemo = <M>(h: Html.H<M>) =>
   DropdownMenu.Root(h, {
     children: (menu) => [
@@ -115,11 +186,21 @@ export const DropdownNestedDemo = <M>(h: Html.H<M>) =>
             children: "Billing",
           }),
           DropdownMenu.Item(h, menu, { icon: MoonIcon, children: "Dark mode" }),
-          // TODO(dropdown): DropdownMenu.Sub / SubTrigger / SubContent are not
-          // ported. React renders a "Language" submenu (GlobeIcon) with a
-          // RadioGroup of 10 languages (value "en"), then a "Set Timezone"
-          // submenu (duotone ClockIcon) with a RadioGroup of 7 timezones
-          // (value "America/Los_Angeles"), each item with a RadioItemIndicator.
+          radioSubmenu(h, menu, {
+            icon: GlobeIcon,
+            label: "Language",
+            defaultValue: "en",
+            options: languages.map(({ code, label }) => ({
+              value: code,
+              label,
+            })),
+          }),
+          radioSubmenu(h, menu, {
+            icon: Icon(h, ClockIcon, { weight: "duotone" }),
+            label: "Set Timezone",
+            defaultValue: "America/Los_Angeles",
+            options: timezones,
+          }),
           DropdownMenu.Separator(h, menu),
           DropdownMenu.Item(h, menu, {
             icon: SignOutIcon,
@@ -294,12 +375,23 @@ export const DropdownLinkItemDemo = <M>(h: Html.H<M>) =>
       }),
       DropdownMenu.Content(h, menu, {
         children: [
-          // TODO(dropdown): DropdownMenu.LinkItem is not ported. React renders
-          // LinkItem href="/settings" icon={GearIcon} "Settings" and
-          // LinkItem href="/docs" icon={BookOpenIcon} "Documentation".
+          DropdownMenu.LinkItem(h, menu, {
+            href: "/settings",
+            icon: GearIcon,
+            children: "Settings",
+          }),
+          DropdownMenu.LinkItem(h, menu, {
+            href: "/docs",
+            icon: BookOpenIcon,
+            children: "Documentation",
+          }),
           DropdownMenu.Separator(h, menu),
-          // TODO(dropdown): LinkItem href="https://developers.cloudflare.com"
-          // target="_blank" icon={ArrowSquareOutIcon} "Developer Docs".
+          DropdownMenu.LinkItem(h, menu, {
+            href: "https://developers.cloudflare.com",
+            target: "_blank",
+            icon: ArrowSquareOutIcon,
+            children: "Developer Docs",
+          }),
         ],
       }),
     ],

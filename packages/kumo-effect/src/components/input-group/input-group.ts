@@ -17,6 +17,7 @@ import {
   passThrough,
 } from "../../utils/props.ts";
 import { Button as KumoButton, type ButtonProps } from "../button/button.ts";
+import { UNSIZED_LOADER } from "../loader/loader.ts";
 import {
   Field,
   type FieldControlAria,
@@ -279,7 +280,7 @@ const sizeChild = (child: unknown, size: number): unknown => {
   if (
     b &&
     b.tag === "svg" &&
-    b.elementAttrs?.width === "1em" &&
+    (b.elementAttrs?.width === "1em" || UNSIZED_LOADER in b) &&
     typeof b.attr === "function"
   ) {
     return (b as any).attr("width", String(size)).attr("height", String(size));

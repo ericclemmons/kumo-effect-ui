@@ -1,4 +1,8 @@
-import type { Fixture, FixtureNode } from "@kumo-effect/kumo/fixtures";
+import type {
+  Fixture,
+  FixtureNode,
+  FixtureStep,
+} from "@kumo-effect/kumo/fixtures";
 
 const click = [{ click: "button" }];
 const trigger: FixtureNode = {
@@ -164,6 +168,61 @@ export const dropdownMenuFixtures: ReadonlyArray<Fixture> = [
     children: menu(basic),
     steps: [{ click: "button" }, { hoverText: "Duplicate" }],
   },
+  {
+    id: "dropdown-menu/link-item",
+    component: "DropdownMenu",
+    props: { defaultOpen: true, modal: false },
+    children: menu([
+      {
+        component: "DropdownMenu.LinkItem",
+        props: { href: "/settings" },
+        children: "Settings",
+      },
+      {
+        component: "DropdownMenu.LinkItem",
+        props: {
+          href: "https://developers.cloudflare.com",
+          target: "_blank",
+          rel: "noopener noreferrer",
+        },
+        children: "Docs",
+      },
+    ]),
+  },
+  ...(
+    [
+      ["trigger", [{ click: "button" }]],
+      ["open", [{ click: "button" }, { hoverText: "Share", wait: 400 }]],
+      [
+        "keyboard",
+        [
+          { focus: "button" },
+          { press: "ArrowDown" },
+          { press: "ArrowDown" },
+          { press: "ArrowDown" },
+          { press: "ArrowRight" },
+        ],
+      ],
+    ] satisfies ReadonlyArray<[string, ReadonlyArray<FixtureStep>]>
+  ).map(([name, steps]) => ({
+    id: `dropdown-menu/submenu-${name}`,
+    component: "DropdownMenu",
+    children: menu([
+      item("Edit"),
+      item("Duplicate"),
+      {
+        component: "DropdownMenu.Sub",
+        children: [
+          { component: "DropdownMenu.SubTrigger", children: "Share" },
+          {
+            component: "DropdownMenu.SubContent",
+            children: [item("Email"), item("Copy link")],
+          },
+        ],
+      },
+    ]),
+    steps,
+  })),
   {
     id: "dropdown-menu/align-start",
     component: "DropdownMenu",

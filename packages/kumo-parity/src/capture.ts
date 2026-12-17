@@ -393,16 +393,24 @@ export async function snapshot(
     if (fullPage) {
       // Grow the viewport to the whole page so nothing is measured during scrolling
       // (sticky headers, intersection-driven islands), then let it settle.
+      // Repeat until the page height holds: settling can still grow or shrink it
+      // (a late island or font), which would leave a strip at the bottom unsettled.
       const viewport = page.viewportSize()!;
-      const height = await page.evaluate(
-        () => document.documentElement.scrollHeight,
-      );
-      await page.setViewportSize({
-        width: viewport.width,
-        height: height,
-      });
-      if (manualClock.has(page)) await settle(page);
-      else await page.evaluate(() => window.__parityIdle!(300));
+      for (let round = 0; round < 4; round++) {
+        const height = await page.evaluate(
+          () => document.documentElement.scrollHeight,
+        );
+        const current = page.viewportSize()!.height;
+        // Pages sized in `vh` grow with the viewport: only follow small changes.
+        if (
+          round > 0 &&
+          (height === current || Math.abs(height - current) > 500)
+        )
+          break;
+        await page.setViewportSize({ width: viewport.width, height });
+        if (manualClock.has(page)) await settle(page);
+        else await page.evaluate(() => window.__parityIdle!(300));
+      }
     }
     // SMIL animations (the Loader spinner) ignore CSS: pause them at t=0.
     const manual = manualClock.has(page);
