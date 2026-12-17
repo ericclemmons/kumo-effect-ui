@@ -8,6 +8,7 @@ import { inputGroupFixtures } from "./input-group.ts";
 import { inputFixtures } from "./input.ts";
 import { labelFixtures } from "./label.ts";
 import { radioFixtures } from "./radio.ts";
+import { selectFixtures } from "./select.ts";
 import { sensitiveInputFixtures } from "./sensitive-input.ts";
 import { sliderFixtures } from "./slider.ts";
 import { switchFixtures } from "./switch.ts";
@@ -24,6 +25,7 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...inputGroupFixtures,
   ...labelFixtures,
   ...radioFixtures,
+  ...selectFixtures,
   ...sensitiveInputFixtures,
   ...sliderFixtures,
   ...switchFixtures,
