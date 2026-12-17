@@ -143,6 +143,7 @@ async function renderOnce(
   try {
     const fixture = fixtures.find((f) => f.id === fixtureId);
     if (!fixture) throw new Error(`Unknown fixture ${fixtureId}`);
+    window.__parityReseed?.();
     await mount(root, fixture.tree);
     await window.__parityIdle!(100);
     const size = crop(root);
