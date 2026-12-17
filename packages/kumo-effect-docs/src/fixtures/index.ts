@@ -13,6 +13,7 @@ import { emptyFixtures } from "./empty.ts";
 import { flowFixtures } from "./flow.ts";
 import { inlineCopyTextFixtures } from "./inline-copy-text.ts";
 import { layerCardFixtures } from "./layer-card.ts";
+import { layerDialogFixtures } from "./layer-dialog.ts";
 import { linkFixtures } from "./link.ts";
 import { menuBarFixtures } from "./menubar.ts";
 import { meterFixtures } from "./meter.ts";
@@ -39,6 +40,7 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...flowFixtures,
   ...inlineCopyTextFixtures,
   ...layerCardFixtures,
+  ...layerDialogFixtures,
   ...linkFixtures,
   ...menuBarFixtures,
   ...meterFixtures,

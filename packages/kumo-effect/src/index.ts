@@ -12,6 +12,7 @@ export * from "./components/empty/empty.ts";
 export * from "./components/flow/flow.ts";
 export * from "./components/inline-copy-text/inline-copy-text.ts";
 export * from "./components/layer-card/layer-card.ts";
+export * from "./components/layer-dialog/layer-dialog.ts";
 export * from "./components/link/link.ts";
 export * from "./components/loader/loader.ts";
 export * from "./components/menubar/menubar.ts";

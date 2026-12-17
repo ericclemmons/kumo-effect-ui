@@ -27,6 +27,7 @@ import type { Html } from "effect/ui/html";
 import { Html as HtmlModule } from "effect/ui/html";
 import { Popover as KitPopover } from "effect/ui/kit";
 import { cn } from "../../utils/cn.ts";
+import { PORTAL_FONT } from "../tooltip/tooltip.ts";
 import { ArrowSvg, fragment } from "../../utils/overlay.ts";
 import type { Children } from "../../utils/props.ts";
 
@@ -140,7 +141,9 @@ export const PopoverRoot = HtmlModule.component({
             }),
           }),
         portal: p.part(popover.portal, (b) =>
-          b.attrs({ id: portalId, "data-base-ui-portal": "" }),
+          b
+            .attrs({ id: portalId, "data-base-ui-portal": "" })
+            .style({ fontFamily: PORTAL_FONT } as Html.Style),
         ),
         // Sizes to its content, as Base UI's does against the page.
         positioner: <B extends View.PartTarget<"div">>(

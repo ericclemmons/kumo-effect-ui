@@ -28,6 +28,10 @@ import { Empty } from "../components/empty/empty.ts";
 import { Flow } from "../components/flow/flow.ts";
 import { InlineCopyText } from "../components/inline-copy-text/inline-copy-text.ts";
 import { LayerCard } from "../components/layer-card/layer-card.ts";
+import {
+  LayerDialog,
+  type LayerDialogParts,
+} from "../components/layer-dialog/layer-dialog.ts";
 import { Link } from "../components/link/link.ts";
 import { Loader } from "../components/loader/loader.ts";
 import { Meter } from "../components/meter/meter.ts";
@@ -59,6 +63,8 @@ interface LazyRenderer {
     props: Record<string, unknown>,
     children: () => any,
   ) => unknown;
+  /** Props passed as fixture nodes, for parts the renderer binds itself. */
+  readonly raw?: ReadonlyArray<string>;
 }
 
 /**
@@ -103,42 +109,43 @@ const positionKeys = [
   "positionMethod",
 ];
 
+const dropdownScope = (menu: DropdownMenuParts): Scope => ({
+  "DropdownMenu.Trigger": (h, props) =>
+    DropdownMenu.Trigger(h, menu, props as never),
+  "DropdownMenu.Content": (h, props) =>
+    DropdownMenu.Content(h, menu, props as never),
+  "DropdownMenu.Item": (h, props) => DropdownMenu.Item(h, menu, props as never),
+  "DropdownMenu.CheckboxItem": (h, props) =>
+    DropdownMenu.CheckboxItem(h, menu, props as never),
+  "DropdownMenu.RadioGroup": {
+    lazy: (h, props, children) =>
+      DropdownMenu.RadioGroup(h, menu, { ...props, children } as never),
+  },
+  "DropdownMenu.RadioItem": {
+    lazy: (h, props, children) =>
+      DropdownMenu.RadioItem(h, menu, { ...props, children } as never),
+  },
+  "DropdownMenu.RadioItemIndicator": (h, props) =>
+    DropdownMenu.RadioItemIndicator(h, menu, props as never),
+  "DropdownMenu.Label": (h, props) =>
+    DropdownMenu.Label(h, menu, props as never),
+  "DropdownMenu.Separator": (h, props) =>
+    DropdownMenu.Separator(h, menu, props as never),
+  "DropdownMenu.Shortcut": (h, props) =>
+    DropdownMenu.Shortcut(h, props as never),
+  "DropdownMenu.Group": {
+    lazy: (h, props, children) =>
+      DropdownMenu.Group(h, menu, { ...props, children } as never),
+  },
+});
+
 const compounds: Record<string, CompoundRenderer> = {
   DropdownMenu: (h, props, children, render) =>
     DropdownMenu.Root(h, {
       ...(props as object),
       ...pick(childProps(children, "DropdownMenu.Content"), positionKeys),
       children: (menu: DropdownMenuParts) =>
-        render(h, children, {
-          "DropdownMenu.Trigger": (h, props) =>
-            DropdownMenu.Trigger(h, menu, props as never),
-          "DropdownMenu.Content": (h, props) =>
-            DropdownMenu.Content(h, menu, props as never),
-          "DropdownMenu.Item": (h, props) =>
-            DropdownMenu.Item(h, menu, props as never),
-          "DropdownMenu.CheckboxItem": (h, props) =>
-            DropdownMenu.CheckboxItem(h, menu, props as never),
-          "DropdownMenu.RadioGroup": {
-            lazy: (h, props, children) =>
-              DropdownMenu.RadioGroup(h, menu, { ...props, children } as never),
-          },
-          "DropdownMenu.RadioItem": {
-            lazy: (h, props, children) =>
-              DropdownMenu.RadioItem(h, menu, { ...props, children } as never),
-          },
-          "DropdownMenu.RadioItemIndicator": (h, props) =>
-            DropdownMenu.RadioItemIndicator(h, menu, props as never),
-          "DropdownMenu.Label": (h, props) =>
-            DropdownMenu.Label(h, menu, props as never),
-          "DropdownMenu.Separator": (h, props) =>
-            DropdownMenu.Separator(h, menu, props as never),
-          "DropdownMenu.Shortcut": (h, props) =>
-            DropdownMenu.Shortcut(h, props as never),
-          "DropdownMenu.Group": {
-            lazy: (h, props, children) =>
-              DropdownMenu.Group(h, menu, { ...props, children } as never),
-          },
-        }),
+        render(h, children, dropdownScope(menu)),
     } as never),
   "Dialog.Root": (h, props, children, render) =>
     Dialog.Root(h, {
@@ -152,6 +159,80 @@ const compounds: Record<string, CompoundRenderer> = {
           "Dialog.Description": (h, props) =>
             Dialog.Description(h, dialog, props as never),
           "Dialog.Close": (h, props) => Dialog.Close(h, dialog, props as never),
+        }),
+    } as never),
+  "LayerDialog.Alert": (h, props, children, render) =>
+    LayerDialog.Alert(h, {
+      ...(props as object),
+      children: (dialog: LayerDialogParts) =>
+        render(h, children, {
+          "LayerDialog.Trigger": (h, props) =>
+            LayerDialog.Trigger(h, dialog, props as never),
+          "LayerDialog.Content": (h, props) =>
+            LayerDialog.Content(h, dialog, props as never),
+          "LayerDialog.Title": (h, props) =>
+            LayerDialog.Title(h, dialog, props as never),
+          "LayerDialog.Description": (h, props) =>
+            LayerDialog.Description(h, dialog, props as never),
+          "LayerDialog.Body": (h, props) =>
+            LayerDialog.Body(h, dialog, props as never),
+          "LayerDialog.Actions": (h, props) =>
+            LayerDialog.Actions(h, dialog, props as never),
+          "LayerDialog.Action": {
+            raw: ["menu"],
+            lazy: (h, props, children) =>
+              LayerDialog.Action(h, dialog, {
+                ...props,
+                children: children(),
+                menu: props.menu
+                  ? (menu: DropdownMenuParts) =>
+                      render(
+                        h,
+                        props.menu as ReadonlyArray<FixtureNode>,
+                        dropdownScope(menu),
+                      )
+                  : undefined,
+              } as never),
+          },
+          "LayerDialog.Separator": (h, props) =>
+            LayerDialog.Separator(h, props as never),
+        }),
+    } as never),
+  "LayerDialog.Root": (h, props, children, render) =>
+    LayerDialog.Root(h, {
+      ...(props as object),
+      children: (dialog: LayerDialogParts) =>
+        render(h, children, {
+          "LayerDialog.Trigger": (h, props) =>
+            LayerDialog.Trigger(h, dialog, props as never),
+          "LayerDialog.Content": (h, props) =>
+            LayerDialog.Content(h, dialog, props as never),
+          "LayerDialog.Title": (h, props) =>
+            LayerDialog.Title(h, dialog, props as never),
+          "LayerDialog.Description": (h, props) =>
+            LayerDialog.Description(h, dialog, props as never),
+          "LayerDialog.Body": (h, props) =>
+            LayerDialog.Body(h, dialog, props as never),
+          "LayerDialog.Actions": (h, props) =>
+            LayerDialog.Actions(h, dialog, props as never),
+          "LayerDialog.Action": {
+            raw: ["menu"],
+            lazy: (h, props, children) =>
+              LayerDialog.Action(h, dialog, {
+                ...props,
+                children: children(),
+                menu: props.menu
+                  ? (menu: DropdownMenuParts) =>
+                      render(
+                        h,
+                        props.menu as ReadonlyArray<FixtureNode>,
+                        dropdownScope(menu),
+                      )
+                  : undefined,
+              } as never),
+          },
+          "LayerDialog.Separator": (h, props) =>
+            LayerDialog.Separator(h, props as never),
         }),
     } as never),
   Popover: (h, props, children, render) =>
@@ -314,9 +395,11 @@ const renderNode = <M>(
     props = {},
     children,
   } = node as Exclude<FixtureNode, string | number | { icon: string }>;
+  const scoped = scope[component];
+  const raw = scoped && "raw" in scoped ? (scoped.raw ?? []) : [];
   const resolved: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(props))
-    resolved[key] = toProp(h, value, scope);
+    resolved[key] = raw.includes(key) ? value : toProp(h, value, scope);
   const compound = compounds[component];
   if (compound) {
     const nodes =

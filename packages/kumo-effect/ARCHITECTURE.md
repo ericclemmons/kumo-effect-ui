@@ -116,7 +116,14 @@ the top layer, drawn in place next to its trigger. It keeps Base UI's `id` and
 (`components/tooltip/tooltip.ts`), an empty box at the document origin. The
 kit gives a popover the browser's own box, so reset `padding`, `border`,
 `background`, `color` and `overflow` on parts that are popovers themselves.
-Don't use `z-index`: the top layer already stacks them.
+Don't use `z-index`: the top layer already stacks them. Drawn in place, a
+popup would inherit its container's font (such as ClipboardText's
+`font-mono`), so every portal sets `font-family` to `PORTAL_FONT`, the page's
+default font, as a `<body>` portal gets.
+
+The kit's toasts can't be anchored to an element. ClipboardText draws Base
+UI's anchored "Copied" toast itself (viewport, positioner, root) and places it
+with `Positioning.TrackPosition`.
 
 Effect UI views return one node, while React renders the trigger and its
 portal as siblings. Wrap them in

@@ -27,6 +27,7 @@ mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
 const shoot = async (url) => {
   const page = await browser.newPage({
+    permissions: ["clipboard-read", "clipboard-write"],
     viewport: fixtureById.get(id)?.viewport ?? { width: 480, height: 320 },
   });
   page.on(
