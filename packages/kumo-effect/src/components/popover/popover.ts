@@ -27,6 +27,7 @@ import type { Html } from "effect/ui/html";
 import { Html as HtmlModule } from "effect/ui/html";
 import { Popover as KitPopover, Positioning } from "effect/ui/kit";
 import { cn } from "../../utils/cn.ts";
+import { scopedKey } from "../../utils/scoped-key.ts";
 import { PORTAL_TEXT } from "../tooltip/tooltip.ts";
 import { ArrowSvg, fragment } from "../../utils/overlay.ts";
 import type { Children } from "../../utils/props.ts";
@@ -225,7 +226,8 @@ export interface PopoverRootProps<M> extends PopoverPositionProps {
 
 const Root = <M>(h: Html.H<M>, props: PopoverRootProps<M>) =>
   PopoverRoot(h, {
-    ...(props.key !== undefined ? { key: props.key } : {}),
+    // Sibling popovers would otherwise share a key, and only one would mount.
+    key: props.key ?? scopedKey(h, "popover", "popover"),
     props: defined({
       open: props.open,
       defaultOpen: props.defaultOpen,
