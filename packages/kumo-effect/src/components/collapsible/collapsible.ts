@@ -125,7 +125,13 @@ export const CollapsibleRootComponent = Html.component({
                         : cn("cursor-pointer", item.className),
                     ),
                 )
-                .children(slot(i));
+                .children(
+                  // A Kumo Button render element draws the trigger's children
+                  // in its own `<span class="contents">`.
+                  item.attrs["data-kumo-component"] === "Button"
+                    ? h.span.class("contents").children(slot(i))
+                    : slot(i),
+                );
             case "default-trigger":
               return c
                 .trigger(
