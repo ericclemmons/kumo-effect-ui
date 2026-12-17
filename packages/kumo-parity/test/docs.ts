@@ -48,6 +48,19 @@ export function docsTests(shard: number, shards: number) {
         const result = await commands.docsPage(route, theme, width);
         if (result.images) {
           const [astro, effect, diff] = result.images;
+          // On disk too, beside the component failures, for agents without Vitest UI.
+          const stem = `.vitest-parity/images/docs${route.replaceAll("/", "_")}.${theme}.${width}`;
+          await Promise.all(
+            (
+              [
+                ["astro", astro],
+                ["effect", effect],
+                ["diff", diff],
+              ] as const
+            ).map(([side, body]) =>
+              vitestCommands.writeFile(`${stem}.${side}.png`, body, "base64"),
+            ),
+          );
           for (const [name, body] of [
             ["kumo-docs-astro (baseline)", astro],
             ["Effect UI docs", effect],
@@ -59,7 +72,10 @@ export function docsTests(shard: number, shards: number) {
             });
         }
         if (result.domDiff)
-          expect.soft(result.domDiff.slice(0, 40), "canonical DOM").toEqual([]);
+          // A string, so the JSON report keeps the lines instead of `[ …(40) ]`.
+          expect
+            .soft(result.domDiff.slice(0, 40).join("\n"), "canonical DOM")
+            .toBe("");
         expect.soft(result.heights[1], "page height").toBe(result.heights[0]);
         expect
           .soft(result.diffPixels, `${result.diffPixels} px differ`)
