@@ -744,10 +744,12 @@ const renderNode = <M>(
   // (`<Popover.Trigger render={<Button />}>Open</Popover.Trigger>`).
   const target = given.render;
   // TableOfContents.Item instead clones `render` with its own children,
-  // wrapped in a <span>, as React's `cloneElement(render, …)` does.
+  // wrapped in a <span>, as React's `cloneElement(render, …)` does, and
+  // Collapsible.Trigger takes only the element's attributes and classes.
   const moves =
     own !== undefined &&
     component !== "TableOfContents.Item" &&
+    component !== "Collapsible.Trigger" &&
     isRecord(target) &&
     typeof target.component === "string" &&
     target.children === undefined;
