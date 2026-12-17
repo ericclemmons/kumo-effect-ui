@@ -2,10 +2,17 @@ import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { Badge } from "../components/badge/badge.ts";
 import { Banner } from "../components/banner/banner.ts";
-import { Button, LinkButton, RefreshButton } from "../components/button/button.ts";
+import {
+  Button,
+  LinkButton,
+  RefreshButton,
+} from "../components/button/button.ts";
 import { ButtonGroup } from "../components/button-group/button-group.ts";
 import { ClipboardText } from "../components/clipboard-text/clipboard-text.ts";
-import { CloudflareLogo, PoweredByCloudflare } from "../components/cloudflare-logo/cloudflare-logo.ts";
+import {
+  CloudflareLogo,
+  PoweredByCloudflare,
+} from "../components/cloudflare-logo/cloudflare-logo.ts";
 import { Code, CodeBlock } from "../components/code/code.ts";
 import { Collapsible } from "../components/collapsible/collapsible.ts";
 import { Empty } from "../components/empty/empty.ts";
@@ -43,8 +50,10 @@ const renderers: Record<string, Renderer> = {
   Code: (h, props) => Code(h, props as never),
   "Code.Block": (h, props) => Code.Block(h, props as never),
   CodeBlock: (h, props) => CodeBlock(h, props as never),
-  "Collapsible.DefaultPanel": (h, props) => Collapsible.DefaultPanel(h, props as never),
-  "Collapsible.DefaultTrigger": (h, props) => Collapsible.DefaultTrigger(h, props as never),
+  "Collapsible.DefaultPanel": (h, props) =>
+    Collapsible.DefaultPanel(h, props as never),
+  "Collapsible.DefaultTrigger": (h, props) =>
+    Collapsible.DefaultTrigger(h, props as never),
   "Collapsible.Panel": (h, props) => Collapsible.Panel(h, props as never),
   "Collapsible.Root": (h, props) => Collapsible.Root(h, props as never),
   "Collapsible.Trigger": (h, props) => Collapsible.Trigger(h, props as never),
@@ -73,7 +82,8 @@ const renderers: Record<string, Renderer> = {
   "Toolbar.Link": (h, props) => Toolbar.Link(h, props as never),
 };
 
-export const isRendered = (component: string): boolean => component in renderers;
+export const isRendered = (component: string): boolean =>
+  component in renderers;
 
 const iconData = (name: string): IconData | undefined => {
   const icons = Icons as Record<string, IconData>;
@@ -83,41 +93,73 @@ const iconData = (name: string): IconData | undefined => {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-const iconNode = <M>(h: Html.H<M>, name: string, props: Record<string, unknown> = {}) => {
+const iconNode = <M>(
+  h: Html.H<M>,
+  name: string,
+  props: Record<string, unknown> = {},
+) => {
   const data = iconData(name);
   if (!data) return null;
   const { className, ...rest } = props;
-  return Icon(h, data, { ...(rest as IconOptions), ...(className !== undefined ? { className: className as string } : {}) });
+  return Icon(h, data, {
+    ...(rest as IconOptions),
+    ...(className !== undefined ? { className: className as string } : {}),
+  });
 };
 
 const toProp = <M>(h: Html.H<M>, value: unknown): unknown => {
   if (Array.isArray(value)) return value.map((item) => toProp(h, item));
-  if (isRecord(value) && typeof value.icon === "string" && Object.keys(value).length === 1) {
+  if (
+    isRecord(value) &&
+    typeof value.icon === "string" &&
+    Object.keys(value).length === 1
+  ) {
     return iconData(value.icon);
   }
   if (isRecord(value) && typeof value.icon === "string") {
-    return iconNode(h, value.icon, value.props as Record<string, unknown> | undefined);
+    return iconNode(
+      h,
+      value.icon,
+      value.props as Record<string, unknown> | undefined,
+    );
   }
-  if (isRecord(value) && typeof value.component === "string") return renderNode(h, value as FixtureNode);
+  if (isRecord(value) && typeof value.component === "string")
+    return renderNode(h, value as FixtureNode);
   return value;
 };
 
-const renderNode = <M>(h: Html.H<M>, node: FixtureNode | ReadonlyArray<FixtureNode> | undefined): any => {
+const renderNode = <M>(
+  h: Html.H<M>,
+  node: FixtureNode | ReadonlyArray<FixtureNode> | undefined,
+): any => {
   if (node === undefined) return undefined;
   if (Array.isArray(node)) return node.map((child) => renderNode(h, child));
   if (typeof node === "string" || typeof node === "number") return String(node);
-  if ("icon" in node) return iconNode(h, node.icon, node.props as Record<string, unknown> | undefined);
-  const { component, props = {}, children } = node as Exclude<FixtureNode, string | number | { icon: string }>;
+  if ("icon" in node)
+    return iconNode(
+      h,
+      node.icon,
+      node.props as Record<string, unknown> | undefined,
+    );
+  const {
+    component,
+    props = {},
+    children,
+  } = node as Exclude<FixtureNode, string | number | { icon: string }>;
   const renderer = renderers[component];
   if (!renderer) throw new Error(`kumo-effect: ${component} isn't ported yet`);
   const resolved: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(props)) resolved[key] = toProp(h, value);
+  for (const [key, value] of Object.entries(props))
+    resolved[key] = toProp(h, value);
   if (children !== undefined) resolved.children = renderNode(h, children);
   return renderer(h, resolved);
 };
 
 /** Renders one oracle fixture. Throws when its component isn't ported. */
-export const renderFixture = <M>(h: Html.H<M>, fixture: Fixture): View.Input<M, never> =>
+export const renderFixture = <M>(
+  h: Html.H<M>,
+  fixture: Fixture,
+): View.Input<M, never> =>
   renderNode(h, {
     component: fixture.component,
     ...(fixture.props ? { props: fixture.props } : {}),

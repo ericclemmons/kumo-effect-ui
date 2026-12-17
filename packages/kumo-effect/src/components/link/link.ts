@@ -1,7 +1,11 @@
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { cn } from "../../utils/cn.ts";
-import { type Children, type CommonProps, passThrough } from "../../utils/props.ts";
+import {
+  type Children,
+  type CommonProps,
+  passThrough,
+} from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
 
 export interface ExternalIconProps {
@@ -64,8 +68,16 @@ export interface KumoLinkVariantsProps {
   readonly variant?: KumoLinkVariant | undefined;
 }
 
-export function linkVariants({ variant = KUMO_LINK_DEFAULT_VARIANTS.variant }: KumoLinkVariantsProps = {}) {
-  return cn(resolveVariant(KUMO_LINK_VARIANTS.variant, variant, KUMO_LINK_DEFAULT_VARIANTS.variant).classes);
+export function linkVariants({
+  variant = KUMO_LINK_DEFAULT_VARIANTS.variant,
+}: KumoLinkVariantsProps = {}) {
+  return cn(
+    resolveVariant(
+      KUMO_LINK_VARIANTS.variant,
+      variant,
+      KUMO_LINK_DEFAULT_VARIANTS.variant,
+    ).classes,
+  );
 }
 
 /** Link props. Mirrors `@cloudflare/kumo`'s `LinkProps`. */
@@ -83,20 +95,30 @@ export interface LinkProps<M> extends CommonProps, KumoLinkVariantsProps {
 
 // Base UI's mergeProps puts the caller's className first, without
 // tailwind-merge.
-const mergeClassNames = (ours: string, theirs: string | undefined) => (theirs ? `${theirs} ${ours}` : ours);
+const mergeClassNames = (ours: string, theirs: string | undefined) =>
+  theirs ? `${theirs} ${ours}` : ours;
 
 const linkMarker = new WeakSet<object>();
 
 /** True for a builder returned by `Link`. Banner uses it to inline compact link actions. */
 export const isLink = (value: unknown): boolean =>
-  (typeof value === "object" || typeof value === "function") && value !== null && linkMarker.has(value);
+  (typeof value === "object" || typeof value === "function") &&
+  value !== null &&
+  linkMarker.has(value);
 
 /**
  * Inline text link. Renders a plain `<a href>`; the docs app's router
  * intercepts same-origin clicks.
  */
 const LinkBase = <M>(h: Html.H<M>, props: LinkProps<M>) => {
-  const { className, variant = "inline", render, style, onClick, children } = props;
+  const {
+    className,
+    variant = "inline",
+    render,
+    style,
+    onClick,
+    children,
+  } = props;
   let el = (render ?? h.a)
     .attr("data-kumo-component", "Link")
     .class(

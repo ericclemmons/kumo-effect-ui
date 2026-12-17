@@ -6,13 +6,30 @@ export const clipboardTextFixtures: ReadonlyArray<Fixture> = [
     component: "ClipboardText",
     props: { size, text: "0c239dd2" },
   })),
-  { id: "clipboard-text/masked", component: "ClipboardText", props: { text: "sk_live_abc123", masked: true } },
+  {
+    id: "clipboard-text/masked",
+    component: "ClipboardText",
+    props: { text: "sk_live_abc123", masked: true },
+  },
   {
     id: "clipboard-text/labels",
     component: "ClipboardText",
-    props: { text: "sk_live_abc123", masked: true, size: "sm", labels: { copyAction: "Copy key", revealAction: "Show", hideAction: "Hide" } },
+    props: {
+      text: "sk_live_abc123",
+      masked: true,
+      size: "sm",
+      labels: {
+        copyAction: "Copy key",
+        revealAction: "Show",
+        hideAction: "Hide",
+      },
+    },
   },
-  { id: "clipboard-text/class-name", component: "ClipboardText", props: { text: "npm install @cloudflare/kumo", className: "w-80" } },
+  {
+    id: "clipboard-text/class-name",
+    component: "ClipboardText",
+    props: { text: "npm install @cloudflare/kumo", className: "w-80" },
+  },
   {
     id: "clipboard-text/copied",
     component: "ClipboardText",

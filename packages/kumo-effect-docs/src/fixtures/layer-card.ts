@@ -1,7 +1,12 @@
 import type { Fixture } from "@kumo-effect/kumo/fixtures";
 
 export const layerCardFixtures: ReadonlyArray<Fixture> = [
-  { id: "layer-card/simple", component: "LayerCard", props: { className: "p-4" }, children: "Get started with Kumo" },
+  {
+    id: "layer-card/simple",
+    component: "LayerCard",
+    props: { className: "p-4" },
+    children: "Get started with Kumo",
+  },
   {
     id: "layer-card/layered",
     component: "LayerCard",
@@ -19,11 +24,37 @@ export const layerCardFixtures: ReadonlyArray<Fixture> = [
       {
         component: "LayerCard.Secondary",
         props: { className: "justify-between" },
-        children: ["Next Steps", { component: "Button", props: { variant: "ghost", size: "sm", shape: "square", icon: { icon: "ArrowRight" }, "aria-label": "Go" } }],
+        children: [
+          "Next Steps",
+          {
+            component: "Button",
+            props: {
+              variant: "ghost",
+              size: "sm",
+              shape: "square",
+              icon: { icon: "ArrowRight" },
+              "aria-label": "Go",
+            },
+          },
+        ],
       },
-      { component: "LayerCard.Primary", props: { "data-testid": "primary" }, children: "Get started with Kumo" },
+      {
+        component: "LayerCard.Primary",
+        props: { "data-testid": "primary" },
+        children: "Get started with Kumo",
+      },
     ],
   },
-  { id: "surface/default", component: "Surface", props: { className: "rounded-lg p-4" }, children: "Card content" },
-  { id: "surface/secondary-section", component: "Surface", props: { color: "secondary", as: "section", className: "p-6" }, children: "Section content" },
+  {
+    id: "surface/default",
+    component: "Surface",
+    props: { className: "rounded-lg p-4" },
+    children: "Card content",
+  },
+  {
+    id: "surface/secondary-section",
+    component: "Surface",
+    props: { color: "secondary", as: "section", className: "p-6" },
+    children: "Section content",
+  },
 ];

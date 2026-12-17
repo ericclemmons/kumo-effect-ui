@@ -1,7 +1,8 @@
 import { Text } from "@kumo-effect/kumo";
 import type { Html } from "effect/ui/html";
 
-const cardClass = "flex flex-col justify-end gap-1 rounded-lg border border-kumo-hairline bg-kumo-base p-4";
+const cardClass =
+  "flex flex-col justify-end gap-1 rounded-lg border border-kumo-hairline bg-kumo-base p-4";
 
 export const TextVariantsDemo = <M>(h: Html.H<M>) =>
   h.div
@@ -13,15 +14,21 @@ export const TextVariantsDemo = <M>(h: Html.H<M>) =>
           Text(h, { variant: "heading", children: "Heading" }),
           Text(h, { variant: "mono-secondary", children: "text-lg (16px)" }),
         ),
+      h.div.class(cardClass).children(
+        Text(h, {
+          variant: "heading",
+          size: "lg",
+          as: "h2",
+          children: "Heading large",
+        }),
+        Text(h, { variant: "mono-secondary", children: "text-xl (20px)" }),
+      ),
       h.div
         .class(cardClass)
         .children(
-          Text(h, { variant: "heading", size: "lg", as: "h2", children: "Heading large" }),
-          Text(h, { variant: "mono-secondary", children: "text-xl (20px)" }),
+          Text(h, { children: "Body" }),
+          Text(h, { variant: "mono-secondary", children: "text-base (14px)" }),
         ),
-      h.div
-        .class(cardClass)
-        .children(Text(h, { children: "Body" }), Text(h, { variant: "mono-secondary", children: "text-base (14px)" })),
       h.div
         .class(cardClass)
         .children(
@@ -64,12 +71,13 @@ export const TextVariantsDemo = <M>(h: Html.H<M>) =>
           Text(h, { variant: "mono", size: "lg", children: "Monospace lg" }),
           Text(h, { variant: "mono-secondary", children: "text-base (14px)" }),
         ),
-      h.div
-        .class(cardClass)
-        .children(
-          Text(h, { variant: "mono-secondary", children: "Monospace secondary" }),
-          Text(h, { variant: "mono-secondary", children: "text-sm (13px)" }),
-        ),
+      h.div.class(cardClass).children(
+        Text(h, {
+          variant: "mono-secondary",
+          children: "Monospace secondary",
+        }),
+        Text(h, { variant: "mono-secondary", children: "text-sm (13px)" }),
+      ),
       h.div
         .class(cardClass)
         .children(
@@ -90,6 +98,7 @@ export const TextTruncateDemo = <M>(h: Html.H<M>) =>
     .children(
       Text(h, {
         truncate: true,
-        children: "This is a long piece of text that will be truncated with an ellipsis when it overflows its container.",
+        children:
+          "This is a long piece of text that will be truncated with an ellipsis when it overflows its container.",
       }),
     );

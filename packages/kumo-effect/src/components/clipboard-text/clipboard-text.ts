@@ -17,9 +17,21 @@ const COPIED_FEEDBACK_MS = 1500;
 /** ClipboardText size variant definitions mapping sizes to their Tailwind classes. */
 export const KUMO_CLIPBOARD_TEXT_VARIANTS = {
   size: {
-    sm: { classes: "text-xs", buttonSize: "sm" as const, description: "Small clipboard text for compact UIs" },
-    base: { classes: "text-sm", buttonSize: "base" as const, description: "Default clipboard text size" },
-    lg: { classes: "text-sm", buttonSize: "lg" as const, description: "Large clipboard text for prominent display" },
+    sm: {
+      classes: "text-xs",
+      buttonSize: "sm" as const,
+      description: "Small clipboard text for compact UIs",
+    },
+    base: {
+      classes: "text-sm",
+      buttonSize: "base" as const,
+      description: "Default clipboard text size",
+    },
+    lg: {
+      classes: "text-sm",
+      buttonSize: "lg" as const,
+      description: "Large clipboard text for prominent display",
+    },
   },
 } as const;
 
@@ -34,7 +46,8 @@ const clipboardTextAnimations = {
   },
 } as const;
 
-export type KumoClipboardTextSize = keyof typeof KUMO_CLIPBOARD_TEXT_VARIANTS.size;
+export type KumoClipboardTextSize =
+  keyof typeof KUMO_CLIPBOARD_TEXT_VARIANTS.size;
 export type ClipboardTextSize = KumoClipboardTextSize;
 
 export interface KumoClipboardTextVariantsProps {
@@ -47,7 +60,11 @@ export function clipboardTextVariants({
 }: KumoClipboardTextVariantsProps = {}) {
   return cn(
     "flex items-center gap-0 overflow-hidden bg-kumo-base px-0 font-mono",
-    resolveVariant(KUMO_CLIPBOARD_TEXT_VARIANTS.size, size, KUMO_CLIPBOARD_TEXT_DEFAULT_VARIANTS.size).classes,
+    resolveVariant(
+      KUMO_CLIPBOARD_TEXT_VARIANTS.size,
+      size,
+      KUMO_CLIPBOARD_TEXT_DEFAULT_VARIANTS.size,
+    ).classes,
   );
 }
 
@@ -64,7 +81,7 @@ const inputVariants = (size: keyof typeof INPUT_SIZE_CLASSES) =>
     "border-0 bg-kumo-control text-kumo-default ring ring-kumo-line outline-none focus:outline-hidden",
     "kumo-input-placeholder disabled:text-kumo-inactive",
     INPUT_SIZE_CLASSES[size],
-    "focus:ring-kumo-focus/50 focus:ring-[1.5px]",
+    "focus:ring-[1.5px] focus:ring-kumo-focus/50",
   );
 
 const Message = UiSchema.TaggedEnum({
@@ -103,7 +120,11 @@ const Props = Schema.Struct({
 export const ClipboardTextComponent = Html.component({
   name: "ClipboardText",
   props: Props,
-  model: Schema.Struct({ copied: Schema.Boolean, revealed: Schema.Boolean, attempt: Schema.Number }),
+  model: Schema.Struct({
+    copied: Schema.Boolean,
+    revealed: Schema.Boolean,
+    attempt: Schema.Number,
+  }),
   message: Message,
   events: Events,
 }).make({
@@ -112,8 +133,9 @@ export const ClipboardTextComponent = Html.component({
     ClickedCopy: ($) => {
       const attempt = $.model.attempt + 1;
       return $.evolve({ attempt }).run(
-        Command.map(CopyText.make({ text: $.props.textToCopy ?? $.props.text }), (ok) =>
-          Message.CompletedCopy({ ok, attempt }),
+        Command.map(
+          CopyText.make({ text: $.props.textToCopy ?? $.props.text }),
+          (ok) => Message.CompletedCopy({ ok, attempt }),
         ),
       );
     },
@@ -121,15 +143,24 @@ export const ClipboardTextComponent = Html.component({
     CompletedCopy: ($, { ok, attempt }) => {
       if (!ok || attempt !== $.model.attempt) return $;
       return $.evolve({ copied: true })
-        .run(Command.map(Wait.make({ ms: COPIED_FEEDBACK_MS }), () => Message.ElapsedFeedback({ attempt })))
+        .run(
+          Command.map(Wait.make({ ms: COPIED_FEEDBACK_MS }), () =>
+            Message.ElapsedFeedback({ attempt }),
+          ),
+        )
         .emit(Events.Copied());
     },
-    ElapsedFeedback: ($, { attempt }) => (attempt === $.model.attempt ? $.evolve({ copied: false }) : $),
+    ElapsedFeedback: ($, { attempt }) =>
+      attempt === $.model.attempt ? $.evolve({ copied: false }) : $,
   },
   view: (h, { copied, revealed }) => {
     const p = h.props;
     const size = p.size as KumoClipboardTextSize;
-    const sizeConfig = resolveVariant(KUMO_CLIPBOARD_TEXT_VARIANTS.size, size, KUMO_CLIPBOARD_TEXT_DEFAULT_VARIANTS.size);
+    const sizeConfig = resolveVariant(
+      KUMO_CLIPBOARD_TEXT_VARIANTS.size,
+      size,
+      KUMO_CLIPBOARD_TEXT_DEFAULT_VARIANTS.size,
+    );
     const copiedText = p.tooltip?.copiedText ?? "Copied";
 
     let copyButton = Button(h, {
@@ -147,7 +178,9 @@ export const ClipboardTextComponent = Html.component({
           .class(
             cn(
               "flex items-center gap-1 transition-all duration-200",
-              copied ? clipboardTextAnimations.slide.animate : clipboardTextAnimations.slide.initial,
+              copied
+                ? clipboardTextAnimations.slide.animate
+                : clipboardTextAnimations.slide.initial,
             ),
           )
           .children(Icon(h, CheckIcon)),
@@ -155,18 +188,29 @@ export const ClipboardTextComponent = Html.component({
           .class(
             cn(
               "flex items-center justify-center transition-all duration-200",
-              copied ? clipboardTextAnimations.slide.end : clipboardTextAnimations.slide.animate,
+              copied
+                ? clipboardTextAnimations.slide.end
+                : clipboardTextAnimations.slide.animate,
             ),
           )
           .children(Icon(h, CopyIcon)),
       ],
     });
-    if (p.tooltip) copyButton = tooltipTrigger(h, copyButton, p.tooltip.text ?? "Copy");
+    if (p.tooltip)
+      copyButton = tooltipTrigger(h, copyButton, p.tooltip.text ?? "Copy");
 
     return h.div
-      .class(cn(inputVariants(sizeConfig.buttonSize), clipboardTextVariants({ size }), p.className))
+      .class(
+        cn(
+          inputVariants(sizeConfig.buttonSize),
+          clipboardTextVariants({ size }),
+          p.className,
+        ),
+      )
       .children(
-        h.span.class("grow truncate ps-4 pe-2").children(p.masked && !revealed ? "••••••••" : p.text),
+        h.span
+          .class("grow truncate ps-4 pe-2")
+          .children(p.masked && !revealed ? "••••••••" : p.text),
         p.masked
           ? Button(h, {
               size: sizeConfig.buttonSize,
@@ -183,7 +227,10 @@ export const ClipboardTextComponent = Html.component({
             })
           : null,
         copyButton,
-        h.span.class("sr-only").attr("aria-live", "polite").children(copied ? copiedText : ""),
+        h.span
+          .class("sr-only")
+          .attr("aria-live", "polite")
+          .children(copied ? copiedText : ""),
       );
   },
 });
@@ -217,7 +264,9 @@ export interface ClipboardTextProps<M> extends KumoClipboardTextVariantsProps {
 }
 
 const defined = <T extends object>(value: T) =>
-  Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as T;
+  Object.fromEntries(
+    Object.entries(value).filter(([, v]) => v !== undefined),
+  ) as T;
 
 /** Read-only text field with a one-click copy-to-clipboard button. */
 export const ClipboardText = <M>(h: Html.H<M>, props: ClipboardTextProps<M>) =>

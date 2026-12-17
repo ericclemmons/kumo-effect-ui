@@ -1,7 +1,15 @@
 import type { HighlighterCore } from "shiki/core";
-import { LANGUAGE_ALIASES, type LanguageAlias, type ShikiEngine, type SupportedLanguage } from "./types.ts";
+import {
+  LANGUAGE_ALIASES,
+  type LanguageAlias,
+  type ShikiEngine,
+  type SupportedLanguage,
+} from "./types.ts";
 
-const BUNDLED_LANGS: Record<SupportedLanguage, () => Promise<{ default: unknown }>> = {
+const BUNDLED_LANGS: Record<
+  SupportedLanguage,
+  () => Promise<{ default: unknown }>
+> = {
   javascript: () => import("@shikijs/langs/javascript"),
   typescript: () => import("@shikijs/langs/typescript"),
   jsx: () => import("@shikijs/langs/jsx"),
@@ -35,7 +43,12 @@ export type HastNode =
   | {
       readonly type: "element";
       readonly tagName: string;
-      readonly properties: Readonly<Record<string, string | number | boolean | ReadonlyArray<string | number> | null>>;
+      readonly properties: Readonly<
+        Record<
+          string,
+          string | number | boolean | ReadonlyArray<string | number> | null
+        >
+      >;
       readonly children: ReadonlyArray<HastNode>;
     }
   | { readonly type: "text"; readonly value: string };
@@ -45,17 +58,26 @@ const THEMES = { light: "github-light", dark: "vesper" } as const;
 // can pass Shiki's 500ms default limit and fall back to coarse tokens.
 const TOKENIZE = { tokenizeTimeLimit: 0 } as const;
 
-const createCore = async (engine: ShikiEngine, langs: ReadonlyArray<SupportedLanguage>) => {
+const createCore = async (
+  engine: ShikiEngine,
+  langs: ReadonlyArray<SupportedLanguage>,
+) => {
   const { createHighlighterCore } = await import("shiki/core");
   const engineInstance =
     engine === "wasm"
-      ? await import("shiki/engine/oniguruma").then((m) => m.createOnigurumaEngine(import("shiki/wasm")))
-      : await import("shiki/engine/javascript").then((m) => m.createJavaScriptRegexEngine());
+      ? await import("shiki/engine/oniguruma").then((m) =>
+          m.createOnigurumaEngine(import("shiki/wasm")),
+        )
+      : await import("shiki/engine/javascript").then((m) =>
+          m.createJavaScriptRegexEngine(),
+        );
   const [githubLight, vesper] = await Promise.all([
     import("@shikijs/themes/github-light"),
     import("@shikijs/themes/vesper"),
   ]);
-  const langModules = await Promise.all(langs.map((lang) => BUNDLED_LANGS[lang]()));
+  const langModules = await Promise.all(
+    langs.map((lang) => BUNDLED_LANGS[lang]()),
+  );
   return createHighlighterCore({
     themes: [githubLight.default, vesper.default],
     langs: langModules.map((m) => m.default) as never,
@@ -75,7 +97,9 @@ const coreWith = async (engine: ShikiEngine, lang: SupportedLanguage) => {
   }
   const highlighter = await core;
   if (!highlighter.getLoadedLanguages().includes(lang)) {
-    await highlighter.loadLanguage((await BUNDLED_LANGS[lang]()).default as never);
+    await highlighter.loadLanguage(
+      (await BUNDLED_LANGS[lang]()).default as never,
+    );
   }
   return highlighter;
 };
@@ -91,11 +115,17 @@ export const highlightToHast = async (
 ): Promise<HastNode | null> => {
   const normalized = normalizeLanguage(lang);
   if (!normalized) {
-    console.warn(`[Kumo CodeHighlighted] Language "${lang}" is not supported. Rendering as plain text.`);
+    console.warn(
+      `[Kumo CodeHighlighted] Language "${lang}" is not supported. Rendering as plain text.`,
+    );
     return null;
   }
   const highlighter = await coreWith(engine, normalized);
-  return highlighter.codeToHast(code, { lang: normalized, themes: THEMES, ...TOKENIZE }) as unknown as HastNode;
+  return highlighter.codeToHast(code, {
+    lang: normalized,
+    themes: THEMES,
+    ...TOKENIZE,
+  }) as unknown as HastNode;
 };
 
 /** Highlights code and returns Shiki's HTML, as `@cloudflare/kumo/code/server`'s `highlightCode`. */

@@ -1,16 +1,34 @@
 import { Html } from "effect/ui/html";
 import { Toolbar as KitToolbar } from "effect/ui/kit";
 import { cn } from "../../utils/cn.ts";
-import { type Children, type CommonProps, passThrough } from "../../utils/props.ts";
-import { Button, type ButtonProps, LinkButton, type LinkButtonProps } from "../button/button.ts";
+import {
+  type Children,
+  type CommonProps,
+  passThrough,
+} from "../../utils/props.ts";
+import {
+  Button,
+  type ButtonProps,
+  LinkButton,
+  type LinkButtonProps,
+} from "../button/button.ts";
 
 /** @deprecated Toolbar size customization is deprecated. Omit `size` to use the default base size. */
 export const KUMO_TOOLBAR_VARIANTS = {
   size: {
-    xs: { classes: "text-xs", description: "Extra small toolbar for compact UIs" },
-    sm: { classes: "text-xs", description: "Small toolbar for secondary controls" },
+    xs: {
+      classes: "text-xs",
+      description: "Extra small toolbar for compact UIs",
+    },
+    sm: {
+      classes: "text-xs",
+      description: "Small toolbar for secondary controls",
+    },
     base: { classes: "text-base", description: "Default toolbar size" },
-    lg: { classes: "text-base", description: "Large toolbar for prominent controls" },
+    lg: {
+      classes: "text-base",
+      description: "Large toolbar for prominent controls",
+    },
   },
 } as const;
 
@@ -34,7 +52,10 @@ export type ToolbarLinkProps<M> = Omit<LinkButtonProps<M>, "size" | "variant">;
 
 // Toolbar.Button and Toolbar.Link return items that the Toolbar draws with
 // the kit's roving-focus parts (React reads the toolbar from context).
-type ToolbarChildren<M> = Children<M> | ToolbarItem<M> | ReadonlyArray<ToolbarChildren<M>>;
+type ToolbarChildren<M> =
+  | Children<M>
+  | ToolbarItem<M>
+  | ReadonlyArray<ToolbarChildren<M>>;
 
 class ToolbarItem<M> {
   constructor(
@@ -43,8 +64,10 @@ class ToolbarItem<M> {
   ) {}
 }
 
-const ToolbarButton = <M>(_h: Html.H<M>, props: ToolbarButtonProps<M>) => new ToolbarItem<M>("button", props);
-const ToolbarLink = <M>(_h: Html.H<M>, props: ToolbarLinkProps<M>) => new ToolbarItem<M>("link", props);
+const ToolbarButton = <M>(_h: Html.H<M>, props: ToolbarButtonProps<M>) =>
+  new ToolbarItem<M>("button", props);
+const ToolbarLink = <M>(_h: Html.H<M>, props: ToolbarLinkProps<M>) =>
+  new ToolbarItem<M>("link", props);
 
 export interface ToolbarProps<M> extends CommonProps {
   /** Toolbar controls (`Toolbar.Button`, `Toolbar.Link`) rendered as one grouped card. */
@@ -66,7 +89,9 @@ export interface ToolbarProps<M> extends CommonProps {
  */
 const Root = <M>(h: Html.H<M>, props: ToolbarProps<M>) => {
   const { className, size = KUMO_TOOLBAR_DEFAULT_VARIANTS.size, style } = props;
-  const children = ([] as Array<unknown>).concat(props.children ?? []).flat(Infinity as 1);
+  const children = ([] as Array<unknown>)
+    .concat(props.children ?? [])
+    .flat(Infinity as 1);
   const items = children.flatMap((child, i) =>
     child instanceof ToolbarItem
       ? [
@@ -74,8 +99,12 @@ const Root = <M>(h: Html.H<M>, props: ToolbarProps<M>) => {
             value: String(i),
             ...(child.kind === "button"
               ? {
-                  disabled: Boolean((child.props as ToolbarButtonProps<M>).disabled || (child.props as ToolbarButtonProps<M>).loading),
-                  ...((child.props as ToolbarButtonProps<M>).focusableWhenDisabled === false
+                  disabled: Boolean(
+                    (child.props as ToolbarButtonProps<M>).disabled ||
+                    (child.props as ToolbarButtonProps<M>).loading,
+                  ),
+                  ...((child.props as ToolbarButtonProps<M>)
+                    .focusableWhenDisabled === false
                     ? { focusableWhenDisabled: false }
                     : {}),
                 }
@@ -97,8 +126,10 @@ const Root = <M>(h: Html.H<M>, props: ToolbarProps<M>) => {
         if (!(child instanceof ToolbarItem)) return child;
         const value = String(i);
         if (child.kind === "link") {
-          const { children, className, shape, icon, ...rest } = child.props as ToolbarLinkProps<M>;
-          const resolvedShape = shape ?? (children == null && icon ? "square" : "base");
+          const { children, className, shape, icon, ...rest } =
+            child.props as ToolbarLinkProps<M>;
+          const resolvedShape =
+            shape ?? (children == null && icon ? "square" : "base");
           return toolbar.link({
             element: LinkButton(h, {
               ...rest,
@@ -113,9 +144,18 @@ const Root = <M>(h: Html.H<M>, props: ToolbarProps<M>) => {
             value,
           });
         }
-        const { children, className, disabled, loading, shape, icon, type, ...rest } =
-          child.props as ToolbarButtonProps<M>;
-        const resolvedShape = shape ?? (children == null && icon ? "square" : "base");
+        const {
+          children,
+          className,
+          disabled,
+          loading,
+          shape,
+          icon,
+          type,
+          ...rest
+        } = child.props as ToolbarButtonProps<M>;
+        const resolvedShape =
+          shape ?? (children == null && icon ? "square" : "base");
         const off = Boolean(loading || disabled) || props.disabled === true;
         const button = Button(h, {
           ...rest,
@@ -135,7 +175,9 @@ const Root = <M>(h: Html.H<M>, props: ToolbarProps<M>) => {
         // focusable. The first forward set writes its attributes last, so
         // this one wins over the kit part's.
         const element = (button as any).forward((node: any) =>
-          node.attrs({ "aria-disabled": off ? "true" : "false" }).disabled(false),
+          node
+            .attrs({ "aria-disabled": off ? "true" : "false" })
+            .disabled(false),
         );
         return toolbar.button({ element, value });
       };
@@ -159,4 +201,7 @@ const Root = <M>(h: Html.H<M>, props: ToolbarProps<M>) => {
   });
 };
 
-export const Toolbar = Object.assign(Root, { Button: ToolbarButton, Link: ToolbarLink });
+export const Toolbar = Object.assign(Root, {
+  Button: ToolbarButton,
+  Link: ToolbarLink,
+});

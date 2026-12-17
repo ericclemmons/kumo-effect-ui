@@ -2,13 +2,23 @@ import type { Fixture } from "@kumo-effect/kumo/fixtures";
 
 export const emptyFixtures: ReadonlyArray<Fixture> = [
   { id: "empty/minimal", component: "Empty", props: { title: "Nothing here" } },
-  { id: "empty/basic", component: "Empty", props: { title: "No results found", description: "Try adjusting your search." } },
+  {
+    id: "empty/basic",
+    component: "Empty",
+    props: {
+      title: "No results found",
+      description: "Try adjusting your search.",
+    },
+  },
   ...["sm", "base", "lg"].map((size) => ({
     id: `empty/size/${size}`,
     component: "Empty",
     props: {
       size,
-      icon: { icon: "Database", props: { size: 48, className: "text-kumo-inactive" } },
+      icon: {
+        icon: "Database",
+        props: { size: 48, className: "text-kumo-inactive" },
+      },
       title: "No data available",
       description: "There is no data to display.",
     },
@@ -35,8 +45,16 @@ export const emptyFixtures: ReadonlyArray<Fixture> = [
       contents: {
         component: "ButtonGroup",
         children: [
-          { component: "Button", props: { icon: { icon: "Code", props: {} } }, children: "See examples" },
-          { component: "Button", props: { variant: "primary" }, children: "View documentation" },
+          {
+            component: "Button",
+            props: { icon: { icon: "Code", props: {} } },
+            children: "See examples",
+          },
+          {
+            component: "Button",
+            props: { variant: "primary" },
+            children: "View documentation",
+          },
         ],
       },
     },

@@ -25,19 +25,17 @@ export const ToolbarDemo = <M>(h: Html.H<M>) =>
 export const ToolbarSizesDemo = <M>(h: Html.H<M>) =>
   h.div.class("grid gap-3").children(
     ...(["xs", "sm", "base", "lg"] as const).map((size) =>
-      h.div
-        .class("flex items-center gap-3")
-        .children(
-          h.span.class("w-10 text-sm text-kumo-subtle").children(size),
-          Toolbar(h, {
-            size,
-            className: "w-fit",
-            children: [
-              // TODO(toolbar): Input — Toolbar.Input aria-label={`${size} search`} placeholder="Search...".
-              Toolbar.Button(h, { children: "Apply" }),
-            ],
-          }),
-        ),
+      h.div.class("flex items-center gap-3").children(
+        h.span.class("w-10 text-sm text-kumo-subtle").children(size),
+        Toolbar(h, {
+          size,
+          className: "w-fit",
+          children: [
+            // TODO(toolbar): Input — Toolbar.Input aria-label={`${size} search`} placeholder="Search...".
+            Toolbar.Button(h, { children: "Apply" }),
+          ],
+        }),
+      ),
     ),
   );
 
@@ -77,7 +75,11 @@ export const ToolbarActionsDemo = <M>(h: Html.H<M>) =>
 export const ToolbarLinksDemo = <M>(h: Html.H<M>) =>
   Toolbar(h, {
     children: [
-      Toolbar.Link(h, { href: "/components/button", icon: BookOpenIcon, children: "Button documentation" }),
+      Toolbar.Link(h, {
+        href: "/components/button",
+        icon: BookOpenIcon,
+        children: "Button documentation",
+      }),
       Toolbar.Button(h, { icon: DownloadSimpleIcon, children: "Download" }),
     ],
   });

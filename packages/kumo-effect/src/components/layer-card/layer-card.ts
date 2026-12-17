@@ -1,8 +1,13 @@
 import type { Html } from "effect/ui/html";
 import { cn } from "../../utils/cn.ts";
-import { type Children, type CommonProps, passThrough } from "../../utils/props.ts";
+import {
+  type Children,
+  type CommonProps,
+  passThrough,
+} from "../../utils/props.ts";
 
-const LAYER_CARD_SURFACE_CLASSES = "overflow-hidden rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line";
+const LAYER_CARD_SURFACE_CLASSES =
+  "overflow-hidden rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line";
 const LAYER_CARD_LAYERED_ROOT_CLASSES =
   "flex w-full flex-col overflow-hidden rounded-lg bg-kumo-elevated text-base ring ring-kumo-hairline";
 // Sections are flex items of the layered root. Keep their natural height when
@@ -28,7 +33,11 @@ const sections = new WeakSet<object>();
 
 const hasLayerCardSections = (children: unknown): boolean => {
   if (Array.isArray(children)) return children.some(hasLayerCardSections);
-  return (typeof children === "object" || typeof children === "function") && children !== null && sections.has(children);
+  return (
+    (typeof children === "object" || typeof children === "function") &&
+    children !== null &&
+    sections.has(children)
+  );
 };
 
 /** LayerCard props. Mirrors `@cloudflare/kumo`'s `LayerCardProps`. */
@@ -40,13 +49,21 @@ export interface LayerCardProps<M> extends CommonProps {
   readonly layered?: boolean | undefined;
 }
 
-export type LayerCardSectionProps<M> = Omit<LayerCardProps<M>, "render" | "layered">;
+export type LayerCardSectionProps<M> = Omit<
+  LayerCardProps<M>,
+  "render" | "layered"
+>;
 
 const Root = <M>(h: Html.H<M>, props: LayerCardProps<M> = {}) => {
   const { children, className, render, style } = props;
   const layered = props.layered ?? hasLayerCardSections(children);
   let el = (render ?? h.div)
-    .class(cn(layered ? LAYER_CARD_LAYERED_ROOT_CLASSES : layerCardVariants(), className))
+    .class(
+      cn(
+        layered ? LAYER_CARD_LAYERED_ROOT_CLASSES : layerCardVariants(),
+        className,
+      ),
+    )
     .attrs(passThrough(props));
   if (style) el = el.style(style);
   return el.children(children ?? null) as typeof h.div;
@@ -55,7 +72,9 @@ const Root = <M>(h: Html.H<M>, props: LayerCardProps<M> = {}) => {
 const section =
   (classes: string) =>
   <M>(h: Html.H<M>, props: LayerCardSectionProps<M> = {}) => {
-    let el = h.div.class(cn(classes, props.className)).attrs(passThrough(props));
+    let el = h.div
+      .class(cn(classes, props.className))
+      .attrs(passThrough(props));
     if (props.style) el = el.style(props.style);
     const built = el.children(props.children ?? null);
     sections.add(built);

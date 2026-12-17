@@ -6,8 +6,14 @@ export const toolbarFixtures: ReadonlyArray<Fixture> = [
     component: "Toolbar",
     props: { "aria-label": "Formatting" },
     children: [
-      { component: "Toolbar.Button", props: { icon: { icon: "TextB" }, "aria-label": "Bold" } },
-      { component: "Toolbar.Button", props: { icon: { icon: "TextItalic" }, "aria-label": "Italic" } },
+      {
+        component: "Toolbar.Button",
+        props: { icon: { icon: "TextB" }, "aria-label": "Bold" },
+      },
+      {
+        component: "Toolbar.Button",
+        props: { icon: { icon: "TextItalic" }, "aria-label": "Italic" },
+      },
       { component: "Toolbar.Button", children: "Clear" },
     ],
   },
@@ -16,16 +22,32 @@ export const toolbarFixtures: ReadonlyArray<Fixture> = [
     component: "Toolbar",
     children: [
       { component: "Toolbar.Button", children: "Undo" },
-      { component: "Toolbar.Button", props: { disabled: true }, children: "Redo" },
-      { component: "Toolbar.Button", props: { loading: true }, children: "Save" },
+      {
+        component: "Toolbar.Button",
+        props: { disabled: true },
+        children: "Redo",
+      },
+      {
+        component: "Toolbar.Button",
+        props: { loading: true },
+        children: "Save",
+      },
     ],
   },
   {
     id: "toolbar/link",
     component: "Toolbar",
     children: [
-      { component: "Toolbar.Button", props: { icon: { icon: "Plus" } }, children: "New" },
-      { component: "Toolbar.Link", props: { href: "#", icon: { icon: "BookOpen" } }, children: "Docs" },
+      {
+        component: "Toolbar.Button",
+        props: { icon: { icon: "Plus" } },
+        children: "New",
+      },
+      {
+        component: "Toolbar.Link",
+        props: { href: "#", icon: { icon: "BookOpen" } },
+        children: "Docs",
+      },
     ],
   },
   ...["xs", "sm", "lg"].map((size) => ({

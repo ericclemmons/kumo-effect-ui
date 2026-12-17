@@ -6,8 +6,20 @@ export const buttonGroupFixtures: ReadonlyArray<Fixture> = [
     component: "ButtonGroup",
     props: { "aria-label": "Deploy" },
     children: [
-      { component: "Button", props: { variant: "primary" }, children: "Deploy" },
-      { component: "Button", props: { variant: "primary", shape: "square", "aria-label": "More deploy options", icon: { icon: "CaretDown" } } },
+      {
+        component: "Button",
+        props: { variant: "primary" },
+        children: "Deploy",
+      },
+      {
+        component: "Button",
+        props: {
+          variant: "primary",
+          shape: "square",
+          "aria-label": "More deploy options",
+          icon: { icon: "CaretDown" },
+        },
+      },
     ],
   },
   {
@@ -34,7 +46,11 @@ export const buttonGroupFixtures: ReadonlyArray<Fixture> = [
     component: "ButtonGroup",
     props: { "aria-label": "Docs" },
     children: [
-      { component: "LinkButton", props: { href: "#", variant: "secondary" }, children: "Docs" },
+      {
+        component: "LinkButton",
+        props: { href: "#", variant: "secondary" },
+        children: "Docs",
+      },
       { component: "Button", props: { size: "sm" }, children: "Copy" },
     ],
   },

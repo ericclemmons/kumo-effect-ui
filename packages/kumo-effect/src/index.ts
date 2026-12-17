@@ -17,6 +17,12 @@ export * from "./components/skeleton-line/skeleton-line.ts";
 export * from "./components/surface/surface.ts";
 export * from "./components/text/text.ts";
 export * from "./components/toolbar/toolbar.ts";
-export { Icon, type IconData, type IconOptions, type IconProp, type IconWeight } from "./icons/icon.ts";
+export {
+  Icon,
+  type IconData,
+  type IconOptions,
+  type IconProp,
+  type IconWeight,
+} from "./icons/icon.ts";
 export { cn } from "./utils/cn.ts";
 export type { Children, CommonProps } from "./utils/props.ts";

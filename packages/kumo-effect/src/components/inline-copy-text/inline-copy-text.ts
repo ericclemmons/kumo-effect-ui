@@ -6,8 +6,17 @@ import { CopySimpleIcon } from "../../icons/phosphor/CopySimple.ts";
 import { Icon } from "../../icons/icon.ts";
 import { cn } from "../../utils/cn.ts";
 import { CopyText, Wait } from "../../utils/copy.ts";
-import { type Children, type PassThroughAttributes, passThrough } from "../../utils/props.ts";
-import { type KumoTextSize, type KumoTextVariant, Text, type TextElement } from "../text/text.ts";
+import {
+  type Children,
+  type PassThroughAttributes,
+  passThrough,
+} from "../../utils/props.ts";
+import {
+  type KumoTextSize,
+  type KumoTextVariant,
+  Text,
+  type TextElement,
+} from "../text/text.ts";
 
 const COPIED_FEEDBACK_MS = 1500;
 
@@ -62,17 +71,24 @@ export const InlineCopyTextComponent = Html.component({
     ClickedCopy: ($) => {
       const attempt = $.model.attempt + 1;
       return $.evolve({ attempt }).run(
-        Command.map(CopyText.make({ text: $.props.value }), (ok) => Message.CompletedCopy({ ok, attempt })),
+        Command.map(CopyText.make({ text: $.props.value }), (ok) =>
+          Message.CompletedCopy({ ok, attempt }),
+        ),
       );
     },
     CompletedCopy: ($, { ok, attempt }) => {
       if (attempt !== $.model.attempt) return $;
       if (!ok) return $.evolve({ copied: false });
       return $.evolve({ copied: true })
-        .run(Command.map(Wait.make({ ms: COPIED_FEEDBACK_MS }), () => Message.ElapsedFeedback({ attempt })))
+        .run(
+          Command.map(Wait.make({ ms: COPIED_FEEDBACK_MS }), () =>
+            Message.ElapsedFeedback({ attempt }),
+          ),
+        )
         .emit(Events.Copied());
     },
-    ElapsedFeedback: ($, { attempt }) => (attempt === $.model.attempt ? $.evolve({ copied: false }) : $),
+    ElapsedFeedback: ($, { attempt }) =>
+      attempt === $.model.attempt ? $.evolve({ copied: false }) : $,
   },
   view: (h, { copied }) => {
     const p = h.props;
@@ -83,14 +99,20 @@ export const InlineCopyTextComponent = Html.component({
         ? "group-hover/inline-copy:text-kumo-default group-focus-visible/inline-copy:text-kumo-default"
         : undefined;
     return h.button
-      .attrs({ ...p.attrs, type: "button", "data-kumo-component": "InlineCopyText" })
+      .attrs({
+        ...p.attrs,
+        type: "button",
+        "data-kumo-component": "InlineCopyText",
+      })
       .class(cn(KUMO_INLINE_COPY_TEXT_STYLING.baseClasses, p.className))
       .attr("aria-label", copied ? p.copiedLabel : p.copyAction)
       .on("click", Message.ClickedCopy())
       .children(
         Text(h, {
           as: p.as as TextElement,
-          size: (isMono ? (p.size === "lg" ? "lg" : undefined) : p.size) as KumoTextSize | undefined,
+          size: (isMono ? (p.size === "lg" ? "lg" : undefined) : p.size) as
+            | KumoTextSize
+            | undefined,
           bold: isMono ? undefined : p.bold,
           truncate: p.truncate,
           variant,
@@ -98,7 +120,10 @@ export const InlineCopyTextComponent = Html.component({
           children: h.slots.text,
         }),
         copied
-          ? Icon(h, CheckIcon, { size: 14, className: "shrink-0" }).attr("aria-hidden", "true")
+          ? Icon(h, CheckIcon, { size: 14, className: "shrink-0" }).attr(
+              "aria-hidden",
+              "true",
+            )
           : Icon(h, CopySimpleIcon, {
               size: 14,
               className: cn(
@@ -107,7 +132,10 @@ export const InlineCopyTextComponent = Html.component({
                 "group-focus-within:opacity-100 group-hover:opacity-100",
               ),
             }).attr("aria-hidden", "true"),
-        h.span.class("sr-only").attr("aria-live", "polite").children(copied ? p.copiedLabel : ""),
+        h.span
+          .class("sr-only")
+          .attr("aria-live", "polite")
+          .children(copied ? p.copiedLabel : ""),
       );
   },
 });
@@ -142,10 +170,15 @@ export interface InlineCopyTextProps<M> extends PassThroughAttributes {
  * (or when an enclosing unnamed `group` is hovered); after a copy it turns
  * into a checkmark and the copied message is announced.
  */
-export const InlineCopyText = <M>(h: Html.H<M>, props: InlineCopyTextProps<M>) => {
+export const InlineCopyText = <M>(
+  h: Html.H<M>,
+  props: InlineCopyTextProps<M>,
+) => {
   const { children, value } = props;
   if (value === undefined && typeof children !== "string") {
-    throw new Error("InlineCopyText requires a value prop when children is not a string.");
+    throw new Error(
+      "InlineCopyText requires a value prop when children is not a string.",
+    );
   }
   const valueToCopy = value ?? (children as string);
   return InlineCopyTextComponent(h, {

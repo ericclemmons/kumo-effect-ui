@@ -21,24 +21,41 @@ const variants = [
 ];
 
 export const badgeFixtures: ReadonlyArray<Fixture> = [
-  ...variants.map((variant) => ({ id: `badge/${variant}`, component: "Badge", props: { variant }, children: "Badge" })),
+  ...variants.map((variant) => ({
+    id: `badge/${variant}`,
+    component: "Badge",
+    props: { variant },
+    children: "Badge",
+  })),
   ...["success", "warning", "error", "neutral", "info"].map((variant) => ({
     id: `badge/dot/${variant}`,
     component: "Badge",
     props: { variant, appearance: "dot" },
     children: "Status",
   })),
-  { id: "badge/icon", component: "Badge", props: { variant: "success", icon: { icon: "CheckCircle" } }, children: "Verified" },
+  {
+    id: "badge/icon",
+    component: "Badge",
+    props: { variant: "success", icon: { icon: "CheckCircle" } },
+    children: "Verified",
+  },
   {
     id: "badge/icon-element",
     component: "Badge",
-    props: { variant: "info", icon: { icon: "Info", props: { weight: "fill" } } },
+    props: {
+      variant: "info",
+      icon: { icon: "Info", props: { weight: "fill" } },
+    },
     children: "Info",
   },
   {
     id: "badge/in-link",
     component: "Link",
     props: { href: "/changelog", variant: "plain" },
-    children: { component: "Badge", props: { variant: "outline" }, children: "View changelog" },
+    children: {
+      component: "Badge",
+      props: { variant: "outline" },
+      children: "View changelog",
+    },
   },
 ];

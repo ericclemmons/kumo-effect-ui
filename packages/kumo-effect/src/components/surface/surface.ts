@@ -20,12 +20,19 @@ export interface KumoSurfaceVariantsProps {
   readonly color?: KumoSurfaceColor | undefined;
 }
 
-export function surfaceVariants({ color = KUMO_SURFACE_DEFAULT_VARIANTS.color }: KumoSurfaceVariantsProps = {}) {
-  return resolveVariant(KUMO_SURFACE_VARIANTS.color, color, KUMO_SURFACE_DEFAULT_VARIANTS.color).classes;
+export function surfaceVariants({
+  color = KUMO_SURFACE_DEFAULT_VARIANTS.color,
+}: KumoSurfaceVariantsProps = {}) {
+  return resolveVariant(
+    KUMO_SURFACE_VARIANTS.color,
+    color,
+    KUMO_SURFACE_DEFAULT_VARIANTS.color,
+  ).classes;
 }
 
 /** @deprecated Use `LayerCard` instead. */
-export interface SurfaceProps<M> extends LayerCardProps<M>, KumoSurfaceVariantsProps {
+export interface SurfaceProps<M>
+  extends LayerCardProps<M>, KumoSurfaceVariantsProps {
   /** @deprecated Use the `render` prop instead. */
   readonly as?: string | undefined;
 }

@@ -30,13 +30,19 @@ export const BadgeColorVariantsDemo = <M>(h: Html.H<M>) =>
     );
 
 export const BadgeInSentenceDemo = <M>(h: Html.H<M>) =>
-  h.p.class("flex items-center gap-2").children("Workers", Badge(h, { variant: "secondary", children: "New" }));
+  h.p
+    .class("flex items-center gap-2")
+    .children("Workers", Badge(h, { variant: "secondary", children: "New" }));
 
 export const BadgeIconDemo = <M>(h: Html.H<M>) =>
   Badge(h, { icon: CheckCircleIcon, variant: "success", children: "Verified" });
 
 export const BadgeLinkDemo = <M>(h: Html.H<M>) =>
-  Link(h, { href: "/changelog", variant: "plain", children: Badge(h, { variant: "outline", children: "View changelog" }) });
+  Link(h, {
+    href: "/changelog",
+    variant: "plain",
+    children: Badge(h, { variant: "outline", children: "View changelog" }),
+  });
 
 export const BadgeDotDemo = <M>(h: Html.H<M>) =>
   h.div

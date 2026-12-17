@@ -5,7 +5,11 @@ export const cloudflareLogoFixtures: ReadonlyArray<Fixture> = [
     ["color", "black", "white"].map((color) => ({
       id: `cloudflare-logo/${variant}/${color}`,
       component: "CloudflareLogo",
-      props: { variant, color, className: variant === "glyph" ? "w-12" : "w-40" },
+      props: {
+        variant,
+        color,
+        className: variant === "glyph" ? "w-12" : "w-40",
+      },
     })),
   ),
   ...["color", "black", "white"].map((color) => ({

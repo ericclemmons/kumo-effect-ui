@@ -138,7 +138,9 @@ export const CodeHighlightedCopyButtonDemo = <M>(h: Html.H<M>) =>
 /** Frameless code block for embedding in another surface */
 export const CodeHighlightedPlainDemo = <M>(h: Html.H<M>) =>
   h.div
-    .class("grid divide-x divide-kumo-line rounded border border-kumo-line md:grid-cols-2")
+    .class(
+      "grid divide-x divide-kumo-line rounded border border-kumo-line md:grid-cols-2",
+    )
     .children(
       h.div.class("p-2").children(
         CodeHighlighted(h, {
@@ -210,13 +212,23 @@ export function CodeExample({ code, language }: Props) {
 
 /** Multiple code blocks sharing a provider */
 export const CodeHighlightedSharedProviderDemo = <M>(h: Html.H<M>) =>
-  h.div
-    .class("space-y-4")
-    .children(
-      CodeHighlighted(h, { engine: "javascript", code: `const config = { theme: "dark" };`, lang: "typescript" }),
-      CodeHighlighted(h, { engine: "javascript", code: `npm run build`, lang: "bash" }),
-      CodeHighlighted(h, { engine: "javascript", code: `{ "success": true }`, lang: "json" }),
-    );
+  h.div.class("space-y-4").children(
+    CodeHighlighted(h, {
+      engine: "javascript",
+      code: `const config = { theme: "dark" };`,
+      lang: "typescript",
+    }),
+    CodeHighlighted(h, {
+      engine: "javascript",
+      code: `npm run build`,
+      lang: "bash",
+    }),
+    CodeHighlighted(h, {
+      engine: "javascript",
+      code: `{ "success": true }`,
+      lang: "json",
+    }),
+  );
 
 /** CSS code example */
 export const CodeHighlightedCssDemo = <M>(h: Html.H<M>) =>
@@ -242,7 +254,13 @@ const CustomHighlightMessage = UiSchema.TaggedEnum({
 // Generate a unique ID to scope the styles
 const styleId = "custom-highlight-demo";
 
-const highlightColors = ({ hue, opacity }: { readonly hue: number; readonly opacity: number }) => ({
+const highlightColors = ({
+  hue,
+  opacity,
+}: {
+  readonly hue: number;
+  readonly opacity: number;
+}) => ({
   lightBg: `hsla(${hue}, 80%, 50%, ${opacity / 100})`,
   darkBg: `hsla(${hue}, 60%, 70%, ${(opacity + 5) / 100})`,
 });
@@ -293,28 +311,34 @@ const CodeHighlightedCustomHighlight = Html.component({
         }),
       ),
       h.div
-        .class("flex flex-wrap gap-6 rounded-md border border-kumo-hairline bg-kumo-elevated p-4")
+        .class(
+          "flex flex-wrap gap-6 rounded-md border border-kumo-hairline bg-kumo-elevated p-4",
+        )
         .children(
-          h.label
-            .class("flex flex-col gap-2")
-            .children(
-              h.span.class("text-sm text-kumo-subtle").children(`Hue: ${hue}°`),
-              h.input
-                .attrs({ type: "range", min: "0", max: "360" })
-                .value(String(hue))
-                .on("input", ({ value }) => CustomHighlightMessage.ChangedHue({ hue: Number(value) }))
-                .class("w-32"),
-            ),
-          h.label
-            .class("flex flex-col gap-2")
-            .children(
-              h.span.class("text-sm text-kumo-subtle").children(`Opacity: ${opacity}%`),
-              h.input
-                .attrs({ type: "range", min: "2", max: "30" })
-                .value(String(opacity))
-                .on("input", ({ value }) => CustomHighlightMessage.ChangedOpacity({ opacity: Number(value) }))
-                .class("w-32"),
-            ),
+          h.label.class("flex flex-col gap-2").children(
+            h.span.class("text-sm text-kumo-subtle").children(`Hue: ${hue}°`),
+            h.input
+              .attrs({ type: "range", min: "0", max: "360" })
+              .value(String(hue))
+              .on("input", ({ value }) =>
+                CustomHighlightMessage.ChangedHue({ hue: Number(value) }),
+              )
+              .class("w-32"),
+          ),
+          h.label.class("flex flex-col gap-2").children(
+            h.span
+              .class("text-sm text-kumo-subtle")
+              .children(`Opacity: ${opacity}%`),
+            h.input
+              .attrs({ type: "range", min: "2", max: "30" })
+              .value(String(opacity))
+              .on("input", ({ value }) =>
+                CustomHighlightMessage.ChangedOpacity({
+                  opacity: Number(value),
+                }),
+              )
+              .class("w-32"),
+          ),
           h.div
             .class("flex flex-col gap-2")
             .children(
@@ -329,4 +353,5 @@ const CodeHighlightedCustomHighlight = Html.component({
 });
 
 /** Interactive highlight color customization demo */
-export const CodeHighlightedCustomHighlightDemo = <M>(h: Html.H<M>) => CodeHighlightedCustomHighlight(h, {});
+export const CodeHighlightedCustomHighlightDemo = <M>(h: Html.H<M>) =>
+  CodeHighlightedCustomHighlight(h, {});

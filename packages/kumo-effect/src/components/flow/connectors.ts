@@ -1,4 +1,9 @@
-import type { Edges, FlowOrientation, FlowState, NodePositions } from "./flow-layout.ts";
+import type {
+  Edges,
+  FlowOrientation,
+  FlowState,
+  NodePositions,
+} from "./flow-layout.ts";
 
 export interface Connector {
   x1: number;

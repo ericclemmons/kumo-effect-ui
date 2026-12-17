@@ -17,9 +17,12 @@ export const KUMO_SKELETON_LINE_VARIANTS = {
   },
 } as const;
 
-export const KUMO_SKELETON_LINE_DEFAULT_VARIANTS = { variant: "default" } as const;
+export const KUMO_SKELETON_LINE_DEFAULT_VARIANTS = {
+  variant: "default",
+} as const;
 
-export type KumoSkeletonLineVariant = keyof typeof KUMO_SKELETON_LINE_VARIANTS.variant;
+export type KumoSkeletonLineVariant =
+  keyof typeof KUMO_SKELETON_LINE_VARIANTS.variant;
 
 /** Edge strokes drawn under the sketch variant's outline. */
 const SKETCH_STROKE = "absolute bg-kumo-fill";
@@ -29,7 +32,8 @@ const SKETCH_STROKE = "absolute bg-kumo-fill";
 // from a hash of the element's stable id instead of `Math.random`.
 const seeded = (seed: string) => {
   let state = 2166136261;
-  for (let i = 0; i < seed.length; i++) state = Math.imul(state ^ seed.charCodeAt(i), 16777619);
+  for (let i = 0; i < seed.length; i++)
+    state = Math.imul(state ^ seed.charCodeAt(i), 16777619);
   return () => {
     state = Math.imul(state ^ (state >>> 15), 2246822507);
     state = Math.imul(state ^ (state >>> 13), 3266489909);
@@ -52,7 +56,10 @@ export interface SkeletonLineProps {
 }
 
 /** Placeholder bar with a shimmer, shown while content loads. */
-export const SkeletonLine = <M>(h: Html.H<M>, props: SkeletonLineProps = {}) => {
+export const SkeletonLine = <M>(
+  h: Html.H<M>,
+  props: SkeletonLineProps = {},
+) => {
   const {
     variant = KUMO_SKELETON_LINE_DEFAULT_VARIANTS.variant,
     minWidth = 30,
@@ -66,7 +73,10 @@ export const SkeletonLine = <M>(h: Html.H<M>, props: SkeletonLineProps = {}) => 
   } = props;
   const random = seeded(h.id("skeleton-line"));
   const width = Math.floor(random() * (maxWidth - minWidth + 1) + minWidth);
-  const duration = (random() * (maxDuration - minDuration) + minDuration).toFixed(2);
+  const duration = (
+    random() * (maxDuration - minDuration) +
+    minDuration
+  ).toFixed(2);
   const delay = (random() * (maxDelay - minDelay) + minDelay).toFixed(2);
 
   const lineStyle = {
@@ -90,7 +100,9 @@ export const SkeletonLine = <M>(h: Html.H<M>, props: SkeletonLineProps = {}) => 
           .children(
             // Fill with the same sliding highlight as the default variant.
             h.div
-              .class("absolute inset-0 overflow-hidden rounded-lg bg-kumo-recessed")
+              .class(
+                "absolute inset-0 overflow-hidden rounded-lg bg-kumo-recessed",
+              )
               .children(
                 h.div.class(
                   "absolute inset-0 animate-[shimmer_var(--shimmer-duration,1.5s)_var(--shimmer-delay,0s)_infinite_ease-in-out] bg-linear-to-r from-transparent via-kumo-contrast/8 to-transparent motion-reduce:animate-none",
@@ -102,12 +114,15 @@ export const SkeletonLine = <M>(h: Html.H<M>, props: SkeletonLineProps = {}) => 
             h.div.class(cn(SKETCH_STROKE, "-inset-y-1 left-0 w-px")),
             h.div.class(cn(SKETCH_STROKE, "-inset-y-1 right-0 w-px")),
             // Rounded outline, last so it sits above the strokes.
-            h.div.class("absolute inset-0 rounded-lg border border-kumo-interact"),
+            h.div.class(
+              "absolute inset-0 rounded-lg border border-kumo-interact",
+            ),
           )
       : h.div.class(cn(rootClasses, className)).style(lineStyle);
 
   if (blockHeight !== undefined) {
-    const height = typeof blockHeight === "number" ? `${blockHeight}px` : blockHeight;
+    const height =
+      typeof blockHeight === "number" ? `${blockHeight}px` : blockHeight;
     return h.div.class("flex items-center").style({ height }).children(line);
   }
   return line;

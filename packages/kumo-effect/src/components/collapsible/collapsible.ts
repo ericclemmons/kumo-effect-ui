@@ -5,7 +5,11 @@ import { Collapsible as KitCollapsible } from "effect/ui/kit";
 import { CaretDownIcon } from "../../icons/phosphor/CaretDown.ts";
 import { Icon } from "../../icons/icon.ts";
 import { cn } from "../../utils/cn.ts";
-import { type Children, type PassThroughAttributes, passThrough } from "../../utils/props.ts";
+import {
+  type Children,
+  type PassThroughAttributes,
+  passThrough,
+} from "../../utils/props.ts";
 
 export const KUMO_COLLAPSIBLE_VARIANTS = {} as const;
 export const KUMO_COLLAPSIBLE_DEFAULT_VARIANTS = {} as const;
@@ -27,10 +31,19 @@ const DEFAULT_TRIGGER_CLASSES = cn(
 // Kumo's compound parts become items: a Root renders each in order, with the
 // item's content in a slot of the stateful component.
 const MAX_ITEMS = 16;
-const slotNames = Array.from({ length: MAX_ITEMS }, (_, i) => `s${i}`) as unknown as readonly ["s0"];
+const slotNames = Array.from(
+  { length: MAX_ITEMS },
+  (_, i) => `s${i}`,
+) as unknown as readonly ["s0"];
 
 const Item = Schema.Struct({
-  kind: Schema.Literals(["trigger", "default-trigger", "panel", "default-panel", "content"]),
+  kind: Schema.Literals([
+    "trigger",
+    "default-trigger",
+    "panel",
+    "default-panel",
+    "content",
+  ]),
   className: Schema.optional(Schema.String),
   attrs: Schema.Record(Schema.String, Schema.UndefinedOr(Schema.String)),
   keepMounted: Schema.optional(Schema.Boolean),
@@ -64,19 +77,27 @@ export const CollapsibleRootComponent = Html.component({
   init: ($) => ({ open: $.props.open ?? $.props.defaultOpen }),
   update: {
     Toggled: ($, { open }) =>
-      ($.props.open === undefined ? $.evolve({ open }) : $).emit(Events.OpenChanged({ open })),
+      ($.props.open === undefined ? $.evolve({ open }) : $).emit(
+        Events.OpenChanged({ open }),
+      ),
   },
   view: (h, model) => {
     const p = h.props;
     const open = p.open ?? model.open;
-    const panelItem = p.items.find((item) => item.kind === "panel" || item.kind === "default-panel");
+    const panelItem = p.items.find(
+      (item) => item.kind === "panel" || item.kind === "default-panel",
+    );
     const slot = (i: number) => (h.slots as Record<string, any>)[`s${i}`];
     return KitCollapsible(h, {
       props: {
         open,
         disabled: p.disabled,
-        ...(panelItem?.keepMounted !== undefined ? { keepMounted: panelItem.keepMounted } : {}),
-        ...(panelItem?.hiddenUntilFound !== undefined ? { hiddenUntilFound: panelItem.hiddenUntilFound } : {}),
+        ...(panelItem?.keepMounted !== undefined
+          ? { keepMounted: panelItem.keepMounted }
+          : {}),
+        ...(panelItem?.hiddenUntilFound !== undefined
+          ? { hiddenUntilFound: panelItem.hiddenUntilFound }
+          : {}),
       },
       onEmit: {
         Toggled: ({ open }) => Message.Toggled({ open }),
@@ -89,7 +110,12 @@ export const CollapsibleRootComponent = Html.component({
               return c
                 .trigger(
                   h.button
-                    .attrs({ ...item.attrs, tabindex: "0", "data-kumo-component": "Collapsible", "data-kumo-part": "trigger" })
+                    .attrs({
+                      ...item.attrs,
+                      tabindex: "0",
+                      "data-kumo-component": "Collapsible",
+                      "data-kumo-part": "trigger",
+                    })
                     .class(cn("cursor-pointer", item.className)),
                 )
                 .children(slot(i));
@@ -97,7 +123,11 @@ export const CollapsibleRootComponent = Html.component({
               return c
                 .trigger(
                   h.button
-                    .attrs({ tabindex: "0", "data-kumo-component": "Collapsible", "data-kumo-part": "default-trigger" })
+                    .attrs({
+                      tabindex: "0",
+                      "data-kumo-component": "Collapsible",
+                      "data-kumo-part": "default-trigger",
+                    })
                     .class(cn(DEFAULT_TRIGGER_CLASSES, item.className)),
                 )
                 .children(
@@ -114,12 +144,22 @@ export const CollapsibleRootComponent = Html.component({
                     ),
                 );
             case "panel":
-              return c.panel(h.div.attrs(item.attrs).class(item.className))?.children(slot(i));
+              return c
+                .panel(h.div.attrs(item.attrs).class(item.className))
+                ?.children(slot(i));
             case "default-panel":
               return c
-                .panel(h.div.attrs(item.attrs).class(cn(DEFAULT_PANEL_CLASSES, item.className)))
+                .panel(
+                  h.div
+                    .attrs(item.attrs)
+                    .class(cn(DEFAULT_PANEL_CLASSES, item.className)),
+                )
                 ?.children(
-                  h.div.class("my-2 space-y-4 border-l-2 border-kumo-fill py-1 pr-1 pl-4").children(slot(i)),
+                  h.div
+                    .class(
+                      "my-2 space-y-4 border-l-2 border-kumo-fill py-1 pr-1 pl-4",
+                    )
+                    .children(slot(i)),
                 );
             case "content":
               return slot(i);
@@ -134,7 +174,10 @@ export const CollapsibleRootComponent = Html.component({
 });
 
 // A part, as Collapsible.Trigger/Panel return it, for the Root to place.
-type CollapsibleChildren<M> = Children<M> | CollapsiblePart<M> | ReadonlyArray<CollapsibleChildren<M>>;
+type CollapsibleChildren<M> =
+  | Children<M>
+  | CollapsiblePart<M>
+  | ReadonlyArray<CollapsibleChildren<M>>;
 
 class CollapsiblePart<M> {
   constructor(
@@ -143,14 +186,21 @@ class CollapsiblePart<M> {
   ) {}
 }
 
-const partOf = <M>(kind: Item["kind"], props: CollapsiblePartProps<M> & CollapsiblePanelProps) =>
+const partOf = <M>(
+  kind: Item["kind"],
+  props: CollapsiblePartProps<M> & CollapsiblePanelProps,
+) =>
   new CollapsiblePart<M>(
     {
       kind,
       ...(props.className !== undefined ? { className: props.className } : {}),
       attrs: passThrough(props),
-      ...(props.keepMounted !== undefined ? { keepMounted: props.keepMounted } : {}),
-      ...(props.hiddenUntilFound !== undefined ? { hiddenUntilFound: props.hiddenUntilFound } : {}),
+      ...(props.keepMounted !== undefined
+        ? { keepMounted: props.keepMounted }
+        : {}),
+      ...(props.hiddenUntilFound !== undefined
+        ? { hiddenUntilFound: props.hiddenUntilFound }
+        : {}),
     },
     props.children,
   );
@@ -200,8 +250,11 @@ export interface CollapsibleRootProps<M> extends PassThroughAttributes {
  * ```
  */
 const CollapsibleRoot = <M>(h: Html.H<M>, props: CollapsibleRootProps<M>) => {
-  const flat = ([] as Array<unknown>).concat(props.children ?? []).flat(Infinity as 1);
-  if (flat.length > MAX_ITEMS) throw new Error(`Collapsible.Root takes at most ${MAX_ITEMS} children`);
+  const flat = ([] as Array<unknown>)
+    .concat(props.children ?? [])
+    .flat(Infinity as 1);
+  if (flat.length > MAX_ITEMS)
+    throw new Error(`Collapsible.Root takes at most ${MAX_ITEMS} children`);
   const items: Array<Item> = [];
   const slots: Record<string, unknown> = {};
   flat.forEach((child, i) => {
@@ -229,19 +282,32 @@ const CollapsibleRoot = <M>(h: Html.H<M>, props: CollapsibleRootProps<M>) => {
 };
 
 /** Button that toggles the panel. */
-const CollapsibleTrigger = <M>(_h: Html.H<M>, props: CollapsiblePartProps<M> = {}) => partOf<M>("trigger", props);
+const CollapsibleTrigger = <M>(
+  _h: Html.H<M>,
+  props: CollapsiblePartProps<M> = {},
+) => partOf<M>("trigger", props);
 
 /** Container for collapsible content. Renders while open. */
-const CollapsiblePanel = <M>(_h: Html.H<M>, props: CollapsiblePartProps<M> & CollapsiblePanelProps = {}) =>
-  partOf<M>("panel", props);
+const CollapsiblePanel = <M>(
+  _h: Html.H<M>,
+  props: CollapsiblePartProps<M> & CollapsiblePanelProps = {},
+) => partOf<M>("panel", props);
 
 /** Pre-styled trigger with a text label and an animated caret. */
-const CollapsibleDefaultTrigger = <M>(_h: Html.H<M>, props: Pick<CollapsiblePartProps<M>, "children" | "className">) =>
-  partOf<M>("default-trigger", { children: props.children, className: props.className });
+const CollapsibleDefaultTrigger = <M>(
+  _h: Html.H<M>,
+  props: Pick<CollapsiblePartProps<M>, "children" | "className">,
+) =>
+  partOf<M>("default-trigger", {
+    children: props.children,
+    className: props.className,
+  });
 
 /** Pre-styled panel with a left border accent and standard spacing. */
-const CollapsibleDefaultPanel = <M>(_h: Html.H<M>, props: CollapsiblePartProps<M> & CollapsiblePanelProps) =>
-  partOf<M>("default-panel", props);
+const CollapsibleDefaultPanel = <M>(
+  _h: Html.H<M>,
+  props: CollapsiblePartProps<M> & CollapsiblePanelProps,
+) => partOf<M>("default-panel", props);
 
 /** Collapsible: a composable disclosure for showing and hiding content. */
 export const Collapsible = Object.assign(CollapsibleRoot, {

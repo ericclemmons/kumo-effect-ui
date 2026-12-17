@@ -10,8 +10,17 @@ export const linkFixtures: ReadonlyArray<Fixture> = [
   {
     id: "link/external",
     component: "Link",
-    props: { href: "https://cloudflare.com", target: "_blank", rel: "noopener noreferrer" },
+    props: {
+      href: "https://cloudflare.com",
+      target: "_blank",
+      rel: "noopener noreferrer",
+    },
     children: ["Visit Cloudflare", { component: "Link.ExternalIcon" }],
   },
-  { id: "link/class-name", component: "Link", props: { href: "#", className: "font-semibold" }, children: "Bold link" },
+  {
+    id: "link/class-name",
+    component: "Link",
+    props: { href: "#", className: "font-semibold" },
+    children: "Bold link",
+  },
 ];

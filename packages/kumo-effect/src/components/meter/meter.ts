@@ -21,7 +21,9 @@ export interface MeterProps extends CommonProps, KumoMeterVariantsProps {
   /** Number format for the value. Without it, the value shows as a percentage of the range. */
   readonly format?: Intl.NumberFormatOptions | undefined;
   readonly locale?: Intl.LocalesArgument | undefined;
-  readonly getAriaValueText?: ((formattedValue: string, value: number) => string) | undefined;
+  readonly getAriaValueText?:
+    | ((formattedValue: string, value: number) => string)
+    | undefined;
   /** Custom formatted value text (e.g. "750 / 1,000") displayed instead of percentage. */
   readonly customValue?: string | undefined;
   readonly label: string;
@@ -31,7 +33,8 @@ export interface MeterProps extends CommonProps, KumoMeterVariantsProps {
   readonly indicatorClassName?: string | undefined;
 }
 
-const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(Math.max(value, min), max);
 
 // Base UI's visually hidden "x" keeps VoiceOver reading the meter.
 const VISUALLY_HIDDEN: Html.Style = {
@@ -73,7 +76,9 @@ export const Meter = <M>(h: Html.H<M>, props: MeterProps) => {
   const clamped = clamp(Number.isNaN(value) ? min : value, min, max);
   const formatted = format
     ? new Intl.NumberFormat(locale, format).format(clamped)
-    : new Intl.NumberFormat(locale, { style: "percent" }).format(percentage / 100);
+    : new Intl.NumberFormat(locale, { style: "percent" }).format(
+        percentage / 100,
+      );
   const valueClasses = "text-sm font-medium text-kumo-default tabular-nums";
 
   const labelId = h.id("meter-label");
@@ -83,7 +88,9 @@ export const Meter = <M>(h: Html.H<M>, props: MeterProps) => {
       "aria-valuemax": String(max),
       "aria-valuemin": String(min),
       "aria-valuenow": String(clamped),
-      "aria-valuetext": getAriaValueText ? getAriaValueText(formatted, value) : formatted,
+      "aria-valuetext": getAriaValueText
+        ? getAriaValueText(formatted, value)
+        : formatted,
       role: "meter",
       ...passThrough(props),
     })
@@ -93,18 +100,34 @@ export const Meter = <M>(h: Html.H<M>, props: MeterProps) => {
     h.div
       .class("flex items-center justify-between gap-4")
       .children(
-        h.span.id(labelId).attr("role", "presentation").class("text-xs text-kumo-subtle").children(label),
+        h.span
+          .id(labelId)
+          .attr("role", "presentation")
+          .class("text-xs text-kumo-subtle")
+          .children(label),
         customValue
           ? h.span.class(valueClasses).children(customValue)
           : showValue
-            ? h.span.attr("aria-hidden", "true").class(valueClasses).children(formatted)
+            ? h.span
+                .attr("aria-hidden", "true")
+                .class(valueClasses)
+                .children(formatted)
             : null,
       ),
     h.div
-      .class(cn("relative h-2 w-full overflow-hidden rounded-full bg-kumo-fill", trackClassName))
+      .class(
+        cn(
+          "relative h-2 w-full overflow-hidden rounded-full bg-kumo-fill",
+          trackClassName,
+        ),
+      )
       .children(
         h.div
-          .style({ insetInlineStart: "0", height: "inherit", width: `${percentage}%` })
+          .style({
+            insetInlineStart: "0",
+            height: "inherit",
+            width: `${percentage}%`,
+          })
           .class(
             cn(
               "absolute inset-y-0 left-0 rounded-full bg-linear-to-r from-kumo-brand via-kumo-brand to-kumo-brand transition-[width] duration-300 ease-out",

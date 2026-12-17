@@ -1,6 +1,10 @@
 import type { Html } from "effect/ui/html";
 import { cn } from "../../utils/cn.ts";
-import { type Children, type CommonProps, passThrough } from "../../utils/props.ts";
+import {
+  type Children,
+  type CommonProps,
+  passThrough,
+} from "../../utils/props.ts";
 
 /**
  * ButtonGroup has no visual variants — it's a horizontal layout wrapper. The
@@ -54,9 +58,18 @@ export interface ButtonGroupProps<M> extends CommonProps {
  * Joins a small set of tightly-coupled buttons into a single control, most
  * commonly a split button. Renders `role="group"`; pair it with an `aria-label`.
  */
-export const ButtonGroup = <M>(h: Html.H<M>, props: ButtonGroupProps<M> = {}) => {
+export const ButtonGroup = <M>(
+  h: Html.H<M>,
+  props: ButtonGroupProps<M> = {},
+) => {
   const el = h.div
-    .attrs({ ...passThrough(props), role: "group", "data-kumo-component": "ButtonGroup" })
+    .attrs({
+      ...passThrough(props),
+      role: "group",
+      "data-kumo-component": "ButtonGroup",
+    })
     .class(cn(KUMO_BUTTON_GROUP_STYLING.baseClasses, props.className));
-  return (props.style ? el.style(props.style) : el).children(props.children ?? null);
+  return (props.style ? el.style(props.style) : el).children(
+    props.children ?? null,
+  );
 };

@@ -24,13 +24,17 @@ const DEFAULT_PADDING = { y: 64, x: 16 };
 const MIN_SCROLLBAR_THUMB_SIZE = 10;
 /** Pointer travel before a press becomes a pan (motion's pan threshold). */
 const PAN_THRESHOLD = 3;
-const NODE_CLASSES = "absolute cursor-default rounded-md bg-kumo-base px-3 py-2 shadow ring ring-kumo-line";
+const NODE_CLASSES =
+  "absolute cursor-default rounded-md bg-kumo-base px-3 py-2 shadow ring ring-kumo-line";
 
 // =============================================================================
 // Parts
 // =============================================================================
 
-type FlowChildren<M> = Children<M> | FlowPart<M> | ReadonlyArray<FlowChildren<M>>;
+type FlowChildren<M> =
+  | Children<M>
+  | FlowPart<M>
+  | ReadonlyArray<FlowChildren<M>>;
 
 class FlowPart<M> {
   constructor(
@@ -89,9 +93,13 @@ export interface FlowDiagramProps<M> {
   /** Cross-axis alignment of nodes. @default "start" */
   readonly align?: FlowAlign | undefined;
   /** Padding around the diagram content. @default { x: 16, y: 64 } */
-  readonly padding?: { readonly x?: number | undefined; readonly y?: number | undefined } | undefined;
+  readonly padding?:
+    | { readonly x?: number | undefined; readonly y?: number | undefined }
+    | undefined;
   /** Called with whether the content overflows each axis, when that changes. */
-  readonly onOverflowChange?: ((overflow: { x: boolean; y: boolean }) => M | undefined) | undefined;
+  readonly onOverflowChange?:
+    | ((overflow: { x: boolean; y: boolean }) => M | undefined)
+    | undefined;
   readonly className?: string | undefined;
   readonly children?: FlowChildren<M> | undefined;
   /** Scopes generated node ids when one component renders several Flows. */
@@ -121,14 +129,17 @@ const RegisterAnchor = Mount.make(
       (el) =>
         Effect.sync(() => {
           delete el[ANCHOR];
-          el.parentElement?.dispatchEvent(new Event(ANCHOR_EVENT, { bubbles: true }));
+          el.parentElement?.dispatchEvent(
+            new Event(ANCHOR_EVENT, { bubbles: true }),
+          );
         }),
     ).pipe(Effect.andThen(Effect.never), Effect.as(Component.noop)),
 );
 
 const FlowAnchor = <M>(h: Html.H<M>, props: FlowAnchorProps<M> = {}) => {
   let el: any = props.render ?? h.div;
-  if (props.render === undefined || props.children !== undefined) el = el.children(props.children ?? null);
+  if (props.render === undefined || props.children !== undefined)
+    el = el.children(props.children ?? null);
   return el.onMount(RegisterAnchor({ type: props.type ?? "both" }));
 };
 
@@ -173,22 +184,37 @@ const LayoutFlow = Mount.makeStream(
         const wrapper = node as HTMLElement;
         const document = wrapper.ownerDocument;
         const view = document.defaultView;
-        const contents = wrapper.querySelector<HTMLElement>("[data-testid=flow-contents]");
+        const contents = wrapper.querySelector<HTMLElement>(
+          "[data-testid=flow-contents]",
+        );
         if (!view || !contents) return;
-        const svg = contents.querySelector<SVGSVGElement>(":scope > .pointer-events-none > svg")!;
+        const svg = contents.querySelector<SVGSVGElement>(
+          ":scope > .pointer-events-none > svg",
+        )!;
         const markerId = svg.querySelector("marker")?.id ?? "";
 
         let args: LayoutArgs = initial;
         let pan = { x: 0, y: 0 };
         let bounds: { x: number; y: number } | null = null;
-        let dimensions: { viewportWidth: number; viewportHeight: number; contentWidth: number; contentHeight: number } | null = null;
+        let dimensions: {
+          viewportWidth: number;
+          viewportHeight: number;
+          contentWidth: number;
+          contentHeight: number;
+        } | null = null;
         let overflow: { x: boolean; y: boolean } | null = null;
         let panning = false;
         let press: { x: number; y: number; pointerId: number } | null = null;
-        const scrollbars: { x: HTMLElement | null; y: HTMLElement | null } = { x: null, y: null };
+        const scrollbars: { x: HTMLElement | null; y: HTMLElement | null } = {
+          x: null,
+          y: null,
+        };
         const thumbSize = { x: 0, y: 0 };
 
-        const nodeEl = (id: string) => contents.querySelector<HTMLElement>(`[data-node-id="${view.CSS.escape(id)}"]`);
+        const nodeEl = (id: string) =>
+          contents.querySelector<HTMLElement>(
+            `[data-node-id="${view.CSS.escape(id)}"]`,
+          );
         const ids = (tree: TreeNode): string[] =>
           tree.kind === "node" ? [tree.id] : tree.children.flatMap(ids);
 
@@ -196,12 +222,15 @@ const LayoutFlow = Mount.makeStream(
           const offsets: { start?: number; end?: number } = {};
           const nodeRect = el.getBoundingClientRect();
           // Account for the node's margin when measuring its anchor.
-          const marginTop = parseFloat(view.getComputedStyle(el).marginTop) || 0;
+          const marginTop =
+            parseFloat(view.getComputedStyle(el).marginTop) || 0;
           for (const anchor of el.querySelectorAll<HTMLElement>("*")) {
             const type = (anchor as { [ANCHOR]?: string })[ANCHOR];
-            if (type === undefined || anchor.closest("[data-node-id]") !== el) continue;
+            if (type === undefined || anchor.closest("[data-node-id]") !== el)
+              continue;
             const rect = anchor.getBoundingClientRect();
-            const offset = rect.top - nodeRect.top + marginTop + rect.height / 2;
+            const offset =
+              rect.top - nodeRect.top + marginTop + rect.height / 2;
             if (type === "start" || type === "both") offsets.start = offset;
             if (type === "end" || type === "both") offsets.end = offset;
           }
@@ -209,12 +238,23 @@ const LayoutFlow = Mount.makeStream(
         };
 
         const transform = () => {
-          const translate = [pan.x !== 0 && `translateX(${pan.x}px)`, pan.y !== 0 && `translateY(${pan.y}px)`].filter(Boolean);
-          contents.style.transform = translate.length ? translate.join(" ") : "none";
-          const thumbX = scrollbars.x?.firstElementChild as HTMLElement | undefined;
-          const thumbY = scrollbars.y?.firstElementChild as HTMLElement | undefined;
-          if (thumbX && bounds) thumbX.style.left = `${bounds.x === 0 ? 0 : (pan.x / bounds.x) * (100 - thumbSize.x)}%`;
-          if (thumbY && bounds) thumbY.style.top = `${bounds.y === 0 ? 0 : (pan.y / bounds.y) * (100 - thumbSize.y)}%`;
+          const translate = [
+            pan.x !== 0 && `translateX(${pan.x}px)`,
+            pan.y !== 0 && `translateY(${pan.y}px)`,
+          ].filter(Boolean);
+          contents.style.transform = translate.length
+            ? translate.join(" ")
+            : "none";
+          const thumbX = scrollbars.x?.firstElementChild as
+            | HTMLElement
+            | undefined;
+          const thumbY = scrollbars.y?.firstElementChild as
+            | HTMLElement
+            | undefined;
+          if (thumbX && bounds)
+            thumbX.style.left = `${bounds.x === 0 ? 0 : (pan.x / bounds.x) * (100 - thumbSize.x)}%`;
+          if (thumbY && bounds)
+            thumbY.style.top = `${bounds.y === 0 ? 0 : (pan.y / bounds.y) * (100 - thumbSize.y)}%`;
         };
 
         const scrollbar = (axis: "x" | "y", show: boolean, size: number) => {
@@ -230,7 +270,10 @@ const LayoutFlow = Mount.makeStream(
                 ? "absolute top-1 right-1 bottom-1 w-1.5 rounded-full bg-kumo-hairline/50 opacity-0 group-hover:opacity-100"
                 : "absolute right-1 bottom-1 left-1 h-1.5 rounded-full bg-kumo-hairline/50 opacity-0 group-hover:opacity-100";
             const thumb = document.createElement("div");
-            thumb.className = axis === "y" ? "absolute w-full rounded-full bg-kumo-fill" : "absolute h-full rounded-full bg-kumo-fill";
+            thumb.className =
+              axis === "y"
+                ? "absolute w-full rounded-full bg-kumo-fill"
+                : "absolute h-full rounded-full bg-kumo-fill";
             track.append(thumb);
             wrapper.append(track);
             scrollbars[axis] = track;
@@ -256,20 +299,30 @@ const LayoutFlow = Mount.makeStream(
             contentWidth: content.width,
             contentHeight: content.height,
           };
-          const next = { x: content.width > availableWidth, y: content.height > availableHeight };
+          const next = {
+            x: content.width > availableWidth,
+            y: content.height > availableHeight,
+          };
           wrapper.style.cursor = (next.x || next.y) && !panning ? "grab" : "";
-          if (!overflow || overflow.x !== next.x || overflow.y !== next.y) Queue.offerUnsafe(queue, next);
+          if (!overflow || overflow.x !== next.x || overflow.y !== next.y)
+            Queue.offerUnsafe(queue, next);
           overflow = next;
 
           // Content that shrinks after a pan transitions back to the new bounds.
           pan = { x: Math.max(pan.x, bounds.x), y: Math.max(pan.y, bounds.y) };
           const thumbWidth =
             dimensions.contentWidth > 0 && dimensions.viewportWidth > 0
-              ? Math.max(MIN_SCROLLBAR_THUMB_SIZE, (dimensions.viewportWidth / dimensions.contentWidth) * 100)
+              ? Math.max(
+                  MIN_SCROLLBAR_THUMB_SIZE,
+                  (dimensions.viewportWidth / dimensions.contentWidth) * 100,
+                )
               : 0;
           const thumbHeight =
             dimensions.contentHeight > 0 && dimensions.viewportHeight > 0
-              ? Math.max(MIN_SCROLLBAR_THUMB_SIZE, (dimensions.viewportHeight / dimensions.contentHeight) * 100)
+              ? Math.max(
+                  MIN_SCROLLBAR_THUMB_SIZE,
+                  (dimensions.viewportHeight / dimensions.contentHeight) * 100,
+                )
               : 0;
           scrollbar("y", bounds.y < 0, thumbHeight);
           scrollbar("x", bounds.x < 0, thumbWidth);
@@ -289,11 +342,20 @@ const LayoutFlow = Mount.makeStream(
               width,
               height,
               disabled: disabled.has(id),
-              ...(anchors.start !== undefined ? { startAnchorOffset: anchors.start } : {}),
-              ...(anchors.end !== undefined ? { endAnchorOffset: anchors.end } : {}),
+              ...(anchors.start !== undefined
+                ? { startAnchorOffset: anchors.start }
+                : {}),
+              ...(anchors.end !== undefined
+                ? { endAnchorOffset: anchors.end }
+                : {}),
             };
           }
-          const state: FlowState = { nodes, tree, align: args.align, orientation: args.orientation };
+          const state: FlowState = {
+            nodes,
+            tree,
+            align: args.align,
+            orientation: args.orientation,
+          };
           const positions = computePositions(state);
           const rect = computeDiagramRect(positions, state);
           for (const [id, position] of Object.entries(positions)) {
@@ -308,15 +370,24 @@ const LayoutFlow = Mount.makeStream(
           contents.style.height = rect.height ? `${rect.height}px` : "";
 
           for (const g of [...svg.querySelectorAll(":scope > g")]) g.remove();
-          flowConnectors(computeEdges(state), positions, nodes, args.orientation).forEach((connector, index) => {
+          flowConnectors(
+            computeEdges(state),
+            positions,
+            nodes,
+            args.orientation,
+          ).forEach((connector, index) => {
             const g = document.createElementNS(SVG, "g");
             if (connector.disabled) g.setAttribute("class", "opacity-40");
             const path = document.createElementNS(SVG, "path");
             path.setAttribute(
               "d",
               createRoundedPath(connector, {
-                ...(connector.isBottom !== undefined ? { isBottom: connector.isBottom } : {}),
-                ...(connector.single !== undefined ? { single: connector.single } : {}),
+                ...(connector.isBottom !== undefined
+                  ? { isBottom: connector.isBottom }
+                  : {}),
+                ...(connector.single !== undefined
+                  ? { single: connector.single }
+                  : {}),
                 orientation: args.orientation,
               }),
             );
@@ -325,7 +396,10 @@ const LayoutFlow = Mount.makeStream(
             path.setAttribute("stroke-width", "2");
             path.setAttribute("marker-end", `url(#${markerId})`);
             path.setAttribute("data-index", String(index));
-            path.setAttribute("data-testid", `${connector.fromId}-${connector.toId}`);
+            path.setAttribute(
+              "data-testid",
+              `${connector.fromId}-${connector.toId}`,
+            );
             g.append(path);
             svg.append(g);
           });
@@ -335,14 +409,18 @@ const LayoutFlow = Mount.makeStream(
         // Each part's index among its siblings, which React assigns once its
         // descendants register. Parts are a group's `li`/`ul` children, in order.
         const index = () => {
-          const walk = (children: ReadonlyArray<TreeNode>, container: Element) => {
+          const walk = (
+            children: ReadonlyArray<TreeNode>,
+            container: Element,
+          ) => {
             const els = [...container.children].filter(
               (el) => el.tagName === "UL" || el.hasAttribute("data-node-index"),
             );
             children.forEach((child, i) => {
               const el = child.kind === "node" ? nodeEl(child.id) : els[i];
               if (!el) return;
-              if (child.kind !== "list") el.setAttribute("data-node-index", String(i));
+              if (child.kind !== "list")
+                el.setAttribute("data-node-index", String(i));
               if (child.kind !== "node") walk(child.children, el);
             });
           };
@@ -361,7 +439,10 @@ const LayoutFlow = Mount.makeStream(
             layout();
           });
         };
-        const resizeObserver = typeof view.ResizeObserver === "undefined" ? null : new view.ResizeObserver(scheduleLayout);
+        const resizeObserver =
+          typeof view.ResizeObserver === "undefined"
+            ? null
+            : new view.ResizeObserver(scheduleLayout);
         const observe = () => {
           if (!resizeObserver) return;
           resizeObserver.disconnect();
@@ -372,7 +453,8 @@ const LayoutFlow = Mount.makeStream(
             if (!el) continue;
             resizeObserver.observe(el);
             for (const anchor of el.querySelectorAll<HTMLElement>("*"))
-              if ((anchor as { [ANCHOR]?: string })[ANCHOR] !== undefined) resizeObserver.observe(anchor);
+              if ((anchor as { [ANCHOR]?: string })[ANCHOR] !== undefined)
+                resizeObserver.observe(anchor);
           }
         };
         const relayout = () => {
@@ -402,8 +484,10 @@ const LayoutFlow = Mount.makeStream(
             const canScrollY = bounds.y < 0;
             if (!canScrollX && !canScrollY) return;
             event.preventDefault();
-            if (canScrollY) pan.y = Math.max(bounds.y, Math.min(0, pan.y - event.deltaY));
-            if (canScrollX) pan.x = Math.max(bounds.x, Math.min(0, pan.x - event.deltaX));
+            if (canScrollY)
+              pan.y = Math.max(bounds.y, Math.min(0, pan.y - event.deltaY));
+            if (canScrollX)
+              pan.x = Math.max(bounds.x, Math.min(0, pan.x - event.deltaX));
             transform();
           },
           { passive: false, signal },
@@ -421,8 +505,16 @@ const LayoutFlow = Mount.makeStream(
           "pointerdown",
           (event) => {
             if (!args.canvas || event.button !== 0) return;
-            if (event.target instanceof view.Element && event.target.closest("[data-node-id]") !== null) return;
-            press = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+            if (
+              event.target instanceof view.Element &&
+              event.target.closest("[data-node-id]") !== null
+            )
+              return;
+            press = {
+              x: event.clientX,
+              y: event.clientY,
+              pointerId: event.pointerId,
+            };
           },
           { signal },
         );
@@ -479,10 +571,13 @@ interface Scope {
   readonly disabled: string[];
 }
 
-const flatten = <M>(children: FlowChildren<M> | undefined): ReadonlyArray<unknown> =>
+const flatten = <M>(
+  children: FlowChildren<M> | undefined,
+): ReadonlyArray<unknown> =>
   ([] as Array<unknown>).concat(children ?? []).flat(Infinity as 1);
 
-const listClasses = (orientation: FlowOrientation) => cn("ml-0 list-none", orientation === "vertical" && "flex flex-col");
+const listClasses = (orientation: FlowOrientation) =>
+  cn("ml-0 list-none", orientation === "vertical" && "flex flex-col");
 
 // Renders a list's children and returns its tree.
 const renderChildren = <M>(
@@ -504,11 +599,19 @@ const renderChildren = <M>(
       if (props.disabled) scope.disabled.push(id);
       tree.push({ kind: "node", id });
       const style = { position: "absolute", opacity: "0" };
-      const common = { "data-node-index": "-1", "data-node-id": id, "aria-hidden": "true" };
+      const common = {
+        "data-node-index": "-1",
+        "data-node-id": id,
+        "aria-hidden": "true",
+      };
       if (props.render !== undefined) {
         let el: any = props.render;
         if (props.children !== undefined) el = el.children(props.children);
-        views.push(el.attrs({ ...common, "data-testid": id }).style({ ...style, cursor: "default" }));
+        views.push(
+          el
+            .attrs({ ...common, "data-testid": id })
+            .style({ ...style, cursor: "default" }),
+        );
       } else {
         views.push(
           h.li
@@ -521,18 +624,32 @@ const renderChildren = <M>(
     } else if (child.kind === "parallel") {
       const props = child.props as FlowParallelProps<M>;
       const inner = renderChildren(h, props.children, orientation, scope);
-      tree.push({ kind: "parallel", children: inner.tree, ...(props.align !== undefined ? { align: props.align } : {}) });
-      views.push(h.li.attr("data-node-index", "-1").children(...(inner.views as [])));
+      tree.push({
+        kind: "parallel",
+        children: inner.tree,
+        ...(props.align !== undefined ? { align: props.align } : {}),
+      });
+      views.push(
+        h.li.attr("data-node-index", "-1").children(...(inner.views as [])),
+      );
     } else {
-      const inner = renderChildren(h, (child.props as FlowListProps<M>).children, orientation, scope);
+      const inner = renderChildren(
+        h,
+        (child.props as FlowListProps<M>).children,
+        orientation,
+        scope,
+      );
       tree.push({ kind: "list", children: inner.tree });
-      views.push(h.ul.class(listClasses(orientation)).children(...(inner.views as [])));
+      views.push(
+        h.ul.class(listClasses(orientation)).children(...(inner.views as [])),
+      );
     }
   }
   return { views, tree };
 };
 
-const MARKER_PATH = "M 0,1.5 Q 0,0 1.5,0 Q 3.5,1 5.8,3.2 Q 6.5,4 5.8,4.8 Q 3.5,7 1.5,8 Q 0,8 0,6.5 Z";
+const MARKER_PATH =
+  "M 0,1.5 Q 0,0 1.5,0 Q 3.5,1 5.8,3.2 Q 6.5,4 5.8,4.8 Q 3.5,7 1.5,8 Q 0,8 0,6.5 Z";
 
 /**
  * Flow - Components for visualizing workflows and data flows.
@@ -554,7 +671,10 @@ const FlowDiagram = <M>(h: Html.H<M>, props: FlowDiagramProps<M> = {}) => {
   const orientation = props.orientation ?? "horizontal";
   const canvas = props.canvas ?? true;
   const align = props.align ?? "start";
-  const padding = { x: props.padding?.x ?? DEFAULT_PADDING.x, y: props.padding?.y ?? DEFAULT_PADDING.y };
+  const padding = {
+    x: props.padding?.x ?? DEFAULT_PADDING.x,
+    y: props.padding?.y ?? DEFAULT_PADDING.y,
+  };
   const prefix = props.key !== undefined ? `${props.key}-` : "";
   const scope: Scope = { prefix, count: 0, disabled: [] };
   const { views, tree } = renderChildren(h, props.children, orientation, scope);
@@ -578,7 +698,9 @@ const FlowDiagram = <M>(h: Html.H<M>, props: FlowDiagramProps<M> = {}) => {
         padY: padding.y,
         tree: { kind: "list", children: tree } as never,
         disabled: scope.disabled,
-      }).pipe(Mount.map((overflow) => onOverflowChange?.(overflow) ?? Component.noop)),
+      }).pipe(
+        Mount.map((overflow) => onOverflowChange?.(overflow) ?? Component.noop),
+      ),
     )
     .children(
       h.div
@@ -587,40 +709,47 @@ const FlowDiagram = <M>(h: Html.H<M>, props: FlowDiagramProps<M> = {}) => {
         .style({ transform: "none" })
         .children(
           h.ul.class(listClasses(orientation)).children(...(views as [])),
-          h.div
-            .class("pointer-events-none absolute inset-0")
-            .children(
-              (h.svg as any)
-                .attrs({
-                  width: "100%",
-                  height: "100%",
-                  overflow: "visible",
-                  "aria-hidden": "true",
-                  class: "overflow-visible text-kumo-placeholder",
-                })
-                .children(
-                  (h as any).defs.children(
-                    (h as any).marker
-                      .attrs({
-                        id: markerId,
-                        markerWidth: "8",
-                        markerHeight: "8",
-                        refX: "0",
-                        refY: "4",
-                        orient: "auto",
-                        markerUnits: "userSpaceOnUse",
-                      })
-                      .children((h as any).path.attrs({ d: MARKER_PATH, fill: "currentColor", stroke: "none" })),
-                  ),
+          h.div.class("pointer-events-none absolute inset-0").children(
+            (h.svg as any)
+              .attrs({
+                width: "100%",
+                height: "100%",
+                overflow: "visible",
+                "aria-hidden": "true",
+                class: "overflow-visible text-kumo-placeholder",
+              })
+              .children(
+                (h as any).defs.children(
+                  (h as any).marker
+                    .attrs({
+                      id: markerId,
+                      markerWidth: "8",
+                      markerHeight: "8",
+                      refX: "0",
+                      refY: "4",
+                      orient: "auto",
+                      markerUnits: "userSpaceOnUse",
+                    })
+                    .children(
+                      (h as any).path.attrs({
+                        d: MARKER_PATH,
+                        fill: "currentColor",
+                        stroke: "none",
+                      }),
+                    ),
                 ),
-            ),
+              ),
+          ),
         ),
     );
 };
 
-const FlowNode = <M>(_h: Html.H<M>, props: FlowNodeProps<M> = {}) => new FlowPart<M>("node", props);
-const FlowParallelNode = <M>(_h: Html.H<M>, props: FlowParallelProps<M>) => new FlowPart<M>("parallel", props);
-const FlowNodeList = <M>(_h: Html.H<M>, props: FlowListProps<M>) => new FlowPart<M>("list", props);
+const FlowNode = <M>(_h: Html.H<M>, props: FlowNodeProps<M> = {}) =>
+  new FlowPart<M>("node", props);
+const FlowParallelNode = <M>(_h: Html.H<M>, props: FlowParallelProps<M>) =>
+  new FlowPart<M>("parallel", props);
+const FlowNodeList = <M>(_h: Html.H<M>, props: FlowListProps<M>) =>
+  new FlowPart<M>("list", props);
 
 export const Flow = Object.assign(FlowDiagram, {
   Node: FlowNode,

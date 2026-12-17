@@ -11,7 +11,10 @@
 export type FixtureNode =
   | string
   | number
-  | { readonly icon: string; readonly props?: Readonly<Record<string, unknown>> }
+  | {
+      readonly icon: string;
+      readonly props?: Readonly<Record<string, unknown>>;
+    }
   | {
       readonly component: string;
       readonly props?: Readonly<Record<string, unknown>>;

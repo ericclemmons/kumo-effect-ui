@@ -286,7 +286,12 @@ export function computePositions(
     let maxWidth = 0;
 
     for (let i = 0; i < node.children.length; i++) {
-      const { width, height } = layout(node.children[i]!, originX, cursorY, out);
+      const { width, height } = layout(
+        node.children[i]!,
+        originX,
+        cursorY,
+        out,
+      );
       maxWidth = Math.max(maxWidth, width);
       cursorY += height;
       if (i < node.children.length - 1) cursorY += rowGap;

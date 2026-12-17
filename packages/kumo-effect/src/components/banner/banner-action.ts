@@ -9,7 +9,10 @@ import {
   type LinkButtonProps,
 } from "../button/button.ts";
 
-export type BannerActionVariant = Extract<KumoButtonVariant, "primary" | "secondary" | "ghost">;
+export type BannerActionVariant = Extract<
+  KumoButtonVariant,
+  "primary" | "secondary" | "ghost"
+>;
 export type BannerActionSize = Extract<KumoButtonSize, "xs" | "sm">;
 
 /** What a `Banner` passes to its `Banner.Action`s (React's `BannerActionContext`). */
@@ -18,7 +21,10 @@ export interface BannerActionContextValue {
   readonly size: BannerActionSize;
 }
 
-const DEFAULT_CONTEXT: BannerActionContextValue = { variant: "default", size: "sm" };
+const DEFAULT_CONTEXT: BannerActionContextValue = {
+  variant: "default",
+  size: "sm",
+};
 
 /** Per-banner-variant colors passed to the underlying `Button`. */
 const BANNER_ACTION_ACCENTS: Record<
@@ -69,7 +75,11 @@ export type BannerActionProps<M> =
   | (WithBannerActionVariant<ButtonProps<M>> & { readonly href?: undefined })
   | (WithBannerActionVariant<LinkButtonProps<M>> & { readonly href: string });
 
-const renderAction = <M>(h: Html.H<M>, props: BannerActionProps<M>, banner: BannerActionContextValue) => {
+const renderAction = <M>(
+  h: Html.H<M>,
+  props: BannerActionProps<M>,
+  banner: BannerActionContextValue,
+) => {
   const variant = props.variant ?? "primary";
   const styles = BANNER_ACTION_ACCENTS[banner.variant];
   const shared = {
@@ -78,21 +88,36 @@ const renderAction = <M>(h: Html.H<M>, props: BannerActionProps<M>, banner: Bann
     className: cn(variant !== "primary" && styles[variant], props.className),
     style:
       variant === "primary"
-        ? ({ ...(bannerActionAccentVars(styles.accent) as object), ...(props.style as object) } as Html.Style)
+        ? ({
+            ...(bannerActionAccentVars(styles.accent) as object),
+            ...(props.style as object),
+          } as Html.Style)
         : props.style,
   };
-  if (props.href !== undefined) return LinkButton(h, { ...(props as LinkButtonProps<M>), ...shared });
+  if (props.href !== undefined)
+    return LinkButton(h, { ...(props as LinkButtonProps<M>), ...shared });
   return Button(h, { ...(props as ButtonProps<M>), ...shared });
 };
 
 // Each rendered action remembers its props, so a `Banner` can render it again
 // with its own variant and size (React reads them from context).
-const actions = new WeakMap<object, { readonly props: BannerActionProps<any> }>();
+const actions = new WeakMap<
+  object,
+  { readonly props: BannerActionProps<any> }
+>();
 
 /** Renders a `Banner.Action` again for the banner it sits in. */
-export const resolveBannerAction = <M>(h: Html.H<M>, node: unknown, banner: BannerActionContextValue): unknown => {
-  if (Array.isArray(node)) return node.map((child) => resolveBannerAction(h, child, banner));
-  if ((typeof node === "object" || typeof node === "function") && node !== null) {
+export const resolveBannerAction = <M>(
+  h: Html.H<M>,
+  node: unknown,
+  banner: BannerActionContextValue,
+): unknown => {
+  if (Array.isArray(node))
+    return node.map((child) => resolveBannerAction(h, child, banner));
+  if (
+    (typeof node === "object" || typeof node === "function") &&
+    node !== null
+  ) {
     const action = actions.get(node);
     if (action) return renderAction(h, action.props, banner);
   }

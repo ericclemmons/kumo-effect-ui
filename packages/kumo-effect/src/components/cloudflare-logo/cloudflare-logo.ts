@@ -89,7 +89,12 @@ export interface CloudflareLogoProps extends CommonProps {
   readonly color?: CloudflareLogoColor | undefined;
 }
 
-const svgRoot = <M>(h: Html.H<M>, viewBox: string, className: string, props: CommonProps) => {
+const svgRoot = <M>(
+  h: Html.H<M>,
+  viewBox: string,
+  className: string,
+  props: CommonProps,
+) => {
   const el = h.svg
     .attrs({
       viewBox,
@@ -104,7 +109,10 @@ const svgRoot = <M>(h: Html.H<M>, viewBox: string, className: string, props: Com
 };
 
 /** Cloudflare logo: the cloud glyph, or the glyph with the wordmark. */
-export const CloudflareLogo = <M>(h: Html.H<M>, props: CloudflareLogoProps = {}) => {
+export const CloudflareLogo = <M>(
+  h: Html.H<M>,
+  props: CloudflareLogoProps = {},
+) => {
   const {
     variant = KUMO_CLOUDFLARE_LOGO_DEFAULT_VARIANTS.variant,
     color = KUMO_CLOUDFLARE_LOGO_DEFAULT_VARIANTS.color,
@@ -120,7 +128,11 @@ export const CloudflareLogo = <M>(h: Html.H<M>, props: CloudflareLogoProps = {})
     return svgRoot(
       h,
       CLOUDFLARE_GLYPH_VIEWBOX,
-      cn(color === "white" && "text-white", color === "black" && "text-black", className),
+      cn(
+        color === "white" && "text-white",
+        color === "black" && "text-black",
+        className,
+      ),
       props,
     ).children(
       h.path.attrs({ d: CLOUDFLARE_GLYPH_ORANGE_PATH, fill: fillOrange }),
@@ -141,7 +153,9 @@ export const CloudflareLogo = <M>(h: Html.H<M>, props: CloudflareLogoProps = {})
   ).children(
     h.path.attrs({ d: CLOUDFLARE_FULL_LOGO_ORANGE_PATH, fill: fillOrange }),
     h.path.attrs({ d: CLOUDFLARE_FULL_LOGO_YELLOW_PATH, fill: fillYellow }),
-    ...CLOUDFLARE_WORDMARK_PATHS.map((d) => h.path.attrs({ d, fill: fillText })),
+    ...CLOUDFLARE_WORDMARK_PATHS.map((d) =>
+      h.path.attrs({ d, fill: fillText }),
+    ),
   );
 };
 
@@ -153,15 +167,28 @@ export interface PoweredByCloudflareProps extends CommonProps {
 }
 
 /** "Powered by Cloudflare" badge linking to cloudflare.com. */
-export const PoweredByCloudflare = <M>(h: Html.H<M>, props: PoweredByCloudflareProps = {}) => {
-  const { color = "color", href = "https://www.cloudflare.com", className } = props;
+export const PoweredByCloudflare = <M>(
+  h: Html.H<M>,
+  props: PoweredByCloudflareProps = {},
+) => {
+  const {
+    color = "color",
+    href = "https://www.cloudflare.com",
+    className,
+  } = props;
   const el = h.a
-    .attrs({ href, target: "_blank", rel: "noopener noreferrer", ...passThrough(props) })
+    .attrs({
+      href,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      ...passThrough(props),
+    })
     .class(
       cn(
         "inline-flex items-center gap-2 rounded-lg py-2 pr-3 pl-2.5 text-sm font-medium",
         "ring-1 transition-all ring-inset hover:shadow-sm",
-        color === "color" && "bg-kumo-base text-kumo-default ring-kumo-hairline",
+        color === "color" &&
+          "bg-kumo-base text-kumo-default ring-kumo-hairline",
         color === "black" && "bg-white text-black ring-black/20",
         color === "white" && "bg-black text-white ring-white/20",
         className,
@@ -169,7 +196,10 @@ export const PoweredByCloudflare = <M>(h: Html.H<M>, props: PoweredByCloudflareP
     );
   return (props.style ? el.style(props.style) : el).children(
     CloudflareLogo(h, { variant: "glyph", color, className: "h-4 w-auto" }),
-    h.span.children("Powered by ", h.span.class("font-semibold").children("Cloudflare")),
+    h.span.children(
+      "Powered by ",
+      h.span.class("font-semibold").children("Cloudflare"),
+    ),
   );
 };
 

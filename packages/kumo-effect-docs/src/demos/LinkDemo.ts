@@ -2,13 +2,15 @@ import { Link } from "@kumo-effect/kumo";
 import type { Html } from "effect/ui/html";
 
 export const LinkBasicDemo = <M>(h: Html.H<M>) =>
-  h.div
-    .class("grid gap-x-6 gap-y-4 text-base md:grid-cols-3")
-    .children(
-      Link(h, { href: "#", children: "Default inline link" }),
-      Link(h, { href: "#", variant: "current", children: "Current color link" }),
-      Link(h, { href: "#", variant: "plain", children: "Plain inline link" }),
-    );
+  h.div.class("grid gap-x-6 gap-y-4 text-base md:grid-cols-3").children(
+    Link(h, { href: "#", children: "Default inline link" }),
+    Link(h, {
+      href: "#",
+      variant: "current",
+      children: "Current color link",
+    }),
+    Link(h, { href: "#", variant: "plain", children: "Plain inline link" }),
+  );
 
 export const LinkInParagraphDemo = <M>(h: Html.H<M>) =>
   h.p
@@ -38,22 +40,22 @@ export const LinkCurrentVariantDemo = <M>(h: Html.H<M>) =>
     );
 
 export const LinkRenderDemo = <M>(h: Html.H<M>) =>
-  h.div
-    .class("flex flex-col gap-x-6 gap-y-4 text-base md:flex-row")
-    .children(
-      Link(h, {
-        render: h.a.attr("data-custom-router-link", "").attr("href", "/dashboard"),
-        variant: "inline",
-        children: "Dashboard (via render)",
+  h.div.class("flex flex-col gap-x-6 gap-y-4 text-base md:flex-row").children(
+    Link(h, {
+      render: h.a
+        .attr("data-custom-router-link", "")
+        .attr("href", "/dashboard"),
+      variant: "inline",
+      children: "Dashboard (via render)",
+    }),
+    Link(h, {
+      render: h.a.attrs({
+        "data-custom-router-link": "",
+        href: "https://developers.cloudflare.com",
+        target: "_blank",
+        rel: "noopener noreferrer",
       }),
-      Link(h, {
-        render: h.a.attrs({
-          "data-custom-router-link": "",
-          href: "https://developers.cloudflare.com",
-          target: "_blank",
-          rel: "noopener noreferrer",
-        }),
-        variant: "inline",
-        children: ["Cloudflare Docs ", Link.ExternalIcon(h)],
-      }),
-    );
+      variant: "inline",
+      children: ["Cloudflare Docs ", Link.ExternalIcon(h)],
+    }),
+  );
