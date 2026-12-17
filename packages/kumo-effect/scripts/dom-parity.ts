@@ -28,6 +28,14 @@ for (const key of Object.getOwnPropertyNames(window)) {
 }
 Object.assign(globalThis, { window, document: window.document, IS_REACT_ACT_ENVIRONMENT: true });
 
+// happy-dom has no canvas; give ECharts a 2D context that draws nothing.
+const noopContext = new Proxy({} as Record<string | symbol, unknown>, {
+  get: (target, key) =>
+    key in target ? target[key] : key === "measureText" ? (text: string) => ({ width: text.length * 6 }) : () => undefined,
+  set: (target, key, value) => ((target[key] = value), true),
+});
+(window as any).HTMLCanvasElement.prototype.getContext = () => noopContext;
+
 const kumoRequire = createRequire(fileURLToPath(new URL("../../kumo/package.json", import.meta.url)));
 const React = kumoRequire("react") as typeof import("react");
 const { renderToStaticMarkup } = kumoRequire("react-dom/server") as typeof import("react-dom/server");
@@ -41,6 +49,16 @@ const reactHtml = async (element: any): Promise<string> => {
   const root = createRoot(container as any);
   await React.act(async () => root.render(element));
   await React.act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+  // ECharts draws into the container after mount (children, user-select,
+  // the `aria` option's label). That's ECharts' DOM, not the component's, so
+  // drop it: the pixel oracle compares the drawing.
+  for (const chart of container.querySelectorAll("[_echarts_instance_]") as Iterable<any>) {
+    chart.removeAttribute("_echarts_instance_");
+    chart.removeAttribute("aria-label");
+    chart.style.removeProperty("user-select");
+    chart.style.removeProperty("-webkit-tap-highlight-color");
+    chart.replaceChildren();
+  }
   const html = container.innerHTML;
   await React.act(async () => root.unmount());
   container.remove();
@@ -52,7 +70,12 @@ const Kumo = (await import("../../kumo/src/index.ts")) as unknown as Record<stri
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
+const modules: Record<string, unknown> = { echarts: kumoRequire("echarts") };
+
 const reactProp = (value: unknown): unknown => {
+  if (isRecord(value) && typeof value.module === "string" && Object.keys(value).length === 1) {
+    return modules[value.module];
+  }
   if (isRecord(value) && typeof value.icon === "string") {
     const name = value.icon.endsWith("Icon") ? value.icon : `${value.icon}Icon`;
     return Phosphor[name];

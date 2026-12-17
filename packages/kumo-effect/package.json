@@ -20,15 +20,26 @@
   },
   "dependencies": {
     "cn": "0.4.0",
+    "d3-geo": "^3.1.1",
     "effect": "4.2.1"
   },
   "devDependencies": {
-    "@types/node": "catalog:",
-    "typescript": "catalog:",
-    "vite-plus": "catalog:",
     "@phosphor-icons/react": "catalog:",
+    "@types/d3-geo": "^3.1.0",
+    "@types/node": "catalog:",
+    "echarts": "^6.1.0",
+    "happy-dom": "catalog:",
     "react": "catalog:",
     "tsx": "catalog:",
-    "happy-dom": "catalog:"
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "echarts": "^6.0.0"
+  },
+  "peerDependenciesMeta": {
+    "echarts": {
+      "optional": true
+    }
   }
 }

@@ -1,6 +1,8 @@
+import * as echarts from "echarts";
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { Button, LinkButton, RefreshButton } from "../components/button/button.ts";
+import { Chart } from "../components/chart/EChart.ts";
 import { Grid, GridItem } from "../components/grid/grid.ts";
 import { Loader } from "../components/loader/loader.ts";
 import { Table } from "../components/table/table.ts";
@@ -19,6 +21,7 @@ type Renderer = <M>(h: Html.H<M>, props: Record<string, unknown>) => unknown;
  */
 const renderers: Record<string, Renderer> = {
   Button: (h, props) => Button(h, props as never),
+  Chart: (h, props) => Chart(h, props as never),
   Grid: (h, props) => Grid(h, props as never),
   GridItem: (h, props) => GridItem(h, props as never),
   LinkButton: (h, props) => LinkButton(h, props as never),
@@ -44,7 +47,13 @@ const iconData = (name: string): IconData | undefined => {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+// `{ module: "echarts" }` stands for the consumer's ECharts import.
+const modules: Record<string, unknown> = { echarts };
+
 const toProp = <M>(h: Html.H<M>, value: unknown): unknown => {
+  if (isRecord(value) && typeof value.module === "string" && Object.keys(value).length === 1) {
+    return modules[value.module];
+  }
   if (isRecord(value) && typeof value.icon === "string" && Object.keys(value).length === 1) {
     return iconData(value.icon);
   }

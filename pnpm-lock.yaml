@@ -455,6 +455,9 @@ importers:
       cn:
         specifier: 0.4.0
         version: 0.4.0
+      d3-geo:
+        specifier: ^3.1.1
+        version: 3.1.1
       effect:
         specifier: 4.2.1
         version: 4.2.1
@@ -462,9 +465,15 @@ importers:
       '@phosphor-icons/react':
         specifier: 'catalog:'
         version: 2.1.10(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      '@types/d3-geo':
+        specifier: ^3.1.0
+        version: 3.1.0
       '@types/node':
         specifier: 'catalog:'
         version: 22.19.1
+      echarts:
+        specifier: ^6.1.0
+        version: 6.1.0
       happy-dom:
         specifier: 'catalog:'
         version: 21.0.4
@@ -486,6 +495,9 @@ importers:
       '@kumo-effect/kumo':
         specifier: workspace:*
         version: link:../kumo-effect
+      echarts:
+        specifier: ^6.1.0
+        version: 6.1.0
       effect:
         specifier: 4.2.1
         version: 4.2.1

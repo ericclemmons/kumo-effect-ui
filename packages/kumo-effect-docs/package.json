@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@kumo-effect/kumo": "workspace:*",
+    "echarts": "^6.1.0",
     "effect": "4.2.1"
   },
   "devDependencies": {
