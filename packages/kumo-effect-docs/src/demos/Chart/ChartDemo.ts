@@ -4,6 +4,7 @@ import {
   ChartPalette,
   LayerCard,
   Select,
+  Switch,
   TimeseriesChart,
   type KumoChartOption,
 } from "@kumo-effect/kumo";
@@ -478,7 +479,69 @@ export const LoadingBarChartDemo = islandDemo(
   { eager: true },
 );
 
-// LoadingToggleChartDemo is only on kumo-docs-astro's tests/timeseries page; not ported.
+const LoadingToggleMessage = UiSchema.TaggedEnum({
+  ...IslandMessages,
+  ChangedLoading: { loading: Schema.Boolean },
+});
+
+const loadingToggleData = twoSeries(50);
+
+const LoadingToggle = Html.component({
+  name: "LoadingToggleChartDemo",
+  model: Schema.Struct({ ...IslandFields, loading: Schema.Boolean }),
+  message: LoadingToggleMessage,
+}).make({
+  init: () => ({ hydrated: true, isDarkMode: false, loading: true }),
+  update: {
+    Hydrated: ($) => $.evolve({ hydrated: true }),
+    ChangedDarkMode: ($, { isDarkMode }) => $.evolve({ isDarkMode }),
+    ChangedLoading: ($, { loading }) => $.evolve({ loading }),
+  },
+  subscriptions: ({ model }) =>
+    island(model, LoadingToggleMessage).subscriptions,
+  view: (h, model) => {
+    const { isDarkMode, loading } = model;
+    const data = loadingToggleData(isDarkMode);
+    return island(model, LoadingToggleMessage).root(
+      h.div.class("flex w-full flex-1 flex-col gap-3").children(
+        h.div.class("flex items-center justify-between").children(
+          h.div.class("flex flex-wrap gap-4").children(
+            ...data.map((series) =>
+              ChartLegend.SmallItem(h, {
+                loading,
+                name: series.name,
+                color: series.color,
+                value: Math.round(
+                  series.data.at(-1)?.[1] ?? 0,
+                ).toLocaleString(),
+              }),
+            ),
+          ),
+          Switch(h, {
+            label: "Loading",
+            checked: loading,
+            onCheckedChange: (checked) =>
+              LoadingToggleMessage.ChangedLoading({ loading: checked }),
+          }),
+        ),
+        TimeseriesChart(h, {
+          echarts,
+          isDarkMode,
+          xAxisName: "Time (UTC)",
+          yAxisName: "Count",
+          data: loading ? noData : data,
+          loading,
+        }),
+      ),
+    );
+  },
+});
+
+/**
+ * Timeseries chart with a switch that toggles its loading state.
+ */
+export const LoadingToggleChartDemo = <M>(h: Html.H<M>) =>
+  LoadingToggle(h, {});
 
 const percentileData = perMode((isDarkMode) => [
   {
