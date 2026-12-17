@@ -385,7 +385,14 @@ export const renderConfig: UserConfig = {
     dedupe: demoDedupe,
   },
   optimizeDeps: {
-    entries: [path.join(here, "index.html"), path.join(here, "render/*.html")],
+    entries: [
+      path.join(here, "index.html"),
+      path.join(here, "render/*.html"),
+      // Its Markdown pipeline (unified, remark-*) resolves only from the docs
+      // package, so `include` can't name it; found mid-run, it re-optimizes
+      // and the first Artifacts demo fails to import.
+      path.join(here, "../../kumo-effect-docs/src/demos/ArtifactsDemo.ts"),
+    ],
     include: [
       ...(bundledCandidate ? ["@kumo-effect/kumo/parity"] : []),
       "@cloudflare/kumo",
