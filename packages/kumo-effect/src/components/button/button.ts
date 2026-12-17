@@ -7,6 +7,7 @@ import {
   type Children,
   type CommonProps,
   isEmptyChildren,
+  stableKey,
   passThrough,
 } from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
@@ -288,7 +289,8 @@ export const Button = <M>(h: Html.H<M>, props: ButtonProps<M>) => {
   const attrs = passThrough(props);
   const emphasisStyle = getEmphasisStyle(variant);
   const titleLabel = getTitleLabel(title);
-  const titleDescriptionId = h.id("button-title");
+  const titleKey = stableKey(attrs.id, title, children);
+  const titleDescriptionId = h.id("button-title", titleKey);
   const titleIsName = Boolean(
     isEmptyChildren(children) &&
     !attrs["aria-label"] &&
@@ -351,7 +353,9 @@ export const Button = <M>(h: Html.H<M>, props: ButtonProps<M>) => {
       ? h.span.id(titleDescriptionId).attr("hidden", "").children(String(title))
       : null,
   );
-  return hasTitle(title) ? tooltipTrigger(h, built, title!) : built;
+  return hasTitle(title)
+    ? tooltipTrigger(h, built, title!, `title:${titleKey}`)
+    : built;
 };
 
 export interface RefreshButtonProps<M> extends Omit<
@@ -456,5 +460,12 @@ export const LinkButton = <M>(h: Html.H<M>, props: LinkButtonProps<M>) => {
   const built = link.children(
     ...renderButtonContent(h, variant, iconNode, children),
   );
-  return hasTitle(title) ? tooltipTrigger(h, built, title!) : built;
+  return hasTitle(title)
+    ? tooltipTrigger(
+        h,
+        built,
+        title!,
+        `title:${stableKey(passThrough(props).id, title, children)}`,
+      )
+    : built;
 };
