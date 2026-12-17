@@ -10,10 +10,6 @@ import {
   DropdownMenu,
   type DropdownMenuParts,
 } from "../components/dropdown/dropdown.ts";
-import {
-  LayerDialog,
-  type LayerDialogParts,
-} from "../components/layer-dialog/layer-dialog.ts";
 import { Loader } from "../components/loader/loader.ts";
 import { MenuBar } from "../components/menubar/menubar.ts";
 import { Popover, type PopoverParts } from "../components/popover/popover.ts";
@@ -152,52 +148,6 @@ const compounds: Record<string, CompoundRenderer> = {
           "Dialog.Description": (h, props) =>
             Dialog.Description(h, dialog, props as never),
           "Dialog.Close": (h, props) => Dialog.Close(h, dialog, props as never),
-        }),
-    } as never),
-  "LayerDialog.Alert": (h, props, children, render) =>
-    LayerDialog.Alert(h, {
-      ...(props as object),
-      children: (dialog: LayerDialogParts) =>
-        render(h, children, {
-          "LayerDialog.Trigger": (h, props) =>
-            LayerDialog.Trigger(h, dialog, props as never),
-          "LayerDialog.Content": (h, props) =>
-            LayerDialog.Content(h, dialog, props as never),
-          "LayerDialog.Title": (h, props) =>
-            LayerDialog.Title(h, dialog, props as never),
-          "LayerDialog.Description": (h, props) =>
-            LayerDialog.Description(h, dialog, props as never),
-          "LayerDialog.Body": (h, props) =>
-            LayerDialog.Body(h, dialog, props as never),
-          "LayerDialog.Actions": (h, props) =>
-            LayerDialog.Actions(h, dialog, props as never),
-          "LayerDialog.Action": (h, props) =>
-            LayerDialog.Action(h, dialog, props as never),
-          "LayerDialog.Separator": (h, props) =>
-            LayerDialog.Separator(h, props as never),
-        }),
-    } as never),
-  "LayerDialog.Root": (h, props, children, render) =>
-    LayerDialog.Root(h, {
-      ...(props as object),
-      children: (dialog: LayerDialogParts) =>
-        render(h, children, {
-          "LayerDialog.Trigger": (h, props) =>
-            LayerDialog.Trigger(h, dialog, props as never),
-          "LayerDialog.Content": (h, props) =>
-            LayerDialog.Content(h, dialog, props as never),
-          "LayerDialog.Title": (h, props) =>
-            LayerDialog.Title(h, dialog, props as never),
-          "LayerDialog.Description": (h, props) =>
-            LayerDialog.Description(h, dialog, props as never),
-          "LayerDialog.Body": (h, props) =>
-            LayerDialog.Body(h, dialog, props as never),
-          "LayerDialog.Actions": (h, props) =>
-            LayerDialog.Actions(h, dialog, props as never),
-          "LayerDialog.Action": (h, props) =>
-            LayerDialog.Action(h, dialog, props as never),
-          "LayerDialog.Separator": (h, props) =>
-            LayerDialog.Separator(h, props as never),
         }),
     } as never),
   Popover: (h, props, children, render) =>

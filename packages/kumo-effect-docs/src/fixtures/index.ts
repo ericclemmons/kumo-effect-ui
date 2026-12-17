@@ -11,7 +11,6 @@ import { fieldFixtures } from "./field.ts";
 import { inputFixtures } from "./input.ts";
 import { inputGroupFixtures } from "./input-group.ts";
 import { labelFixtures } from "./label.ts";
-import { layerDialogFixtures } from "./layer-dialog.ts";
 import { menuBarFixtures } from "./menubar.ts";
 import { popoverFixtures } from "./popover.ts";
 import { radioFixtures } from "./radio.ts";
@@ -37,7 +36,6 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...inputFixtures,
   ...inputGroupFixtures,
   ...labelFixtures,
-  ...layerDialogFixtures,
   ...menuBarFixtures,
   ...popoverFixtures,
   ...radioFixtures,

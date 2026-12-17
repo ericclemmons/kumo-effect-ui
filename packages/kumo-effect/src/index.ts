@@ -11,7 +11,6 @@ export * from "./components/input-group/input-group.ts";
 export * from "./components/input/input-area.ts";
 export * from "./components/input/input.ts";
 export * from "./components/label/label.ts";
-export * from "./components/layer-dialog/layer-dialog.ts";
 export * from "./components/loader/loader.ts";
 export * from "./components/menubar/menubar.ts";
 export * from "./components/popover/popover.ts";
