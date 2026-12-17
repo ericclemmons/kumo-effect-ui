@@ -2,7 +2,7 @@
 // returns a tagged builder (utils/compound.ts) and the group draws it again
 // with its size, focus mode, disabled state and input id.
 import type { Html } from "effect/ui/html";
-import { Icon, type IconData } from "../../icons/icon.ts";
+import { Icon, type IconData, isIconData } from "../../icons/icon.ts";
 import { cn } from "../../utils/cn.ts";
 import {
   compoundOf,
@@ -210,7 +210,7 @@ const drawButton = <M>(
     ? INPUT_GROUP_SIZE[context.size].iconSize
     : undefined;
   const sizedIcon =
-    icon && iconSize && typeof icon === "object"
+    iconSize && isIconData(icon)
       ? (hh: Html.H<M>) => iconWithSize(hh, icon, iconSize)
       : icon;
   const button = KumoButton(h, {

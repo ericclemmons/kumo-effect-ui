@@ -1,50 +1,82 @@
 import type { Fixture } from "@kumo-effect/kumo/fixtures";
+import { badgeFixtures } from "./badge.ts";
+import { bannerFixtures } from "./banner.ts";
+import { buttonGroupFixtures } from "./button-group.ts";
 import { buttonFixtures } from "./button.ts";
 import { autocompleteFixtures } from "./autocomplete.ts";
 import { checkboxFixtures } from "./checkbox.ts";
+import { clipboardTextFixtures } from "./clipboard-text.ts";
+import { cloudflareLogoFixtures } from "./cloudflare-logo.ts";
+import { codeFixtures } from "./code.ts";
+import { collapsibleFixtures } from "./collapsible.ts";
 import { comboboxFixtures } from "./combobox.ts";
 import { datePickerFixtures } from "./date-picker.ts";
 import { dateRangePickerFixtures } from "./date-range-picker.ts";
 import { dialogFixtures } from "./dialog.ts";
 import { dropdownMenuFixtures } from "./dropdown-menu.ts";
+import { emptyFixtures } from "./empty.ts";
 import { fieldFixtures } from "./field.ts";
+import { flowFixtures } from "./flow.ts";
+import { inlineCopyTextFixtures } from "./inline-copy-text.ts";
 import { inputFixtures } from "./input.ts";
 import { inputGroupFixtures } from "./input-group.ts";
 import { labelFixtures } from "./label.ts";
+import { layerCardFixtures } from "./layer-card.ts";
+import { linkFixtures } from "./link.ts";
 import { menuBarFixtures } from "./menubar.ts";
+import { meterFixtures } from "./meter.ts";
 import { popoverFixtures } from "./popover.ts";
 import { radioFixtures } from "./radio.ts";
 import { selectFixtures } from "./select.ts";
 import { sensitiveInputFixtures } from "./sensitive-input.ts";
+import { skeletonLineFixtures } from "./skeleton-line.ts";
 import { sliderFixtures } from "./slider.ts";
 import { switchFixtures } from "./switch.ts";
 import { tagInputFixtures } from "./tag-input.ts";
+import { textFixtures } from "./text.ts";
 import { toastFixtures } from "./toast.ts";
+import { toolbarFixtures } from "./toolbar.ts";
 import { tooltipFixtures } from "./tooltip.ts";
 
 // Until packages/kumo-parity/fixtures lands, the fixture ids live here.
 export const fixtures: ReadonlyArray<Fixture> = [
-  ...buttonFixtures,
   ...autocompleteFixtures,
+  ...badgeFixtures,
+  ...bannerFixtures,
+  ...buttonFixtures,
+  ...buttonGroupFixtures,
   ...checkboxFixtures,
+  ...clipboardTextFixtures,
+  ...cloudflareLogoFixtures,
+  ...codeFixtures,
+  ...collapsibleFixtures,
   ...comboboxFixtures,
   ...datePickerFixtures,
   ...dateRangePickerFixtures,
   ...dialogFixtures,
   ...dropdownMenuFixtures,
+  ...emptyFixtures,
   ...fieldFixtures,
+  ...flowFixtures,
+  ...inlineCopyTextFixtures,
   ...inputFixtures,
   ...inputGroupFixtures,
   ...labelFixtures,
+  ...layerCardFixtures,
+  ...linkFixtures,
   ...menuBarFixtures,
+  ...meterFixtures,
   ...popoverFixtures,
   ...radioFixtures,
   ...selectFixtures,
   ...sensitiveInputFixtures,
+  ...skeletonLineFixtures,
   ...sliderFixtures,
   ...switchFixtures,
   ...tagInputFixtures,
+  ...textFixtures,
   ...toastFixtures,
+  ...toolbarFixtures,
   ...tooltipFixtures,
 ];
 

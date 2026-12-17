@@ -1,3 +1,4 @@
+import { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 
 /** One SVG element of an icon: tag, attributes, children. */
@@ -35,8 +36,11 @@ export interface IconOptions {
   readonly alt?: string | undefined;
 }
 
-/** Anything a Kumo prop accepts as an icon: icon data or a view function. */
-export type IconProp<M> = IconData | ((h: Html.H<M>) => unknown);
+/** Anything a Kumo prop accepts as an icon: icon data, a view function, or rendered view content. */
+export type IconProp<M> =
+  | IconData
+  | ((h: Html.H<M>) => unknown)
+  | View.Input<M, any>;
 
 const kebab = (name: string) =>
   name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
@@ -94,5 +98,7 @@ export const renderIconProp = <M>(
 ): any => {
   if (icon == null) return null;
   if (isIconData(icon)) return Icon(h, icon);
-  return icon(h);
+  if (typeof icon === "function" && !View.isElementBuilder(icon))
+    return (icon as (h: Html.H<M>) => unknown)(h);
+  return icon;
 };

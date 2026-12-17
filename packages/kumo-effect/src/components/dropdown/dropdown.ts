@@ -33,7 +33,12 @@ import { Html } from "effect/ui/html";
 import { Menu as KitMenu } from "effect/ui/kit";
 import { CaretRightIcon } from "../../icons/phosphor/CaretRight.ts";
 import { CheckIcon } from "../../icons/phosphor/Check.ts";
-import { Icon, type IconProp, isIconData } from "../../icons/icon.ts";
+import {
+  Icon,
+  type IconProp,
+  isIconData,
+  renderIconProp,
+} from "../../icons/icon.ts";
 import { cn } from "../../utils/cn.ts";
 import { fragment } from "../../utils/overlay.ts";
 import type { Children } from "../../utils/props.ts";
@@ -89,7 +94,7 @@ const renderIconNode = <M>(
   if (icon == null) return null;
   const node = isIconData(icon)
     ? Icon(h, icon, { className: "h-4 w-4" })
-    : (icon(h) as any);
+    : renderIconProp(h, icon);
   return h.span
     .attr("data-kumo-part", "icon")
     .class("inline-flex shrink-0 items-center")

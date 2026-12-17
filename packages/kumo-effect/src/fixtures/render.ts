@@ -1,5 +1,7 @@
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
+import { Badge } from "../components/badge/badge.ts";
+import { Banner } from "../components/banner/banner.ts";
 import {
   Button,
   LinkButton,
@@ -29,10 +31,28 @@ import { SensitiveInput } from "../components/sensitive-input/sensitive-input.ts
 import { Slider } from "../components/slider/slider.ts";
 import { Switch } from "../components/switch/switch.ts";
 import { TagInput } from "../components/tag-input/tag-input.ts";
-import { Icon, type IconData } from "../icons/icon.ts";
 import * as Icons from "../icons/phosphor/index.ts";
 import { AutocompleteDemo } from "./autocomplete-demo.ts";
 import { ComboboxDemo } from "./combobox-demo.ts";
+import { ButtonGroup } from "../components/button-group/button-group.ts";
+import { ClipboardText } from "../components/clipboard-text/clipboard-text.ts";
+import {
+  CloudflareLogo,
+  PoweredByCloudflare,
+} from "../components/cloudflare-logo/cloudflare-logo.ts";
+import { Code, CodeBlock } from "../components/code/code.ts";
+import { Collapsible } from "../components/collapsible/collapsible.ts";
+import { Empty } from "../components/empty/empty.ts";
+import { Flow } from "../components/flow/flow.ts";
+import { InlineCopyText } from "../components/inline-copy-text/inline-copy-text.ts";
+import { LayerCard } from "../components/layer-card/layer-card.ts";
+import { Link } from "../components/link/link.ts";
+import { Meter } from "../components/meter/meter.ts";
+import { SkeletonLine } from "../components/skeleton-line/skeleton-line.ts";
+import { Surface } from "../components/surface/surface.ts";
+import { Text } from "../components/text/text.ts";
+import { Toolbar } from "../components/toolbar/toolbar.ts";
+import { Icon, type IconData, type IconOptions } from "../icons/icon.ts";
 import { ToastDemo } from "./toast-demo.ts";
 import type { Fixture, FixtureNode } from "./types.ts";
 
@@ -192,6 +212,9 @@ const compounds: Record<string, CompoundRenderer> = {
  * component is missing.
  */
 const renderers: Record<string, Renderer> = {
+  Badge: (h, props) => Badge(h, props as never),
+  Banner: (h, props) => Banner(h, props as never),
+  "Banner.Action": (h, props) => Banner.Action(h, props as never),
   Button: (h, props) => Button(h, props as never),
   AutocompleteDemo: (h, props) => AutocompleteDemo(h, props as never),
   Checkbox: (h, props) => Checkbox(h, props as never),
@@ -213,8 +236,32 @@ const renderers: Record<string, Renderer> = {
   "InputGroup.Label": (h, props) => InputGroup.Label(h, props as never),
   "InputGroup.Suffix": (h, props) => InputGroup.Suffix(h, props as never),
   Label: (h, props) => Label(h, props as never),
+  ButtonGroup: (h, props) => ButtonGroup(h, props as never),
+  ClipboardText: (h, props) => ClipboardText(h, props as never),
+  CloudflareLogo: (h, props) => CloudflareLogo(h, props as never),
+  Code: (h, props) => Code(h, props as never),
+  "Code.Block": (h, props) => Code.Block(h, props as never),
+  CodeBlock: (h, props) => CodeBlock(h, props as never),
+  "Collapsible.DefaultPanel": (h, props) =>
+    Collapsible.DefaultPanel(h, props as never),
+  "Collapsible.DefaultTrigger": (h, props) =>
+    Collapsible.DefaultTrigger(h, props as never),
+  "Collapsible.Panel": (h, props) => Collapsible.Panel(h, props as never),
+  "Collapsible.Root": (h, props) => Collapsible.Root(h, props as never),
+  "Collapsible.Trigger": (h, props) => Collapsible.Trigger(h, props as never),
+  Empty: (h, props) => Empty(h, props as never),
+  Flow: (h, props) => Flow(h, props as never),
+  "Flow.Anchor": (h, props) => Flow.Anchor(h, props as never),
+  "Flow.List": (h, props) => Flow.List(h, props as never),
+  "Flow.Node": (h, props) => Flow.Node(h, props as never),
+  "Flow.Parallel": (h, props) => Flow.Parallel(h, props as never),
+  InlineCopyText: (h, props) => InlineCopyText(h, props as never),
+  LayerCard: (h, props) => LayerCard(h, props as never),
+  "LayerCard.Primary": (h, props) => LayerCard.Primary(h, props as never),
+  "LayerCard.Secondary": (h, props) => LayerCard.Secondary(h, props as never),
+  Link: (h, props) => Link(h, props as never),
+  "Link.ExternalIcon": (h, props) => Link.ExternalIcon(h, props as never),
   LinkButton: (h, props) => LinkButton(h, props as never),
-  RefreshButton: (h, props) => RefreshButton(h, props as never),
   Loader: (h, props) => Loader(h, props as never),
   MenuBar: (h, props) => MenuBar(h, props as never),
   ToastDemo: (h, props) => ToastDemo(h, props as never),
@@ -231,6 +278,15 @@ const renderers: Record<string, Renderer> = {
   "Switch.Item": (h, props) => Switch.Item(h, props as never),
   "Switch.Legend": (h, props) => Switch.Legend(h, props as never),
   TagInput: (h, props) => TagInput(h, props as never),
+  Meter: (h, props) => Meter(h, props as never),
+  PoweredByCloudflare: (h, props) => PoweredByCloudflare(h, props as never),
+  RefreshButton: (h, props) => RefreshButton(h, props as never),
+  SkeletonLine: (h, props) => SkeletonLine(h, props as never),
+  Surface: (h, props) => Surface(h, props as never),
+  Text: (h, props) => Text(h, props as never),
+  "Toolbar.Button": (h, props) => Toolbar.Button(h, props as never),
+  "Toolbar.Link": (h, props) => Toolbar.Link(h, props as never),
+  Toolbar: (h, props) => Toolbar(h, props as never),
 };
 
 export const isRendered = (component: string): boolean =>
@@ -245,6 +301,20 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" &&
   v !== null &&
   [Object.prototype, null].includes(Object.getPrototypeOf(v));
+
+const iconNode = <M>(
+  h: Html.H<M>,
+  name: string,
+  props: Record<string, unknown> = {},
+) => {
+  const data = iconData(name);
+  if (!data) return null;
+  const { className, ...rest } = props;
+  return Icon(h, data, {
+    ...(rest as IconOptions),
+    ...(className !== undefined ? { className: className as string } : {}),
+  });
+};
 
 const toProp = <M>(
   h: Html.H<M>,
@@ -270,6 +340,13 @@ const toProp = <M>(
   ) {
     return iconData(value.icon);
   }
+  if (isRecord(value) && typeof value.icon === "string") {
+    return iconNode(
+      h,
+      value.icon,
+      value.props as Record<string, unknown> | undefined,
+    );
+  }
   if (isRecord(value) && typeof value.component === "string")
     return renderNode(h, value as FixtureNode, scope);
   return value;
@@ -287,10 +364,12 @@ const renderNode = <M>(
   if (Array.isArray(node))
     return node.map((child) => renderNode(h, child, scope));
   if (typeof node === "string" || typeof node === "number") return String(node);
-  if ("icon" in node) {
-    const data = iconData(node.icon);
-    return data ? Icon(h, data) : null;
-  }
+  if ("icon" in node)
+    return iconNode(
+      h,
+      node.icon,
+      node.props as Record<string, unknown> | undefined,
+    );
   const {
     component,
     props = {},
