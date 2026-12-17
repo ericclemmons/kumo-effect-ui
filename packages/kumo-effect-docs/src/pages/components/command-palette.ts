@@ -130,8 +130,9 @@ export default function Example() {
         d.h3("With Grouped Items"),
         d.p("Group related commands together with labels."),
         ComponentExample(h, {
+          key: "CommandPaletteBasicDemo:grouped",
           code: demoCode("CommandPaletteBasicDemo"),
-          children: [CommandPaletteBasicDemo(h, "grouped")],
+          children: [CommandPaletteBasicDemo(h)],
         }),
         d.h3("Simple Flat List"),
         d.p(

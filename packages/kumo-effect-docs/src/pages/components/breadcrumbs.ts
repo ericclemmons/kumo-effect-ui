@@ -53,6 +53,7 @@ export default definePage({
         d.h2("Examples"),
         d.h3("Basic"),
         ComponentExample(h, {
+          key: "BreadcrumbsDemo:2",
           code: demoCode("BreadcrumbsDemo"),
           children: [BreadcrumbsDemo(h)],
         }),
