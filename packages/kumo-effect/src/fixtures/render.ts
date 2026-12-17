@@ -743,8 +743,11 @@ const renderNode = <M>(
   // Base UI renders a part's children inside its `render` element
   // (`<Popover.Trigger render={<Button />}>Open</Popover.Trigger>`).
   const target = given.render;
+  // TableOfContents.Item instead clones `render` with its own children,
+  // wrapped in a <span>, as React's `cloneElement(render, …)` does.
   const moves =
     own !== undefined &&
+    component !== "TableOfContents.Item" &&
     isRecord(target) &&
     typeof target.component === "string" &&
     target.children === undefined;
