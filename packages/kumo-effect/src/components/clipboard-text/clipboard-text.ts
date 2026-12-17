@@ -10,7 +10,10 @@ import { cn } from "../../utils/cn.ts";
 import { CopyText, Wait } from "../../utils/copy.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
 import { Button } from "../button/button.ts";
-import { tooltipTrigger } from "../tooltip/tooltip.ts";
+import {
+  type TooltipTriggerElement,
+  tooltipTrigger,
+} from "../tooltip/tooltip.ts";
 
 const COPIED_FEEDBACK_MS = 1500;
 
@@ -163,7 +166,7 @@ export const ClipboardTextComponent = Html.component({
     );
     const copiedText = p.tooltip?.copiedText ?? "Copied";
 
-    let copyButton = Button(h, {
+    const button = Button(h, {
       size: sizeConfig.buttonSize,
       variant: "ghost",
       className: cn(
@@ -196,8 +199,14 @@ export const ClipboardTextComponent = Html.component({
           .children(Icon(h, CopyIcon)),
       ],
     });
-    if (p.tooltip)
-      copyButton = tooltipTrigger(h, copyButton, p.tooltip.text ?? "Copy");
+    // An untitled Button is its element, so it can be the tooltip's trigger.
+    const copyButton = p.tooltip
+      ? tooltipTrigger(
+          h,
+          button as TooltipTriggerElement,
+          p.tooltip.text ?? "Copy",
+        )
+      : button;
 
     return h.div
       .class(
