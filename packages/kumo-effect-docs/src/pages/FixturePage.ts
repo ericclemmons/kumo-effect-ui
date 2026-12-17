@@ -23,7 +23,10 @@ export const FixturePage = Html.component({
     const fixture = fixtureById.get(h.props.id);
     const root = h.div.id("fixture-root").class("inline-block p-4");
     if (!fixture) return root.attr("data-missing", "unknown-fixture");
-    if (!isRendered(fixture.component)) return root.attr("data-missing", fixture.component);
-    return root.attr("data-fixture-id", fixture.id).children(renderFixture(h, fixture));
+    if (!isRendered(fixture.component))
+      return root.attr("data-missing", fixture.component);
+    return root
+      .attr("data-fixture-id", fixture.id)
+      .children(renderFixture(h, fixture));
   },
 });

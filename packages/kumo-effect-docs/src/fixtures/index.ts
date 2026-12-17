@@ -38,4 +38,6 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...toolbarFixtures,
 ];
 
-export const fixtureById = new Map(fixtures.map((fixture) => [fixture.id, fixture]));
+export const fixtureById = new Map(
+  fixtures.map((fixture) => [fixture.id, fixture]),
+);
