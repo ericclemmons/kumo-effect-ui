@@ -30,9 +30,9 @@ export default defineConfig({
   test: {
     include: ["test/**/*.browser.test.ts"],
     testTimeout: 120_000,
-    // One worker per test file: 6 component shards and 2 docs-page shards
-    // (8 at once kept Eric's Mac near load 40 alongside the other agents).
-    maxWorkers: 8,
+    // One worker per test file: 4 component shards and 2 docs-page shards.
+    // More kept Eric's Mac above load 40 alongside the other agents.
+    maxWorkers: 6,
     // Starts both docs sites for test/docs.ts (skipped for a components-only filter).
     globalSetup: ["./src/docs-parity.ts"],
     browser: {

@@ -104,7 +104,11 @@ async function pixels(iframe: HTMLIFrameElement) {
     element: iframe,
     save: false,
     base64: true,
-  })) as unknown as string;
+    // Playwright waits for the element to be stable over animation frames; on a
+    // loaded machine frames come slowly, and the ~4 s default would turn load
+    // into a parity failure.
+    timeout: 30_000,
+  } as Parameters<typeof page.screenshot>[0])) as unknown as string;
   iframe.style.visibility = "hidden";
   const image = new Image();
   image.src = `data:image/png;base64,${base64}`;
