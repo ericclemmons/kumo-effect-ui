@@ -1,5 +1,5 @@
 /**
- * Kumo parity fixture contract (v1).
+ * Kumo parity fixture contract (v2: adds `$demo` nodes).
  *
  * Shared by the reference app (React + @cloudflare/kumo@latest from npm) and
  * the candidate app (the Effect UI port in packages/kumo-effect). Both render
@@ -8,7 +8,7 @@
  * Keep this file framework-neutral and JSON-only: no functions, no React, no Effect.
  */
 
-export const FIXTURE_SPEC_VERSION = 1;
+export const FIXTURE_SPEC_VERSION = 2;
 
 /** A JSON value allowed as a prop. Special objects are tagged with a `$` key. */
 export type PropValue =
@@ -43,6 +43,8 @@ export interface ElementRef {
  * - `type` is an intrinsic tag (`div`, `span`) when it starts with a lowercase
  *   letter, otherwise a Kumo export path such as `Button`, `Select.Option` or
  *   `Dialog.Root`. Phosphor icons always use their `…Icon` export name (`PlusIcon`).
+ * - `type: "$demo"` (see `DemoNode`) renders a whole docs demo by name instead
+ *   of a static tree. It is always the root of a fixture tree.
  * - Props use React names (`className`, `htmlFor`, `aria-*`). The candidate maps
  *   them to its own names. Event handlers are never included: fixtures are
  *   uncontrolled, so state lives inside the components.
@@ -51,6 +53,23 @@ export interface FixtureNode {
   type: string;
   props?: Record<string, PropValue>;
   children?: Array<FixtureNode | string>;
+}
+
+/**
+ * A docs demo the static converter can't turn into a tree (render props,
+ * runtime code, local helpers). Each side renders its own copy of the demo:
+ *
+ * - reference: export `name` of
+ *   `packages/kumo-docs-astro/src/components/demos/<file>.tsx`
+ * - candidate: export `name` of `packages/kumo-effect-docs/src/demos/<file>.ts`
+ *   (a candidate that has no such export throws `MissingComponentError`)
+ *
+ * `file` is the path under the demos directory without its extension, for
+ * example `ComboboxDemo` or `Chart/ChartDemo`.
+ */
+export interface DemoNode extends FixtureNode {
+  type: "$demo";
+  props: { file: string; name: string };
 }
 
 /** An element to act on. Resolved inside the whole page (portals included). */

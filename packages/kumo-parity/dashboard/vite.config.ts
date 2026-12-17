@@ -11,6 +11,13 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin, type UserConfig } from "vite-plus";
 import { findCandidate } from "../src/apps.ts";
 import { FIXED_TIME, INIT_SCRIPT } from "../src/capture.ts";
+import {
+  candidateDemoSources,
+  demoAliases,
+  demoDedupe,
+  demoPlugins,
+  referenceDemoSources,
+} from "../src/demos.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(
@@ -222,6 +229,7 @@ function writeSideCss() {
     path.join(here, "render/reference.css"),
     [
       `@source ${JSON.stringify(path.join(kumoDir, "dist/**/*.{js,jsx,ts,tsx}"))};`,
+      ...referenceDemoSources,
       `@import "@cloudflare/kumo/styles/tailwind";`,
       `@import "tailwindcss";`,
       ...shared,
@@ -230,6 +238,7 @@ function writeSideCss() {
   fs.writeFileSync(
     path.join(here, "render/candidate.css"),
     [
+      ...candidateDemoSources,
       candidate?.css
         ? `@import ${JSON.stringify(candidate.css)};`
         : `@import "tailwindcss";`,
@@ -339,15 +348,23 @@ writeSideCss();
 
 /** Plugins and resolution shared with the Vitest Browser Mode harness (vitest.config.ts). */
 export const renderConfig: UserConfig = {
-  plugins: [parityData(), renderSides(), tailwindcss()],
+  plugins: [parityData(), renderSides(), ...demoPlugins(), tailwindcss()],
   resolve: {
-    // PARITY_CANDIDATE (or no port at all) swaps in another module, unbundled.
-    alias: bundledCandidate
-      ? {}
-      : {
-          "@kumo-effect/kumo/parity":
-            candidate?.module ?? path.join(here, "../apps/candidate/stub.ts"),
-        },
+    alias: [
+      ...demoAliases,
+      // PARITY_CANDIDATE (or no port at all) swaps in another module, unbundled.
+      ...(bundledCandidate
+        ? []
+        : [
+            {
+              find: "@kumo-effect/kumo/parity",
+              replacement:
+                candidate?.module ??
+                path.join(here, "../apps/candidate/stub.ts"),
+            },
+          ]),
+    ],
+    dedupe: demoDedupe,
   },
   optimizeDeps: {
     entries: [path.join(here, "index.html"), path.join(here, "render/*.html")],

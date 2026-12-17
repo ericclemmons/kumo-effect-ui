@@ -2,6 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import { build, type Plugin } from "vite";
+import {
+  candidateDemoSources,
+  demoAliases,
+  demoDedupe,
+  demoPlugins,
+  referenceDemoSources,
+} from "./demos.ts";
 import { CACHE_DIR, PACKAGE_DIR, REPO_DIR } from "./paths.ts";
 
 /** Copy the app sources into `dir` (under .cache) with the fixture file in each public dir. Imports resolve from this package's node_modules. */
@@ -35,6 +42,7 @@ export async function buildReferenceApp(
     `@source ${JSON.stringify(path.join(kumoDir, "dist/**/*.{js,jsx,ts,tsx}"))};`,
     `@source "./public/fixtures.json";`,
     `@source "./index.html";`,
+    ...referenceDemoSources,
     `@import "@cloudflare/kumo/styles/tailwind";`,
     `@import "tailwindcss";`,
     `@import "../shared/page.css";`,
@@ -45,7 +53,8 @@ export async function buildReferenceApp(
     root,
     logLevel: "error",
     configFile: false,
-    plugins: [tailwindcss()],
+    plugins: [...demoPlugins(), tailwindcss()],
+    resolve: { alias: demoAliases, dedupe: demoDedupe },
     build: { outDir, emptyOutDir: true, chunkSizeWarningLimit: 100_000 },
   });
   return outDir;
@@ -112,6 +121,7 @@ export async function buildCandidateApp(
   const css = [
     `@source "./public/fixtures.json";`,
     `@source "./index.html";`,
+    ...candidateDemoSources,
     candidate?.css
       ? `@import ${JSON.stringify(candidate.css)};`
       : `@import "tailwindcss";`,
@@ -129,7 +139,8 @@ export async function buildCandidateApp(
     root,
     logLevel: "error",
     configFile: false,
-    plugins: [virtual, tailwindcss()],
+    plugins: [virtual, ...demoPlugins(), tailwindcss()],
+    resolve: { alias: demoAliases },
     build: { outDir, emptyOutDir: true, chunkSizeWarningLimit: 100_000 },
   });
   return outDir;

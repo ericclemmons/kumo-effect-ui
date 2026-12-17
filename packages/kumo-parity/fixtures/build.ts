@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { readDemos } from "./demos.ts";
+import { readDemos, type Demo } from "./demos.ts";
 import {
   BASE_TREES,
   IGNORED_ENUMS,
@@ -76,31 +76,36 @@ export function buildFixtures({
     fixtures.push(...matrix(name, component.props ?? {}, base));
   }
 
+  // Scripts were written against each component's first static demo; a
+  // component with no static demo gets them on its first `$demo`.
   const scripted = new Set<string>();
-  demos.forEach((demo, index) => {
-    if (!demo.tree) {
-      skipped.push({
-        component: demo.component,
-        index,
-        reason: `${demo.name}: ${demo.error}`,
-      });
-      return;
-    }
-    const scripts = !scripted.has(demo.component)
-      ? SCRIPTS[demo.component]
-      : undefined;
-    if (scripts) scripted.add(demo.component);
+  const ordered = [
+    ...demos.filter((demo) => demo.tree),
+    ...demos.filter((demo) => !demo.tree),
+  ];
+  const scriptsFor = new Map<Demo, Fixture["interactions"]>();
+  for (const demo of ordered) {
+    if (scripted.has(demo.component) || !SCRIPTS[demo.component]) continue;
+    scripted.add(demo.component);
+    scriptsFor.set(demo, SCRIPTS[demo.component]);
+  }
+  for (const demo of demos) {
+    const scripts = scriptsFor.get(demo);
     fixtures.push({
       id: `${kebab(demo.component)}--demo-${kebab(demo.name.replace(/Demo$/, ""))}`,
       component: demo.component,
       source: "example",
       title: demo.name,
-      tree: demo.tree,
+      // Demos the converter can't make static are rendered whole on each side.
+      tree: demo.tree ?? {
+        type: "$demo",
+        props: { file: demo.file.replace(/\.tsx$/, ""), name: demo.name },
+      },
       viewports: ["desktop", "mobile"],
       focusOrder: true,
       ...(scripts && { interactions: scripts }),
     });
-  });
+  }
 
   const seen = new Set<string>();
   for (const fixture of fixtures) {

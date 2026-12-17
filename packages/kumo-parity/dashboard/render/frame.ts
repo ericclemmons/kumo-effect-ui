@@ -14,9 +14,16 @@ export interface FrameState {
   rasterize: () => Promise<HTMLCanvasElement>;
 }
 
+/** Loads a side's test render helper: `render` mounts a fixture, `cleanup` unmounts it. */
+export type RenderSide = () => Promise<{
+  render: Mount;
+  cleanup: () => Promise<void>;
+}>;
+
 declare global {
   interface Window {
     __frame?: FrameState;
+    __frameCleanup?: () => Promise<void>;
   }
 }
 
@@ -48,7 +55,28 @@ function crop(root: HTMLElement) {
   };
 }
 
-export async function boot(mount: Mount) {
+/**
+ * Mount one fixture. Under Vitest (`pnpm parity:test`) the side renders through
+ * its test `render()` helper instead: vitest-browser-react or
+ * vitest-browser-effect-ui. The helper runs in this iframe, so the side keeps its
+ * own document, CSS and portals, and it borrows the tester frame's Vitest state.
+ */
+export async function boot(mount: Mount, render?: RenderSide) {
+  const tester = parent as unknown as Record<string, unknown>;
+  if (render && parent !== window && tester.__vitest_browser_runner__) {
+    Object.assign(window, {
+      __vitest_browser_runner__: tester.__vitest_browser_runner__,
+      __vitest_worker__: tester.__vitest_worker__,
+    });
+    // This frame loads its own copy of vitest/browser, whose provider locators
+    // are never set up: render() helpers build their locator with the tester's.
+    const { page } = await import("vite-plus/test/browser");
+    const testerPage = tester.__parityPage as typeof page;
+    page.elementLocator = testerPage.elementLocator.bind(testerPage);
+    const side = await render();
+    mount = side.render;
+    window.__frameCleanup = side.cleanup;
+  }
   const params = new URLSearchParams(location.search);
   document.documentElement.setAttribute(
     "data-mode",

@@ -8,9 +8,23 @@
   <body class="bg-kumo-base text-kumo-default antialiased">
     <div id="root" class="isolate"></div>
     <script type="module">
-      import { mount } from "@kumo-effect/kumo/parity";
+      import * as candidate from "@kumo-effect/kumo/parity";
       import { boot } from "./frame.ts";
-      boot(mount);
+      boot(
+        candidate.mount,
+        // The stub candidate (no port) has no fixtureRoot: it mounts, and reports every component missing.
+        candidate.fixtureRoot &&
+          (async () => {
+            const { render, cleanup } =
+              await import("vitest-browser-effect-ui/pure");
+            return {
+              render: async (root, tree) => {
+                await render(candidate.fixtureRoot(tree), { container: root });
+              },
+              cleanup,
+            };
+          }),
+      );
     </script>
   </body>
 </html>

@@ -72,3 +72,4 @@ __screenshots__/
 
 # CI report artifacts
 ci/reports/
+.vitest-traces/

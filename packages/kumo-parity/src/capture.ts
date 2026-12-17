@@ -50,6 +50,13 @@ export const INIT_SCRIPT = `(() => {
     caret-color: transparent !important;
     scroll-behavior: auto !important;
   }
+  /* SkeletonLine draws a random width and shimmer timing per mount: kumo from
+     Math.random, the port from a hash of its element id. No seed makes them agree. */
+  [style*="--skeleton-width"] {
+    --skeleton-width: 65% !important;
+    --shimmer-duration: 1.5s !important;
+    --shimmer-delay: 0s !important;
+  }
   ::-webkit-scrollbar { display: none !important; }
   * { scrollbar-width: none !important; }\`;
   const install = () => {

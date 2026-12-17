@@ -3,11 +3,13 @@
 //   pnpm parity:test Button        # one component (any case; comma-separate several)
 //   pnpm parity:test               # every component
 //
-// Each test mounts one fixture state twice, from @cloudflare/kumo (React) and from
-// the Effect UI port, in two iframes served by this Vite server (the same pages
-// the dashboard shows), then compares a CDP element screenshot of each and
-// their DOM and computed styles. Results go to .vitest-parity/<Component>.<shard>.json,
-// which the dashboard reads.
+//   pnpm parity:test --ui Button   # Vitest UI in watch mode: the parity dashboard
+//
+// Each test renders one fixture state twice, in two iframes so the two Tailwind
+// builds never share a document: @cloudflare/kumo through vitest-browser-react and
+// the Effect UI port through vitest-browser-effect-ui. It compares a screenshot of
+// each (kumo is the baseline), their DOM, ARIA and computed styles, and their
+// focus order. Score = passing / total. A summary goes to .vitest-parity/.
 import { playwright } from "vite-plus/test/browser-playwright";
 import { defineConfig } from "vite-plus";
 import { renderConfig } from "./dashboard/vite.config.ts";
@@ -30,7 +32,9 @@ export default defineConfig({
       }),
       instances: [{ browser: "chromium" }],
       viewport: { width: 1280, height: 900 },
-      screenshotFailures: false,
+      // Failures keep a Playwright trace (open it from Vitest UI or `npx playwright show-trace`).
+      trace: { mode: "retain-on-failure", tracesDir: ".vitest-traces" },
+      screenshotFailures: true,
     },
   },
 });

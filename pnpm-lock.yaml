@@ -630,6 +630,9 @@ importers:
       '@types/pngjs':
         specifier: ^6.0.5
         version: 6.0.5
+      '@vitest/ui':
+        specifier: 'catalog:'
+        version: 5.0.5(vitest@5.0.5)
       modern-screenshot:
         specifier: ^4.7.0
         version: 4.7.0
@@ -654,6 +657,12 @@ importers:
       vite-plus:
         specifier: 'catalog:'
         version: 1.3.0(@arethetypeswrong/core@0.18.5)(@astrojs/compiler-rs@0.5.3)(@types/node@22.19.1)(@vitest/browser-playwright@5.0.5)(@vitest/ui@5.0.5)(@volar/typescript@2.4.28(typescript@5.9.3))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@2.12.3(@types/node@22.19.1)(typescript@5.9.3))(playwright@1.57.0)(publint@0.3.21)(tsx@4.20.6)(typescript@5.9.3)(yaml@2.9.0)
+      vitest-browser-effect-ui:
+        specifier: workspace:*
+        version: link:../vitest-browser-effect-ui
+      vitest-browser-react:
+        specifier: ^2.3.0
+        version: 2.3.0(@types/react-dom@19.2.3(@types/react@19.2.4))(@types/react@19.2.4)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vitest@5.0.5)
 
   packages/kumo-screenshot-worker:
     dependencies:
@@ -676,6 +685,21 @@ importers:
       wrangler:
         specifier: 'catalog:'
         version: 4.127.1
+
+  packages/vitest-browser-effect-ui:
+    devDependencies:
+      effect:
+        specifier: 4.2.1
+        version: 4.2.1
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.3.0(@arethetypeswrong/core@0.18.5)(@astrojs/compiler-rs@0.5.3)(@types/node@22.19.1)(@vitest/browser-playwright@5.0.5)(@vitest/ui@5.0.5)(@volar/typescript@2.4.28(typescript@5.9.3))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@2.12.3(@types/node@22.19.1)(typescript@5.9.3))(playwright@1.57.0)(publint@0.3.21)(tsx@4.20.6)(typescript@5.9.3)(yaml@2.9.0)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.0.5(@types/node@22.19.1)(@vitest/browser-playwright@5.0.5)(@vitest/browser-preview@5.0.5)(@vitest/ui@5.0.5)(@voidzero-dev/vite-plus-core@1.3.0(@arethetypeswrong/core@0.18.5)(@types/node@22.19.1)(@volar/typescript@2.4.28(typescript@5.9.3))(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.21)(tsx@4.20.6)(typescript@5.9.3)(yaml@2.9.0))(happy-dom@21.0.4)(msw@2.12.3(@types/node@22.19.1)(typescript@5.9.3))
 
 packages:
 
