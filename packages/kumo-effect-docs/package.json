@@ -18,7 +18,12 @@
     "echarts": "^6.1.0",
     "effect": "4.2.1",
     "github-slugger": "2.0.0",
-    "match-sorter": "^8.2.0"
+    "match-sorter": "^8.2.0",
+    "property-information": "7.1.0",
+    "remark-gfm": "4.0.1",
+    "remark-parse": "11.0.0",
+    "remark-rehype": "11.1.2",
+    "unified": "11.0.5"
   },
   "devDependencies": {
     "@astrojs/internal-helpers": "0.13.1",

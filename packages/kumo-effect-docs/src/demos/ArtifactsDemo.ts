@@ -25,9 +25,11 @@ import {
   ARTIFACTS_DEFAULT_LABELS,
   type ArtifactsLabels,
 } from "@kumo-effect/kumo/blocks/artifacts/artifacts-labels";
+import { ArtifactsLink } from "@kumo-effect/kumo/blocks/artifacts/artifacts-context";
 import {
   builtins,
   previews,
+  type ArtifactsPreviewRenderInput,
 } from "@kumo-effect/kumo/blocks/artifacts/artifacts-previews";
 import {
   DEMO_NAMESPACES,
@@ -39,6 +41,7 @@ import { SquareIcon } from "@kumo-effect/kumo/icons/Square";
 import { Effect, Schema, Stream, Queue } from "effect";
 import { Command, Mount, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
+import { gfmMarkdown } from "./gfmMarkdown.ts";
 
 function starterLoaders() {
   const files = new Map([
@@ -430,10 +433,45 @@ export const ArtifactsLoadStatesDemo = <M>(h: Html.H<M>) =>
  */
 const DEMO_PREVIEWS: readonly ArtifactsPreview[] = [
   ...previews.filter(({ id }) => id !== "markdown"),
-  // TODO(artifacts): React renders Markdown here with react-markdown and
-  // remark-gfm (task-list checkboxes); Effect UI has no equivalent, so this
-  // keeps the block's own Markdown renderer.
-  builtins.markdown,
+  {
+    ...builtins.markdown,
+    render: (h, input) => {
+      const { view } = input as ArtifactsPreviewRenderInput;
+      return h.article
+        .class("prose prose-sm kumo-prose max-w-none px-6 py-5")
+        .children(
+          ...gfmMarkdown(h, input.text, {
+            li: (className, children) =>
+              h.li
+                .attrs({ class: className })
+                .children(
+                  ...(className?.includes("task-list-item")
+                    ? [h.label.children(...children)]
+                    : children),
+                ),
+            a: (href, children) => {
+              const to = input.linkTo(href);
+              if (to && view)
+                return ArtifactsLink(h, view, {
+                  to,
+                  children: children as never,
+                });
+              if (/^https?:/.test(href))
+                return h.a
+                  .attrs({
+                    href,
+                    target: "_blank",
+                    rel: "noopener noreferrer",
+                  })
+                  .children(...children);
+              return h.span.children(...children);
+            },
+            // Leave images out, like the default renderer: no requests to other hosts.
+            img: (alt) => h.span.children(alt),
+          }),
+        );
+    },
+  },
   builtins.html,
   {
     id: "todo",
