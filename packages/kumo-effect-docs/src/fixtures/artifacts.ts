@@ -47,12 +47,12 @@ export const artifactsFixtures: ReadonlyArray<Fixture> = [
     ["patch", { file: "patches/tax-by-region.patch" }],
   ].map(([id, location]) =>
     block(`files/${id as string}`, {
-      defaultLocation: { repo: "agent-run-0193", ...(location as object) },
+      defaultLocation: { repo: "agent-checkout-app", ...(location as object) },
     }),
   ),
   block(
     "files/code/narrow",
-    { defaultLocation: { repo: "agent-run-0193", file: "src/index.ts" } },
+    { defaultLocation: { repo: "agent-checkout-app", file: "src/index.ts" } },
     { width: 700, height: 720 },
   ),
   block("import", { defaultLocation: { view: "create", mode: "import" } }),

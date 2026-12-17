@@ -390,11 +390,19 @@ const FileTreeViewport = Mount.makeStream(
       focus: Schema.NullOr(Schema.Number),
     },
   },
-  (el: HTMLElement, _args, changes) =>
+  (el: HTMLElement, initial, changes) =>
     Stream.callback<typeof Box.Type>((queue) =>
       Effect.gen(function* () {
         let last = "";
+        // A scroll the box can't take yet, such as before its styles load,
+        // is retried when it resizes.
+        let pending: number | null = null;
+        const scrollTo = (top: number) => {
+          el.scrollTop = top;
+          pending = Math.abs(el.scrollTop - top) < 1 ? null : top;
+        };
         const sync = () => {
+          if (pending !== null) scrollTo(pending);
           if (!el.clientHeight || !el.clientWidth) {
             if (el.closest("[hidden]") && last !== "hidden") {
               last = "hidden";
@@ -431,16 +439,21 @@ const FileTreeViewport = Mount.makeStream(
           (observer) => Effect.sync(() => observer?.disconnect()),
         );
         let seq = -1;
+        const apply = (args: typeof initial) => {
+          if (args.seq === seq) return;
+          seq = args.seq;
+          if (args.scrollTo !== null) scrollTo(args.scrollTo);
+          if (args.focus !== null)
+            el.querySelector<HTMLElement>(
+              '[data-tree-index="' + args.focus + '"]',
+            )?.focus({ preventScroll: true });
+        };
+        // The server rendered the window `init` scrolled to.
+        apply(initial);
         yield* Stream.runForEach(changes, (args) =>
           Effect.sync(() => {
             sync();
-            if (args.seq === seq) return;
-            seq = args.seq;
-            if (args.scrollTo !== null) el.scrollTop = args.scrollTo;
-            if (args.focus !== null)
-              el.querySelector<HTMLElement>(
-                '[data-tree-index="' + args.focus + '"]',
-              )?.focus({ preventScroll: true });
+            apply(args);
           }),
         ).pipe(Effect.forkScoped);
       }),
@@ -495,7 +508,19 @@ export const FileTreeComponent = Html.component({
     const props = $.props as Props;
     const model = $.model;
     return Message.match(message, {
-      Measured: ({ box }) => finish($, props, { ...model, box }),
+      Measured: ({ box }) => {
+        // React reveals the target after its first measurement, so the
+        // first real box reveals it again.
+        const target = targetOf(props, model);
+        const next = { ...model, box };
+        return finish(
+          $,
+          props,
+          !model.box.font && box.font && target
+            ? reveal(next, target, false)
+            : next,
+        );
+      },
       Scrolled: ({ top }) =>
         top === model.scroll ? $.set(model) : $.set({ ...model, scroll: top }),
       FocusedRow: ({ path }) =>
