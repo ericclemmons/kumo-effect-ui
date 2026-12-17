@@ -4,3 +4,24 @@
  */
 @import "../../../kumo/src/styles/kumo.css";
 @source "../";
+
+/*
+ * ButtonGroup: an overlay trigger (DropdownMenu, Tooltip) sits in a
+ * `data-kumo-fragment` span with no box, so Kumo's child rules (`[&>*]:relative`,
+ * `:has(~ button)` seam) miss it. Apply them to the span's child.
+ */
+@layer utilities {
+  [data-kumo-component="ButtonGroup"] > [data-kumo-fragment] > * {
+    position: relative;
+  }
+  [data-kumo-component="ButtonGroup"]
+    > [data-kumo-fragment]
+    > :is(:focus-visible, :has(:focus-visible)) {
+    z-index: 10;
+  }
+  [data-kumo-component="ButtonGroup"]
+    > :is(button, a):has(~ [data-kumo-fragment] > :is(button, a)) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+}

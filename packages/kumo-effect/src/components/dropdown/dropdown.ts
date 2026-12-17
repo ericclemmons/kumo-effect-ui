@@ -490,9 +490,15 @@ const Trigger = <M>(
         .class(props.className ?? "")
         .children(props.children as any);
   if (!menu.kit) return element;
+  // Base UI keeps a disabled `render` button disabled; the kit's trigger
+  // would reset `disabled` to the menu's own flag.
+  const renderDisabled =
+    (element as any).elementProps?.disabled === true ||
+    (element as any).elementAttrs?.disabled !== undefined;
+  const disabled = props.disabled ?? (renderDisabled || undefined);
   return menu.kit.trigger({
     element: (element as any).attr("tabindex", "0").onMount(PointerFocus({})),
-    ...(props.disabled !== undefined ? { disabled: props.disabled } : {}),
+    ...(disabled !== undefined ? { disabled } : {}),
   });
 };
 
