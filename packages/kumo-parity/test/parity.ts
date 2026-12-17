@@ -23,6 +23,8 @@ export interface VitestParityResult {
   /** Tab sequence on each side, when they differ. */
   focusOrder?: { kumo: string[]; effect: string[] };
   message?: string;
+  /** Failing states only: PNG paths from the package root (kumo, Effect UI, diff). */
+  images?: { kumo: string; effect: string; diff: string };
 }
 
 // Computed styles compared element by element.
@@ -421,6 +423,25 @@ export function parityTests(shard: number, shards: number) {
           result.focusOrder = tabs;
         lap("dom");
         result.status = result.diffPixels ? "different" : "identical";
+        // Failing states keep their PNGs on disk, for agents without a browser.
+        if (result.diffPixels || result.domDiffs.length || result.focusOrder) {
+          const stem = `.vitest-parity/images/${fixture.id}.${theme}.${viewport}`;
+          result.images = {
+            kumo: `${stem}.kumo.png`,
+            effect: `${stem}.effect.png`,
+            diff: `${stem}.diff.png`,
+          };
+          const diffPng = await toPng(diff);
+          let binary = "";
+          for (const byte of diffPng) binary += String.fromCharCode(byte);
+          await Promise.all([
+            commands.writeFile(result.images.kumo, a.base64, "base64"),
+            commands.writeFile(result.images.effect, b.base64, "base64"),
+            commands.writeFile(result.images.diff, btoa(binary), "base64"),
+          ]);
+          (ctx.task.meta as Record<string, unknown>).parityImages =
+            result.images;
+        }
         expect
           .soft(result.diffPixels, `${result.diffPixels} px differ`)
           .toBe(0);
