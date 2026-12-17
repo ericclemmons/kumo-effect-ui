@@ -327,6 +327,39 @@ const PointerFocus = Mount.makeStream(
             },
             { signal: controller.signal },
           );
+          // Base UI's modal Select locks scroll but leaves the page exposed to
+          // screen readers and draws no Dismiss button. The kit's modal hides
+          // everything but the trigger and the popup with `aria-hidden`, which
+          // it doesn't watch, so undo those marks while this select is open.
+          const exposePage = new MutationObserver((records) => {
+            if (node.getAttribute("aria-expanded") !== "true") return;
+            const popup = controlled()?.closest("[data-base-ui-portal]");
+            for (const { target, oldValue } of records) {
+              const element = target as Element;
+              if (popup?.contains(element)) continue;
+              if (
+                oldValue === null &&
+                element.getAttribute("aria-hidden") === "true"
+              )
+                element.removeAttribute("aria-hidden");
+            }
+            popup
+              ?.querySelectorAll(
+                ':scope > [role="presentation"] > span[role="button"]',
+              )
+              .forEach((dismiss) => {
+                if (dismiss.getAttribute("aria-hidden") !== "true")
+                  dismiss.setAttribute("aria-hidden", "true");
+              });
+          });
+          exposePage.observe(node.ownerDocument.body, {
+            subtree: true,
+            attributeFilter: ["aria-hidden"],
+            attributeOldValue: true,
+          });
+          controller.signal.addEventListener("abort", () =>
+            exposePage.disconnect(),
+          );
           return controller;
         }),
         (controller) => Effect.sync(() => controller.abort()),
