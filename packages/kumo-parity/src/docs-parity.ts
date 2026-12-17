@@ -86,12 +86,30 @@ const SITES = {
 
 async function up(url: string) {
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(5_000) });
-    return res.status < 500;
+    // A real docs page, not just an answering port: astro can 404 every route.
+    const res = await fetch(`${url}/components/button`, {
+      signal: AbortSignal.timeout(30_000),
+    });
+    return res.ok;
   } catch {
     return false;
   }
 }
+
+/**
+ * The servers must not inherit Vitest's environment: Astro and Vite change
+ * behaviour under VITEST / NODE_ENV=test (the first runner pass got an astro
+ * that answered every route with "Cannot GET").
+ */
+const serverEnv = () =>
+  Object.fromEntries(
+    Object.entries(process.env).filter(
+      ([key]) =>
+        !/^(VITEST|VITE_|__VITEST|TEST$|NODE_ENV$|NODE_OPTIONS$|PARITY_)/.test(
+          key,
+        ),
+    ),
+  );
 
 /**
  * Vitest global setup: start both docs dev servers from this checkout (so the
@@ -106,17 +124,24 @@ export default async function setup() {
       if (process.env[site.env]) return;
       const url = `http://127.0.0.1:${site.port}`;
       if (!(await up(url))) {
+        // Server output, for when a docs server misbehaves.
+        fs.mkdirSync(path.join(PACKAGE_DIR, ".cache"), { recursive: true });
+        const log = fs.openSync(
+          path.join(PACKAGE_DIR, ".cache", `docs-server-${site.port}.log`),
+          "w",
+        );
         const child = spawn("pnpm", site.args(site.port), {
           cwd: site.cwd,
-          stdio: "ignore",
+          stdio: ["ignore", log, log],
           detached: true,
+          env: serverEnv(),
         });
         children.push(child);
-        const deadline = Date.now() + 180_000;
+        const deadline = Date.now() + 300_000;
         while (!(await up(url))) {
           if (child.exitCode !== null || Date.now() > deadline)
             throw new Error(
-              `docs server in ${site.cwd} didn't start on ${url}`,
+              `docs server in ${site.cwd} didn't serve ${url}/components/button (log: .cache/docs-server-${site.port}.log)`,
             );
           await new Promise((resolve) => setTimeout(resolve, 1_000));
         }
@@ -176,7 +201,10 @@ const docsPage: BrowserCommand<
         p.screenshot({ fullPage: true, animations: "disabled", caret: "hide" }),
       ),
     );
-    const [imgA, imgB] = shots.map((s) => PNG.sync.read(s)) as unknown as [PNG, PNG];
+    const [imgA, imgB] = shots.map((s) => PNG.sync.read(s)) as unknown as [
+      PNG,
+      PNG,
+    ];
     const w = Math.max(imgA.width, imgB.width);
     const h = Math.max(imgA.height, imgB.height);
     const pad = (img: PNG) => {
