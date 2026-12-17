@@ -1,9 +1,11 @@
 /// <reference types="vite/client" />
 import type { StateResult } from "../src/run.ts";
+import type { VitestParityResult } from "../test/parity.ts";
 import { groupOf, GROUP_ORDER } from "./groups.ts";
 import { mountRow, type LiveResult, type LiveRow } from "./live.ts";
 
 interface Data {
+  vitest: VitestParityResult[];
   dir: string;
   writtenAt: string;
   latest?: { sha?: string; subject?: string; finishedAt?: string };
@@ -136,20 +138,38 @@ function component(d: Data, suite: string, name: string): string {
             `<span class="tag ${esc(r.status)}" title="${esc(r.message ?? (r.diffPixels ? `${r.diffPixels} px differ` : ""))}">${esc(r.state)}: ${esc(r.status)}</span>`,
         )
         .join(" ");
+      const vitest = d.vitest.find(
+        (v) =>
+          v.fixtureId === first.fixtureId &&
+          v.theme === first.theme &&
+          v.viewport === first.viewport,
+      );
+      const vitestTag = vitest
+        ? `<div><small>vitest (pnpm parity:test):</small> <span class="tag ${esc(vitest.status)}">${esc(vitest.status)}${vitest.diffPixels ? ` (${vitest.diffPixels} px)` : ""}</span> ${vitest.message ? `<small>${esc(vitest.message)}</small>` : ""}${
+            vitest.domDiffs?.length
+              ? `<details><summary>DOM / computed styles: ${vitest.domDiffs.length} difference${vitest.domDiffs.length > 1 ? "s" : ""}</summary><pre>${esc(vitest.domDiffs.join("\n"))}</pre></details>`
+              : ""
+          }</div>`
+        : "";
       const aria = states.find((r) => r.ariaEqual === false);
       const focus = states.find((r) => r.focusEqual === false);
       const live =
         suite === "components"
           ? `<div class="proof live" data-fixture="${esc(first.fixtureId)}" data-theme="${esc(first.theme)}" data-viewport="${esc(first.viewport)}"></div>`
           : `<p><small>Docs page: compared by the official run only.</small></p>`;
-      return `<div class="state"><code>${esc(first.fixtureId)}</code> · ${esc(first.theme)} · ${esc(first.viewport)} <span class="live-status"></span><div><small>official run:</small> ${tags}</div>
+      return `<div class="state"><code>${esc(first.fixtureId)}</code> · ${esc(first.theme)} · ${esc(first.viewport)} <span class="live-status"></span><div><small>official run:</small> ${tags}</div>${vitestTag}
 ${live}
 ${aria ? `<details><summary>ARIA tree differs (${esc(aria.state)})</summary><div class="cols"><pre>${esc(aria.candidateAria)}</pre><pre>${esc(aria.referenceAria)}</pre></div></details>` : ""}
 ${focus ? `<details><summary>Focus differs (${esc(focus.state)})</summary><div class="cols"><pre>${esc(focus.candidateFocus)}</pre><pre>${esc(focus.referenceFocus)}</pre></div></details>` : ""}</div>`;
     })
     .join("");
   return `<p><a href="/">← all components</a></p><h1>${esc(name)}: <b>${list.length ? pct(t) : "not ported"}</b></h1>
-<p>Official run: ${t.identical}/${t.total} states identical, reference @cloudflare/kumo@${esc(d.summary.kumoVersion)}. <span id="live-tally"></span></p>
+<p>Official run: ${t.identical}/${t.total} states identical, reference @cloudflare/kumo@${esc(d.summary.kumoVersion)}.${(() => {
+    const v = d.vitest.filter((r) => r.component === name);
+    return v.length
+      ? ` Vitest (<code>pnpm parity:test ${esc(name)}</code>): ${v.filter((r) => r.status === "identical" && !r.domDiffs?.length).length}/${v.length} rows identical in pixels, DOM and styles.`
+      : ` Vitest: not run yet (<code>pnpm parity:test ${esc(name)}</code>).`;
+  })()} <span id="live-tally"></span></p>
 <p><small>Each row renders both libraries live from this Vite server (edits and pushes re-render), rasterizes them in the browser and diffs the pixels. Rows mount as you scroll.</small></p>${html || "<p>No fixtures for this component yet: it is listed from the @cloudflare/kumo registry.</p>"}`;
 }
 

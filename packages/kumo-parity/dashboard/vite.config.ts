@@ -8,9 +8,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
-import { defineConfig, type Plugin } from "vite-plus";
+import { defineConfig, type Plugin, type UserConfig } from "vite-plus";
 import { findCandidate } from "../src/apps.ts";
-import { INIT_SCRIPT } from "../src/capture.ts";
+import { FIXED_TIME, INIT_SCRIPT } from "../src/capture.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(
@@ -28,6 +28,22 @@ const readJson = (file: string): any =>
 function runDir(): string {
   const latest = readJson(path.join(root, "latest.json"));
   return latest?.dir ? path.resolve(root, latest.dir) : root;
+}
+
+/** Results of `pnpm parity:test`, newest per state, from .vitest-parity/*.json. */
+function vitestResults() {
+  const dir = path.join(here, "../.vitest-parity");
+  if (!fs.existsSync(dir)) return [];
+  const byKey = new Map<string, any>();
+  for (const name of fs.readdirSync(dir).filter((n) => n.endsWith(".json"))) {
+    const file = readJson(path.join(dir, name));
+    for (const r of file?.results ?? [])
+      byKey.set(`${r.fixtureId}|${r.theme}|${r.viewport}`, {
+        ...r,
+        finishedAt: file.finishedAt,
+      });
+  }
+  return [...byKey.values()];
 }
 
 function data() {
@@ -50,6 +66,7 @@ function data() {
     status: readJson(path.join(root, "status.json")),
     summary,
     results,
+    vitest: vitestResults(),
     registry: [
       ...Object.keys(registry.components ?? {}),
       ...Object.keys(registry.blocks ?? {}),
@@ -114,6 +131,17 @@ function writeSideCss() {
 }
 
 /** Both sides: the Effect UI parity entry, and the oracle's deterministic init script. */
+/** `Date` stands still at FIXED_TIME on both sides (the oracle's Playwright clock does the same). */
+const FROZEN_CLOCK = `(() => {
+  const fixed = ${FIXED_TIME.getTime()};
+  const RealDate = Date;
+  class FrozenDate extends RealDate {
+    constructor(...args) { super(...(args.length ? args : [fixed])); }
+    static now() { return fixed; }
+  }
+  globalThis.Date = FrozenDate;
+})();`;
+
 function renderSides(): Plugin {
   return {
     name: "parity-render-sides",
@@ -139,7 +167,7 @@ function renderSides(): Plugin {
             tags: [
               {
                 tag: "script",
-                children: INIT_SCRIPT,
+                children: `${INIT_SCRIPT}\n${FROZEN_CLOCK}`,
                 injectTo: "head-prepend",
               },
             ],
@@ -154,10 +182,13 @@ function parityData(): Plugin {
     configureServer(server) {
       fs.mkdirSync(root, { recursive: true });
       server.watcher.add(root);
+      fs.mkdirSync(path.join(here, "../.vitest-parity"), { recursive: true });
+      server.watcher.add(path.join(here, "../.vitest-parity"));
       const changed = (file: string) => {
         if (
-          /(latest|status|summary)\.json$/.test(file) &&
-          path.resolve(file).startsWith(root)
+          (/(latest|status|summary)\.json$/.test(file) &&
+            path.resolve(file).startsWith(root)) ||
+          path.resolve(file).startsWith(path.join(here, "../.vitest-parity"))
         )
           server.ws.send({ type: "custom", event: "parity:update" });
       };
@@ -198,8 +229,8 @@ function parityData(): Plugin {
 
 writeSideCss();
 
-export default defineConfig({
-  root: here,
+/** Plugins and resolution shared with the Vitest Browser Mode harness (vitest.config.ts). */
+export const renderConfig: UserConfig = {
   plugins: [parityData(), renderSides(), tailwindcss()],
   resolve: {
     // PARITY_CANDIDATE (or no port at all) swaps in another module, unbundled.
@@ -211,7 +242,7 @@ export default defineConfig({
         },
   },
   optimizeDeps: {
-    entries: ["index.html", "render/*.html"],
+    entries: [path.join(here, "index.html"), path.join(here, "render/*.html")],
     include: [
       ...(bundledCandidate ? ["@kumo-effect/kumo/parity"] : []),
       "@cloudflare/kumo",
@@ -222,6 +253,11 @@ export default defineConfig({
       "pixelmatch",
     ],
   },
+};
+
+export default defineConfig({
+  root: here,
+  ...renderConfig,
   build: {
     rollupOptions: {
       input: {

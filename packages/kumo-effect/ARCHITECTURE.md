@@ -198,8 +198,20 @@ hand it to compound children drawn again by their parent (`Checkbox.Item`).
 2. Add the component to `src/fixtures/render.ts` so every oracle fixture id
    for it renders.
 3. Port its docs page and demos.
-4. `pnpm parity --component <Name>` until 100%, then update
-   `packages/kumo-parity/SCOREBOARD.md`.
+4. Before each push, run `pnpm parity:test <Name>` from the repo root, for
+   example `pnpm parity:test Button` (comma-separate several; no name runs every
+   component). It runs in Vitest Browser Mode with real Chromium. For each
+   fixture state it renders @cloudflare/kumo@latest (React) and the port side by side.
+   It passes when the cropped CDP screenshots are pixel-identical and the DOM
+   (tags, roles, `aria-*`, text) and computed styles match. A state whose
+   component isn't ported is skipped. Results go to
+   `packages/kumo-parity/.vitest-parity/`, and the dashboard
+   (`pnpm --filter @kumo-effect/parity dashboard`, http://localhost:4520) shows
+   them on each row, next to the live renders.
+5. `pnpm parity --component <Name>` is the full oracle. On top of the above,
+   it scripts interactions (hover, press, keyboard, open), compares the ARIA
+   tree and Tab order, and produces the official score. Run it until 100%, then
+   update `packages/kumo-parity/SCOREBOARD.md`.
 
 ## Tooling
 

@@ -29,7 +29,8 @@
     "test:watch": "pnpm --filter @cloudflare/kumo test:watch",
     "typecheck": "pnpm -r typecheck",
     "version": "changeset version",
-    "version:beta": "./ci/versioning/version-beta.sh"
+    "version:beta": "./ci/versioning/version-beta.sh",
+    "parity:test": "pnpm --filter @kumo-effect/parity parity:test"
   },
   "devDependencies": {
     "@changesets/cli": "2.29.7",

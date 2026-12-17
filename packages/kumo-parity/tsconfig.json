@@ -12,5 +12,11 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["src/**/*", "fixtures/**/*", "dashboard/**/*"]
+  "include": [
+    "src/**/*",
+    "fixtures/**/*",
+    "dashboard/**/*",
+    "test/**/*",
+    "vitest.config.ts"
+  ]
 }

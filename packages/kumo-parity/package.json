@@ -10,7 +10,8 @@
     "fixtures": "node src/cli.ts --fixtures-only",
     "typecheck": "tsc --noEmit",
     "dashboard": "vp dev --config dashboard/vite.config.ts",
-    "live": "node src/live.ts"
+    "live": "node src/live.ts",
+    "parity:test": "node src/parity-test.ts"
   },
   "dependencies": {
     "@cloudflare/kumo": "latest",
