@@ -219,6 +219,7 @@ export const InputGroupTooltipButtonDemo = <M>(h: Html.H<M>) =>
     ],
   });
 
+// TODO(input-group): Addon doesn't pass `size` to non-icon children as React's cloneElement does, so these demos set it.
 export const InputGroupKbdDemo = <M>(h: Html.H<M>) =>
   InputGroup(h, {
     className: "w-full max-w-3xs",
@@ -227,7 +228,10 @@ export const InputGroupKbdDemo = <M>(h: Html.H<M>) =>
       InputGroup.Input(h, { placeholder: "Search...", "aria-label": "Search" }),
       InputGroup.Addon(h, {
         align: "end",
-        children: h.kbd.class("border-none! bg-none!").children("⌘K"),
+        children: h.kbd
+          .class("border-none! bg-none!")
+          .attr("size", "18")
+          .children("⌘K"),
       }),
     ],
   });
@@ -237,7 +241,7 @@ export const InputGroupLoadingDemo = <M>(h: Html.H<M>) =>
     className: "w-full max-w-3xs",
     children: [
       InputGroup.Input(h, { defaultValue: "kumo", "aria-label": "kumo" }),
-      InputGroup.Addon(h, { align: "end", children: Loader(h) }),
+      InputGroup.Addon(h, { align: "end", children: Loader(h, { size: 18 }) }),
     ],
   });
 

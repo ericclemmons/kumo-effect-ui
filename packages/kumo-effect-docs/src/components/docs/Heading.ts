@@ -11,7 +11,9 @@ const levelStyles = {
 export interface HeadingProps {
   readonly level: 2 | 3 | 4;
   readonly id: string;
+  /** The anchor's label; also the heading's content without `children`. */
   readonly text: string;
+  readonly children?: ReadonlyArray<unknown> | undefined;
   readonly className?: string | undefined;
 }
 
@@ -22,7 +24,7 @@ export interface HeadingProps {
  */
 export const Heading = <M>(
   h: Html.H<M>,
-  { level, id, text, className }: HeadingProps,
+  { level, id, text, children, className }: HeadingProps,
 ) =>
   h[`h${level}`]
     .id(id)
@@ -44,6 +46,6 @@ export const Heading = <M>(
             .children(
               Icon(h, LinkSimpleIcon, { className: "size-4 text-kumo-subtle" }),
             ),
-          text,
+          ...((children ?? [text]) as Array<string>),
         ),
     );

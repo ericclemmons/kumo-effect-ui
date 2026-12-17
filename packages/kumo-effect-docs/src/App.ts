@@ -10,7 +10,7 @@ import {
   updateSidebarNav,
 } from "./components/SidebarNav.ts";
 import { DocLayout, MainLayout } from "./layouts/layouts.ts";
-import { makeDoc } from "./lib/page.ts";
+import { type DocPage, makeDoc } from "./lib/page.ts";
 import { FixturePage } from "./pages/FixturePage.ts";
 import { HomePage } from "./pages/HomePage.ts";
 import {
@@ -18,8 +18,11 @@ import {
   notFoundDescription,
   notFoundTitle,
 } from "./pages/NotFoundPage.ts";
-import type { DocPage } from "./lib/page.ts";
-import { chartPageBySlug, componentPageBySlug } from "./pages/registry.ts";
+import {
+  blockPageBySlug,
+  chartPageBySlug,
+  componentPageBySlug,
+} from "./pages/registry.ts";
 import { AppRoute } from "./routes.ts";
 
 export const AppMessage = UiSchema.TaggedEnum({
@@ -32,7 +35,7 @@ export const AppMessage = UiSchema.TaggedEnum({
 const chartPage = (name: string) =>
   name === "index" ? undefined : chartPageBySlug.get(name);
 
-const docMeta = (page: DocPage | undefined) =>
+const docPageMeta = (page: DocPage | undefined) =>
   page
     ? { title: `${page.title} - Kumo`, description: page.description }
     : { title: notFoundTitle, description: notFoundDescription };
@@ -43,9 +46,11 @@ const pageMeta = (route: typeof AppRoute.Type) =>
       title: "Kumo",
       description: "Kumo – a modern component library",
     }),
-    Component: (route) => docMeta(componentPageBySlug.get(route.params.name)),
-    Charts: () => docMeta(chartPageBySlug.get("index")),
-    Chart: (route) => docMeta(chartPage(route.params.name)),
+    Block: (route) => docPageMeta(blockPageBySlug.get(route.params.name)),
+    Component: (route) =>
+      docPageMeta(componentPageBySlug.get(route.params.name)),
+    Charts: () => docPageMeta(chartPageBySlug.get("index")),
+    Chart: (route) => docPageMeta(chartPage(route.params.name)),
     Fixture: () => undefined,
     NotFound: () => ({
       title: notFoundTitle,
@@ -168,6 +173,7 @@ export const App = Html.component({
             props: { id: route.params["*"], theme: route.params.theme },
           }),
         Home: () => MainLayout(h, { sidebar, children: [HomePage(h)] }),
+        Block: (route) => docPage(blockPageBySlug.get(route.params.name)),
         Component: (route) =>
           docPage(componentPageBySlug.get(route.params.name)),
         Charts: () => docPage(chartPageBySlug.get("index")),

@@ -85,8 +85,10 @@ const ARROW_CLASSES = cn(
 );
 
 // The kit's portal box: empty, nothing visible, at the document's origin.
-export const PORTAL_STYLE =
-  "position:absolute;inset:0 auto auto 0;width:0;height:0;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:visible;background:transparent;color:inherit";
+// Base UI portals to <body>, so popups take the page's font, not that of the
+// element they're drawn in (such as ClipboardText's `font-mono`).
+export const PORTAL_FONT = "var(--default-font-family,inherit)";
+export const PORTAL_STYLE = `position:absolute;inset:0 auto auto 0;width:0;height:0;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:visible;background:transparent;color:inherit;font-family:${PORTAL_FONT}`;
 
 const frame = (view: Window | null, f: () => void) =>
   view ? view.requestAnimationFrame(f) : setTimeout(f, 0);
@@ -156,6 +158,7 @@ export const makePresence = <M>(
   );
 
 const TooltipRootMessage = UiSchema.TaggedEnum({
+  DisabledTooltip: {},
   RequestedOpenTooltip: {},
   RequestedCloseTooltip: {},
   StartedPresence: {},
@@ -193,6 +196,10 @@ export const TooltipRoot = Html.component({
     side: Schema.optional(TooltipSide),
     align: Schema.optional(TooltipAlign),
     sideOffset: Schema.optional(Schema.Number),
+    /** Whether a press on the trigger closes the tooltip. @default true */
+    closeOnClick: Schema.optional(Schema.Boolean),
+    /** The trigger's id, for a caller that anchors something else to it. */
+    triggerId: Schema.optional(Schema.String),
   }),
   model: Schema.Struct({
     open: Schema.Boolean,
@@ -207,18 +214,33 @@ export const TooltipRoot = Html.component({
     const open = $.props.open ?? $.props.defaultOpen ?? false;
     return { open, mounted: open, started: false };
   },
+  // Base UI closes a tooltip that becomes disabled, so it stays closed after
+  // `disabled` clears until the next hover or focus.
+  onPropsChange: (props, previous) =>
+    props.disabled === true && previous.disabled !== true
+      ? TooltipRootMessage.DisabledTooltip()
+      : undefined,
   update: {
+    DisabledTooltip: ($) =>
+      $.model.open
+        ? $.evolve({ open: false }).emit(
+            TooltipRootEvents.ChangedOpen({ open: false }),
+          )
+        : $,
+    // Base UI drops open requests while disabled.
     RequestedOpenTooltip: ($) =>
-      $.evolve({ open: true, mounted: true, started: false }).emit(
-        TooltipRootEvents.ChangedOpen({ open: true }),
-      ),
+      $.props.disabled === true
+        ? $
+        : $.evolve({ open: true, mounted: true, started: false }).emit(
+            TooltipRootEvents.ChangedOpen({ open: true }),
+          ),
     RequestedCloseTooltip: ($) =>
       $.evolve({ open: false }).emit(
         TooltipRootEvents.ChangedOpen({ open: false }),
       ),
     StartedPresence: ($) => $.evolve({ started: true, mounted: true }),
     FinishedPresence: ($) =>
-      ($.props.open ?? $.model.open)
+      ($.props.open ?? $.model.open) && $.props.disabled !== true
         ? $.model
         : $.evolve({ mounted: false, started: false }),
   },
@@ -232,7 +254,7 @@ export const TooltipRoot = Html.component({
       : rendered
         ? "ending"
         : null;
-    const triggerId = p.id("trigger");
+    const triggerId = p.props.triggerId ?? p.id("trigger");
     const portalId = p.id("portal");
     return p.child(KitTooltip, {
       props: {
@@ -248,6 +270,9 @@ export const TooltipRoot = Html.component({
           : {}),
         ...(p.props.side !== undefined ? { side: p.props.side } : {}),
         ...(p.props.align !== undefined ? { align: p.props.align } : {}),
+        ...(p.props.closeOnClick !== undefined
+          ? { closeOnClick: p.props.closeOnClick }
+          : {}),
       },
       onEmit: {
         RequestedOpen: () => TooltipRootMessage.RequestedOpenTooltip(),

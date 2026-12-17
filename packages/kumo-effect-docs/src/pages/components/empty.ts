@@ -1,0 +1,106 @@
+// Port of kumo-docs-astro/src/pages/components/empty.mdx (drafted by scripts/port-mdx.mjs).
+import {
+  ComponentExample,
+  ComponentSection,
+} from "../../components/docs/ComponentExample.ts";
+import { PropsTable } from "../../components/docs/PropsTable.ts";
+import {
+  EmptyBasicDemo,
+  EmptyDemo,
+  EmptyMinimalDemo,
+  EmptySizesDemo,
+  EmptyWithActionsDemo,
+  EmptyWithCommandDemo,
+} from "../../demos/EmptyDemo.ts";
+import { demoCode, highlight } from "../../lib/highlight.ts";
+import { definePage } from "../../lib/page.ts";
+
+export default definePage({
+  slug: "empty",
+  title: "Empty",
+  description:
+    "A component to display when there's no content or data to show, with optional command line and actions.",
+  sourceFile: "components/empty",
+  content: (d) => {
+    const { h } = d;
+    return [
+      ComponentSection(h, [
+        ComponentExample(h, {
+          code: demoCode("EmptyDemo"),
+          children: [EmptyDemo(h)],
+        }),
+      ]),
+      ComponentSection(h, [
+        d.h2("Installation"),
+        d.code(highlight("tsx", `import { Empty } from "@cloudflare/kumo";`)),
+      ]),
+      ComponentSection(h, [
+        d.h2("Usage"),
+        d.code(
+          highlight(
+            "tsx",
+            `import { Empty } from "@cloudflare/kumo";
+import { PackageIcon } from "@phosphor-icons/react";
+
+export default function Example() {
+  return (
+    <Empty
+      icon={<PackageIcon size={48} />}
+      title="No packages found"
+      description="Get started by installing your first package."
+      commandLine="npm install @kumo/ui"
+    />
+  );
+}`,
+          ),
+        ),
+      ]),
+      ComponentSection(h, [
+        d.h2("Examples"),
+        d.h3("Basic"),
+        ComponentExample(h, {
+          code: demoCode("EmptyBasicDemo"),
+          children: [EmptyBasicDemo(h)],
+        }),
+      ]),
+      ComponentSection(h, [
+        d.h2("Sizes"),
+        h.p.children(
+          "Empty states come in three sizes to fit different container contexts.",
+        ),
+        ComponentExample(h, {
+          code: demoCode("EmptySizesDemo"),
+          children: [EmptySizesDemo(h)],
+        }),
+      ]),
+      ComponentSection(h, [
+        d.h2("With Command Line"),
+        h.p.children("Include a copyable command to help users get started."),
+        ComponentExample(h, {
+          code: demoCode("EmptyWithCommandDemo"),
+          children: [EmptyWithCommandDemo(h)],
+        }),
+      ]),
+      ComponentSection(h, [
+        d.h2("With Actions"),
+        h.p.children("Add custom action buttons using the contents prop."),
+        ComponentExample(h, {
+          code: demoCode("EmptyWithActionsDemo"),
+          children: [EmptyWithActionsDemo(h)],
+        }),
+      ]),
+      ComponentSection(h, [
+        d.h2("Minimal"),
+        h.p.children("At minimum, only a title is required."),
+        ComponentExample(h, {
+          code: demoCode("EmptyMinimalDemo"),
+          children: [EmptyMinimalDemo(h)],
+        }),
+      ]),
+      ComponentSection(h, [
+        d.h2("API Reference"),
+        PropsTable(h, { component: "Empty" }),
+      ]),
+    ];
+  },
+});

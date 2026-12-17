@@ -1,0 +1,397 @@
+// Port of kumo-docs-astro/src/pages/components/popover.mdx (drafted by scripts/port-mdx.mjs).
+import {
+  ComponentExample,
+  ComponentSection,
+} from "../../components/docs/ComponentExample.ts";
+import { PropsTable } from "../../components/docs/PropsTable.ts";
+import {
+  PopoverBasicDemo,
+  PopoverCssVariablesDemo,
+  PopoverCustomContentDemo,
+  PopoverHeroDemo,
+  PopoverLegacyContentDemo,
+  PopoverOpenOnHoverDemo,
+  PopoverOverflowDemo,
+  PopoverPositionDemo,
+  PopoverVirtualAnchorDemo,
+  PopoverWithCloseDemo,
+} from "../../demos/PopoverDemo.ts";
+import { demoCode, highlight } from "../../lib/highlight.ts";
+import { definePage } from "../../lib/page.ts";
+
+export default definePage({
+  slug: "popover",
+  title: "Popover",
+  description:
+    "An accessible popup anchored to a trigger element, used for displaying rich content like menus, forms, or additional information.",
+  sourceFile: "components/popover",
+  baseUIComponent: "popover",
+  content: (d) => {
+    const { h } = d;
+    return [
+      ComponentSection(h, [
+        ComponentExample(h, {
+          code: demoCode("PopoverHeroDemo"),
+          children: [PopoverHeroDemo(h)],
+        }),
+      ]),
+      ComponentSection(h, [
+        d.h2("Installation"),
+        d.h3("Barrel"),
+        d.code(highlight("tsx", `import { Popover } from "@cloudflare/kumo";`)),
+        d.h3("Granular"),
+        d.code(
+          highlight(
+            "tsx",
+            `import { Popover } from "@cloudflare/kumo/components/popover";`,
+          ),
+        ),
+      ]),
+      ComponentSection(h, [
+        d.h2("Usage"),
+        d.code(
+          highlight(
+            "tsx",
+            `import { Popover, Button } from "@cloudflare/kumo";
+
+export default function Example() {
+  return (
+    <Popover.Root>
+      <Popover.Trigger render={<Button />}>Open</Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner>
+          <Popover.Popup>
+            <Popover.Arrow />
+            <Popover.Title>Popover Title</Popover.Title>
+            <Popover.Description>Popover content goes here.</Popover.Description>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}`,
+          ),
+        ),
+      ]),
+      ComponentSection(h, [
+        d.h2("Popover vs Tooltip"),
+        h.p,
+        h.p.children(
+          "While popovers can be triggered on hover (using ",
+          h.code("openOnHover"),
+          "), they serve a\ndifferent purpose than tooltips. Understanding when to use each is important\nfor accessibility and user experience.",
+        ),
+        h.p,
+        h.div
+          .attrs({
+            class: "overflow-hidden rounded-lg border border-kumo-hairline",
+          })
+          .children(
+            h.table.attrs({ class: "w-full text-sm" }).children(
+              h.thead.attrs({ class: "bg-kumo-elevated" }).children(
+                h.tr.children(
+                  h.th.attrs({
+                    class: "px-4 py-3 text-left font-semibold",
+                  }),
+                  h.th
+                    .attrs({ class: "px-4 py-3 text-left font-semibold" })
+                    .children("Tooltip"),
+                  h.th
+                    .attrs({ class: "px-4 py-3 text-left font-semibold" })
+                    .children("Popover"),
+                ),
+              ),
+              h.tbody
+                .attrs({ class: "divide-y divide-kumo-hairline" })
+                .children(
+                  h.tr.children(
+                    h.td
+                      .attrs({ class: "px-4 py-3 font-medium" })
+                      .children("Purpose"),
+                    h.td
+                      .attrs({ class: "px-4 py-3 text-kumo-subtle" })
+                      .children(
+                        h.p.children(
+                          "Short, non-interactive text labels for identification",
+                        ),
+                      ),
+                    h.td
+                      .attrs({ class: "px-4 py-3 text-kumo-subtle" })
+                      .children(
+                        h.p.children("Rich, interactive content containers"),
+                      ),
+                  ),
+                  h.tr.children(
+                    h.td
+                      .attrs({ class: "px-4 py-3 font-medium" })
+                      .children("Content"),
+                    h.td
+                      .attrs({ class: "px-4 py-3 text-kumo-subtle" })
+                      .children("Plain text only"),
+                    h.td
+                      .attrs({ class: "px-4 py-3 text-kumo-subtle" })
+                      .children(
+                        h.p.children(
+                          "Any content: links, buttons, forms, images",
+                        ),
+                      ),
+                  ),
+                  h.tr.children(
+                    h.td
+                      .attrs({ class: "px-4 py-3 font-medium" })
+                      .children("Trigger"),
+                    h.td
+                      .attrs({ class: "px-4 py-3 text-kumo-subtle" })
+                      .children("Hover or focus"),
+                    h.td
+                      .attrs({ class: "px-4 py-3 text-kumo-subtle" })
+                      .children("Click (default) or hover"),
+                  ),
+                  h.tr.children(
+                    h.td
+                      .attrs({ class: "px-4 py-3 font-medium" })
+                      .children("ARIA Role"),
+                    h.td
+                      .attrs({ class: "px-4 py-3" })
+                      .children(h.p.children(h.code('role="tooltip"'))),
+                    h.td
+                      .attrs({ class: "px-4 py-3" })
+                      .children(h.p.children(h.code("aria-haspopup"))),
+                  ),
+                  h.tr.children(
+                    h.td
+                      .attrs({ class: "px-4 py-3 font-medium" })
+                      .children("Keyboard"),
+                    h.td
+                      .attrs({ class: "px-4 py-3 text-kumo-subtle" })
+                      .children("Not focusable"),
+                    h.td
+                      .attrs({ class: "px-4 py-3 text-kumo-subtle" })
+                      .children(
+                        h.p.children("Focus moves inside, traps when open"),
+                      ),
+                  ),
+                ),
+            ),
+          ),
+        h.p,
+        h.p.children(
+          h.strong.children("Use a Tooltip"),
+          " when you need to label an icon button or\nprovide a brief explanation. ",
+          h.strong.children("Use a Popover"),
+          " when users need\nto interact with the content inside, such as clicking links, filling out\nforms, or dismissing with a button.",
+        ),
+        h.p,
+      ]),
+      ComponentSection(h, [
+        d.h2("Examples"),
+        d.h3("Basic Popover"),
+        ComponentExample(h, {
+          code: demoCode("PopoverBasicDemo"),
+          children: [PopoverBasicDemo(h)],
+        }),
+        d.h3("Deprecated Content compatibility"),
+        h.p,
+        h.p.children(
+          h.code("Popover.Content"),
+          " is deprecated, but remains available so existing popovers do\nnot break. It combines ",
+          h.code("Portal"),
+          ", ",
+          h.code("Positioner"),
+          ", ",
+          h.code("Popup"),
+          ", and ",
+          h.code("Arrow"),
+          " into one\ncomponent and fades in smoothly using opacity only, without a scale or\ntransform animation. New popovers should compose the individual parts as\nshown in the basic example.",
+        ),
+        h.p,
+        ComponentExample(h, {
+          code: demoCode("PopoverLegacyContentDemo"),
+          children: [PopoverLegacyContentDemo(h)],
+        }),
+        d.h3("Scrollable content"),
+        h.p,
+        h.p.children(
+          "When the arrow and heading should remain fixed, place the overflowing content\nin an inner scroll container. Existing overflow styles on the deprecated\n",
+          h.code("Popover.Content"),
+          " remain supported by its fade-only transition.",
+        ),
+        h.p,
+        ComponentExample(h, {
+          code: demoCode("PopoverOverflowDemo"),
+          children: [PopoverOverflowDemo(h)],
+        }),
+        d.h3("CSS variables"),
+        h.p,
+        h.p.children(
+          "Base UI exposes the space between the trigger and the viewport edge as\n",
+          h.code("--available-height"),
+          ". This example gives the popup a preferred height of\n320px, then uses the variable as its maximum height so the popup shrinks and\nits inner content scrolls when less space is available.",
+        ),
+        h.p,
+        ComponentExample(h, {
+          code: demoCode("PopoverCssVariablesDemo"),
+          children: [PopoverCssVariablesDemo(h)],
+        }),
+        d.h3("With Close Button"),
+        ComponentExample(h, {
+          code: demoCode("PopoverWithCloseDemo"),
+          children: [PopoverWithCloseDemo(h)],
+        }),
+        d.h3("Positioning"),
+        h.p,
+        h.p.children(
+          "Use the ",
+          h.code("side"),
+          " prop on ",
+          h.code("Popover.Positioner"),
+          " to control where the popover\nappears relative to the trigger.",
+        ),
+        h.p,
+        ComponentExample(h, {
+          code: demoCode("PopoverPositionDemo"),
+          children: [PopoverPositionDemo(h)],
+        }),
+        d.h3("Custom Content"),
+        h.p,
+        h.p.children(
+          "Popovers can contain any content, including custom layouts with avatars,\nbuttons, and more.",
+        ),
+        h.p,
+        ComponentExample(h, {
+          code: demoCode("PopoverCustomContentDemo"),
+          children: [PopoverCustomContentDemo(h)],
+        }),
+        d.h3("Open on Hover"),
+        h.p,
+        h.p.children(
+          "Use ",
+          h.code("openOnHover"),
+          " on the trigger to open the popover when the user hovers over\nit. You can also specify a ",
+          h.code("delay"),
+          " in milliseconds before the popover appears.",
+        ),
+        h.p,
+        ComponentExample(h, {
+          code: demoCode("PopoverOpenOnHoverDemo"),
+          children: [PopoverOpenOnHoverDemo(h)],
+        }),
+        d.h3("Virtual Anchor"),
+        h.p,
+        h.p.children(
+          "Use the ",
+          h.code("anchor"),
+          " prop on ",
+          h.code("Popover.Positioner"),
+          " to position the popover against\nan element other than the trigger, or against a virtual point (e.g., a\n",
+          h.code("DOMRect"),
+          " from ",
+          h.code("getBoundingClientRect()"),
+          "). This is useful when the trigger and\nthe desired anchor are in different component trees.",
+        ),
+        h.p,
+        ComponentExample(h, {
+          code: demoCode("PopoverVirtualAnchorDemo"),
+          children: [PopoverVirtualAnchorDemo(h)],
+        }),
+      ]),
+      ComponentSection(h, [
+        d.h2("API Reference"),
+        d.h3("Popover.Root"),
+        h.p.children(
+          "The root component that manages the popover’s open state.",
+        ),
+        PropsTable(h, { component: "Popover" }),
+        d.h3("Popover.Trigger"),
+        h.p,
+        h.p.children(
+          "A button that opens the popover when clicked. Use ",
+          h.code("render"),
+          " to render your own\nelement.",
+        ),
+        h.p,
+        PropsTable(h, { component: "Popover.Trigger" }),
+        d.h3("Popover.Portal"),
+        h.p,
+        h.p.children(
+          "Renders the popover outside the application DOM hierarchy. It uses the\ncontainer from ",
+          h.code("KumoPortalProvider"),
+          " by default and accepts a ",
+          h.code("container"),
+          " prop\nto override it.",
+        ),
+        h.p,
+        PropsTable(h, { component: "Popover.Portal" }),
+        d.h3("Popover.Backdrop"),
+        h.p.children("An optional backdrop rendered behind the popover."),
+        PropsTable(h, { component: "Popover.Backdrop" }),
+        d.h3("Popover.Positioner"),
+        h.p,
+        h.p.children(
+          "Positions the popup relative to its trigger or an ",
+          h.code("anchor"),
+          ". Use ",
+          h.code("side"),
+          ",\n",
+          h.code("align"),
+          ", and their offset props to control placement.",
+        ),
+        h.p,
+        PropsTable(h, { component: "Popover.Positioner" }),
+        d.h3("Popover.Popup"),
+        h.p,
+        h.p.children(
+          "The styled popup container. Place ",
+          h.code("Popover.Arrow"),
+          " and the popover content\ndirectly inside it.",
+        ),
+        h.p,
+        PropsTable(h, { component: "Popover.Popup" }),
+        d.h3("Popover.Arrow"),
+        h.p.children(
+          "An optional arrow that points toward the popover’s anchor.",
+        ),
+        PropsTable(h, { component: "Popover.Arrow" }),
+        d.h3("Popover.Viewport"),
+        h.p,
+        h.p.children(
+          "A viewport for animating content changes when one popup is shared by multiple\ntriggers. It is not required for ordinary popovers or scrolling content.",
+        ),
+        h.p,
+        PropsTable(h, { component: "Popover.Viewport" }),
+        d.h3("Popover.Content"),
+        h.p,
+        h.p.children(
+          "A deprecated compatibility wrapper that combines ",
+          h.code("Portal"),
+          ", ",
+          h.code("Positioner"),
+          ",\n",
+          h.code("Popup"),
+          ", and ",
+          h.code("Arrow"),
+          ". Existing usages remain supported, but new code should\ncompose the individual parts shown above.",
+        ),
+        h.p,
+        PropsTable(h, { component: "Popover.Content" }),
+        d.h3("Popover.Title"),
+        h.p.children("A heading that labels the popover for accessibility."),
+        PropsTable(h, { component: "Popover.Title" }),
+        d.h3("Popover.Description"),
+        h.p.children(
+          "A paragraph providing additional context about the popover content.",
+        ),
+        PropsTable(h, { component: "Popover.Description" }),
+        d.h3("Popover.Close"),
+        h.p,
+        h.p.children(
+          "A button that closes the popover when clicked. Use ",
+          h.code("render"),
+          " to render your own\nelement.",
+        ),
+        h.p,
+        PropsTable(h, { component: "Popover.Close" }),
+      ]),
+    ];
+  },
+});

@@ -6,6 +6,7 @@ import { Effect, Schema } from "effect";
 import { Mount, UiSchema } from "effect/ui";
 import { Html, HtmlSubscription } from "effect/ui/html";
 import { KumoMenuIcon } from "./KumoMenuIcon.ts";
+import { SearchDialog } from "./SearchDialog.ts";
 import { ThemeToggle } from "./ThemeToggle.ts";
 
 interface NavItem {
@@ -165,6 +166,7 @@ export const SidebarNavMessage = UiSchema.TaggedEnum({
   ClickedSection: { section: Section },
   ClickedSearch: {},
   PressedSearchShortcut: {},
+  ChangedSearchOpen: { open: Schema.Boolean },
 });
 export type SidebarNavMessage = typeof SidebarNavMessage.Type;
 
@@ -186,6 +188,7 @@ export const updateSidebarNav = (
           : { ...state, blocksOpen: !state.blocksOpen },
     ClickedSearch: () => ({ ...state, searchOpen: true }),
     PressedSearchShortcut: () => ({ ...state, searchOpen: true }),
+    ChangedSearchOpen: ({ open }) => ({ ...state, searchOpen: open }),
   });
 
 /** Cmd/Ctrl+K opens search. */
@@ -216,9 +219,6 @@ export interface SidebarNavProps<M> {
  * the sliding panel, as sibling elements. A component's view has one root,
  * so the state lives in App (`updateSidebarNav`), which also keeps it across
  * navigations like Astro's `transition:persist`.
- *
- * TODO(navigation): render SearchDialog (CommandPalette) from `searchOpen`
- * once CommandPalette and Dialog are ported.
  */
 export const SidebarNav = <M>(
   h: Html.H<M>,
@@ -418,5 +418,10 @@ export const SidebarNav = <M>(
           .onMount(PersistSidebarScroll())
           .children(...navContent()),
       ),
+    SearchDialog(h, {
+      open: model.searchOpen,
+      onOpenChange: (open) =>
+        toMessage(SidebarNavMessage.ChangedSearchOpen({ open })),
+    }),
   ];
 };

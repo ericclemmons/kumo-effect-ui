@@ -6,11 +6,14 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./blocks/*": "./src/blocks/*/index.ts",
     "./fixtures": "./src/fixtures/render.ts",
     "./styles": "./src/styles/kumo.css",
     "./icons": "./src/icons/phosphor/index.ts",
     "./icons/*": "./src/icons/phosphor/*.ts",
-    "./code": "./src/code/index.ts"
+    "./code": "./src/code/index.ts",
+    "./parity": "./src/parity.ts",
+    "./parity.css": "./src/parity.css"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -1,3 +1,4 @@
+export * from "./blocks/delete-resource/index.ts";
 export * from "./components/autocomplete/autocomplete.ts";
 export * from "./components/badge/badge.ts";
 export * from "./components/banner/banner.ts";
@@ -26,6 +27,7 @@ export * from "./components/input/input-area.ts";
 export * from "./components/input/input.ts";
 export * from "./components/label/label.ts";
 export * from "./components/layer-card/layer-card.ts";
+export * from "./components/layer-dialog/layer-dialog.ts";
 export * from "./components/link/link.ts";
 export * from "./components/loader/loader.ts";
 export * from "./components/menubar/menubar.ts";

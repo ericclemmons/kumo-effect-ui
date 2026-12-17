@@ -1,6 +1,7 @@
 import { cn } from "@kumo-effect/kumo";
-import type { View } from "effect/ui";
-import type { Html } from "effect/ui/html";
+import { Schema } from "effect";
+import { UiSchema, type View } from "effect/ui";
+import { Html } from "effect/ui/html";
 import type { Highlighted, HighlightedDemo } from "../../lib/highlight.ts";
 import { CodeBlock } from "./CodeBlock.ts";
 
@@ -25,6 +26,19 @@ export const ComponentPreview = <M, C extends View.Children<M>>(
     .attrs(attrs)
     .children(children);
 
+// A component path for the demo, so a page can show two demos that each hold
+// an unkeyed component of the same name.
+const DemoScope = Html.component({
+  name: "Demo",
+  model: Schema.Struct({}),
+  message: UiSchema.TaggedEnum({}),
+  slots: ["demo"],
+}).make({
+  init: () => ({}),
+  update: {},
+  view: (h) => h.slots.demo ?? null,
+});
+
 // "ButtonLoadingDemo" → "button-loading"
 const toKebabCase = (str: string) =>
   str
@@ -41,6 +55,11 @@ export interface ComponentExampleProps<M, C extends View.Children<M>> {
   readonly code: HighlightedDemo | Highlighted;
   readonly vrSection?: string | undefined;
   readonly vrTitle?: string | undefined;
+  /**
+   * Scopes the demo's components. Defaults to the demo name; a page that
+   * shows one demo twice gives the repeat its own key.
+   */
+  readonly key?: string | undefined;
   /** The live demo. */
   readonly children: C;
 }
@@ -54,9 +73,10 @@ export interface ComponentExampleProps<M, C extends View.Children<M>> {
  */
 export const ComponentExample = <M, C extends View.Children<M>>(
   h: Html.H<M>,
-  { code, vrSection, vrTitle, children }: ComponentExampleProps<M, C>,
+  { code, vrSection, vrTitle, key, children }: ComponentExampleProps<M, C>,
 ) => {
   const demo = "demo" in code ? code.demo : undefined;
+  const scope = key ?? demo;
   const section = vrSection ?? (demo ? toKebabCase(demo) : undefined);
   const title = vrTitle ?? (demo ? toTitleCase(demo) : undefined);
   const attrs = section
@@ -68,12 +88,15 @@ export const ComponentExample = <M, C extends View.Children<M>>(
           section.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
       }
     : {};
-  return h.div
-    .class("not-prose overflow-hidden rounded-lg")
-    .children(
-      ComponentPreview(h, { attrs, children }),
-      h.div.class("component-example-code").children(CodeBlock(h, { code })),
-    );
+  return h.div.class("not-prose overflow-hidden rounded-lg").children(
+    ComponentPreview(h, {
+      attrs,
+      children: scope
+        ? [DemoScope(h, { key: scope, slots: { demo: children } })]
+        : children,
+    }),
+    h.div.class("component-example-code").children(CodeBlock(h, { code })),
+  );
 };
 
 /** Port of `ComponentSection.astro`. */

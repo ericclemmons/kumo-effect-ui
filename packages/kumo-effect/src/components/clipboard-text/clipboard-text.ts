@@ -1,6 +1,7 @@
 import { Schema } from "effect";
-import { Command, UiSchema } from "effect/ui";
+import { Command, Mount, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
+import { Positioning } from "effect/ui/kit";
 import { CheckIcon } from "../../icons/phosphor/Check.ts";
 import { CopyIcon } from "../../icons/phosphor/Copy.ts";
 import { EyeIcon } from "../../icons/phosphor/Eye.ts";
@@ -9,11 +10,9 @@ import { Icon } from "../../icons/icon.ts";
 import { cn } from "../../utils/cn.ts";
 import { CopyText, Wait } from "../../utils/copy.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
+import { fragment } from "../../utils/overlay.ts";
 import { Button } from "../button/button.ts";
-import {
-  type TooltipTriggerElement,
-  tooltipTrigger,
-} from "../tooltip/tooltip.ts";
+import { TooltipRoot, TooltipSide } from "../tooltip/tooltip.ts";
 
 const COPIED_FEEDBACK_MS = 1500;
 
@@ -95,6 +94,7 @@ const Message = UiSchema.TaggedEnum({
   ClickedReveal: {},
   CompletedCopy: { ok: Schema.Boolean, attempt: Schema.Number },
   ElapsedFeedback: { attempt: Schema.Number },
+  ChangedPlacement: { placement: Positioning.Placement },
 });
 const Events = UiSchema.TaggedEnum({ Copied: {} });
 
@@ -108,7 +108,7 @@ const Props = Schema.Struct({
     Schema.Struct({
       text: Schema.optional(Schema.String),
       copiedText: Schema.optional(Schema.String),
-      side: Schema.optional(Schema.String),
+      side: Schema.optional(TooltipSide),
     }),
   ),
   copyAction: Schema.String,
@@ -116,12 +116,23 @@ const Props = Schema.Struct({
   hideAction: Schema.String,
 });
 
+const TOOLTIP_POPUP_CLASSES = cn(
+  "flex origin-[var(--transform-origin)] flex-col rounded-md bg-kumo-base px-3 py-1.5 text-xs text-kumo-default",
+  "shadow-md outline outline-kumo-line",
+);
+const TOAST_CLASSES = cn(
+  "flex origin-[var(--transform-origin)] flex-col rounded-md bg-kumo-base px-3 py-1.5 font-sans text-xs text-kumo-default",
+  "shadow-lg outline outline-kumo-line",
+);
+
 /**
  * The stateful ClipboardText.
  *
- * TODO(overlays): with `tooltip`, Kumo shows a Base UI tooltip on hover and an
- * anchored "Copied" toast on click. This port marks the button as a tooltip
- * trigger only; the popup and toast come with the Tooltip/Toast ports.
+ * With `tooltip`, Kumo shows a Base UI tooltip on hover and a "Copied" toast
+ * anchored to the button on click. The kit's toasts can't be anchored (see
+ * `effect/ui/kit/Toast`), so this draws Base UI's toast viewport, positioner
+ * and root itself, placed with `Positioning.TrackPosition`. Copying again
+ * while it shows restarts its timer and plays the bump animation.
  */
 export const ClipboardTextComponent = Html.component({
   name: "ClipboardText",
@@ -130,11 +141,20 @@ export const ClipboardTextComponent = Html.component({
     copied: Schema.Boolean,
     revealed: Schema.Boolean,
     attempt: Schema.Number,
+    /** Copies while the toast showed, as Base UI's `updateKey`. */
+    bump: Schema.Number,
+    placement: Schema.NullOr(Positioning.Placement),
   }),
   message: Message,
   events: Events,
 }).make({
-  init: () => ({ copied: false, revealed: false, attempt: 0 }),
+  init: () => ({
+    copied: false,
+    revealed: false,
+    attempt: 0,
+    bump: 0,
+    placement: null,
+  }),
   update: {
     ClickedCopy: ($) => {
       const attempt = $.model.attempt + 1;
@@ -148,7 +168,8 @@ export const ClipboardTextComponent = Html.component({
     ClickedReveal: ($) => $.evolve({ revealed: !$.model.revealed }),
     CompletedCopy: ($, { ok, attempt }) => {
       if (!ok || attempt !== $.model.attempt) return $;
-      return $.evolve({ copied: true })
+      const bump = $.props.tooltip && $.model.copied ? $.model.bump + 1 : 0;
+      return $.evolve({ copied: true, bump })
         .run(
           Command.map(Wait.make({ ms: COPIED_FEEDBACK_MS }), () =>
             Message.ElapsedFeedback({ attempt }),
@@ -157,9 +178,12 @@ export const ClipboardTextComponent = Html.component({
         .emit(Events.Copied());
     },
     ElapsedFeedback: ($, { attempt }) =>
-      attempt === $.model.attempt ? $.evolve({ copied: false }) : $,
+      attempt === $.model.attempt
+        ? $.evolve({ copied: false, placement: null })
+        : $,
+    ChangedPlacement: ($, { placement }) => $.evolve({ placement }),
   },
-  view: (h, { copied, revealed }) => {
+  view: (h, { copied, revealed, bump, placement }) => {
     const p = h.props;
     const size = p.size as KumoClipboardTextSize;
     const sizeConfig = resolveVariant(
@@ -202,14 +226,91 @@ export const ClipboardTextComponent = Html.component({
           .children(Icon(h, CopyIcon)),
       ],
     });
-    // An untitled Button is its element, so it can be the tooltip's trigger.
-    const copyButton = p.tooltip
-      ? tooltipTrigger(
-          h,
-          button as TooltipTriggerElement,
-          p.tooltip.text ?? "Copy",
-        )
-      : button;
+    const tooltip = p.tooltip;
+    const side = tooltip?.side ?? "top";
+    const buttonId = h.id("copy");
+    const toastArgs = Positioning.trackArgs(
+      { side, sideOffset: 8, topLayer: false },
+      { side, anchorSelector: `[id="${buttonId}"]` },
+    );
+    const toastRoot = h.div
+      .key(`toast-${bump}`)
+      .attrs({
+        role: "dialog",
+        tabindex: "0",
+        "aria-modal": "false",
+        "aria-describedby": h.id("toast-description"),
+      })
+      .class(cn(TOAST_CLASSES, bump > 0 && "animate-clipboard-toast-bump"))
+      .attr(
+        "style",
+        "--toast-swipe-movement-x:0px;--toast-swipe-movement-y:0px;--toast-index:0;--toast-offset-y:0px",
+      )
+      .children(h.p.attr("id", h.id("toast-description")).children(copiedText));
+    const toasts = h.div
+      .attrs({
+        tabindex: "-1",
+        role: "region",
+        "aria-live": "polite",
+        "aria-atomic": "false",
+        "aria-relevant": "additions text",
+        "aria-label": "Notifications",
+      })
+      .class("pointer-events-none fixed inset-0 isolate")
+      .children(
+        copied
+          ? h.div
+              .attrs({
+                "data-side": placement?.side ?? side,
+                "data-align": placement?.align ?? "center",
+                role: "presentation",
+                style: Positioning.positionerStyle(toastArgs.positionMethod),
+              })
+              .class("absolute")
+              .onMount(
+                Positioning.TrackPosition(toastArgs).pipe(
+                  Mount.map((placement) =>
+                    Message.ChangedPlacement({ placement }),
+                  ),
+                ),
+              )
+              .children(toastRoot)
+          : null,
+      );
+    const copyButton = tooltip
+      ? [
+          toasts,
+          TooltipRoot(h, {
+            key: "copy-tooltip",
+            props: {
+              disabled: copied,
+              side,
+              sideOffset: 8,
+              closeOnClick: false,
+              triggerId: buttonId,
+            },
+            onEmit: { ChangedOpen: () => undefined },
+            view: (t) =>
+              fragment(
+                h,
+                t.trigger(button as any),
+                t.rendered
+                  ? t
+                      .portal(h.div)
+                      .children(
+                        t
+                          .positioner(h.div)
+                          .children(
+                            t
+                              .popup(h.div.class(TOOLTIP_POPUP_CLASSES))
+                              .children(tooltip.text ?? "Copy"),
+                          ),
+                      )
+                  : null,
+              ),
+          }),
+        ]
+      : [button];
 
     return h.div
       .class(
@@ -238,7 +339,7 @@ export const ClipboardTextComponent = Html.component({
               children: Icon(h, revealed ? EyeSlashIcon : EyeIcon),
             })
           : null,
-        copyButton,
+        ...copyButton,
         h.span
           .class("sr-only")
           .attr("aria-live", "polite")

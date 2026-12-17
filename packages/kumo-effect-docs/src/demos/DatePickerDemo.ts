@@ -1,5 +1,6 @@
 // Port of kumo-docs-astro/src/components/demos/DatePickerDemo.tsx.
-import { DatePicker } from "@kumo-effect/kumo";
+import { Button, DatePicker, Popover } from "@kumo-effect/kumo";
+import { CalendarDotsIcon } from "@kumo-effect/kumo/icons/CalendarDots";
 import { Schema } from "effect";
 import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
@@ -33,7 +34,7 @@ const DatePickerSingle = Html.component({
       }),
       h.p
         .class("text-sm text-kumo-subtle")
-        .children(`Selected: ${date ? date.toLocaleDateString() : "None"}`),
+        .children("Selected: ", date ? date.toLocaleDateString() : "None"),
     );
   },
 });
@@ -41,8 +42,8 @@ const DatePickerSingle = Html.component({
 /**
  * Single date selection.
  */
-export const DatePickerSingleDemo = <M>(h: Html.H<M>) =>
-  (DatePickerSingle as any)(h, {});
+export const DatePickerSingleDemo = <M>(h: Html.H<M>, key?: string) =>
+  (DatePickerSingle as any)(h, key === undefined ? {} : { key });
 
 const MultipleMessage = UiSchema.TaggedEnum({
   Picked: { times: Schema.NullOr(Schema.Array(Schema.Number)) },
@@ -73,7 +74,7 @@ const DatePickerMultiple = Html.component({
       }),
       h.p
         .class("text-sm text-kumo-subtle")
-        .children(`Selected: ${model.dates?.length ?? 0} date(s)`),
+        .children("Selected: ", String(model.dates?.length ?? 0), " date(s)"),
     ),
 });
 
@@ -134,9 +135,11 @@ export const DatePickerRangeDemo = <M>(h: Html.H<M>) =>
 /**
  * Date range with minimum 3 nights and maximum 7 nights.
  */
+// TODO(date-picker): `footer` only takes a string, so React's <span className="text-xs text-kumo-subtle"> wrapper is missing.
 export const DatePickerRangeMinMaxDemo = <M>(h: Html.H<M>) =>
   h.div.class("flex flex-col gap-4").children(
     DatePicker(h, {
+      key: "range-min-max",
       className: "p-3",
       mode: "range",
       min: 3,
@@ -148,19 +151,245 @@ export const DatePickerRangeMinMaxDemo = <M>(h: Html.H<M>) =>
 /**
  * Month and year dropdowns for jumping straight to a date.
  */
+// TODO(date-picker): `captionLayout="dropdown"` isn't ported, so this shows the plain caption.
 export const DatePickerDropdownCaptionDemo = <M>(h: Html.H<M>) =>
   DatePicker(h, {
+    key: "dropdown-caption",
     className: "p-3",
     mode: "single",
     startMonth: new Date(2020, 0),
     endMonth: new Date(2030, 11),
   });
 
-// TODO: DatePickerPopoverDemo needs Popover (not ported yet)
+// TODO(popover): Trigger's `render` type doesn't accept Button's return type, hence `as never`.
+const DatePickerPopover = Html.component({
+  name: "DatePickerPopoverDemo",
+  props: Schema.Struct({}),
+  model: Schema.Struct({ date: NullableTime }),
+  message: SingleMessage,
+}).make({
+  init: () => ({ date: null }),
+  update: ($, message) =>
+    SingleMessage.match(message, {
+      Picked: ({ time }) => $.evolve({ date: time }),
+    }),
+  view: (h, model) => {
+    const date = toDate(model.date);
+    return Popover.Root(h, {
+      key: "date-picker-popover",
+      children: (popover) => [
+        Popover.Trigger(h, popover, {
+          render: Button(h, {
+            variant: "outline",
+            icon: CalendarDotsIcon,
+            children: date ? date.toLocaleDateString() : "Pick a date",
+          }) as never,
+        }),
+        Popover.Content(h, popover, {
+          className: "p-3",
+          children: DatePicker(h, {
+            mode: "single",
+            selected: date,
+            onChange: (d) =>
+              d ? SingleMessage.Picked({ time: d.getTime() }) : undefined,
+          }),
+        }),
+      ],
+    });
+  },
+});
 
-// TODO: DatePickerRangePopoverDemo needs Popover (not ported yet)
+/**
+ * Date picker composed with a Popover for dropdown behavior.
+ */
+export const DatePickerPopoverDemo = <M>(h: Html.H<M>) =>
+  (DatePickerPopover as any)(h, {});
 
-// TODO: DatePickerRangeWithPresetsDemo needs Popover (not ported yet)
+const formatRange = (from: Date | undefined, to: Date | undefined) => {
+  if (!from) return "Select dates";
+  if (!to) return from.toLocaleDateString();
+  return `${from.toLocaleDateString()} – ${to.toLocaleDateString()}`;
+};
+
+const DatePickerRangePopover = Html.component({
+  name: "DatePickerRangePopoverDemo",
+  props: Schema.Struct({}),
+  model: Schema.Struct({ from: NullableTime, to: NullableTime }),
+  message: RangeMessage,
+}).make({
+  init: () => ({ from: null, to: null }),
+  update: ($, message) =>
+    RangeMessage.match(message, {
+      Picked: ({ from, to }) => $.set({ from, to }),
+    }),
+  view: (h, model) => {
+    const from = toDate(model.from);
+    const to = toDate(model.to);
+    return Popover.Root(h, {
+      key: "date-picker-range-popover",
+      children: (popover) => [
+        Popover.Trigger(h, popover, {
+          render: Button(h, {
+            variant: "outline",
+            icon: CalendarDotsIcon,
+            children: formatRange(from, to),
+          }) as never,
+        }),
+        Popover.Content(h, popover, {
+          className: "p-3",
+          children: DatePicker(h, {
+            mode: "range",
+            selected: from || to ? { from, to } : undefined,
+            onChange: (range) =>
+              RangeMessage.Picked({
+                from: range?.from?.getTime() ?? null,
+                to: range?.to?.getTime() ?? null,
+              }),
+            numberOfMonths: 2,
+          }),
+        }),
+      ],
+    });
+  },
+});
+
+/**
+ * Date range picker composed with a Popover for dropdown behavior.
+ */
+export const DatePickerRangePopoverDemo = <M>(h: Html.H<M>) =>
+  (DatePickerRangePopover as any)(h, {});
+
+const PresetsMessage = UiSchema.TaggedEnum({
+  Picked: { from: NullableTime, to: NullableTime },
+  ClickedPreset: { from: Schema.Number, to: Schema.Number },
+  ChangedMonth: { time: Schema.Number },
+});
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const DatePickerRangeWithPresets = Html.component({
+  name: "DatePickerRangeWithPresetsDemo",
+  props: Schema.Struct({}),
+  model: Schema.Struct({
+    from: NullableTime,
+    to: NullableTime,
+    month: Schema.Number,
+  }),
+  message: PresetsMessage,
+}).make({
+  init: () => ({ from: null, to: null, month: Date.now() }),
+  update: ($, message) =>
+    PresetsMessage.match(message, {
+      Picked: ({ from, to }) => $.evolve({ from, to }),
+      ClickedPreset: ({ from, to }) => $.evolve({ from, to, month: from }),
+      ChangedMonth: ({ time }) => $.evolve({ month: time }),
+    }),
+  view: (h, model) => {
+    const from = toDate(model.from);
+    const to = toDate(model.to);
+    const today = new Date();
+
+    const presets = [
+      { label: "Today", range: { from: today, to: today } },
+      {
+        label: "Last 7 days",
+        range: { from: new Date(today.getTime() - 6 * DAY_MS), to: today },
+      },
+      {
+        label: "Last 30 days",
+        range: { from: new Date(today.getTime() - 29 * DAY_MS), to: today },
+      },
+      {
+        label: "Last 90 days",
+        range: { from: new Date(today.getTime() - 89 * DAY_MS), to: today },
+      },
+      {
+        label: "This month",
+        range: {
+          from: new Date(today.getFullYear(), today.getMonth(), 1),
+          to: new Date(today.getFullYear(), today.getMonth() + 1, 0),
+        },
+      },
+      {
+        label: "Last month",
+        range: {
+          from: new Date(today.getFullYear(), today.getMonth() - 1, 1),
+          to: new Date(today.getFullYear(), today.getMonth(), 0),
+        },
+      },
+    ];
+
+    const isPresetActive = (preset: { range: { from: Date; to: Date } }) =>
+      !!from &&
+      !!to &&
+      from.toDateString() === preset.range.from.toDateString() &&
+      to.toDateString() === preset.range.to.toDateString();
+
+    return Popover.Root(h, {
+      key: "date-picker-range-presets",
+      children: (popover) => [
+        Popover.Trigger(h, popover, {
+          render: Button(h, {
+            variant: "outline",
+            icon: CalendarDotsIcon,
+            children: formatRange(from, to),
+          }) as never,
+        }),
+        Popover.Content(h, popover, {
+          className: "p-0",
+          children: h.div.class("flex").children(
+            h.div
+              .class(
+                "flex flex-col gap-1 border-r border-kumo-hairline p-2 text-sm",
+              )
+              .children(
+                ...presets.map((preset) =>
+                  h.button
+                    .attr("type", "button")
+                    .on(
+                      "click",
+                      PresetsMessage.ClickedPreset({
+                        from: preset.range.from.getTime(),
+                        to: preset.range.to.getTime(),
+                      }),
+                    )
+                    .class(
+                      `rounded-md px-3 py-1.5 text-left whitespace-nowrap ${
+                        isPresetActive(preset)
+                          ? "bg-kumo-contrast text-kumo-inverse"
+                          : "text-kumo-subtle hover:bg-kumo-control"
+                      }`,
+                    )
+                    .children(preset.label),
+                ),
+              ),
+            h.div.class("p-3").children(
+              DatePicker(h, {
+                mode: "range",
+                selected: from || to ? { from, to } : undefined,
+                onChange: (range) =>
+                  PresetsMessage.Picked({
+                    from: range?.from?.getTime() ?? null,
+                    to: range?.to?.getTime() ?? null,
+                  }),
+                month: new Date(model.month),
+                onMonthChange: (month) =>
+                  PresetsMessage.ChangedMonth({ time: month.getTime() }),
+                numberOfMonths: 2,
+              }),
+            ),
+          ),
+        }),
+      ],
+    });
+  },
+});
+
+/**
+ * Date range picker with preset options in a popover.
+ */
+export const DatePickerRangeWithPresetsDemo = <M>(h: Html.H<M>) =>
+  (DatePickerRangeWithPresets as any)(h, {});
 
 const DisabledMessage = UiSchema.TaggedEnum({
   Picked: { times: Schema.NullOr(Schema.Array(Schema.Number)) },
@@ -210,5 +439,6 @@ const DatePickerDisabledWithFooter = Html.component({
 /**
  * Date picker with disabled dates and a footer showing usage limits.
  */
+// TODO(date-picker): `footer` only takes a string, so React's <p className="w-full pt-2 text-xs text-kumo-subtle"> wrapper is missing.
 export const DatePickerDisabledWithFooterDemo = <M>(h: Html.H<M>) =>
   (DatePickerDisabledWithFooter as any)(h, {});

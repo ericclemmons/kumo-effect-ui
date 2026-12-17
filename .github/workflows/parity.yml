@@ -1,0 +1,52 @@
+name: Parity
+
+# Kumo Effect UI fork only: scores the Effect UI port against @cloudflare/kumo@latest.
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  parity:
+    if: github.repository == 'ericclemmons/kumo-effect-ui'
+    timeout-minutes: 90
+    # Playwright 1.57 does not support ubuntu-latest (26.04) yet.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: ./.github/actions/install-dependencies
+      - name: Install Chromium
+        run: pnpm --filter @kumo-effect/parity exec playwright install --with-deps chromium chromium-headless-shell
+      - name: Self-check (reference vs reference must be 100%)
+        run: pnpm parity --self --suite components --out report-self
+      - name: Score the port and compare with baseline.json
+        run: pnpm parity --check-baseline
+        env:
+          PARITY_DOCS_CANDIDATE: ${{ vars.PARITY_DOCS_CANDIDATE }}
+      - name: Job summary
+        if: always()
+        run: |
+          node -e '
+            const s = require("./packages/kumo-parity/report/summary.json");
+            const rows = Object.entries(s.components).map(([k, t]) => `| ${k} | ${t.identical}/${t.total} | ${t.score}% |`).join("\n");
+            console.log(`## Kumo parity: ${s.overall.score}%\n\n${s.overall.identical}/${s.overall.total} states identical. Reference @cloudflare/kumo@${s.kumoVersion}. Candidate: ${s.candidate}.\n\n| Component | Identical | Score |\n| --- | --- | --- |\n${rows}`);
+          ' >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: parity-report
+          path: |
+            packages/kumo-parity/report
+            packages/kumo-parity/report-self
+          retention-days: 14

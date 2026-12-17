@@ -7,8 +7,10 @@ import { Html } from "effect/ui/html";
 export const SliderBasicDemo = <M>(h: Html.H<M>) =>
   Slider(h, { label: "Volume", defaultValue: 40, className: "w-72" });
 
-export const SliderRangeDemo = <M>(h: Html.H<M>) =>
+// TODO(slider): the instance key defaults to the label, so the page's two range sliders need distinct keys.
+export const SliderRangeDemo = <M>(h: Html.H<M>, key?: string) =>
   Slider(h, {
+    key,
     label: "Price range",
     defaultValue: [25, 75],
     getAriaLabel: (index) => (index === 0 ? "Minimum price" : "Maximum price"),

@@ -16,6 +16,7 @@ import { comboboxFixtures } from "./combobox.ts";
 import { commandPaletteFixtures } from "./command-palette.ts";
 import { datePickerFixtures } from "./date-picker.ts";
 import { dateRangePickerFixtures } from "./date-range-picker.ts";
+import { deleteResourceFixtures } from "./delete-resource.ts";
 import { dialogFixtures } from "./dialog.ts";
 import { dropdownMenuFixtures } from "./dropdown-menu.ts";
 import { emptyFixtures } from "./empty.ts";
@@ -28,13 +29,16 @@ import { inputFixtures } from "./input.ts";
 import { inputGroupFixtures } from "./input-group.ts";
 import { labelFixtures } from "./label.ts";
 import { layerCardFixtures } from "./layer-card.ts";
+import { layerDialogFixtures } from "./layer-dialog.ts";
 import { linkFixtures } from "./link.ts";
 import { mapFixtures } from "./maps.ts";
 import { menuBarFixtures } from "./menubar.ts";
 import { meterFixtures } from "./meter.ts";
+import { pageHeaderFixtures } from "./page-header.ts";
 import { paginationFixtures } from "./pagination.ts";
 import { popoverFixtures } from "./popover.ts";
 import { radioFixtures } from "./radio.ts";
+import { resourceListFixtures } from "./resource-list.ts";
 import { sankeyChartFixtures } from "./sankey-chart.ts";
 import { selectFixtures } from "./select.ts";
 import { sensitiveInputFixtures } from "./sensitive-input.ts";
@@ -71,6 +75,7 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...commandPaletteFixtures,
   ...datePickerFixtures,
   ...dateRangePickerFixtures,
+  ...deleteResourceFixtures,
   ...dialogFixtures,
   ...dropdownMenuFixtures,
   ...emptyFixtures,
@@ -83,13 +88,16 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...inputGroupFixtures,
   ...labelFixtures,
   ...layerCardFixtures,
+  ...layerDialogFixtures,
   ...linkFixtures,
   ...mapFixtures,
   ...menuBarFixtures,
   ...meterFixtures,
+  ...pageHeaderFixtures,
   ...paginationFixtures,
   ...popoverFixtures,
   ...radioFixtures,
+  ...resourceListFixtures,
   ...sankeyChartFixtures,
   ...selectFixtures,
   ...sensitiveInputFixtures,

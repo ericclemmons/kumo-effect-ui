@@ -1,6 +1,9 @@
 import * as echarts from "echarts";
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
+import { DeleteResource } from "../blocks/delete-resource/delete-resource.ts";
+import { PageHeader } from "../blocks/page-header/page-header.ts";
+import { ResourceListPage } from "../blocks/resource-list/resource-list.ts";
 import { Badge } from "../components/badge/badge.ts";
 import { Banner } from "../components/banner/banner.ts";
 import { Breadcrumbs } from "../components/breadcrumbs/breadcrumbs.ts";
@@ -56,6 +59,10 @@ import { Flow } from "../components/flow/flow.ts";
 import { Grid, GridItem } from "../components/grid/grid.ts";
 import { InlineCopyText } from "../components/inline-copy-text/inline-copy-text.ts";
 import { LayerCard } from "../components/layer-card/layer-card.ts";
+import {
+  LayerDialog,
+  type LayerDialogParts,
+} from "../components/layer-dialog/layer-dialog.ts";
 import { Link } from "../components/link/link.ts";
 import { Meter } from "../components/meter/meter.ts";
 import { SkeletonLine } from "../components/skeleton-line/skeleton-line.ts";
@@ -73,6 +80,7 @@ import { Toolbar } from "../components/toolbar/toolbar.ts";
 import { Icon, type IconData, type IconOptions } from "../icons/icon.ts";
 import { CommandPaletteDemo } from "./navigation-demos.ts";
 import { ToastDemo } from "./toast-demo.ts";
+import { ToolbarComboboxDemo, ToolbarSelectDemo } from "./toolbar-demo.ts";
 import type { Fixture, FixtureNode } from "./types.ts";
 
 export type { Fixture, FixtureNode, FixtureStep } from "./types.ts";
@@ -86,6 +94,8 @@ type RenderChildren = <M>(
   scope: Scope,
 ) => Array<any>;
 type Scope = Record<string, Renderer | LazyRenderer>;
+/** Extra renderers by node type, checked before the built-in ones (used by `../parity.ts`). */
+export type FixtureScope = Scope;
 
 /** A part that renders its children itself, later: they get a thunk. */
 interface LazyRenderer {
@@ -95,6 +105,8 @@ interface LazyRenderer {
     /** Renders the children, with `extra` renderers added to the scope. */
     children: (extra?: Scope) => any,
   ) => unknown;
+  /** Props passed as fixture nodes, for parts the renderer binds itself. */
+  readonly raw?: ReadonlyArray<string>;
 }
 
 /**
@@ -139,42 +151,43 @@ const positionKeys = [
   "positionMethod",
 ];
 
+const dropdownScope = (menu: DropdownMenuParts): Scope => ({
+  "DropdownMenu.Trigger": (h, props) =>
+    DropdownMenu.Trigger(h, menu, props as never),
+  "DropdownMenu.Content": (h, props) =>
+    DropdownMenu.Content(h, menu, props as never),
+  "DropdownMenu.Item": (h, props) => DropdownMenu.Item(h, menu, props as never),
+  "DropdownMenu.CheckboxItem": (h, props) =>
+    DropdownMenu.CheckboxItem(h, menu, props as never),
+  "DropdownMenu.RadioGroup": {
+    lazy: (h, props, children) =>
+      DropdownMenu.RadioGroup(h, menu, { ...props, children } as never),
+  },
+  "DropdownMenu.RadioItem": {
+    lazy: (h, props, children) =>
+      DropdownMenu.RadioItem(h, menu, { ...props, children } as never),
+  },
+  "DropdownMenu.RadioItemIndicator": (h, props) =>
+    DropdownMenu.RadioItemIndicator(h, menu, props as never),
+  "DropdownMenu.Label": (h, props) =>
+    DropdownMenu.Label(h, menu, props as never),
+  "DropdownMenu.Separator": (h, props) =>
+    DropdownMenu.Separator(h, menu, props as never),
+  "DropdownMenu.Shortcut": (h, props) =>
+    DropdownMenu.Shortcut(h, props as never),
+  "DropdownMenu.Group": {
+    lazy: (h, props, children) =>
+      DropdownMenu.Group(h, menu, { ...props, children } as never),
+  },
+});
+
 const compounds: Record<string, CompoundRenderer> = {
   DropdownMenu: (h, props, children, render) =>
     DropdownMenu.Root(h, {
       ...(props as object),
       ...pick(childProps(children, "DropdownMenu.Content"), positionKeys),
       children: (menu: DropdownMenuParts) =>
-        render(h, children, {
-          "DropdownMenu.Trigger": (h, props) =>
-            DropdownMenu.Trigger(h, menu, props as never),
-          "DropdownMenu.Content": (h, props) =>
-            DropdownMenu.Content(h, menu, props as never),
-          "DropdownMenu.Item": (h, props) =>
-            DropdownMenu.Item(h, menu, props as never),
-          "DropdownMenu.CheckboxItem": (h, props) =>
-            DropdownMenu.CheckboxItem(h, menu, props as never),
-          "DropdownMenu.RadioGroup": {
-            lazy: (h, props, children) =>
-              DropdownMenu.RadioGroup(h, menu, { ...props, children } as never),
-          },
-          "DropdownMenu.RadioItem": {
-            lazy: (h, props, children) =>
-              DropdownMenu.RadioItem(h, menu, { ...props, children } as never),
-          },
-          "DropdownMenu.RadioItemIndicator": (h, props) =>
-            DropdownMenu.RadioItemIndicator(h, menu, props as never),
-          "DropdownMenu.Label": (h, props) =>
-            DropdownMenu.Label(h, menu, props as never),
-          "DropdownMenu.Separator": (h, props) =>
-            DropdownMenu.Separator(h, menu, props as never),
-          "DropdownMenu.Shortcut": (h, props) =>
-            DropdownMenu.Shortcut(h, props as never),
-          "DropdownMenu.Group": {
-            lazy: (h, props, children) =>
-              DropdownMenu.Group(h, menu, { ...props, children } as never),
-          },
-        }),
+        render(h, children, dropdownScope(menu)),
     } as never),
   "Dialog.Root": (h, props, children, render) =>
     Dialog.Root(h, {
@@ -188,6 +201,80 @@ const compounds: Record<string, CompoundRenderer> = {
           "Dialog.Description": (h, props) =>
             Dialog.Description(h, dialog, props as never),
           "Dialog.Close": (h, props) => Dialog.Close(h, dialog, props as never),
+        }),
+    } as never),
+  "LayerDialog.Alert": (h, props, children, render) =>
+    LayerDialog.Alert(h, {
+      ...(props as object),
+      children: (dialog: LayerDialogParts) =>
+        render(h, children, {
+          "LayerDialog.Trigger": (h, props) =>
+            LayerDialog.Trigger(h, dialog, props as never),
+          "LayerDialog.Content": (h, props) =>
+            LayerDialog.Content(h, dialog, props as never),
+          "LayerDialog.Title": (h, props) =>
+            LayerDialog.Title(h, dialog, props as never),
+          "LayerDialog.Description": (h, props) =>
+            LayerDialog.Description(h, dialog, props as never),
+          "LayerDialog.Body": (h, props) =>
+            LayerDialog.Body(h, dialog, props as never),
+          "LayerDialog.Actions": (h, props) =>
+            LayerDialog.Actions(h, dialog, props as never),
+          "LayerDialog.Action": {
+            raw: ["menu"],
+            lazy: (h, props, children) =>
+              LayerDialog.Action(h, dialog, {
+                ...props,
+                children: children(),
+                menu: props.menu
+                  ? (menu: DropdownMenuParts) =>
+                      render(
+                        h,
+                        props.menu as ReadonlyArray<FixtureNode>,
+                        dropdownScope(menu),
+                      )
+                  : undefined,
+              } as never),
+          },
+          "LayerDialog.Separator": (h, props) =>
+            LayerDialog.Separator(h, props as never),
+        }),
+    } as never),
+  "LayerDialog.Root": (h, props, children, render) =>
+    LayerDialog.Root(h, {
+      ...(props as object),
+      children: (dialog: LayerDialogParts) =>
+        render(h, children, {
+          "LayerDialog.Trigger": (h, props) =>
+            LayerDialog.Trigger(h, dialog, props as never),
+          "LayerDialog.Content": (h, props) =>
+            LayerDialog.Content(h, dialog, props as never),
+          "LayerDialog.Title": (h, props) =>
+            LayerDialog.Title(h, dialog, props as never),
+          "LayerDialog.Description": (h, props) =>
+            LayerDialog.Description(h, dialog, props as never),
+          "LayerDialog.Body": (h, props) =>
+            LayerDialog.Body(h, dialog, props as never),
+          "LayerDialog.Actions": (h, props) =>
+            LayerDialog.Actions(h, dialog, props as never),
+          "LayerDialog.Action": {
+            raw: ["menu"],
+            lazy: (h, props, children) =>
+              LayerDialog.Action(h, dialog, {
+                ...props,
+                children: children(),
+                menu: props.menu
+                  ? (menu: DropdownMenuParts) =>
+                      render(
+                        h,
+                        props.menu as ReadonlyArray<FixtureNode>,
+                        dropdownScope(menu),
+                      )
+                  : undefined,
+              } as never),
+          },
+          "LayerDialog.Separator": (h, props) =>
+            LayerDialog.Separator(h, props as never),
         }),
     } as never),
   Select: (h, props, children, render) =>
@@ -283,6 +370,7 @@ const renderers: Record<string, Renderer> = {
   "Checkbox.Legend": (h, props) => Checkbox.Legend(h, props as never),
   ComboboxDemo: (h, props) => ComboboxDemo(h, props as never),
   DatePicker: (h, props) => DatePicker(h, props as never),
+  DeleteResource: (h, props) => DeleteResource(h, props as never),
   DateRangePicker: (h, props) => DateRangePicker(h, props as never),
   Field: (h, props) => Field(h, props as never),
   Input: (h, props) => Input(h, props as never),
@@ -334,12 +422,15 @@ const renderers: Record<string, Renderer> = {
   LinkButton: (h, props) => LinkButton(h, props as never),
   Loader: (h, props) => Loader(h, props as never),
   MenuBar: (h, props) => MenuBar(h, props as never),
+  PageHeader: (h, props) => PageHeader(h, props as never),
   Pagination: (h, props) => Pagination(h, props as never),
   "Pagination.Controls": (h, props) => Pagination.Controls(h, props as never),
   "Pagination.Info": (h, props) => Pagination.Info(h, props as never),
   "Pagination.PageSize": (h, props) => Pagination.PageSize(h, props as never),
   "Pagination.Separator": (h, props) => Pagination.Separator(h, props as never),
   ToastDemo: (h, props) => ToastDemo(h, props as never),
+  ToolbarComboboxDemo: (h, props) => ToolbarComboboxDemo(h, props as never),
+  ToolbarSelectDemo: (h, props) => ToolbarSelectDemo(h, props as never),
   Toasty: (h, props) => Toasty(h, props as never),
   Tooltip: (h, props) => Tooltip(h, props as never),
   Radio: (h, props) => Radio(h, props as never),
@@ -357,6 +448,7 @@ const renderers: Record<string, Renderer> = {
   PoweredByCloudflare: (h, props) => PoweredByCloudflare(h, props as never),
   RefreshButton: (h, props) => RefreshButton(h, props as never),
   SankeyChart: (h, props) => SankeyChart(h, props as never),
+  ResourceListPage: (h, props) => ResourceListPage(h, props as never),
   "Sidebar.Content": (h, props) => Sidebar.Content(h, props as never),
   "Sidebar.Footer": (h, props) => Sidebar.Footer(h, props as never),
   "Sidebar.Group": (h, props) => Sidebar.Group(h, props as never),
@@ -500,9 +592,11 @@ const renderNode = <M>(
     props = {},
     children,
   } = node as Exclude<FixtureNode, string | number | { icon: string }>;
+  const scoped = scope[component];
+  const raw = scoped && "raw" in scoped ? (scoped.raw ?? []) : [];
   const resolved: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(props))
-    resolved[key] = toProp(h, value, scope);
+    resolved[key] = raw.includes(key) ? value : toProp(h, value, scope);
   const compound = compounds[component];
   if (compound) {
     const nodes =
@@ -515,7 +609,9 @@ const renderNode = <M>(
       h,
       resolved,
       nodes as ReadonlyArray<FixtureNode>,
-      renderChildren,
+      // Keep the caller's renderers available below the compound's own parts.
+      (h2, inner, partScope) =>
+        renderChildren(h2, inner, { ...scope, ...partScope }),
     );
   }
   // A lowercase `component` is an HTML element, such as a demo's `main`.
@@ -540,9 +636,14 @@ const renderNode = <M>(
 export const renderFixture = <M>(
   h: Html.H<M>,
   fixture: Fixture,
+  scope: Scope = {},
 ): View.Input<M, never> =>
-  renderNode(h, {
-    component: fixture.component,
-    ...(fixture.props ? { props: fixture.props } : {}),
-    ...(fixture.children !== undefined ? { children: fixture.children } : {}),
-  });
+  renderNode(
+    h,
+    {
+      component: fixture.component,
+      ...(fixture.props ? { props: fixture.props } : {}),
+      ...(fixture.children !== undefined ? { children: fixture.children } : {}),
+    },
+    scope,
+  );

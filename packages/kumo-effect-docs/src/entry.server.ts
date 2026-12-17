@@ -3,6 +3,8 @@ import { document } from "virtual:effect/ui/document";
 import { App } from "./App.ts";
 import { fixtures } from "./fixtures/index.ts";
 import {
+  blockPageBySlug,
+  blockPages,
   chartPageBySlug,
   chartPages,
   componentPageBySlug,
@@ -18,6 +20,7 @@ export default layerHttp(App, {
     AppRoute.match(route, {
       Home: () => 200,
       Fixture: () => 200,
+      Block: (route) => (blockPageBySlug.has(route.params.name) ? 200 : 404),
       Component: (route) =>
         componentPageBySlug.has(route.params.name) ? 200 : 404,
       Charts: () => (chartPageBySlug.has("index") ? 200 : 404),
@@ -31,6 +34,9 @@ export default layerHttp(App, {
 
 export const prerender = [
   AppRoute.Home.href(),
+  ...blockPages.map((page) =>
+    AppRoute.Block.href({ params: { name: page.slug } }),
+  ),
   ...componentPages.map((page) =>
     AppRoute.Component.href({ params: { name: page.slug } }),
   ),

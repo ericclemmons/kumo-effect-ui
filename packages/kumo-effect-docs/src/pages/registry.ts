@@ -1,30 +1,38 @@
 import type { DocPage } from "../lib/page.ts";
 
 // Every `src/pages/components/<slug>.ts` default-exports a `definePage(...)`.
-// Adding a file adds the `/components/<slug>` route and its prerendered page.
-const modules = import.meta.glob<DocPage>("./components/*.ts", {
-  eager: true,
-  import: "default",
-});
+// Adding a file adds the `/components/<slug>` route and its prerendered page;
+// `src/pages/blocks/<slug>.ts` adds `/blocks/<slug>`.
+const sorted = (modules: Record<string, DocPage>): ReadonlyArray<DocPage> =>
+  Object.values(modules).sort((a, b) => a.slug.localeCompare(b.slug));
+const bySlug = (pages: ReadonlyArray<DocPage>) =>
+  new Map(pages.map((page) => [page.slug, page]));
 
-export const componentPages: ReadonlyArray<DocPage> = Object.values(
-  modules,
-).sort((a, b) => a.slug.localeCompare(b.slug));
-
-export const componentPageBySlug: ReadonlyMap<string, DocPage> = new Map(
-  componentPages.map((page) => [page.slug, page]),
+export const blockPages = sorted(
+  import.meta.glob<DocPage>("./blocks/*.ts", {
+    eager: true,
+    import: "default",
+  }),
 );
+
+export const blockPageBySlug: ReadonlyMap<string, DocPage> = bySlug(blockPages);
+
+export const componentPages = sorted(
+  import.meta.glob<DocPage>("./components/*.ts", {
+    eager: true,
+    import: "default",
+  }),
+);
+
+export const componentPageBySlug: ReadonlyMap<string, DocPage> =
+  bySlug(componentPages);
 
 // Every `src/pages/charts/<slug>.ts`; `index.ts` serves `/charts`.
-const chartModules = import.meta.glob<DocPage>("./charts/*.ts", {
-  eager: true,
-  import: "default",
-});
-
-export const chartPages: ReadonlyArray<DocPage> = Object.values(
-  chartModules,
-).sort((a, b) => a.slug.localeCompare(b.slug));
-
-export const chartPageBySlug: ReadonlyMap<string, DocPage> = new Map(
-  chartPages.map((page) => [page.slug, page]),
+export const chartPages = sorted(
+  import.meta.glob<DocPage>("./charts/*.ts", {
+    eager: true,
+    import: "default",
+  }),
 );
+
+export const chartPageBySlug: ReadonlyMap<string, DocPage> = bySlug(chartPages);

@@ -31,17 +31,69 @@ export interface DocPage {
 
 export const definePage = (page: DocPage): DocPage => page;
 
-/** Inline Markdown as MDX renders it: `code` and **strong**. */
-export const inline = <M>(h: Html.H<M>, text: string): Array<any> =>
-  text
-    .split(/(`[^`]+`|\*\*[^*]+\*\*)/)
-    .filter((part) => part !== "")
-    .map((part) => {
-      if (part.startsWith("`")) return h.code(part.slice(1, -1));
-      if (part.startsWith("**"))
-        return h.strong.children(...inline(h, part.slice(2, -2)));
-      return part;
-    });
+/**
+ * Inline Markdown as MDX renders it: `code`, **strong**, *em* and
+ * [text](href). A backslash escapes the next character.
+ */
+export const inline = <M>(h: Html.H<M>, text: string): Array<any> => {
+  const out: Array<any> = [];
+  let plain = "";
+  const flush = () => {
+    if (plain) out.push(plain);
+    plain = "";
+  };
+  // Index of the `close` that ends the span opened at `from`, skipping escapes.
+  const find = (close: string, from: number) => {
+    for (let j = from; j < text.length; j++) {
+      if (text[j] === "\\") j++;
+      else if (text.startsWith(close, j)) return j;
+    }
+    return -1;
+  };
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]!;
+    if (ch === "\\" && i + 1 < text.length) {
+      plain += text[++i];
+      continue;
+    }
+    if (ch === "`") {
+      const end = text.indexOf("`", i + 1);
+      flush();
+      out.push(h.code(text.slice(i + 1, end)));
+      i = end;
+      continue;
+    }
+    if (text.startsWith("**", i)) {
+      const end = find("**", i + 2);
+      flush();
+      out.push(h.strong.children(...inline(h, text.slice(i + 2, end))));
+      i = end + 1;
+      continue;
+    }
+    if (ch === "*") {
+      const end = find("*", i + 1);
+      flush();
+      out.push(h.em.children(...inline(h, text.slice(i + 1, end))));
+      i = end;
+      continue;
+    }
+    if (ch === "[") {
+      const close = find("](", i + 1);
+      const end = text.indexOf(")", close + 2);
+      flush();
+      out.push(
+        h.a
+          .attr("href", text.slice(close + 2, end))
+          .children(...inline(h, text.slice(i + 1, close))),
+      );
+      i = end;
+      continue;
+    }
+    plain += ch;
+  }
+  flush();
+  return out;
+};
 
 /**
  * Builds a page's content and collects its headings for the table of
@@ -72,10 +124,23 @@ export const makeDoc = <M>(
 ): { readonly doc: Doc<M>; readonly headings: Array<TocHeading> } => {
   const slugger = new GithubSlugger();
   const headings: Array<TocHeading> = [];
+  // `text` may hold inline code as `code`. Heading.astro reads its label
+  // from the rendered slot, so the code's HTML escapes stay in it.
   const heading = (level: 2 | 3 | 4) => (text: string, className?: string) => {
-    const id = slugger.slug(text);
-    headings.push({ depth: level, slug: id, text });
-    return Heading(h, { level, id, text, className });
+    const plain = text.replace(/`/g, "");
+    const id = slugger.slug(plain);
+    headings.push({ depth: level, slug: id, text: plain });
+    if (!text.includes("`")) return Heading(h, { level, id, text, className });
+    const label = text.replace(/`([^`]*)`/g, (_, code: string) =>
+      code.replace(/"/g, "&quot;"),
+    );
+    return Heading(h, {
+      level,
+      id,
+      text: label,
+      children: inline(h, text),
+      className,
+    });
   };
   const p = (text: string) => h.p.children(...inline(h, text));
   return {
