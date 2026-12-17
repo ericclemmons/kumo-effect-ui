@@ -1,6 +1,36 @@
-import { Button, ButtonGroup, Icon } from "@kumo-effect/kumo";
+import { Button, ButtonGroup, DropdownMenu, Icon } from "@kumo-effect/kumo";
 import { CaretDownIcon } from "@kumo-effect/kumo/icons";
 import type { Html } from "effect/ui/html";
+import { untitled } from "../lib/untitled.ts";
+
+type ButtonProps = Parameters<typeof Button>[1];
+
+// The caret half of a split button: a square Button that opens a menu.
+const splitMenu = <M>(
+  h: Html.H<M>,
+  key: string,
+  button: Omit<ButtonProps, "children">,
+  items: ReadonlyArray<string>,
+) =>
+  DropdownMenu.Root(h, {
+    key,
+    children: (menu) => [
+      DropdownMenu.Trigger(h, menu, {
+        render: untitled(
+          Button(h, {
+            ...button,
+            shape: "square",
+            children: Icon(h, CaretDownIcon),
+          } as ButtonProps),
+        ),
+      }),
+      DropdownMenu.Content(h, menu, {
+        children: items.map((item) =>
+          DropdownMenu.Item(h, menu, { children: item }),
+        ),
+      }),
+    ],
+  });
 
 /**
  * Split button: a primary action joined with a dropdown trigger for related
@@ -12,14 +42,12 @@ export const ButtonGroupSplitDemo = <M>(h: Html.H<M>) =>
     "aria-label": "Deploy",
     children: [
       Button(h, { variant: "primary", children: "Deploy" }),
-      // TODO(dropdown-menu): DropdownMenu.Trigger render={this Button}, with items
-      // "Deploy to staging", "Deploy and tail logs", "Schedule deploy…".
-      Button(h, {
-        variant: "primary",
-        shape: "square",
-        "aria-label": "More deploy options",
-        children: Icon(h, CaretDownIcon),
-      }),
+      splitMenu(
+        h,
+        "deploy",
+        { variant: "primary", "aria-label": "More deploy options" },
+        ["Deploy to staging", "Deploy and tail logs", "Schedule deploy…"],
+      ),
     ],
   });
 
@@ -32,14 +60,12 @@ export const ButtonGroupSecondaryDemo = <M>(h: Html.H<M>) =>
     "aria-label": "Save",
     children: [
       Button(h, { variant: "secondary", children: "Save" }),
-      // TODO(dropdown-menu): DropdownMenu.Trigger render={this Button}, with items
-      // "Save as draft", "Save and publish", "Save a copy…".
-      Button(h, {
-        variant: "secondary",
-        shape: "square",
-        "aria-label": "More save options",
-        children: Icon(h, CaretDownIcon),
-      }),
+      splitMenu(
+        h,
+        "save",
+        { variant: "secondary", "aria-label": "More save options" },
+        ["Save as draft", "Save and publish", "Save a copy…"],
+      ),
     ],
   });
 
@@ -54,15 +80,12 @@ export const ButtonGroupSizesDemo = <M>(h: Html.H<M>) => {
         "aria-label": "Deploy",
         children: [
           Button(h, { size, variant: "primary", children: "Deploy" }),
-          // TODO(dropdown-menu): DropdownMenu.Trigger render={this Button}, with items
-          // "Deploy to staging", "Schedule deploy…".
-          Button(h, {
-            size,
-            variant: "primary",
-            shape: "square",
-            "aria-label": "More deploy options",
-            children: Icon(h, CaretDownIcon),
-          }),
+          splitMenu(
+            h,
+            `deploy-${size}`,
+            { size, variant: "primary", "aria-label": "More deploy options" },
+            ["Deploy to staging", "Schedule deploy…"],
+          ),
         ],
       }),
     ),
@@ -82,14 +105,12 @@ export const ButtonGroupDisabledDemo = <M>(h: Html.H<M>) => {
         "aria-label": "Deploy",
         children: [
           Button(h, { variant, disabled: true, children: "Deploy" }),
-          // TODO(dropdown-menu): DropdownMenu.Trigger render={this Button}, with item "Deploy to staging".
-          Button(h, {
-            variant,
-            shape: "square",
-            "aria-label": "More deploy options",
-            disabled: true,
-            children: Icon(h, CaretDownIcon),
-          }),
+          splitMenu(
+            h,
+            `deploy-${variant}`,
+            { variant, "aria-label": "More deploy options", disabled: true },
+            ["Deploy to staging"],
+          ),
         ],
       }),
     ),
@@ -97,14 +118,16 @@ export const ButtonGroupDisabledDemo = <M>(h: Html.H<M>) => {
       "aria-label": "Deploy",
       children: [
         Button(h, { variant: "primary", children: "Deploy" }),
-        // TODO(dropdown-menu): DropdownMenu.Trigger render={this Button}, with item "Deploy to staging".
-        Button(h, {
-          variant: "primary",
-          shape: "square",
-          "aria-label": "More deploy options",
-          disabled: true,
-          children: Icon(h, CaretDownIcon),
-        }),
+        splitMenu(
+          h,
+          "deploy",
+          {
+            variant: "primary",
+            "aria-label": "More deploy options",
+            disabled: true,
+          },
+          ["Deploy to staging"],
+        ),
       ],
     }),
   );
