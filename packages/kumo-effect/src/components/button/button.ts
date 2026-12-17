@@ -3,6 +3,8 @@ import type { Html } from "effect/ui/html";
 import { ArrowsClockwiseIcon } from "../../icons/phosphor/ArrowsClockwise.ts";
 import { Icon, type IconProp, renderIconProp } from "../../icons/icon.ts";
 import { cn } from "../../utils/cn.ts";
+import { autoId } from "../../utils/id.ts";
+import { scopedKey } from "../../utils/scoped-key.ts";
 import {
   type Children,
   type CommonProps,
@@ -230,6 +232,32 @@ const UNAVAILABLE_VARIANT_CLASSES: Record<KumoButtonVariant, string> = {
     "not-disabled:hover:text-kumo-subtle not-disabled:hover:ring-kumo-line",
 };
 
+/**
+ * The key for a titled button's description id and tooltip: the explicit
+ * `id`, else the title and text children joined, made unique among the
+ * render's buttons by `scopedKey`, so buttons with the same title and text
+ * (several "Copy" icon buttons) never collide.
+ */
+const titleKey = <M>(
+  h: Html.H<M>,
+  id: string | undefined,
+  title: string | undefined,
+  children: unknown,
+) =>
+  id ??
+  scopedKey(
+    h,
+    "button-title",
+    [
+      title,
+      typeof children === "string" || typeof children === "number"
+        ? children
+        : undefined,
+    ]
+      .filter((part) => part !== undefined && part !== "")
+      .join("\u0000"),
+  );
+
 const getTitleLabel = (title: unknown) => {
   if (typeof title === "string") return title;
   if (typeof title === "number") return String(title);
@@ -288,7 +316,10 @@ export const Button = <M>(h: Html.H<M>, props: ButtonProps<M>) => {
   const attrs = passThrough(props);
   const emphasisStyle = getEmphasisStyle(variant);
   const titleLabel = getTitleLabel(title);
-  const titleDescriptionId = h.id("button-title");
+  const key = hasTitle(title)
+    ? titleKey(h, attrs.id, titleLabel, children)
+    : undefined;
+  const titleDescriptionId = autoId(h, "button-title", key);
   const titleIsName = Boolean(
     isEmptyChildren(children) &&
     !attrs["aria-label"] &&
@@ -345,13 +376,15 @@ export const Button = <M>(h: Html.H<M>, props: ButtonProps<M>) => {
     button = button.on("click", onClick);
   }
 
-  if (hasTitle(title)) button = tooltipTrigger(h, button, title!);
-  return button.children(
+  const built = button.children(
     ...renderButtonContent(h, variant, iconNode, children),
     describesTitle
       ? h.span.id(titleDescriptionId).attr("hidden", "").children(String(title))
       : null,
   );
+  return hasTitle(title)
+    ? tooltipTrigger(h, built, title!, autoId(h, "button-tooltip", key))
+    : built;
 };
 
 export interface RefreshButtonProps<M> extends Omit<
@@ -453,6 +486,19 @@ export const LinkButton = <M>(h: Html.H<M>, props: LinkButtonProps<M>) => {
   const mergedStyle = mergeStyle(emphasisStyle, style);
   if (mergedStyle) link = link.style(mergedStyle);
   if (onClick !== undefined) link = link.on("click", onClick);
-  if (hasTitle(title)) link = tooltipTrigger(h, link, title!);
-  return link.children(...renderButtonContent(h, variant, iconNode, children));
+  const built = link.children(
+    ...renderButtonContent(h, variant, iconNode, children),
+  );
+  return hasTitle(title)
+    ? tooltipTrigger(
+        h,
+        built,
+        title!,
+        autoId(
+          h,
+          "button-tooltip",
+          titleKey(h, passThrough(props).id, getTitleLabel(title), children),
+        ),
+      )
+    : built;
 };
