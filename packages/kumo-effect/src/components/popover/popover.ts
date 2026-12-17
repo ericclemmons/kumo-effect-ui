@@ -25,7 +25,7 @@ import { Schema } from "effect";
 import { UiSchema, type View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { Html as HtmlModule } from "effect/ui/html";
-import { Popover as KitPopover } from "effect/ui/kit";
+import { Popover as KitPopover, Positioning } from "effect/ui/kit";
 import { cn } from "../../utils/cn.ts";
 import { PORTAL_TEXT } from "../tooltip/tooltip.ts";
 import { ArrowSvg, fragment } from "../../utils/overlay.ts";
@@ -85,6 +85,7 @@ export const PopoverRoot = HtmlModule.component({
     sideOffset: Schema.optional(Schema.Number),
     alignOffset: Schema.optional(Schema.Number),
     positionMethod: Schema.optional(Schema.Literals(["absolute", "fixed"])),
+    anchor: Schema.optional(Schema.Union([Schema.String, Positioning.Rect])),
   }),
   model: Schema.Struct({
     open: Schema.Boolean,
@@ -121,6 +122,7 @@ export const PopoverRoot = HtmlModule.component({
         alignOffset: p.props.alignOffset ?? 0,
         positionMethod: p.props.positionMethod ?? "absolute",
         ...(p.props.modal !== undefined ? { modal: p.props.modal } : {}),
+        ...(p.props.anchor !== undefined ? { anchor: p.props.anchor } : {}),
       },
       onEmit: {
         RequestedOpen: ({ triggerId }) =>
@@ -133,8 +135,10 @@ export const PopoverRoot = HtmlModule.component({
         mounted: popover.mounted,
         trigger: <B extends View.PartTarget<"button">>(
           element: B,
+          options: PopoverTriggerOptions = {},
         ): ReturnType<B["attr"]> =>
           popover.trigger({
+            ...options,
             element: (element as any).attrs({
               tabindex: "0",
               "data-base-ui-click-trigger": "",
@@ -155,6 +159,8 @@ export const PopoverRoot = HtmlModule.component({
         popup: p.part(popover.popup, (b) =>
           b.style({ position: "relative" } as Html.Style),
         ),
+        backdrop: popover.backdrop,
+        viewport: popover.viewport,
         arrow: popover.arrow,
         title: popover.title,
         description: popover.description,
@@ -163,6 +169,17 @@ export const PopoverRoot = HtmlModule.component({
     });
   },
 });
+
+/** Base UI's hover options on `Popover.Trigger`, which the kit's trigger part takes. */
+export interface PopoverTriggerOptions {
+  /** Opens the popover when the mouse rests on the trigger. */
+  readonly openOnHover?: boolean | undefined;
+  /** Milliseconds before a hover opens it. @default 300 */
+  readonly delay?: number | undefined;
+  /** Milliseconds after the pointer leaves before a hover-opened popover closes. @default 0 */
+  readonly closeDelay?: number | undefined;
+  readonly disabled?: boolean | undefined;
+}
 
 export type PopoverParts = Parameters<
   NonNullable<Parameters<typeof PopoverRoot>[1]["view"]>
@@ -185,6 +202,12 @@ export interface PopoverPositionProps extends KumoPopoverVariantsProps {
   readonly alignOffset?: number | undefined;
   /** @default "absolute" */
   readonly positionMethod?: "absolute" | "fixed" | undefined;
+  /**
+   * What to place the popup against instead of the trigger: an element's
+   * `id`, or a rectangle in viewport pixels. React takes an element or a
+   * virtual element; a `DOMRect` works here as `{ x, y, width, height }`.
+   */
+  readonly anchor?: string | Positioning.Rect | undefined;
 }
 
 export interface PopoverRootProps<M> extends PopoverPositionProps {
@@ -212,6 +235,7 @@ const Root = <M>(h: Html.H<M>, props: PopoverRootProps<M>) =>
       sideOffset: props.sideOffset,
       alignOffset: props.alignOffset,
       positionMethod: props.positionMethod,
+      anchor: props.anchor,
     }),
     onEmit: { ChangedOpen: ({ open }) => props.onOpenChange?.(open) },
     view: (popover) => fragment(h, ...props.children(popover)),
@@ -220,7 +244,7 @@ const Root = <M>(h: Html.H<M>, props: PopoverRootProps<M>) =>
 /** A builder a part can render as, such as a Button's. */
 type RenderElement = View.PartTarget<"button">;
 
-export interface PopoverTriggerProps<M> {
+export interface PopoverTriggerProps<M> extends PopoverTriggerOptions {
   readonly children?: Children<M> | undefined;
   readonly className?: string | undefined;
   /** Element to render as the trigger, such as `Button(h, {...})`. */
@@ -253,8 +277,93 @@ const Trigger = <M>(
       "data-kumo-component": "Popover",
       "data-kumo-part": "trigger",
     }),
+    defined({
+      openOnHover: props.openOnHover,
+      delay: props.delay,
+      closeDelay: props.closeDelay,
+      disabled: props.disabled,
+    }),
   );
 };
+
+export interface PopoverPartProps<M> {
+  readonly className?: string | undefined;
+  readonly children?: Children<M> | undefined;
+}
+
+/** Base UI's `Popover.Portal`. Drawn only while the popover is open or closing. */
+const Portal = <M>(
+  h: Html.H<M>,
+  popover: PopoverParts,
+  props: PopoverPartProps<M> = {},
+) => {
+  if (!popover.mounted && !popover.open) return null;
+  return popover
+    .portal(h.div)
+    ?.children(...(childList(props.children) as Array<any>));
+};
+
+/**
+ * Base UI's `Popover.Positioner`. Placement belongs to the kit's root, so
+ * pass `side`, `align`, offsets and `anchor` to `Popover.Root`; the fixture
+ * renderer lifts them from here.
+ */
+export interface PopoverPositionerProps<M>
+  extends PopoverPartProps<M>, PopoverPositionProps {}
+
+const Positioner = <M>(
+  h: Html.H<M>,
+  popover: PopoverParts,
+  props: PopoverPositionerProps<M> = {},
+) =>
+  popover
+    .positioner(props.className ? h.div.class(props.className) : h.div)
+    .children(...(childList(props.children) as Array<any>));
+
+/** Base UI's `Popover.Popup`, with Kumo's classes. */
+const Popup = <M>(
+  h: Html.H<M>,
+  popover: PopoverParts,
+  props: PopoverPartProps<M> = {},
+) =>
+  popover
+    .popup(
+      h.div
+        .attrs({ "data-kumo-component": "Popover", "data-kumo-part": "popup" })
+        .class(
+          cn(
+            popupBaseClassName,
+            "origin-(--transform-origin) transition-[transform,scale,opacity] duration-150",
+            "data-starting-style:scale-90 data-starting-style:opacity-0",
+            "data-ending-style:scale-90 data-ending-style:opacity-0",
+            "data-instant:duration-0",
+            props.className,
+          ),
+        ),
+    )
+    .children(...(childList(props.children) as Array<any>));
+
+/** Base UI's `Popover.Backdrop`: unstyled, drawn while the popover is open. */
+const Backdrop = <M>(
+  h: Html.H<M>,
+  popover: PopoverParts,
+  props: Omit<PopoverPartProps<M>, "children"> = {},
+) =>
+  popover.backdrop(props.className ? h.div.class(props.className) : h.div) ??
+  null;
+
+/** Base UI's `Popover.Viewport`: unstyled, around content that changes with the trigger. */
+const Viewport = <M>(
+  h: Html.H<M>,
+  popover: PopoverParts,
+  props: PopoverPartProps<M> = {},
+) =>
+  popover
+    .viewport(props.className ? h.div.class(props.className) : h.div)
+    .children(...(childList(props.children) as Array<any>));
+
+const childList = (children: unknown): ReadonlyArray<unknown> =>
+  children === undefined ? [] : Array.isArray(children) ? children : [children];
 
 export interface PopoverContentProps<M> extends PopoverPositionProps {
   readonly className?: string | undefined;
@@ -367,8 +476,13 @@ const Close = <M>(
 export const Popover = {
   Root,
   Trigger,
-  Content,
+  Portal,
+  Backdrop,
+  Positioner,
+  Popup,
   Arrow,
+  Viewport,
+  Content,
   Title,
   Description,
   Close,

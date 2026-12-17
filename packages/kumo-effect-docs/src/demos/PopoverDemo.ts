@@ -1,49 +1,26 @@
-import { Button, cn, Popover, type PopoverParts } from "@kumo-effect/kumo";
+import {
+  Button,
+  type Children,
+  Popover,
+  type PopoverParts,
+} from "@kumo-effect/kumo";
 import { BellIcon, DotsThreeIcon } from "@kumo-effect/kumo/icons";
 import { Schema } from "effect";
 import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { untitled } from "../lib/untitled.ts";
 
-const popupBaseClassName =
-  "flex flex-col rounded-lg bg-kumo-base px-4 py-3 text-sm text-kumo-default shadow-md outline outline-kumo-line kumo-popover-popup";
-
-/**
- * React's `Popover.Portal > Popover.Positioner > Popover.Popup`, from the
- * root's parts. kumo-effect's Popover has no Portal, Positioner or Popup
- * parts yet, only `Popover.Content`, which adds its own arrow and uses the
- * legacy fade-only popup classes.
- */
+/** React's `Popover.Portal > Popover.Positioner > Popover.Popup`. */
 const popup = <M>(
   h: Html.H<M>,
   popover: PopoverParts,
-  props: { readonly className?: string; readonly children: Array<unknown> },
-) => {
-  if (!popover.mounted && !popover.open) return null;
-  return popover.portal(h.div)?.children(
-    popover.positioner(h.div).children(
-      popover
-        .popup(
-          h.div
-            .attrs({
-              "data-kumo-component": "Popover",
-              "data-kumo-part": "popup",
-            })
-            .class(
-              cn(
-                popupBaseClassName,
-                "origin-(--transform-origin) transition-[transform,scale,opacity] duration-150",
-                "data-starting-style:scale-90 data-starting-style:opacity-0",
-                "data-ending-style:scale-90 data-ending-style:opacity-0",
-                "data-instant:duration-0",
-                props.className,
-              ),
-            ),
-        )
-        .children(...(props.children as Array<any>)),
-    ),
-  );
-};
+  props: { readonly className?: string; readonly children: Children<M> },
+) =>
+  Popover.Portal(h, popover, {
+    children: Popover.Positioner(h, popover, {
+      children: Popover.Popup(h, popover, props),
+    }),
+  });
 
 export const PopoverHeroDemo = <M>(h: Html.H<M>) =>
   Popover.Root(h, {
@@ -296,9 +273,9 @@ export const PopoverCustomContentDemo = <M>(h: Html.H<M>) =>
 export const PopoverOpenOnHoverDemo = <M>(h: Html.H<M>) =>
   Popover.Root(h, {
     children: (popover) => [
-      // TODO(popover): Popover.Trigger has no `openOnHover` / `delay`; React
-      // opens this one on hover after 200ms. It opens on click here.
       Popover.Trigger(h, popover, {
+        openOnHover: true,
+        delay: 200,
         render: untitled(
           Button(h, { variant: "secondary", children: "Hover Me" }),
         ),
@@ -368,6 +345,7 @@ const PopoverVirtualAnchor = Html.component({
             h.tbody.class("divide-y divide-kumo-hairline").children(
               ...rows.map((row) =>
                 h.tr
+                  .attr("id", h.id("popover-row", row.id))
                   .class(
                     selectedRow === row.id
                       ? "bg-kumo-recessed"
@@ -395,11 +373,12 @@ const PopoverVirtualAnchor = Html.component({
             ),
           ),
         ),
-      // TODO(popover): Popover has no `anchor` (virtual element) prop yet.
-      // React anchors this popup, side="left", to the selected row's
-      // bounding rect.
+      // React anchors to the row's bounding rect; the kit takes the row's id.
       Popover.Root(h, {
         open: selectedRow !== null,
+        ...(selectedRow !== null
+          ? { anchor: h.id("popover-row", selectedRow) }
+          : {}),
         onOpenChange: (open) =>
           open ? undefined : VirtualAnchorMessage.SelectedRow({ id: null }),
         side: "left",

@@ -136,6 +136,24 @@ const childProps = (
   return {};
 };
 
+/** `childProps`, searching nested children too, such as a Portal's Positioner. */
+const deepChildProps = (
+  nodes: ReadonlyArray<FixtureNode>,
+  component: string,
+): Record<string, unknown> => {
+  for (const node of nodes) {
+    if (typeof node !== "object" || !("component" in node)) continue;
+    if (node.component === component) return { ...node.props };
+    const nested = node.children ?? [];
+    const found = deepChildProps(
+      Array.isArray(nested) ? nested : [nested as FixtureNode],
+      component,
+    );
+    if (Object.keys(found).length > 0) return found;
+  }
+  return {};
+};
+
 const pick = (record: Record<string, unknown>, keys: ReadonlyArray<string>) =>
   Object.fromEntries(
     keys
@@ -149,6 +167,7 @@ const positionKeys = [
   "sideOffset",
   "alignOffset",
   "positionMethod",
+  "anchor",
 ];
 
 const dropdownScope = (menu: DropdownMenuParts): Scope => ({
@@ -356,10 +375,21 @@ const compounds: Record<string, CompoundRenderer> = {
     Popover.Root(h, {
       ...(props as object),
       ...pick(childProps(children, "Popover.Content"), positionKeys),
+      ...pick(deepChildProps(children, "Popover.Positioner"), positionKeys),
       children: (popover: PopoverParts) =>
         render(h, children, {
           "Popover.Trigger": (h, props) =>
             Popover.Trigger(h, popover, props as never),
+          "Popover.Portal": (h, props) =>
+            Popover.Portal(h, popover, props as never),
+          "Popover.Backdrop": (h, props) =>
+            Popover.Backdrop(h, popover, props as never),
+          "Popover.Positioner": (h, props) =>
+            Popover.Positioner(h, popover, props as never),
+          "Popover.Popup": (h, props) =>
+            Popover.Popup(h, popover, props as never),
+          "Popover.Viewport": (h, props) =>
+            Popover.Viewport(h, popover, props as never),
           "Popover.Content": (h, props) =>
             Popover.Content(h, popover, props as never),
           "Popover.Arrow": (h, props) =>
