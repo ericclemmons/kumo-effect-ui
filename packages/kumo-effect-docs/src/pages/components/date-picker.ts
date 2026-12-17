@@ -81,6 +81,7 @@ export default function Example() {
         d.p("Select a single date. The most common use case for date pickers."),
         ComponentExample(h, {
           code: demoCode("DatePickerSingleDemo"),
+          key: "DatePickerSingleDemo-2",
           children: [DatePickerSingleDemo(h)],
         }),
 

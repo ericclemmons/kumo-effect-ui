@@ -92,6 +92,7 @@ export default function Example() {
         ),
         ComponentExample(h, {
           code: demoCode("SelectBasicDemo"),
+          key: "SelectBasicDemo-2",
           children: [SelectBasicDemo(h)],
         }),
       ]),
