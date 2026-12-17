@@ -42,6 +42,7 @@ import { Icon } from "../../icons/icon.ts";
 import { CheckIcon } from "../../icons/phosphor/Check.ts";
 import { cn } from "../../utils/cn.ts";
 import { autoId } from "../../utils/id.ts";
+import { hintKey, scopedHint } from "../../utils/scoped-key.ts";
 import { fragment } from "../../utils/overlay.ts";
 import type { Children, PartsChildren } from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
@@ -517,7 +518,8 @@ const Root = <M>(h: Html.H<M>, props: AutocompleteProps<M>) => {
   }
   const byValue = new Map(knownItems.map((item) => [item.value, item]));
 
-  const hint = props.name ?? props.label;
+  const hint = scopedHint(h, "autocomplete", props.name, props.label);
+  const key = props.key ?? hintKey(hint);
   const id = props.id ?? autoId(h, "autocomplete-input", hint);
   const hasError = Boolean(props.error);
   const makeParts = (
@@ -563,7 +565,7 @@ const Root = <M>(h: Html.H<M>, props: AutocompleteProps<M>) => {
 
   const control = (aria: Record<string, string | undefined>) =>
     KumoAutocompleteRoot(h, {
-      ...(props.key !== undefined ? { key: props.key } : {}),
+      key,
       props: {
         ...(props.open !== undefined ? { open: props.open } : {}),
         defaultOpen: Boolean(props.defaultOpen),

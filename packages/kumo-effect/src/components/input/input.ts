@@ -13,6 +13,7 @@ import {
   passThrough,
 } from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
+import { scopedHint } from "../../utils/scoped-key.ts";
 import { Field, type FieldError, normalizeFieldError } from "../field/field.ts";
 
 /** Input size and variant definitions mapping names to their Tailwind classes. */
@@ -124,10 +125,14 @@ export const baseInput = <M>(
         autoId(
           h,
           "input",
-          props.name,
-          (props as any)["aria-label"],
-          (props as any).label,
-          props.placeholder,
+          scopedHint(
+            h,
+            "input",
+            props.name,
+            (props as any)["aria-label"],
+            (props as any).label,
+            props.placeholder,
+          ),
         ),
       ...nativeControlAttrs(props),
       "data-disabled": props.disabled ? "" : undefined,

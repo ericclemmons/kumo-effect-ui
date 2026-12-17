@@ -101,4 +101,12 @@ export const inputFixtures: ReadonlyArray<Fixture> = [
     component: "InputArea",
     props: { label: "Notes", error: "Too short" },
   },
+  {
+    id: "input/same-label",
+    component: "div",
+    children: [
+      { component: "Input", props: { label: "Email" } },
+      { component: "Input", props: { label: "Email" } },
+    ],
+  },
 ];

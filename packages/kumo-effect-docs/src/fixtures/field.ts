@@ -45,4 +45,12 @@ export const fieldFixtures: ReadonlyArray<Fixture> = [
     props: { label: "" },
     children: input,
   },
+  {
+    id: "field/same-label",
+    component: "div",
+    children: [
+      { component: "Field", props: { label: "Email" }, children: input },
+      { component: "Field", props: { label: "Email" }, children: input },
+    ],
+  },
 ];

@@ -152,7 +152,12 @@ trigger use the explicit `id`, else the title and text joined, passed through
 when an earlier call in the same render took the key, so repeated buttons
 (several "Copy" icon buttons) never collide, as React's `useId`. Call
 `scopedKey` once per instance; `autoId` stays idempotent for ids that must
-match across calls.
+match across calls. Form controls take their hint with `scopedHint(h, scope,
+...hints)`, which runs the hint `autoId` would pick through `scopedKey`, and
+key their kit instance with `hintKey(hint)`, so two Switches labelled
+"Switch" or two unlabelled Selects get distinct ids and keys. Take the hint in
+the view function, not in a render closure that runs again on its own, and
+hand it to compound children drawn again by their parent (`Checkbox.Item`).
 
 ### Not React-only concerns
 

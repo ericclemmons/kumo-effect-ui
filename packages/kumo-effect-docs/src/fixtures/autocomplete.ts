@@ -102,4 +102,18 @@ export const autocompleteFixtures: ReadonlyArray<Fixture> = [
     },
     viewport: { width: 360, height: 360 },
   },
+  {
+    id: "autocomplete/same-label",
+    component: "div",
+    children: [
+      {
+        component: "AutocompleteDemo",
+        props: { items: countries, root: { label: "Country" } },
+      },
+      {
+        component: "AutocompleteDemo",
+        props: { items: countries, root: { label: "Country" } },
+      },
+    ],
+  },
 ];

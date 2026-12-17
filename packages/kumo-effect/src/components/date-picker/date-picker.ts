@@ -17,6 +17,7 @@ import { CaretLeftIcon } from "../../icons/phosphor/CaretLeft.ts";
 import { CaretRightIcon } from "../../icons/phosphor/CaretRight.ts";
 import { cn } from "../../utils/cn.ts";
 import type { Children } from "../../utils/props.ts";
+import { hintKey, scopedHint } from "../../utils/scoped-key.ts";
 import { buttonVariants } from "../button/button.ts";
 
 // --- Dates ------------------------------------------------------------------
@@ -1195,7 +1196,7 @@ export const DatePicker = <M>(h: Html.H<M>, props: DatePickerProps<M>) => {
     initialMonth = navStart;
   const range = props as { min?: number; max?: number };
   return (KumoDatePicker as any)(h, {
-    ...(props.key !== undefined ? { key: props.key } : {}),
+    key: props.key ?? hintKey(scopedHint(h, "date-picker", props.id)),
     props: {
       mode: props.mode,
       controlled: props.onChange !== undefined,

@@ -52,4 +52,12 @@ export const sensitiveInputFixtures: ReadonlyArray<Fixture> = [
     component: "SensitiveInput",
     props: { variant: "error", value: "bad", "aria-label": "API key" },
   },
+  {
+    id: "sensitive-input/same-label",
+    component: "div",
+    children: [
+      { component: "SensitiveInput", props: { label: "API key" } },
+      { component: "SensitiveInput", props: { label: "API key" } },
+    ],
+  },
 ];

@@ -12,6 +12,7 @@ import type { Html } from "effect/ui/html";
 import { cn } from "../../utils/cn.ts";
 import { autoId } from "../../utils/id.ts";
 import type { Children } from "../../utils/props.ts";
+import { scopedHint } from "../../utils/scoped-key.ts";
 import { labelContent } from "../label/label.ts";
 
 export type FieldErrorMatch =
@@ -180,8 +181,18 @@ export const Field = <M>(h: Html.H<M>, props: FieldProps<M>) => {
   const showOptional = required === false;
   const hasLabelContent =
     !rendersNothing(label) || showOptional || !rendersNothing(labelTooltip);
+  // A caller that owns the control id (Switch, Select…) already made it
+  // unique, and may draw the field from a render closure, where `scopedHint`
+  // would count from 1 again.
   const hint =
-    typeof label === "string" || typeof label === "number" ? label : undefined;
+    props.controlId ??
+    scopedHint(
+      h,
+      "field",
+      typeof label === "string" || typeof label === "number"
+        ? label
+        : undefined,
+    );
   const labelId = autoId(h, "field-label", hint);
   const showError = error !== undefined && error.match === true;
   const showLabel = !hideLabel && hasLabelContent;
@@ -221,11 +232,15 @@ export const Field = <M>(h: Html.H<M>, props: FieldProps<M>) => {
             })
             .children(
               h.span.class("inline-flex items-center gap-1").children(
-                ...labelContent(h, {
-                  showOptional,
-                  tooltip: labelTooltip,
-                  children: label,
-                }),
+                ...labelContent(
+                  h,
+                  {
+                    showOptional,
+                    tooltip: labelTooltip,
+                    children: label,
+                  },
+                  autoId(h, "field-tooltip-trigger", hint),
+                ),
               ),
             )
         : null,
