@@ -173,17 +173,22 @@ function domDiffs(a: Element, b: Element, path = "root", out: string[] = []) {
       .map((attr) => `${attr.name}=${attr.value}`)
       .sort()
       .join(" ");
-  // A modal Base UI popup portals outside React's root and sets `aria-hidden`
-  // on it; the port draws the popup inside the root and makes the rest of the
-  // root `inert` instead, so the root's own `aria-hidden` can't match.
-  const rootAttrs = (el: Element) =>
-    path === "root"
-      ? attrs(el)
-          .split(" ")
-          .filter((attr) => !attr.startsWith("aria-hidden="))
-          .join(" ")
-      : attrs(el);
-  if (rootAttrs(a) !== rootAttrs(b))
+  // Whether assistive tech skips the element: `aria-hidden` or `inert` on it
+  // or an ancestor. Compared instead of the raw `aria-hidden`, because a modal
+  // Base UI popup portals outside React's root and hides the root, while the
+  // port draws the popup inside the root and hides the root's other content.
+  // The root holds the popup on the port's side, so only its content compares.
+  const hidden = [a, b].map(
+    (el) => el.closest('[aria-hidden="true"],[inert]') !== null,
+  );
+  if (path !== "root" && hidden[0] !== hidden[1])
+    out.push(`${path}: hidden ${hidden[0]} → ${hidden[1]}`);
+  const exposed = (el: Element) =>
+    attrs(el)
+      .split(" ")
+      .filter((attr) => !attr.startsWith("aria-hidden="))
+      .join(" ");
+  if (exposed(a) !== exposed(b))
     out.push(`${path}: [${attrs(a)}] → [${attrs(b)}]`);
   const sa = getComputedStyle(a);
   const sb = (b.ownerDocument.defaultView as Window).getComputedStyle(b);
