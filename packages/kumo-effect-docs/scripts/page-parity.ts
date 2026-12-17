@@ -37,6 +37,13 @@ const canonicalBody = () => {
     "for",
   ]);
   const unwrap = new Set(["ASTRO-ISLAND", "ASTRO-SLOT"]);
+  // Attributes Effect UI and its kit write to find their own elements, as in dom-parity.
+  const kitWiring = new Set([
+    "data-eui",
+    "data-tooltip-trigger",
+    "data-dialog-trigger",
+    "data-menu-trigger",
+  ]);
   const lines: string[] = [];
   const walk = (node: Node, depth: number) => {
     if (node.nodeType === 3) {
@@ -55,13 +62,16 @@ const canonicalBody = () => {
       return;
     if (
       unwrap.has(el.tagName) ||
+      // Overlays wrap trigger and portal in a `display: contents` span,
+      // which kumo-effect's dom-parity unwraps too.
+      el.hasAttribute("data-kumo-fragment") ||
       (el.id === "app" && el.getAttribute("style") === "display: contents")
     ) {
       el.childNodes.forEach((c) => walk(c, depth));
       return;
     }
     const attrs = [...el.attributes]
-      .filter((a) => !a.name.startsWith("data-astro") && a.name !== "data-eui")
+      .filter((a) => !a.name.startsWith("data-astro") && !kitWiring.has(a.name))
       .map((a) => {
         let value = a.value;
         if (a.name === "style")
