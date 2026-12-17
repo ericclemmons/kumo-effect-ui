@@ -231,6 +231,28 @@ const UNAVAILABLE_VARIANT_CLASSES: Record<KumoButtonVariant, string> = {
     "not-disabled:hover:text-kumo-subtle not-disabled:hover:ring-kumo-line",
 };
 
+/**
+ * `autoId` hints for a titled button: the explicit `id`, else the title and
+ * text children together, so two buttons that differ in either get their
+ * own description id and tooltip key.
+ */
+const titleKeyHints = (
+  id: string | undefined,
+  title: string | undefined,
+  children: unknown,
+) =>
+  [
+    id,
+    [
+      title,
+      typeof children === "string" || typeof children === "number"
+        ? children
+        : undefined,
+    ]
+      .filter((part) => part !== undefined && part !== "")
+      .join("\u0000"),
+  ] as const;
+
 const getTitleLabel = (title: unknown) => {
   if (typeof title === "string") return title;
   if (typeof title === "number") return String(title);
@@ -289,11 +311,7 @@ export const Button = <M>(h: Html.H<M>, props: ButtonProps<M>) => {
   const attrs = passThrough(props);
   const emphasisStyle = getEmphasisStyle(variant);
   const titleLabel = getTitleLabel(title);
-  const titleHints = [
-    attrs.id,
-    titleLabel,
-    typeof children === "string" ? children : undefined,
-  ] as const;
+  const titleHints = titleKeyHints(attrs.id, titleLabel, children);
   const titleDescriptionId = autoId(h, "button-title", ...titleHints);
   const titleIsName = Boolean(
     isEmptyChildren(children) &&
@@ -477,9 +495,11 @@ export const LinkButton = <M>(h: Html.H<M>, props: LinkButtonProps<M>) => {
         autoId(
           h,
           "button-tooltip",
-          passThrough(props).id,
-          getTitleLabel(title),
-          typeof children === "string" ? children : undefined,
+          ...titleKeyHints(
+            passThrough(props).id,
+            getTitleLabel(title),
+            children,
+          ),
         ),
       )
     : built;
