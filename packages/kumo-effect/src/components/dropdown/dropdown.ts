@@ -151,6 +151,8 @@ export const DropdownMenuRoot = Html.component({
     align: Schema.optional(Schema.Literals(["start", "center", "end"])),
     sideOffset: Schema.optional(Schema.Number),
     alignOffset: Schema.optional(Schema.Number),
+    // A submenu: the parent menu's item that opens it.
+    parentItem: Schema.optional(Schema.String),
   }),
   model: Schema.Struct({
     open: Schema.Boolean,
@@ -228,7 +230,15 @@ export const DropdownMenuRoot = Html.component({
         open,
         items,
         triggerId: model.triggerId,
-        side: p.props.side ?? "bottom",
+        // A submenu takes the kit's side, beside its trigger, unless given.
+        ...(p.props.parentItem === undefined
+          ? { side: p.props.side ?? "bottom" }
+          : p.props.side !== undefined
+            ? { side: p.props.side }
+            : {}),
+        ...(p.props.parentItem !== undefined
+          ? { parentItem: p.props.parentItem }
+          : {}),
         align: p.props.align ?? "end",
         sideOffset: p.props.sideOffset ?? 8,
         alignOffset: p.props.alignOffset ?? 0,
@@ -279,6 +289,11 @@ export interface DropdownMenuParts {
   readonly currentItem: { value: string | undefined };
   readonly currentLabel: { id: string | undefined };
   readonly nextGroupId: () => string;
+  /** In a submenu: the parent menu's parts and the item that opens it. */
+  readonly parent?: DropdownMenuParts | undefined;
+  readonly parentValue?: string | undefined;
+  /** The `SubTrigger`'s text, recorded for the parent's typeahead. */
+  readonly triggerLabel: { text: string | undefined };
 }
 
 const makeParts = (
@@ -287,6 +302,7 @@ const makeParts = (
   records: Array<Recorded<any>>,
   groups: Array<typeof RadioGroupEntry.Type>,
   groupHandlers: Map<string, unknown>,
+  parent?: { menu: DropdownMenuParts; value: string },
 ): DropdownMenuParts => {
   let items = 0;
   let radioGroups = 0;
@@ -295,6 +311,9 @@ const makeParts = (
   const currentLabel: { id: string | undefined } = { id: undefined };
   let groupIds = 0;
   return {
+    parent: parent?.menu,
+    parentValue: parent?.value,
+    triggerLabel: { text: undefined },
     currentLabel,
     nextGroupId: () => `${portalId}-group-${groupIds++}`,
     kit,
@@ -349,11 +368,15 @@ export interface DropdownMenuRootProps<M> {
   readonly alignOffset?: number | undefined;
 }
 
-const Root = <M>(h: Html.H<M>, props: DropdownMenuRootProps<M>) => {
+const Root = <M>(
+  h: Html.H<M>,
+  props: DropdownMenuRootProps<M>,
+  parent?: { menu: DropdownMenuParts; value: string },
+) => {
   const records: Array<Recorded<M>> = [];
   const groups: Array<typeof RadioGroupEntry.Type> = [];
   const groupHandlers = new Map<string, unknown>();
-  props.children(makeParts(null, "", records, groups, groupHandlers));
+  props.children(makeParts(null, "", records, groups, groupHandlers, parent));
   const byValue = new Map(
     records.map((record) => [record.entry.value, record]),
   );
@@ -369,6 +392,7 @@ const Root = <M>(h: Html.H<M>, props: DropdownMenuRootProps<M>) => {
         align: props.align,
         sideOffset: props.sideOffset,
         alignOffset: props.alignOffset,
+        parentItem: parent?.value,
       }),
       items: records.map((record) => record.entry),
       radioGroups: groups,
@@ -396,7 +420,19 @@ const Root = <M>(h: Html.H<M>, props: DropdownMenuRootProps<M>) => {
       fragment(
         h,
         ...props.children(
-          makeParts(kit, h.id("dropdown-portal"), [], [], new Map()),
+          makeParts(
+            kit,
+            parent
+              ? h.id(
+                  "dropdown-portal",
+                  `${parent.menu.portalId}-${parent.value}`,
+                )
+              : h.id("dropdown-portal"),
+            [],
+            [],
+            new Map(),
+            parent,
+          ),
         ),
       ),
   });
@@ -642,6 +678,160 @@ const Item = <M>(
   return menu.kit.item({ element, value }).children(...content);
 };
 
+export interface DropdownMenuLinkItemProps<
+  M,
+> extends KumoDropdownVariantsProps {
+  readonly href: string;
+  readonly target?: string | undefined;
+  readonly rel?: string | undefined;
+  readonly className?: string | undefined;
+  readonly children?: Children<M> | undefined;
+  readonly inset?: boolean | undefined;
+  readonly icon?: IconProp<M> | undefined;
+  readonly disabled?: boolean | undefined;
+  /** Message sent when the link is picked, as well as following it. */
+  readonly onClick?: M | (() => M | undefined) | undefined;
+  readonly label?: string | undefined;
+}
+
+/** Base UI's `Menu.LinkItem`: an `<a>` row that navigates. */
+const LinkItem = <M>(
+  h: Html.H<M>,
+  menu: DropdownMenuParts,
+  props: DropdownMenuLinkItemProps<M>,
+) => {
+  const { variant = "default" } = props;
+  const value = itemRegistration<M>(menu, props, { onClick: props.onClick });
+  const element = h.a
+    .attrs({
+      href: props.href,
+      target: props.target,
+      rel: props.rel,
+      "data-kumo-component": "DropdownMenu",
+      "data-kumo-part": "link-item",
+    })
+    .class(
+      cn(
+        menuRowClasses,
+        "text-inherit no-underline",
+        props.inset && "pl-8",
+        dropdownVariants({ variant }),
+        props.className,
+      ),
+    );
+  const content = [renderIconNode(h, props.icon), props.children as any];
+  if (!menu.kit) return element.children(...content);
+  return menu.kit.linkItem({ element, value }).children(...content);
+};
+
+export interface DropdownMenuSubProps<M> {
+  readonly open?: boolean | undefined;
+  readonly defaultOpen?: boolean | undefined;
+  readonly onOpenChange?: ((open: boolean) => M | undefined) | undefined;
+  readonly disabled?: boolean | undefined;
+  /** Placement, usually given on `DropdownMenu.SubContent`. */
+  readonly side?: "top" | "bottom" | "left" | "right" | undefined;
+  /** @default "start" */
+  readonly align?: "start" | "center" | "end" | undefined;
+  /** @default 2 */
+  readonly sideOffset?: number | undefined;
+  /** @default -6, so the first item lines up with the trigger */
+  readonly alignOffset?: number | undefined;
+  /** The `SubTrigger` and the `SubContent`, drawn with the submenu's parts. Must be pure. */
+  readonly children: (
+    sub: DropdownMenuParts,
+  ) => ReadonlyArray<View.Input<M, any>>;
+}
+
+/** Matches the `p-1.5` padding on the menu popup. */
+const POPUP_PADDING = 6;
+
+/**
+ * Base UI's `Menu.SubmenuRoot`: a nested menu, opened by an item of `menu`.
+ * Its trigger is one of the parent's items, and its items are its own.
+ */
+const Sub = <M>(
+  h: Html.H<M>,
+  menu: DropdownMenuParts,
+  props: DropdownMenuSubProps<M>,
+) => {
+  // The trigger's text, for the parent's typeahead.
+  const probe = makeParts(null, "", [], [], new Map());
+  props.children(probe);
+  const value = itemRegistration<M>(menu, {
+    label: probe.triggerLabel.text ?? "",
+    disabled: props.disabled,
+  });
+  if (!menu.kit) return null;
+  return Root(
+    h,
+    {
+      key: `sub-${value}`,
+      ...defined({
+        open: props.open,
+        defaultOpen: props.defaultOpen,
+        onOpenChange: props.onOpenChange,
+        side: props.side,
+      }),
+      align: props.align ?? "start",
+      sideOffset: props.sideOffset ?? 2,
+      alignOffset: props.alignOffset ?? -POPUP_PADDING,
+      children: props.children,
+    },
+    { menu, value },
+  );
+};
+
+export interface DropdownMenuSubTriggerProps<M> {
+  readonly className?: string | undefined;
+  readonly children?: Children<M> | undefined;
+  readonly inset?: boolean | undefined;
+  readonly icon?: IconProp<M> | undefined;
+  readonly label?: string | undefined;
+}
+
+const SubTrigger = <M>(
+  h: Html.H<M>,
+  sub: DropdownMenuParts,
+  props: DropdownMenuSubTriggerProps<M> = {},
+) => {
+  sub.triggerLabel.text = props.label ?? textOf(props.children);
+  const element = h.div
+    .attrs({
+      "data-kumo-component": "DropdownMenu",
+      "data-kumo-part": "submenu-trigger",
+    })
+    .class(
+      cn(
+        menuRowClasses,
+        "data-popup-open:bg-kumo-tint",
+        props.inset && "pl-8",
+        props.className,
+      ),
+    );
+  const content = [
+    renderIconNode(h, props.icon),
+    props.children as any,
+    Icon(h, CaretRightIcon, { className: "ml-auto h-4 w-4" }),
+  ];
+  const { kit, parent, parentValue } = sub;
+  if (!kit || !parent?.kit || parentValue === undefined)
+    return element.children(...content);
+  return parent.kit
+    .item({ element: kit.submenuTrigger(element), value: parentValue })
+    .children(...content);
+};
+
+/** `DropdownMenu.Content` for a submenu; placement goes on `DropdownMenu.Sub`. */
+const SubContent = <M>(
+  h: Html.H<M>,
+  sub: DropdownMenuParts,
+  props: Omit<
+    DropdownMenuContentProps<M>,
+    "side" | "align" | "sideOffset" | "alignOffset"
+  > = {},
+) => Content(h, sub, props);
+
 export interface DropdownMenuCheckboxItemProps<M> {
   readonly className?: string | undefined;
   readonly children?: Children<M> | undefined;
@@ -844,6 +1034,7 @@ export const DropdownMenu = {
   Trigger,
   Content,
   Item,
+  LinkItem,
   CheckboxItem,
   RadioGroup,
   RadioItem,
@@ -852,5 +1043,8 @@ export const DropdownMenu = {
   Separator,
   Shortcut,
   Group,
+  Sub,
+  SubTrigger,
+  SubContent,
   CaretRightIcon,
 };
