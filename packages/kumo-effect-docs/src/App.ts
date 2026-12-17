@@ -18,7 +18,8 @@ import {
   notFoundDescription,
   notFoundTitle,
 } from "./pages/NotFoundPage.ts";
-import { componentPageBySlug } from "./pages/registry.ts";
+import type { DocPage } from "./lib/page.ts";
+import { chartPageBySlug, componentPageBySlug } from "./pages/registry.ts";
 import { AppRoute } from "./routes.ts";
 
 export const AppMessage = UiSchema.TaggedEnum({
@@ -27,18 +28,24 @@ export const AppMessage = UiSchema.TaggedEnum({
   ChangedShowStickyTitle: { show: Schema.Boolean },
 });
 
+// `index` is `/charts`, not `/charts/index`.
+const chartPage = (name: string) =>
+  name === "index" ? undefined : chartPageBySlug.get(name);
+
+const docMeta = (page: DocPage | undefined) =>
+  page
+    ? { title: `${page.title} - Kumo`, description: page.description }
+    : { title: notFoundTitle, description: notFoundDescription };
+
 const pageMeta = (route: typeof AppRoute.Type) =>
   AppRoute.match(route, {
     Home: () => ({
       title: "Kumo",
       description: "Kumo – a modern component library",
     }),
-    Component: (route) => {
-      const page = componentPageBySlug.get(route.params.name);
-      return page
-        ? { title: `${page.title} - Kumo`, description: page.description }
-        : { title: notFoundTitle, description: notFoundDescription };
-    },
+    Component: (route) => docMeta(componentPageBySlug.get(route.params.name)),
+    Charts: () => docMeta(chartPageBySlug.get("index")),
+    Chart: (route) => docMeta(chartPage(route.params.name)),
     Fixture: () => undefined,
     NotFound: () => ({
       title: notFoundTitle,
@@ -129,6 +136,29 @@ export const App = Html.component({
       toMessage: (message: SidebarNavMessage) =>
         AppMessage.Sidebar({ message }),
     };
+    const docPage = (page: DocPage | undefined) => {
+      if (!page) return MainLayout(h, { sidebar, children: [NotFoundPage(h)] });
+      const { doc, headings } = makeDoc(h);
+      const content = page.content(doc);
+      return MainLayout(h, {
+        sidebar,
+        children: [
+          DocLayout(h, {
+            key: page.slug,
+            title: page.title,
+            description: page.description,
+            sourceFile: page.sourceFile,
+            baseUIComponent: page.baseUIComponent,
+            headings,
+            sidebarOpen: sidebarState.sidebarOpen,
+            showStickyTitle,
+            onShowStickyTitle: (show) =>
+              AppMessage.ChangedShowStickyTitle({ show }),
+            children: content,
+          }),
+        ],
+      });
+    };
     return noRequirements(
       AppRoute.match(route, {
         Fixture: (route) =>
@@ -137,31 +167,10 @@ export const App = Html.component({
             props: { id: route.params["*"], theme: route.params.theme },
           }),
         Home: () => MainLayout(h, { sidebar, children: [HomePage(h)] }),
-        Component: (route) => {
-          const page = componentPageBySlug.get(route.params.name);
-          if (!page)
-            return MainLayout(h, { sidebar, children: [NotFoundPage(h)] });
-          const { doc, headings } = makeDoc(h);
-          const content = page.content(doc);
-          return MainLayout(h, {
-            sidebar,
-            children: [
-              DocLayout(h, {
-                key: page.slug,
-                title: page.title,
-                description: page.description,
-                sourceFile: page.sourceFile,
-                baseUIComponent: page.baseUIComponent,
-                headings,
-                sidebarOpen: sidebarState.sidebarOpen,
-                showStickyTitle,
-                onShowStickyTitle: (show) =>
-                  AppMessage.ChangedShowStickyTitle({ show }),
-                children: content,
-              }),
-            ],
-          });
-        },
+        Component: (route) =>
+          docPage(componentPageBySlug.get(route.params.name)),
+        Charts: () => docPage(chartPageBySlug.get("index")),
+        Chart: (route) => docPage(chartPage(route.params.name)),
         NotFound: () => MainLayout(h, { sidebar, children: [NotFoundPage(h)] }),
       }),
     );

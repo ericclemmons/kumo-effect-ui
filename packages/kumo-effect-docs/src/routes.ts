@@ -12,5 +12,10 @@ export const AppRoute = Route.union({
   Component: Route.make("/components/:name", {
     params: { name: Schema.String },
   }),
+  // kumo-docs-astro's `src/pages/charts`: `index` serves `/charts`.
+  Charts: Route.make("/charts"),
+  Chart: Route.make("/charts/:name", {
+    params: { name: Schema.String },
+  }),
   NotFound: Route.make("/*"),
 });
