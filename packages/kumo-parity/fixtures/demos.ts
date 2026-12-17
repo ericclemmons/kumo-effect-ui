@@ -1,8 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
-import { convertRoot, SETTER, type LocalComponent, type Scope } from "./jsx.ts";
-import type { FixtureNode } from "./spec.ts";
+import {
+  convertRoot,
+  Evaluated,
+  evaluateConstant,
+  SETTER,
+  type LocalComponent,
+  type Scope,
+} from "./jsx.ts";
+import type { FixtureNode, PropValue } from "./spec.ts";
 
 export interface Demo {
   file: string;
@@ -60,8 +67,11 @@ function readDemoFile(file: string, root: string): Demo[] {
           );
     }
   }
-  for (const statement of source.statements)
+  for (const statement of source.statements) {
+    collectImports(statement, file, moduleScope);
+    collectEnum(statement, moduleScope);
     collectConsts(statement, moduleScope, states);
+  }
   const locals = new Map<string, LocalComponent>();
   for (const statement of source.statements) {
     const local = localComponent(statement, moduleScope, states);
@@ -164,6 +174,71 @@ function localComponent(
   return body ? { name, component: { props, body, scope } } : undefined;
 }
 
+function parseModule(file: string): ts.SourceFile {
+  return ts.createSourceFile(
+    file,
+    fs.readFileSync(file, "utf8"),
+    ts.ScriptTarget.Latest,
+    true,
+    file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+  );
+}
+
+/** Bind constants imported from sibling demo data files (`./data/languages`). */
+function collectImports(statement: ts.Statement, file: string, scope: Scope) {
+  if (
+    !ts.isImportDeclaration(statement) ||
+    !ts.isStringLiteral(statement.moduleSpecifier) ||
+    !statement.moduleSpecifier.text.startsWith(".")
+  )
+    return;
+  const bindings = statement.importClause?.namedBindings;
+  if (!bindings || !ts.isNamedImports(bindings)) return;
+  const base = path.resolve(path.dirname(file), statement.moduleSpecifier.text);
+  const target = [".ts", ".tsx"]
+    .map((ext) => base + ext)
+    .find((candidate) => fs.existsSync(candidate));
+  if (!target) return;
+  const module = parseModule(target);
+  const moduleScope: Scope = new Map();
+  for (const inner of module.statements) {
+    collectEnum(inner, moduleScope);
+    collectConsts(inner, moduleScope, new Set());
+  }
+  for (const element of bindings.elements) {
+    if (element.isTypeOnly) continue;
+    const init = moduleScope.get((element.propertyName ?? element.name).text);
+    if (!init) continue;
+    try {
+      scope.set(
+        element.name.text,
+        init instanceof Evaluated
+          ? init
+          : new Evaluated(evaluateConstant(init, moduleScope)),
+      );
+    } catch {
+      // Not a static value (for example a component); leave it unbound.
+    }
+  }
+}
+
+/** `enum ThemeType { dark = "dark" }` becomes the object `{ dark: "dark" }`. */
+function collectEnum(statement: ts.Statement, scope: Scope) {
+  if (!ts.isEnumDeclaration(statement)) return;
+  const members: Record<string, PropValue> = {};
+  let next = 0;
+  for (const member of statement.members) {
+    const init = member.initializer;
+    let value: PropValue = next;
+    if (init && ts.isStringLiteral(init)) value = init.text;
+    else if (init && ts.isNumericLiteral(init)) value = Number(init.text);
+    else if (init) return;
+    if (typeof value === "number") next = value + 1;
+    members[member.name.getText()] = value;
+  }
+  scope.set(statement.name.text, new Evaluated(members));
+}
+
 function collectConsts(
   statement: ts.Statement,
   scope: Scope,
@@ -185,19 +260,19 @@ function collectConsts(
       const [initial] = init.arguments;
       if (setter && ts.isBindingElement(setter) && ts.isIdentifier(setter.name))
         scope.set(setter.name.text, SETTER);
-      if (
-        first &&
-        ts.isBindingElement(first) &&
-        ts.isIdentifier(first.name) &&
-        initial &&
-        !ts.isArrowFunction(initial)
-      ) {
-        scope.set(first.name.text, initial);
-        states.add(first.name.text);
+      if (first && ts.isBindingElement(first) && ts.isIdentifier(first.name)) {
+        // `useState()` with no argument starts as `undefined`, so the prop drops.
+        if (!initial) scope.set(first.name.text, UNDEFINED);
+        else if (!ts.isArrowFunction(initial)) {
+          scope.set(first.name.text, initial);
+          states.add(first.name.text);
+        }
       }
     }
   }
 }
+
+const UNDEFINED = ts.factory.createIdentifier("undefined");
 
 function isUseState(expression: ts.Expression): boolean {
   if (ts.isIdentifier(expression)) return expression.text === "useState";
