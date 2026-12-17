@@ -65,6 +65,7 @@ import {
   type PassThroughAttributes,
   passThrough,
 } from "../../utils/props.ts";
+import { layerCardVariants } from "../layer-card/layer-card.ts";
 import { Loader } from "../loader/loader.ts";
 
 /** A single highlight range within a string [startIndex, endIndex] (inclusive) */
@@ -74,10 +75,6 @@ export type HighlightRange = readonly [number, number];
 export const KUMO_COMMAND_PALETTE_VARIANTS = {} as const;
 
 export const KUMO_COMMAND_PALETTE_DEFAULT_VARIANTS = {} as const;
-
-// LayerCard's surface, which Kumo renders the dialog popup through.
-const LAYER_CARD_SURFACE_CLASSES =
-  "overflow-hidden rounded-lg bg-kumo-base shadow-xs ring ring-kumo-line";
 
 const VISUALLY_HIDDEN = {
   clipPath: "inset(50%)",
@@ -220,7 +217,8 @@ const PaletteDialog = <M>(h: Html.H<M>, props: CommandPaletteDialogProps<M>) =>
               h.div
                 .class(
                   cn(
-                    LAYER_CARD_SURFACE_CLASSES,
+                    // Kumo renders the dialog popup through LayerCard.
+                    layerCardVariants(),
                     cn(
                       "fixed top-[10vh] left-1/2 w-full max-w-2xl -translate-x-1/2",
                       "overflow-hidden rounded-lg",

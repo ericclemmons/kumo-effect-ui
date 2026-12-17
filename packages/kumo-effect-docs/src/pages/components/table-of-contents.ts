@@ -1,4 +1,8 @@
-// Port of kumo-docs-astro/src/pages/components/table-of-contents.mdx (drafted by scripts/port-mdx.mjs).
+// Port of kumo-docs-astro/src/pages/components/table-of-contents.mdx.
+import { Icon } from "@kumo-effect/kumo";
+import { LinkSimpleIcon } from "@kumo-effect/kumo/icons/LinkSimple";
+import { slug } from "github-slugger";
+import type { Html } from "effect/ui/html";
 import {
   ComponentExample,
   ComponentSection,
@@ -14,7 +18,35 @@ import {
   TableOfContentsWithoutTitleDemo,
 } from "../../demos/TableOfContentsDemo.ts";
 import { demoCode, highlight } from "../../lib/highlight.ts";
-import { definePage } from "../../lib/page.ts";
+import { definePage, type Doc } from "../../lib/page.ts";
+
+/**
+ * A `### \`text\`` heading. `d.h3` registers it for the table of contents and
+ * gives its id; this renders the text as `<code>`, as MDX does.
+ */
+const codeH3 = <M>(d: Doc<M>, h: Html.H<M>, text: string) => {
+  d.h3(text);
+  const id = slug(text);
+  return h.h3
+    .id(id)
+    .class("group relative scroll-mt-24 mb-4 text-xl font-semibold")
+    .children(
+      h.a
+        .attrs({ href: `#${id}`, "aria-label": `Link to section: ${text}` })
+        .class("no-underline hover:underline")
+        .children(
+          h.span
+            .class(
+              "absolute -left-6 top-1/2 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100",
+            )
+            .attr("aria-hidden", "true")
+            .children(
+              Icon(h, LinkSimpleIcon, { className: "size-4 text-kumo-subtle" }),
+            ),
+          h.code(text),
+        ),
+    );
+};
 
 export default definePage({
   slug: "table-of-contents",
@@ -31,6 +63,7 @@ export default definePage({
           children: [TableOfContentsBasicDemo(h)],
         }),
       ]),
+
       ComponentSection(h, [
         d.h2("Installation"),
         d.h3("Barrel"),
@@ -48,6 +81,7 @@ export default definePage({
           ),
         ),
       ]),
+
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
@@ -70,28 +104,16 @@ export default function Example() {
 }`,
           ),
         ),
-        h.p,
-        h.p.children(
-          "This component is purely presentational — you control ",
-          h.code("active"),
-          " on each item.\nFor automatic scroll tracking, pair it with the ",
-          h.code("useTableOfContentsActiveId"),
-          "\nhook below.",
+        ...d.jsxP(
+          "This component is purely presentational — you control `active` on each item.\nFor automatic scroll tracking, pair it with the `useTableOfContentsActiveId`\nhook below.",
         ),
-        h.p,
       ]),
+
       ComponentSection(h, [
         d.h2("Scroll tracking"),
-        h.p,
-        h.p.children(
-          h.code("useTableOfContentsActiveId"),
-          " derives the active section from scroll position:\npass the section ids in document order and it returns the id of the topmost\nsection in view, plus a ",
-          h.code("selectSection"),
-          " action that pins a clicked section\nuntil the smooth scroll settles (so short sections stay highlighted after a\njump). Hash deep-links (",
-          h.code("#usage"),
-          ") are handled automatically. The hook is\nSSR-safe — all DOM access happens in effects.",
+        ...d.jsxP(
+          "`useTableOfContentsActiveId` derives the active section from scroll position:\npass the section ids in document order and it returns the id of the topmost\nsection in view, plus a `selectSection` action that pins a clicked section\nuntil the smooth scroll settles (so short sections stay highlighted after a\njump). Hash deep-links (`#usage`) are handled automatically. The hook is\nSSR-safe — all DOM access happens in effects.",
         ),
-        h.p,
         d.code(
           highlight(
             "tsx",
@@ -123,103 +145,57 @@ export default function Example({ headings }) {
 }`,
           ),
         ),
-        h.p,
-        h.p.children(
-          "Pass a ",
-          h.code("root"),
-          " element to track a custom scroll container instead of the\nviewport (and ",
-          h.code("trackHash: false"),
-          " when hash navigation doesn’t apply):",
+        ...d.jsxP(
+          "Pass a `root` element to track a custom scroll container instead of the\nviewport (and `trackHash: false` when hash navigation doesn’t apply):",
         ),
-        h.p,
         ComponentExample(h, {
           code: demoCode("TableOfContentsScrollspyDemo"),
           children: [TableOfContentsScrollspyDemo(h)],
         }),
         d.h3("Options"),
-        h.p,
-        h.p.children(
-          h.code("ids"),
-          " — section anchor ids, in document order (required). ",
-          h.code("offset"),
-          " — px from\nthe top of the viewport/root to the activation line, typically your fixed\nheader height (default ",
-          h.code("0"),
-          "). ",
-          h.code("root"),
-          " — custom scroll container (default:\nviewport). ",
-          h.code("trackHash"),
-          " — select the section from ",
-          h.code("location.hash"),
-          " on load and\n",
-          h.code("hashchange"),
-          " (default ",
-          h.code("true"),
-          ").",
+        ...d.jsxP(
+          "`ids` — section anchor ids, in document order (required). `offset` — px from\nthe top of the viewport/root to the activation line, typically your fixed\nheader height (default `0`). `root` — custom scroll container (default:\nviewport). `trackHash` — select the section from `location.hash` on load and\n`hashchange` (default `true`).",
         ),
-        h.p,
       ]),
+
       ComponentSection(h, [
         d.h2("Examples"),
         d.h3("Interactive"),
-        h.p,
-        h.p.children(
-          "Click an item to set it as active. The consumer controls state via ",
-          h.code("active"),
-          "\nand ",
-          h.code("onClick"),
-          ".",
+        ...d.jsxP(
+          "Click an item to set it as active. The consumer controls state via `active`\nand `onClick`.",
         ),
-        h.p,
         ComponentExample(h, {
           code: demoCode("TableOfContentsInteractiveDemo"),
           children: [TableOfContentsInteractiveDemo(h)],
         }),
         d.h3("No active item"),
-        h.p,
-        h.p.children(
-          "When no item has ",
-          h.code("active"),
-          " set, all items show the default subtle text style\nwith a hover indicator.",
+        ...d.jsxP(
+          "When no item has `active` set, all items show the default subtle text style\nwith a hover indicator.",
         ),
-        h.p,
         ComponentExample(h, {
           code: demoCode("TableOfContentsNoActiveDemo"),
           children: [TableOfContentsNoActiveDemo(h)],
         }),
         d.h3("Groups"),
-        h.p,
-        h.p.children(
-          "Use ",
-          h.code("TableOfContents.Group"),
-          " to organize items into labeled sections with\nindented children. Groups support two modes: pass an ",
-          h.code("href"),
-          " to make the group\nlabel a clickable link (like “Examples” and “API” below), or omit it for a\nplain non-interactive title (like “Getting Started”).",
+        ...d.jsxP(
+          "Use `TableOfContents.Group` to organize items into labeled sections with\nindented children. Groups support two modes: pass an `href` to make the group\nlabel a clickable link (like “Examples” and “API” below), or omit it for a\nplain non-interactive title (like “Getting Started”).",
         ),
-        h.p,
         ComponentExample(h, {
           code: demoCode("TableOfContentsGroupDemo"),
           children: [TableOfContentsGroupDemo(h)],
         }),
         d.h3("Without title"),
-        h.p,
-        h.p.children(
-          "The title sub-component is optional — use ",
-          h.code("TableOfContents.List"),
-          " directly if\nyou don’t need a heading.",
+        ...d.jsxP(
+          "The title sub-component is optional — use `TableOfContents.List` directly if\nyou don’t need a heading.",
         ),
-        h.p,
         ComponentExample(h, {
           code: demoCode("TableOfContentsWithoutTitleDemo"),
           children: [TableOfContentsWithoutTitleDemo(h)],
         }),
         d.h3("Custom element"),
-        h.p,
-        h.p.children(
-          "Use the ",
-          h.code("render"),
-          " prop to swap the default anchor for a button, router link, or\nany element.",
+        ...d.jsxP(
+          "Use the `render` prop to swap the default anchor for a button, router link, or\nany element.",
         ),
-        h.p,
         ComponentExample(h, {
           code: demoCode("TableOfContentsRenderPropDemo"),
           children: [TableOfContentsRenderPropDemo(h)],
@@ -254,41 +230,30 @@ export default function Example({ headings }) {
           ),
         ),
       ]),
+
       ComponentSection(h, [
         d.h2("API Reference"),
-        d.h3("`TableOfContents`"),
-        h.p.children(
-          "Root nav container with a default ",
-          h.code("aria-label"),
-          " of “Table of contents”.",
+        codeH3(d, h, "TableOfContents"),
+        d.p(
+          "Root nav container with a default `aria-label` of “Table of contents”.",
         ),
         PropsTable(h, { component: "TableOfContents" }),
-        d.h3("`TableOfContents.Title`"),
-        h.p.children(
-          "Optional uppercase heading displayed above the list (renders a ",
-          h.code("<p>"),
-          ").",
+        codeH3(d, h, "TableOfContents.Title"),
+        d.p(
+          "Optional uppercase heading displayed above the list (renders a `<p>`).",
         ),
         PropsTable(h, { component: "TableOfContents.Title" }),
-        d.h3("`TableOfContents.List`"),
-        h.p.children("List container with a left border rail."),
+        codeH3(d, h, "TableOfContents.List"),
+        d.p("List container with a left border rail."),
         PropsTable(h, { component: "TableOfContents.List" }),
-        d.h3("`TableOfContents.Item`"),
-        h.p,
-        h.p.children(
-          "Individual navigation link. Set ",
-          h.code("active"),
-          " for the current section. Use the\n",
-          h.code("render"),
-          " prop to swap the anchor for a router link or button.",
+        codeH3(d, h, "TableOfContents.Item"),
+        ...d.jsxP(
+          "Individual navigation link. Set `active` for the current section. Use the\n`render` prop to swap the anchor for a router link or button.",
         ),
-        h.p,
         PropsTable(h, { component: "TableOfContents.Item" }),
-        d.h3("`TableOfContents.Group`"),
-        h.p.children(
-          "Groups items under a labeled section with indented children. Pass ",
-          h.code("href"),
-          " to make the label a clickable link, or omit for a plain title.",
+        codeH3(d, h, "TableOfContents.Group"),
+        d.p(
+          "Groups items under a labeled section with indented children. Pass `href` to make the label a clickable link, or omit for a plain title.",
         ),
         PropsTable(h, { component: "TableOfContents.Group" }),
       ]),
