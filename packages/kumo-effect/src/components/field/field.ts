@@ -115,6 +115,14 @@ const isBuilder = (value: unknown): value is Builder =>
   typeof (value as Builder).attr === "function" &&
   "tag" in value;
 
+const isStatefulChild = (
+  value: unknown,
+): value is { readonly view: (parts: unknown) => unknown } =>
+  typeof value === "object" &&
+  value !== null &&
+  (value as { _tag?: unknown })._tag === "Child" &&
+  typeof (value as { view?: unknown }).view === "function";
+
 const controlRoles = new Set([
   "switch",
   "checkbox",
@@ -141,15 +149,34 @@ export const registerFieldControl = (
   aria: FieldControlAria = {},
 ): { readonly children: unknown; readonly controlId: string | undefined } => {
   let controlId: string | undefined;
-  const visit = (node: unknown): unknown => {
-    if (controlId !== undefined) return node;
-    if (Array.isArray(node)) return node.map(visit);
+  let found = false;
+  const visit = (node: unknown, inChild = false): unknown => {
+    if (found || (!inChild && controlId !== undefined)) return node;
+    if (Array.isArray(node)) return node.map((item) => visit(item, inChild));
+    // A stateful control (an uncontrolled Switch) draws in its own view, after
+    // the label: it takes the field's id, as Base UI's Field.Control does.
+    if (isStatefulChild(node)) {
+      if (controlId !== undefined) return node;
+      controlId = fallbackId;
+      const { view } = node;
+      return {
+        ...node,
+        view: (parts: unknown) => {
+          found = false;
+          return visit(view(parts), true);
+        },
+      };
+    }
     if (!isBuilder(node)) return node;
     if (isControl(node)) {
+      found = true;
       const existing = node.elementAttrs?.id;
-      controlId = typeof existing === "string" ? existing : fallbackId;
+      if (!inChild)
+        controlId = typeof existing === "string" ? existing : fallbackId;
       let control =
-        typeof existing === "string" ? node : node.attr("id", fallbackId);
+        typeof existing === "string" && !inChild
+          ? node
+          : node.attr("id", fallbackId);
       for (const [name, value] of Object.entries(aria)) {
         if (value !== undefined && node.elementAttrs?.[name] === undefined)
           control = control.attr(name, value);
