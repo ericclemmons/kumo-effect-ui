@@ -19,7 +19,8 @@ jobs:
   parity:
     if: github.repository == 'ericclemmons/kumo-effect-ui'
     timeout-minutes: 90
-    runs-on: ubuntu-latest
+    # Playwright 1.57 does not support ubuntu-latest (26.04) yet.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
