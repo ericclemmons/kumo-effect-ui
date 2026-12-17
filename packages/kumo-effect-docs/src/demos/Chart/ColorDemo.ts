@@ -640,6 +640,6 @@ export const ChartColorSystemsDemo = islandDemo("ChartColorSystemsDemo", (h) =>
  * overview page at the Coloring section.
  */
 export const ColorDemo = <M>(h: Html.H<M>) => [
-  SemanticColorsDemo(h),
-  CategoricalColorsDemo(h),
+  SemanticColorsDemo(h, "semantic-colors"),
+  CategoricalColorsDemo(h, "categorical-colors"),
 ];
