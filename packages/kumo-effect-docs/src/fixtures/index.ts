@@ -9,6 +9,8 @@ import { clipboardTextFixtures } from "./clipboard-text.ts";
 import { cloudflareLogoFixtures } from "./cloudflare-logo.ts";
 import { codeFixtures } from "./code.ts";
 import { collapsibleFixtures } from "./collapsible.ts";
+import { dialogFixtures } from "./dialog.ts";
+import { dropdownMenuFixtures } from "./dropdown-menu.ts";
 import { emptyFixtures } from "./empty.ts";
 import { flowFixtures } from "./flow.ts";
 import { globeMapFixtures } from "./globe-map.ts";
@@ -17,13 +19,17 @@ import { inlineCopyTextFixtures } from "./inline-copy-text.ts";
 import { layerCardFixtures } from "./layer-card.ts";
 import { linkFixtures } from "./link.ts";
 import { mapFixtures } from "./maps.ts";
+import { menuBarFixtures } from "./menubar.ts";
 import { meterFixtures } from "./meter.ts";
+import { popoverFixtures } from "./popover.ts";
 import { sankeyChartFixtures } from "./sankey-chart.ts";
 import { skeletonLineFixtures } from "./skeleton-line.ts";
 import { tableFixtures } from "./table.ts";
 import { textFixtures } from "./text.ts";
 import { timeseriesChartFixtures } from "./timeseries-chart.ts";
+import { toastFixtures } from "./toast.ts";
 import { toolbarFixtures } from "./toolbar.ts";
+import { tooltipFixtures } from "./tooltip.ts";
 
 // Until packages/kumo-parity/fixtures lands, the fixture ids live here.
 export const fixtures: ReadonlyArray<Fixture> = [
@@ -37,6 +43,8 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...cloudflareLogoFixtures,
   ...codeFixtures,
   ...collapsibleFixtures,
+  ...dialogFixtures,
+  ...dropdownMenuFixtures,
   ...emptyFixtures,
   ...flowFixtures,
   ...globeMapFixtures,
@@ -45,13 +53,17 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...layerCardFixtures,
   ...linkFixtures,
   ...mapFixtures,
+  ...menuBarFixtures,
   ...meterFixtures,
+  ...popoverFixtures,
   ...sankeyChartFixtures,
   ...skeletonLineFixtures,
   ...tableFixtures,
   ...textFixtures,
   ...timeseriesChartFixtures,
+  ...toastFixtures,
   ...toolbarFixtures,
+  ...tooltipFixtures,
 ];
 
 export const fixtureById = new Map(

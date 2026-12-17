@@ -18,6 +18,7 @@
     "prepare": "node scripts/gen-icons.mjs",
     "codegen:icons": "node scripts/gen-icons.mjs",
     "dom-parity": "tsx --tsconfig ../kumo/tsconfig.json scripts/dom-parity.ts",
+    "react-dom": "tsx --tsconfig ../kumo/tsconfig.json scripts/react-dom.ts",
     "react-html": "tsx --tsconfig ../kumo/tsconfig.json scripts/react-html.ts"
   },
   "dependencies": {

@@ -13,6 +13,8 @@ import type * as echarts from "echarts/core";
 import { Effect, Schema, Stream } from "effect";
 import { Component, Mount } from "effect/ui";
 import type { Html } from "effect/ui/html";
+import { cn } from "../../utils/cn.ts";
+import { textVariants } from "../text/text.ts";
 import { ChartPalette } from "./Color.ts";
 import {
   type ChartEvent,
@@ -901,10 +903,22 @@ const tooltipContent = (state: TooltipState, args: TimeseriesArgs): Node[] => {
     );
     nodes.push(...seriesRows(state.rows, state.hiddenCount, formatValue));
   }
-  // `<Text variant="secondary" size="xs">` renders this `<p>`.
+  // The `<p>` that `<Text variant="secondary" size="xs">` renders; the tooltip
+  // is drawn outside the view, so it takes Text's classes.
   if (tooltipFooter)
     nodes.push(
-      el("div", "mt-1", el("p", "text-kumo-subtle text-xs", tooltipFooter)),
+      el(
+        "div",
+        "mt-1",
+        el(
+          "p",
+          cn(
+            "text-kumo-default",
+            textVariants({ variant: "secondary", size: "xs" }),
+          ),
+          tooltipFooter,
+        ),
+      ),
     );
   return nodes;
 };
