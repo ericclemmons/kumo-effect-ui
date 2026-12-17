@@ -28,6 +28,7 @@ export * from "./components/link/link.ts";
 export * from "./components/loader/loader.ts";
 export * from "./components/menubar/menubar.ts";
 export * from "./components/meter/meter.ts";
+export * from "./components/pagination/pagination.ts";
 export * from "./components/popover/popover.ts";
 export * from "./components/radio/radio.ts";
 export * from "./components/select/select.ts";

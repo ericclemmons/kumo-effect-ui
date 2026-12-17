@@ -231,7 +231,9 @@ const CheckboxBase = <M>(h: Html.H<M>, props: CheckboxProps<M>) => {
     name,
   } = props;
   const { id: _id, ...attrs } = passThrough(props);
+  // A keyed instance gets ids of its own, even beside one with the same label.
   const hint = [
+    props.key,
     name,
     props.value,
     typeof label === "string" ? label : undefined,

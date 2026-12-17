@@ -1,5 +1,6 @@
 import type { Html } from "effect/ui/html";
 import { cn } from "../../utils/cn.ts";
+import { Checkbox } from "../checkbox/checkbox.ts";
 import {
   type Children,
   type CommonProps,
@@ -258,6 +259,63 @@ const TableFooter = <M>(h: Html.H<M>, props: TablePartProps<M> = {}) =>
     props.style,
   ).children(props.children as any);
 
+export interface TableCheckProps<M> extends CommonProps {
+  /** The row's key: gives each row's checkbox its own instance and id. */
+  readonly key?: string | undefined;
+  readonly checked?: boolean | undefined;
+  readonly indeterminate?: boolean | undefined;
+  /** Message sent with the new checked state. */
+  readonly onCheckedChange?: ((checked: boolean) => M | undefined) | undefined;
+  /** @deprecated Use `onCheckedChange` instead. Will be removed in a future major version. */
+  readonly onValueChange?: ((checked: boolean) => M | undefined) | undefined;
+  readonly label?: string | undefined;
+  readonly disabled?: boolean | undefined;
+}
+
+const checkbox = <M>(
+  h: Html.H<M>,
+  props: TableCheckProps<M>,
+  defaultLabel: string,
+) => {
+  const { onCheckedChange, onValueChange } = props;
+  return Checkbox(h, {
+    ...(props.key !== undefined ? { key: props.key } : {}),
+    checked: props.checked,
+    indeterminate: props.indeterminate,
+    onCheckedChange: (checked) =>
+      onCheckedChange?.(checked) ?? onValueChange?.(checked),
+    "aria-label": props.label ?? defaultLabel,
+    disabled: props.disabled,
+    className: "relative before:absolute before:-inset-3 before:content-['']",
+  });
+};
+
+const checkCellProps = <M>(props: TableCheckProps<M>) => {
+  const {
+    key: _key,
+    checked: _checked,
+    indeterminate: _indeterminate,
+    onCheckedChange: _onCheckedChange,
+    onValueChange: _onValueChange,
+    label: _label,
+    disabled: _disabled,
+    ...rest
+  } = props;
+  return { ...rest, className: cn("w-10 leading-none", props.className) };
+};
+
+const TableCheckCell = <M>(h: Html.H<M>, props: TableCheckProps<M> = {}) =>
+  TableCell(h, {
+    ...checkCellProps(props),
+    children: checkbox(h, props, "Select row"),
+  });
+
+const TableCheckHead = <M>(h: Html.H<M>, props: TableCheckProps<M> = {}) =>
+  TableHead(h, {
+    ...checkCellProps(props),
+    children: checkbox(h, props, "Select all rows"),
+  });
+
 export interface TableResizeHandleProps extends CommonProps {}
 
 const TableResizeHandle = <M>(
@@ -304,5 +362,7 @@ export const Table = Object.assign(TableRoot, {
   Body: TableBody,
   Cell: TableCell,
   Footer: TableFooter,
+  CheckCell: TableCheckCell,
+  CheckHead: TableCheckHead,
   ResizeHandle: TableResizeHandle,
 });

@@ -30,6 +30,7 @@ import { linkFixtures } from "./link.ts";
 import { mapFixtures } from "./maps.ts";
 import { menuBarFixtures } from "./menubar.ts";
 import { meterFixtures } from "./meter.ts";
+import { paginationFixtures } from "./pagination.ts";
 import { popoverFixtures } from "./popover.ts";
 import { radioFixtures } from "./radio.ts";
 import { sankeyChartFixtures } from "./sankey-chart.ts";
@@ -80,6 +81,7 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...mapFixtures,
   ...menuBarFixtures,
   ...meterFixtures,
+  ...paginationFixtures,
   ...popoverFixtures,
   ...radioFixtures,
   ...sankeyChartFixtures,

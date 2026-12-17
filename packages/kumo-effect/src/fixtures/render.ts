@@ -15,6 +15,7 @@ import {
 } from "../components/dropdown/dropdown.ts";
 import { Loader } from "../components/loader/loader.ts";
 import { MenuBar } from "../components/menubar/menubar.ts";
+import { Pagination } from "../components/pagination/pagination.ts";
 import { Popover, type PopoverParts } from "../components/popover/popover.ts";
 import { Toasty } from "../components/toast/toast.ts";
 import { Tooltip } from "../components/tooltip/tooltip.ts";
@@ -284,6 +285,11 @@ const renderers: Record<string, Renderer> = {
   LinkButton: (h, props) => LinkButton(h, props as never),
   Loader: (h, props) => Loader(h, props as never),
   MenuBar: (h, props) => MenuBar(h, props as never),
+  Pagination: (h, props) => Pagination(h, props as never),
+  "Pagination.Controls": (h, props) => Pagination.Controls(h, props as never),
+  "Pagination.Info": (h, props) => Pagination.Info(h, props as never),
+  "Pagination.PageSize": (h, props) => Pagination.PageSize(h, props as never),
+  "Pagination.Separator": (h, props) => Pagination.Separator(h, props as never),
   ToastDemo: (h, props) => ToastDemo(h, props as never),
   Toasty: (h, props) => Toasty(h, props as never),
   Tooltip: (h, props) => Tooltip(h, props as never),
@@ -307,6 +313,8 @@ const renderers: Record<string, Renderer> = {
   Table: (h, props) => Table(h, props as never),
   "Table.Body": (h, props) => Table.Body(h, props as never),
   "Table.Cell": (h, props) => Table.Cell(h, props as never),
+  "Table.CheckCell": (h, props) => Table.CheckCell(h, props as never),
+  "Table.CheckHead": (h, props) => Table.CheckHead(h, props as never),
   "Table.Footer": (h, props) => Table.Footer(h, props as never),
   "Table.Head": (h, props) => Table.Head(h, props as never),
   "Table.Header": (h, props) => Table.Header(h, props as never),

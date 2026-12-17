@@ -147,4 +147,56 @@ export const tableFixtures: ReadonlyArray<Fixture> = [
       ),
     ]),
   },
+  {
+    id: "table/check",
+    ...table({}, [
+      node(
+        "Table.Header",
+        {},
+        node("Table.Row", {}, [
+          node("Table.CheckHead", { indeterminate: true, checked: false }),
+          node("Table.Head", {}, "Name"),
+        ]),
+      ),
+      node(
+        "Table.Body",
+        {},
+        rows.map(([name], r) =>
+          node("Table.Row", { variant: r === 1 ? "selected" : "default" }, [
+            node("Table.CheckCell", {
+              key: `row-${r}`,
+              checked: r === 1,
+              ...(r === 3 ? { disabled: true } : {}),
+            }),
+            node("Table.Cell", {}, name!),
+          ]),
+        ),
+      ),
+    ]),
+  },
+  {
+    id: "table/check/labels",
+    ...table({}, [
+      node(
+        "Table.Header",
+        {},
+        node("Table.Row", {}, [
+          node("Table.CheckHead", {
+            checked: true,
+            label: "Select every worker",
+            className: "w-12",
+          }),
+          node("Table.Head", {}, "Name"),
+        ]),
+      ),
+      node(
+        "Table.Body",
+        {},
+        node("Table.Row", {}, [
+          node("Table.CheckCell", { checked: true, label: "Select Worker A" }),
+          node("Table.Cell", {}, "Worker A"),
+        ]),
+      ),
+    ]),
+  },
 ];
