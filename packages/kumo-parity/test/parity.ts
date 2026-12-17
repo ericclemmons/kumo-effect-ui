@@ -278,7 +278,24 @@ function sizeFrame(
  */
 const reused = new Map<(typeof SIDES)[number], HTMLIFrameElement>();
 
+/**
+ * Render one state on both sides. A side that errors gets one more try in
+ * fresh frames: a long-lived frame can go stale under it (Vite re-optimizing
+ * deps mid-run leaves it with a second React), which says nothing about parity.
+ */
 async function renderSides(
+  fixtureId: string,
+  theme: string,
+  viewport: keyof typeof VIEWPORTS,
+) {
+  const first = await renderSidesOnce(fixtureId, theme, viewport);
+  if (!first.states.some((s) => s.status === "error")) return first;
+  first.done();
+  dropFrames();
+  return renderSidesOnce(fixtureId, theme, viewport);
+}
+
+async function renderSidesOnce(
   fixtureId: string,
   theme: string,
   viewport: keyof typeof VIEWPORTS,

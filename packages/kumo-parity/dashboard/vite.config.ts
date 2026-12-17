@@ -11,8 +11,11 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin, type UserConfig } from "vite-plus";
 import { findCandidate } from "../src/apps.ts";
 import { FIXED_TIME, INIT_SCRIPT } from "../src/capture.ts";
+import { DEMOS_DIR } from "../src/paths.ts";
 import {
   candidateDemoSources,
+  DOCS_BLOCKS_DIR,
+  PORT_DEMOS_DIR,
   demoAliases,
   demoDedupe,
   demoOxc,
@@ -263,13 +266,28 @@ const FROZEN_CLOCK = `(() => {
   // long each side took to render.
   const raf = globalThis.requestAnimationFrame.bind(globalThis);
   globalThis.requestAnimationFrame = (callback) => raf(() => callback(0));
-  // One Math.random sequence per fixture, reseeded before each render (frame.ts).
-  // The capture script's per-call-site streams can't match here: React and Effect
-  // UI call from different stacks, so each side drew from different streams.
-  let seed = 42;
-  globalThis.__parityReseed = () => { seed = 42; };
+  // Math.random: one stream per calling function, named by the function names
+  // on the top of the stack (no file or line), all restarted before each fixture
+  // (frame.ts). The two sides' demos mirror each other, so a demo's
+  // \`buildSeriesData\` draws the same numbers on both. Framework calls (Effect's
+  // Hash.random) get streams of their own and can't shift the demo's. The
+  // capture script's per-site streams include file paths, which never match
+  // across sides.
+  const streams = new Map();
+  globalThis.__parityReseed = () => streams.clear();
   Math.random = () => {
+    const key = (new Error().stack || "")
+      .split("\\n")
+      .slice(2, 5)
+      .map((line) => (/^\\s*at (?:async )?([^\\s(]+) \\(/.exec(line) || [])[1] || "?")
+      .join("|");
+    let seed = streams.get(key);
+    if (seed === undefined) {
+      seed = 42;
+      for (let i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) % 4294967296;
+    }
     seed = (seed * 1664525 + 1013904223) % 4294967296;
+    streams.set(key, seed);
     return seed / 4294967296;
   };
 })();`;
@@ -388,10 +406,14 @@ export const renderConfig: UserConfig = {
     entries: [
       path.join(here, "index.html"),
       path.join(here, "render/*.html"),
-      // Its Markdown pipeline (unified, remark-*) resolves only from the docs
-      // package, so `include` can't name it; found mid-run, it re-optimizes
-      // and the first Artifacts demo fails to import.
-      path.join(here, "../../kumo-effect-docs/src/demos/ArtifactsDemo.ts"),
+      // `$demo` files load lazily, so the startup scan never saw their imports
+      // (shiki languages, react-markdown, echarts…): crawl them up front, or Vite
+      // optimizes them mid-run and reloads, leaving pages with two Reacts.
+      // (ArtifactsDemo's Markdown pipeline resolves only from the docs package,
+      // so `include` can't name it.)
+      path.join(DEMOS_DIR, "**/*.tsx"),
+      path.join(DOCS_BLOCKS_DIR, "**/*.tsx"),
+      path.join(PORT_DEMOS_DIR, "**/*.ts"),
     ],
     include: [
       ...(bundledCandidate ? ["@kumo-effect/kumo/parity"] : []),
