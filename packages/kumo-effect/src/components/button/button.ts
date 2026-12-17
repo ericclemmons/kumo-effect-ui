@@ -298,7 +298,7 @@ export interface ButtonProps<M> extends CommonProps, KumoButtonVariantsProps {
  * Button(h, { icon: PlusIcon, children: "Create Worker" })
  * ```
  */
-export const Button = <M>(h: Html.H<M>, props: ButtonProps<M>) => {
+const renderButton = <M>(h: Html.H<M>, props: ButtonProps<M>) => {
   const {
     children,
     className,
@@ -386,6 +386,24 @@ export const Button = <M>(h: Html.H<M>, props: ButtonProps<M>) => {
     ? tooltipTrigger(h, built, title!, autoId(h, "button-tooltip", key))
     : built;
 };
+
+type TitledButton<M> = ReturnType<typeof renderButton<M>>;
+type PlainButton<M> = Exclude<
+  TitledButton<M>,
+  ReturnType<typeof tooltipTrigger<M>>
+>;
+
+/**
+ * A button. Without a `title` it's the button element itself, so it can be a
+ * part's `render` target; a `title` wraps it in a Tooltip.
+ */
+export const Button: {
+  <M>(
+    h: Html.H<M>,
+    props: ButtonProps<M> & { readonly title?: undefined },
+  ): PlainButton<M>;
+  <M>(h: Html.H<M>, props: ButtonProps<M>): TitledButton<M>;
+} = renderButton as never;
 
 export interface RefreshButtonProps<M> extends Omit<
   ButtonProps<M>,

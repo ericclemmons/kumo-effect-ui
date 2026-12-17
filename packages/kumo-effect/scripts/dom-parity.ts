@@ -269,6 +269,11 @@ const canonical = (html: string): string => {
       return "";
     const attrs = [...node.attributes]
       .filter((a: any) => !isKitWiring(a.name) && !ignored.has(a.name))
+      // A controlled select's server render marks its option `selected`, in
+      // React too; React's client render sets the property instead.
+      .filter(
+        (a: any) => !(a.name === "selected" && node.localName === "option"),
+      )
       // Name order, so ids are numbered the same whatever order each side
       // wrote the attributes in.
       .sort((a: any, b: any) =>

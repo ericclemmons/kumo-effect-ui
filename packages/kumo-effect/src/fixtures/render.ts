@@ -39,7 +39,7 @@ import { Switch } from "../components/switch/switch.ts";
 import { TagInput } from "../components/tag-input/tag-input.ts";
 import * as Icons from "../icons/phosphor/index.ts";
 import { AutocompleteDemo } from "./autocomplete-demo.ts";
-import { ComboboxDemo } from "./combobox-demo.ts";
+import { ComboboxCustomTriggerDemo, ComboboxDemo } from "./combobox-demo.ts";
 import { ButtonGroup } from "../components/button-group/button-group.ts";
 import { Chart } from "../components/chart/EChart.ts";
 import { GlobeMap } from "../components/chart/GlobeMap.ts";
@@ -368,6 +368,8 @@ const renderers: Record<string, Renderer> = {
   "Checkbox.Group": (h, props) => Checkbox.Group(h, props as never),
   "Checkbox.Item": (h, props) => Checkbox.Item(h, props as never),
   "Checkbox.Legend": (h, props) => Checkbox.Legend(h, props as never),
+  ComboboxCustomTriggerDemo: (h, props) =>
+    ComboboxCustomTriggerDemo(h, props as never),
   ComboboxDemo: (h, props) => ComboboxDemo(h, props as never),
   DatePicker: (h, props) => DatePicker(h, props as never),
   DeleteResource: (h, props) => DeleteResource(h, props as never),
