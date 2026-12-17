@@ -28,9 +28,7 @@ export type KumoSkeletonLineVariant =
 /** Edge strokes drawn under the sketch variant's outline. */
 const SKETCH_STROKE = "absolute bg-kumo-fill";
 
-// React picks random values once per mount (`useMemo`). A view function
-// re-renders, and the server and client must agree, so the values are drawn
-// from a hash of the element's stable id instead of `Math.random`.
+// On the server, values come from a hash of the element's stable id.
 const seeded = (seed: string) => {
   let state = 2166136261;
   for (let i = 0; i < seed.length; i++)
@@ -42,6 +40,13 @@ const seeded = (seed: string) => {
     return (state >>> 0) / 4294967296;
   };
 };
+
+// In the browser, each line draws from Math.random once, in render order,
+// as React's `useMemo` does per mount; later renders reuse the draw.
+const drawnById = new Map<
+  string,
+  { range: string; width: number; duration: string; delay: string }
+>();
 
 export interface SkeletonLineProps {
   /** @default "default" */
@@ -72,14 +77,22 @@ export const SkeletonLine = <M>(
     blockHeight,
     className,
   } = props;
-  // Each line on the page gets its own seed, as React draws Math.random per mount.
-  const random = seeded(h.id(scopedKey(h, "skeleton-line", "skeleton-line")));
-  const width = Math.floor(random() * (maxWidth - minWidth + 1) + minWidth);
-  const duration = (
-    random() * (maxDuration - minDuration) +
-    minDuration
-  ).toFixed(2);
-  const delay = (random() * (maxDelay - minDelay) + minDelay).toFixed(2);
+  const id = h.id(scopedKey(h, "skeleton-line", "skeleton-line"));
+  const range = `${minWidth},${maxWidth},${minDuration},${maxDuration},${minDelay},${maxDelay}`;
+  let drawn = drawnById.get(id);
+  if (drawn?.range !== range) {
+    const random = typeof window === "undefined" ? seeded(id) : Math.random;
+    drawn = {
+      range,
+      width: Math.floor(random() * (maxWidth - minWidth + 1) + minWidth),
+      duration: (random() * (maxDuration - minDuration) + minDuration).toFixed(
+        2,
+      ),
+      delay: (random() * (maxDelay - minDelay) + minDelay).toFixed(2),
+    };
+    drawnById.set(id, drawn);
+  }
+  const { width, duration, delay } = drawn;
 
   const lineStyle = {
     "--skeleton-width": `${width}%`,
