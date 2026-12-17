@@ -271,7 +271,7 @@ const toastView = <M>(
                     ),
                     icon: (h: Html.H<M>) =>
                       Icon(h, XIcon, { className: "h-3 w-3" }),
-                  } as never) as any
+                  }) as any
                 ).attrs({
                   tabindex: "0",
                   // Base UI hides the close button until the stack expands.

@@ -264,33 +264,29 @@ const Content = <M>(
   props: PopoverContentProps<M> = {},
 ) => {
   if (!popover.mounted && !popover.open) return null;
-  return popover
-    .portal(h.div)
-    ?.children(
+  return popover.portal(h.div)?.children(
+    popover.positioner(h.div).children(
       popover
-        .positioner(h.div)
-        .children(
-          popover
-            .popup(
-              h.div
-                .attrs({
-                  "data-kumo-component": "Popover",
-                  "data-kumo-part": "popup",
-                })
-                .class(
-                  cn(
-                    popupBaseClassName,
-                    "transition-opacity duration-150",
-                    "data-starting-style:opacity-0",
-                    "data-ending-style:opacity-0",
-                    "data-instant:duration-0",
-                    props.className,
-                  ),
-                ),
-            )
-            .children(Arrow(h, popover), props.children as any),
-        ),
-    );
+        .popup(
+          h.div
+            .attrs({
+              "data-kumo-component": "Popover",
+              "data-kumo-part": "popup",
+            })
+            .class(
+              cn(
+                popupBaseClassName,
+                "transition-opacity duration-150",
+                "data-starting-style:opacity-0",
+                "data-ending-style:opacity-0",
+                "data-instant:duration-0",
+                props.className,
+              ),
+            ),
+        )
+        .children(Arrow(h, popover), props.children as any),
+    ),
+  );
 };
 
 export interface PopoverArrowProps<M> {
