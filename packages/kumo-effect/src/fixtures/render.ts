@@ -449,6 +449,7 @@ const compounds: Record<string, CompoundRenderer> = {
         }),
     } as never),
 };
+compounds["Popover.Root"] = compounds.Popover!;
 
 /**
  * Every component the port renders, by its `@cloudflare/kumo` export name.
