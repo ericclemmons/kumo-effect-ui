@@ -4,9 +4,14 @@
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 import * as Phosphor from "@phosphor-icons/react";
-import * as Kumo from "../../kumo/src/index.ts";
+import * as KumoRoot from "../../kumo/src/index.ts";
+// Blocks `kumo add` installs; the package root doesn't export them.
+import * as PageHeaderBlock from "../../kumo/src/blocks/page-header/index.ts";
+import * as ResourceListBlock from "../../kumo/src/blocks/resource-list/index.ts";
 import { fixtureById } from "../src/fixtures/index.ts";
 import { makeDemos } from "./demos.ts";
+
+const Kumo = { ...KumoRoot, ...PageHeaderBlock, ...ResourceListBlock };
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" &&
@@ -27,7 +32,11 @@ const reactProp = (value: unknown): unknown => {
     );
   if (isRecord(value) && typeof value.icon === "string") {
     const name = value.icon.endsWith("Icon") ? value.icon : `${value.icon}Icon`;
-    return (Phosphor as Record<string, unknown>)[name];
+    const icon = (Phosphor as Record<string, unknown>)[name];
+    // `{ icon, props }` is a rendered element, as in dom-parity.ts.
+    return value.props === undefined
+      ? icon
+      : React.createElement(icon as any, value.props as object);
   }
   if (isRecord(value) && typeof value.component === "string")
     return reactNode(value);
@@ -37,7 +46,11 @@ const reactNode = (node: any): any => {
   if (node === undefined) return undefined;
   if (Array.isArray(node)) return node.map(reactNode);
   if (typeof node === "string" || typeof node === "number") return node;
-  if ("icon" in node) return React.createElement(reactProp(node) as any);
+  if ("icon" in node)
+    return React.createElement(
+      reactProp({ icon: node.icon }) as any,
+      node.props,
+    );
   const { component, props = {}, children } = node;
   const type = component.split(".").reduce((o: any, k: string) => o?.[k], {
     ...Kumo,

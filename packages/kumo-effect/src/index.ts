@@ -1,3 +1,4 @@
+export * from "./blocks/delete-resource/index.ts";
 export * from "./components/autocomplete/autocomplete.ts";
 export * from "./components/badge/badge.ts";
 export * from "./components/banner/banner.ts";

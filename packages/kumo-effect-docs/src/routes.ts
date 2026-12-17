@@ -9,6 +9,9 @@ export const AppRoute = Route.union({
   Fixture: Route.make("/fixture/:theme/*", {
     params: { theme: Theme, "*": Schema.String },
   }),
+  Block: Route.make("/blocks/:name", {
+    params: { name: Schema.String },
+  }),
   Component: Route.make("/components/:name", {
     params: { name: Schema.String },
   }),

@@ -1,5 +1,7 @@
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
+import { DeleteResource } from "../blocks/delete-resource/delete-resource.ts";
+import { ResourceListPage } from "../blocks/resource-list/resource-list.ts";
 import { Badge } from "../components/badge/badge.ts";
 import { Banner } from "../components/banner/banner.ts";
 import {
@@ -224,6 +226,7 @@ const renderers: Record<string, Renderer> = {
   "Checkbox.Legend": (h, props) => Checkbox.Legend(h, props as never),
   ComboboxDemo: (h, props) => ComboboxDemo(h, props as never),
   DatePicker: (h, props) => DatePicker(h, props as never),
+  DeleteResource: (h, props) => DeleteResource(h, props as never),
   DateRangePicker: (h, props) => DateRangePicker(h, props as never),
   Field: (h, props) => Field(h, props as never),
   Input: (h, props) => Input(h, props as never),
@@ -282,6 +285,7 @@ const renderers: Record<string, Renderer> = {
   Meter: (h, props) => Meter(h, props as never),
   PoweredByCloudflare: (h, props) => PoweredByCloudflare(h, props as never),
   RefreshButton: (h, props) => RefreshButton(h, props as never),
+  ResourceListPage: (h, props) => ResourceListPage(h, props as never),
   SkeletonLine: (h, props) => SkeletonLine(h, props as never),
   Surface: (h, props) => Surface(h, props as never),
   TableOfContents: (h, props) => TableOfContents(h, props as never),
