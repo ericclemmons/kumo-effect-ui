@@ -17,6 +17,7 @@ import {
 } from "./fixtures/render.ts";
 import type { IconData } from "./icons/icon.ts";
 import * as Icons from "./icons/phosphor/index.ts";
+import { fragment } from "./utils/overlay.ts";
 
 // Vite's `import.meta.glob`; this package has no Vite client types.
 declare global {
@@ -250,7 +251,12 @@ export async function fixtureRoot(tree: SpecNode) {
   }).make({
     init: () => null,
     update: ($) => $,
-    view: (h): any => view(h),
+    view: (h): any => {
+      const drawn = view(h);
+      // A view returns one node: a demo that returns several, like React's
+      // `<>…</>`, draws them in a `display: contents` span the harness looks through.
+      return Array.isArray(drawn) ? fragment(h, ...drawn) : drawn;
+    },
   });
   return Root;
 }

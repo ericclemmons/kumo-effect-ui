@@ -278,9 +278,12 @@ const PaginationI18n = pageComponent(
       children: [
         Pagination.Info(h, {
           children: ({ pageShowingRange, totalCount }) => [
-            "Affichage de ",
+            // JSX's text nodes: `Affichage de{" "}` and ` sur{" "}` are two each.
+            "Affichage de",
+            " ",
             h.span.class("tabular-nums").children(pageShowingRange),
-            " sur ",
+            " sur",
+            " ",
             h.span.class("tabular-nums").children(String(totalCount)),
           ],
         }),
