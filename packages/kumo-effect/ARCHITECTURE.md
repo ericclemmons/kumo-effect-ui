@@ -126,12 +126,12 @@ portal as siblings. Wrap them in
 
 ### Ids
 
-`h.id(name)` is the same for every call in one view. When a component can
-appear more than once under one parent, key it: `h.id(name, key)`, and key a
-child component the same way. The key is the explicit `id` prop when given,
-else `stableKey(id, title, children)` (`utils/props.ts`), a hash of the title
-and text children. Button's title description and its tooltip trigger
-follow this rule.
+`h.id(name)` is the same for every call with one name in one instance. When
+a component can appear more than once under one parent, use
+`autoId(h, name, ...hints)` (`utils/id.ts`): the first non-empty string or
+number hint (an explicit `id`, a label, text children) keys the id. Key a
+child component the same way. Button's title description and its tooltip
+trigger use `autoId(h, …, props.id, title, text children)`.
 
 ### Not React-only concerns
 

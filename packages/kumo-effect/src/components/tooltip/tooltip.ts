@@ -19,7 +19,6 @@ import {
   TooltipProvider as KitTooltipProvider,
 } from "effect/ui/kit";
 import { cn } from "../../utils/cn.ts";
-import { stableKey } from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
 import { ArrowSvg, fragment } from "../../utils/overlay.ts";
 import type { Children } from "../../utils/props.ts";
@@ -428,8 +427,8 @@ export const tooltipTrigger = <M>(
   h: Html.H<M>,
   element: TooltipTriggerElement,
   content: string | number,
-  /** Tells sibling triggers apart: see `stableKey`. */
-  key: string = `title:${stableKey(undefined, content, undefined)}`,
+  /** Tells sibling triggers apart (see `autoId`). */
+  key: string = `title:${content}`,
 ) =>
   TooltipRoot(h, {
     key,

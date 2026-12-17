@@ -3,11 +3,11 @@ import type { Html } from "effect/ui/html";
 import { ArrowsClockwiseIcon } from "../../icons/phosphor/ArrowsClockwise.ts";
 import { Icon, type IconProp, renderIconProp } from "../../icons/icon.ts";
 import { cn } from "../../utils/cn.ts";
+import { autoId } from "../../utils/id.ts";
 import {
   type Children,
   type CommonProps,
   isEmptyChildren,
-  stableKey,
   passThrough,
 } from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
@@ -289,8 +289,12 @@ export const Button = <M>(h: Html.H<M>, props: ButtonProps<M>) => {
   const attrs = passThrough(props);
   const emphasisStyle = getEmphasisStyle(variant);
   const titleLabel = getTitleLabel(title);
-  const titleKey = stableKey(attrs.id, title, children);
-  const titleDescriptionId = h.id("button-title", titleKey);
+  const titleHints = [
+    attrs.id,
+    titleLabel,
+    typeof children === "string" ? children : undefined,
+  ] as const;
+  const titleDescriptionId = autoId(h, "button-title", ...titleHints);
   const titleIsName = Boolean(
     isEmptyChildren(children) &&
     !attrs["aria-label"] &&
@@ -354,7 +358,12 @@ export const Button = <M>(h: Html.H<M>, props: ButtonProps<M>) => {
       : null,
   );
   return hasTitle(title)
-    ? tooltipTrigger(h, built, title!, `title:${titleKey}`)
+    ? tooltipTrigger(
+        h,
+        built,
+        title!,
+        autoId(h, "button-tooltip", ...titleHints),
+      )
     : built;
 };
 
@@ -465,7 +474,13 @@ export const LinkButton = <M>(h: Html.H<M>, props: LinkButtonProps<M>) => {
         h,
         built,
         title!,
-        `title:${stableKey(passThrough(props).id, title, children)}`,
+        autoId(
+          h,
+          "button-tooltip",
+          passThrough(props).id,
+          getTitleLabel(title),
+          typeof children === "string" ? children : undefined,
+        ),
       )
     : built;
 };
