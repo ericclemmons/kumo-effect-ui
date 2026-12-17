@@ -284,7 +284,10 @@ export async function open(
         // need a timer, in real time with the clock paused, so none hydrates part-way through settling.
         await page
           .waitForFunction(
-            () => !document.querySelector("astro-island[ssr]:is([client='load'], [client='visible'])"),
+            () =>
+              !document.querySelector(
+                "astro-island[ssr]:is([client='load'], [client='visible'])",
+              ),
             undefined,
             { timeout: 10_000, polling: 50 },
           )
@@ -355,7 +358,13 @@ async function captureTiled(page: Page): Promise<Buffer> {
   for (let y = 0; y < height; y += TILE) {
     const clip = { x: 0, y, width, height: Math.min(TILE, height - y) };
     const tile = PNG.sync.read(
-      await page.screenshot({ clip, animations: "disabled", caret: "hide", scale: "css", timeout: 60_000 }),
+      await page.screenshot({
+        clip,
+        animations: "disabled",
+        caret: "hide",
+        scale: "css",
+        timeout: 60_000,
+      }),
     );
     PNG.bitblt(tile, out, 0, 0, tile.width, tile.height, 0, y);
   }
