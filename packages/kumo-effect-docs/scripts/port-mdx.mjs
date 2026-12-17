@@ -1,11 +1,12 @@
 // Drafts src/pages/components/<slug>.ts from kumo-docs-astro's <slug>.mdx,
+// or src/pages/guides/<name>.ts from a top-level page with `guides/<name>`,
 // with Astro's own remark pipeline (MDX, GFM, smartypants), so prose matches
 // the rendered page. JSX it can't translate becomes a `TODO(port)` comment;
 // finish those by hand and check with `page-parity`.
 //
 //   node scripts/port-mdx.mjs badge banner …   # writes the pages, lists TODOs
 import { execSync } from "node:child_process";
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 
@@ -46,11 +47,14 @@ const literal = (src) => {
 const toText = (n) => n.value ?? (n.children ?? []).map(toText).join("");
 const BLOCK = new Set(["p", "div", "section", "table", "ul", "ol", "pre"]);
 
-const port = async (slug) => {
-  const source = await readFile(
-    join(astroDir, `src/pages/components/${slug}.mdx`),
-    "utf8",
-  );
+const port = async (arg) => {
+  const guide = arg.startsWith("guides/");
+  const slug = guide ? arg.slice("guides/".length) : arg;
+  const sourcePath = guide
+    ? `src/pages/${slug}.mdx`
+    : `src/pages/components/${slug}.mdx`;
+  const outDir = guide ? "guides" : "components";
+  const source = await readFile(join(astroDir, sourcePath), "utf8");
   const front = Object.fromEntries(
     [
       ...source
@@ -189,8 +193,9 @@ const port = async (slug) => {
       switch (n.type) {
         case "yaml":
         case "mdxjsEsm":
-        case "thematicBreak":
           return [];
+        case "thematicBreak":
+          return ["h.hr"];
         case "mdxFlowExpression": {
           if (n.value.trim().startsWith("/*")) return [];
           const v = literal(n.value);
@@ -342,6 +347,12 @@ const port = async (slug) => {
         "h.p",
       ];
     if (isKumo(n.name)) return [component(n, flow(n.children))];
+    if (n.name === "Callout") {
+      used.add("Callout");
+      const out = component(n, flow(n.children));
+      kumo.delete("Callout");
+      return [out];
+    }
     // A demo rendered without ComponentExample.
     if (/Demo$/.test(n.name ?? "")) {
       demos.add(n.name);
@@ -384,6 +395,9 @@ const port = async (slug) => {
     kumo.size
       ? `import { ${[...kumo].sort().join(", ")} } from "@kumo-effect/kumo";`
       : null,
+    used.has("Callout")
+      ? `import { Callout } from "../../components/docs/Callout.ts";`
+      : null,
     used.has("CodeBlock")
       ? `import { CodeBlock } from "../../components/docs/CodeBlock.ts";`
       : null,
@@ -400,10 +414,18 @@ const port = async (slug) => {
       ([file, names]) =>
         `import { ${names.sort().join(", ")} } from "../../demos/${file}";`,
     ),
-    `import { demoCode, highlight } from "../../lib/highlight.ts";`,
+    (() => {
+      const text = body.join(" ");
+      const names = ["demoCode", "highlight"].filter((x) =>
+        text.includes(`${x}(`),
+      );
+      return names.length
+        ? `import { ${names.join(", ")} } from "../../lib/highlight.ts";`
+        : null;
+    })(),
     `import { definePage } from "../../lib/page.ts";`,
   ].filter(Boolean);
-  const out = `// Port of kumo-docs-astro/src/pages/components/${slug}.mdx (drafted by scripts/port-mdx.mjs).
+  const out = `// Port of kumo-docs-astro/${sourcePath} (drafted by scripts/port-mdx.mjs).
 ${imports.join("\n")}
 
 export default definePage({
@@ -416,7 +438,8 @@ ${front.sourceFile ? `  sourceFile: ${q(front.sourceFile)},\n` : ""}${front.base
   },
 });
 `;
-  await writeFile(join(docsDir, `src/pages/components/${slug}.ts`), out);
+  await mkdir(join(docsDir, `src/pages/${outDir}`), { recursive: true });
+  await writeFile(join(docsDir, `src/pages/${outDir}/${slug}.ts`), out);
   console.log(`${slug}: ${todos.length ? todos.join("; ") : "ok"}`);
 };
 

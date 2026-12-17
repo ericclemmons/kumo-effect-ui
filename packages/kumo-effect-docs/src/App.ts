@@ -22,6 +22,7 @@ import {
   blockPageBySlug,
   chartPageBySlug,
   componentPageBySlug,
+  guidePageBySlug,
 } from "./pages/registry.ts";
 import { AppRoute } from "./routes.ts";
 
@@ -51,6 +52,7 @@ const pageMeta = (route: typeof AppRoute.Type) =>
       docPageMeta(componentPageBySlug.get(route.params.name)),
     Charts: () => docPageMeta(chartPageBySlug.get("index")),
     Chart: (route) => docPageMeta(chartPage(route.params.name)),
+    Guide: (route) => docPageMeta(guidePageBySlug.get(route.params.name)),
     Fixture: () => undefined,
     NotFound: () => ({
       title: notFoundTitle,
@@ -178,6 +180,7 @@ export const App = Html.component({
           docPage(componentPageBySlug.get(route.params.name)),
         Charts: () => docPage(chartPageBySlug.get("index")),
         Chart: (route) => docPage(chartPage(route.params.name)),
+        Guide: (route) => docPage(guidePageBySlug.get(route.params.name)),
         NotFound: () => MainLayout(h, { sidebar, children: [NotFoundPage(h)] }),
       }),
     );

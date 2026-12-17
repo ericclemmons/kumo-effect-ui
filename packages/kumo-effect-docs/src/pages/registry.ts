@@ -36,3 +36,13 @@ export const chartPages = sorted(
 );
 
 export const chartPageBySlug: ReadonlyMap<string, DocPage> = bySlug(chartPages);
+
+// Every `src/pages/guides/<slug>.ts` serves `/<slug>`.
+export const guidePages = sorted(
+  import.meta.glob<DocPage>("./guides/*.ts", {
+    eager: true,
+    import: "default",
+  }),
+);
+
+export const guidePageBySlug: ReadonlyMap<string, DocPage> = bySlug(guidePages);
