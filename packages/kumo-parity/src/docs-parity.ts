@@ -1,0 +1,215 @@
+// Docs-page parity for the Vitest suite (test/docs.ts): kumo-docs-astro against
+// the Effect UI docs site, with page-parity's own checks. Runs in Node: the
+// global setup starts both docs servers from this checkout, and the commands
+// open each route in fresh browser contexts of the Vitest browser.
+import { spawn, type ChildProcess } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import pixelmatch from "pixelmatch";
+import type { Page } from "playwright";
+import { PNG } from "pngjs";
+import type { BrowserCommand } from "vite-plus/test/node";
+import {
+  canonicalBody,
+  diffLines,
+  open,
+} from "../../kumo-effect-docs/scripts/page-parity-lib.ts";
+import { PACKAGE_DIR } from "./paths.ts";
+
+const PACKAGES = path.join(PACKAGE_DIR, "..");
+const PAGES = path.join(PACKAGES, "kumo-docs-astro", "src", "pages");
+
+/** Every kumo-docs-astro page route, from its pages directory. */
+export function docsRoutes(): string[] {
+  const routes: string[] = [];
+  const walk = (dir: string, prefix: string) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        if (!["api", "tests"].includes(entry.name))
+          walk(path.join(dir, entry.name), `${prefix}/${entry.name}`);
+        continue;
+      }
+      const match = /^(.+)\.(astro|mdx|md)$/.exec(entry.name);
+      if (!match) continue;
+      const name = match[1]!;
+      if (name === "index" || name.startsWith("[..."))
+        routes.push(prefix || "/");
+      else routes.push(`${prefix}/${name}`);
+    }
+  };
+  walk(PAGES, "");
+  return routes.sort();
+}
+
+/** Whether this run includes docs: no filter, or `docs` / a `/route` in it. */
+export function docsWanted(filter = process.env.PARITY_COMPONENTS ?? "") {
+  const wanted = filter
+    .split(",")
+    .map((name) => name.trim().toLowerCase())
+    .filter(Boolean);
+  return (
+    !wanted.length || wanted.some((w) => w === "docs" || w.startsWith("/"))
+  );
+}
+
+const SITES = {
+  astro: {
+    env: "PARITY_DOCS_ASTRO",
+    port: 51321,
+    cwd: path.join(PACKAGES, "kumo-docs-astro"),
+    args: (port: number) => [
+      "exec",
+      "astro",
+      "dev",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      String(port),
+    ],
+  },
+  effect: {
+    env: "PARITY_DOCS_EFFECT",
+    port: 51400,
+    cwd: path.join(PACKAGES, "kumo-effect-docs"),
+    args: (port: number) => [
+      "exec",
+      "vp",
+      "dev",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      String(port),
+      "--strictPort",
+    ],
+  },
+} as const;
+
+async function up(url: string) {
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(5_000) });
+    return res.status < 500;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Vitest global setup: start both docs dev servers from this checkout (so the
+ * pages match the commit under test), unless PARITY_DOCS_ASTRO / PARITY_DOCS_EFFECT
+ * point at running ones. Skipped when the run filters to components only.
+ */
+export default async function setup() {
+  if (!docsWanted()) return;
+  const children: ChildProcess[] = [];
+  await Promise.all(
+    Object.values(SITES).map(async (site) => {
+      if (process.env[site.env]) return;
+      const url = `http://127.0.0.1:${site.port}`;
+      if (!(await up(url))) {
+        const child = spawn("pnpm", site.args(site.port), {
+          cwd: site.cwd,
+          stdio: "ignore",
+          detached: true,
+        });
+        children.push(child);
+        const deadline = Date.now() + 180_000;
+        while (!(await up(url))) {
+          if (child.exitCode !== null || Date.now() > deadline)
+            throw new Error(
+              `docs server in ${site.cwd} didn't start on ${url}`,
+            );
+          await new Promise((resolve) => setTimeout(resolve, 1_000));
+        }
+      }
+      process.env[site.env] = url;
+    }),
+  );
+  return () => {
+    for (const child of children)
+      try {
+        process.kill(-child.pid!);
+      } catch {
+        // already gone
+      }
+  };
+}
+
+export interface DocsPageResult {
+  /** Canonical-DOM line diff (light, 1440 px only, as page-parity does). */
+  domDiff?: string[];
+  diffPixels: number;
+  heights: [number, number];
+  /** Base64 PNGs, only when the pixels differ: astro, effect, diff. */
+  images?: [string, string, string];
+}
+
+const docsPage: BrowserCommand<
+  [route: string, theme: "light" | "dark", width: number]
+> = async (ctx, route, theme, width) => {
+  const browser = ctx.context.browser()!;
+  const pages = await Promise.all(
+    [process.env.PARITY_DOCS_ASTRO, process.env.PARITY_DOCS_EFFECT].map(
+      async (base) => {
+        if (!base) throw new Error("docs servers aren't running");
+        const context = await browser.newContext({
+          viewport: { width, height: 900 },
+          deviceScaleFactor: 1,
+        });
+        const page = await context.newPage();
+        await open(page, base + route, theme);
+        return page;
+      },
+    ),
+  );
+  const [a, b] = pages as [Page, Page];
+  try {
+    const result: DocsPageResult = { diffPixels: 0, heights: [0, 0] };
+    if (theme === "light" && width === 1440) {
+      const [domA, domB] = await Promise.all([
+        a.evaluate(canonicalBody),
+        b.evaluate(canonicalBody),
+      ]);
+      result.domDiff = diffLines(domA, domB);
+    }
+    const shots = await Promise.all(
+      [a, b].map((p) =>
+        p.screenshot({ fullPage: true, animations: "disabled", caret: "hide" }),
+      ),
+    );
+    const [imgA, imgB] = shots.map((s) => PNG.sync.read(s)) as unknown as [PNG, PNG];
+    const w = Math.max(imgA.width, imgB.width);
+    const h = Math.max(imgA.height, imgB.height);
+    const pad = (img: PNG) => {
+      const padded = new PNG({ width: w, height: h });
+      PNG.bitblt(img, padded, 0, 0, img.width, img.height, 0, 0);
+      return padded;
+    };
+    const diff = new PNG({ width: w, height: h });
+    // threshold 0.1, as page-parity scores it.
+    result.diffPixels = pixelmatch(
+      pad(imgA).data,
+      pad(imgB).data,
+      diff.data,
+      w,
+      h,
+      {
+        threshold: 0.1,
+      },
+    );
+    result.heights = [imgA.height, imgB.height];
+    if (result.diffPixels)
+      result.images = [
+        shots[0]!.toString("base64"),
+        shots[1]!.toString("base64"),
+        PNG.sync.write(diff).toString("base64"),
+      ];
+    return result;
+  } finally {
+    await Promise.all(pages.map((p) => p.context().close()));
+  }
+};
+
+export const docsCommands = {
+  docsPage,
+  docsRoutes: () => docsRoutes(),
+};
