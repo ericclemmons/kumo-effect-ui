@@ -67,7 +67,7 @@ export const ComboboxDemo = <M>(
         }),
       ];
     },
-  } as never);
+  });
 };
 
 const languages = [
@@ -122,5 +122,5 @@ export const ComboboxCustomTriggerDemo = <M>(
         ],
       }),
     ],
-  } as never);
+  });
 };
