@@ -13,10 +13,28 @@ import {
   DropdownMenu,
   type DropdownMenuParts,
 } from "../components/dropdown/dropdown.ts";
+import { Loader } from "../components/loader/loader.ts";
 import { MenuBar } from "../components/menubar/menubar.ts";
 import { Popover, type PopoverParts } from "../components/popover/popover.ts";
 import { Toasty } from "../components/toast/toast.ts";
 import { Tooltip } from "../components/tooltip/tooltip.ts";
+import { Checkbox } from "../components/checkbox/checkbox.ts";
+import { DatePicker } from "../components/date-picker/date-picker.ts";
+import { DateRangePicker } from "../components/date-range-picker/date-range-picker.ts";
+import { Field } from "../components/field/field.ts";
+import { InputGroup } from "../components/input-group/input-group.ts";
+import { InputArea } from "../components/input/input-area.ts";
+import { Input } from "../components/input/input.ts";
+import { Label } from "../components/label/label.ts";
+import { Radio } from "../components/radio/radio.ts";
+import { Select, type SelectParts } from "../components/select/select.ts";
+import { SensitiveInput } from "../components/sensitive-input/sensitive-input.ts";
+import { Slider } from "../components/slider/slider.ts";
+import { Switch } from "../components/switch/switch.ts";
+import { TagInput } from "../components/tag-input/tag-input.ts";
+import * as Icons from "../icons/phosphor/index.ts";
+import { AutocompleteDemo } from "./autocomplete-demo.ts";
+import { ComboboxDemo } from "./combobox-demo.ts";
 import { ButtonGroup } from "../components/button-group/button-group.ts";
 import { ClipboardText } from "../components/clipboard-text/clipboard-text.ts";
 import {
@@ -30,7 +48,6 @@ import { Flow } from "../components/flow/flow.ts";
 import { InlineCopyText } from "../components/inline-copy-text/inline-copy-text.ts";
 import { LayerCard } from "../components/layer-card/layer-card.ts";
 import { Link } from "../components/link/link.ts";
-import { Loader } from "../components/loader/loader.ts";
 import { Meter } from "../components/meter/meter.ts";
 import { SkeletonLine } from "../components/skeleton-line/skeleton-line.ts";
 import {
@@ -39,11 +56,11 @@ import {
   type SidebarParts,
 } from "../components/sidebar/sidebar.ts";
 import { Surface } from "../components/surface/surface.ts";
+import { TableOfContents } from "../components/table-of-contents/table-of-contents.ts";
 import { Tabs } from "../components/tabs/tabs.ts";
 import { Text } from "../components/text/text.ts";
 import { Toolbar } from "../components/toolbar/toolbar.ts";
 import { Icon, type IconData, type IconOptions } from "../icons/icon.ts";
-import * as Icons from "../icons/phosphor/index.ts";
 import { CommandPaletteDemo } from "./navigation-demos.ts";
 import { ToastDemo } from "./toast-demo.ts";
 import type { Fixture, FixtureNode } from "./types.ts";
@@ -163,6 +180,20 @@ const compounds: Record<string, CompoundRenderer> = {
           "Dialog.Close": (h, props) => Dialog.Close(h, dialog, props as never),
         }),
     } as never),
+  Select: (h, props, children, render) =>
+    Select(h, {
+      ...(props as object),
+      children: (select: SelectParts) =>
+        render(h, children, {
+          "Select.Option": (h, props) =>
+            Select.Option(h, select, props as never),
+          "Select.Group": (h, props) => Select.Group(h, select, props as never),
+          "Select.GroupLabel": (h, props) =>
+            Select.GroupLabel(h, select, props as never),
+          "Select.Separator": (h, props) =>
+            Select.Separator(h, select, props as never),
+        }),
+    } as never),
   "Sidebar.Provider": (h, props, children, render) =>
     Sidebar.Provider(h, {
       ...(props as object),
@@ -234,6 +265,26 @@ const renderers: Record<string, Renderer> = {
   "Breadcrumbs.Link": (h, props) => Breadcrumbs.Link(h, props as never),
   "Breadcrumbs.Separator": (h) => Breadcrumbs.Separator(h),
   Button: (h, props) => Button(h, props as never),
+  AutocompleteDemo: (h, props) => AutocompleteDemo(h, props as never),
+  Checkbox: (h, props) => Checkbox(h, props as never),
+  "Checkbox.Group": (h, props) => Checkbox.Group(h, props as never),
+  "Checkbox.Item": (h, props) => Checkbox.Item(h, props as never),
+  "Checkbox.Legend": (h, props) => Checkbox.Legend(h, props as never),
+  ComboboxDemo: (h, props) => ComboboxDemo(h, props as never),
+  DatePicker: (h, props) => DatePicker(h, props as never),
+  DateRangePicker: (h, props) => DateRangePicker(h, props as never),
+  Field: (h, props) => Field(h, props as never),
+  Input: (h, props) => Input(h, props as never),
+  InputArea: (h, props) => InputArea(h, props as never),
+  InputGroup: (h, props) => InputGroup(h, props as never),
+  "InputGroup.Addon": (h, props) => InputGroup.Addon(h, props as never),
+  "InputGroup.Button": (h, props) => InputGroup.Button(h, props as never),
+  "InputGroup.Description": (h, props) =>
+    InputGroup.Description(h, props as never),
+  "InputGroup.Input": (h, props) => InputGroup.Input(h, props as never),
+  "InputGroup.Label": (h, props) => InputGroup.Label(h, props as never),
+  "InputGroup.Suffix": (h, props) => InputGroup.Suffix(h, props as never),
+  Label: (h, props) => Label(h, props as never),
   ButtonGroup: (h, props) => ButtonGroup(h, props as never),
   ClipboardText: (h, props) => ClipboardText(h, props as never),
   CloudflareLogo: (h, props) => CloudflareLogo(h, props as never),
@@ -263,6 +314,20 @@ const renderers: Record<string, Renderer> = {
   LinkButton: (h, props) => LinkButton(h, props as never),
   Loader: (h, props) => Loader(h, props as never),
   MenuBar: (h, props) => MenuBar(h, props as never),
+  ToastDemo: (h, props) => ToastDemo(h, props as never),
+  Toasty: (h, props) => Toasty(h, props as never),
+  Tooltip: (h, props) => Tooltip(h, props as never),
+  Radio: (h, props) => Radio(h, props as never),
+  "Radio.Group": (h, props) => Radio.Group(h, props as never),
+  "Radio.Item": (h, props) => Radio.Item(h, props as never),
+  "Radio.Legend": (h, props) => Radio.Legend(h, props as never),
+  SensitiveInput: (h, props) => SensitiveInput(h, props as never),
+  Slider: (h, props) => Slider(h, props as never),
+  Switch: (h, props) => Switch(h, props as never),
+  "Switch.Group": (h, props) => Switch.Group(h, props as never),
+  "Switch.Item": (h, props) => Switch.Item(h, props as never),
+  "Switch.Legend": (h, props) => Switch.Legend(h, props as never),
+  TagInput: (h, props) => TagInput(h, props as never),
   Meter: (h, props) => Meter(h, props as never),
   PoweredByCloudflare: (h, props) => PoweredByCloudflare(h, props as never),
   RefreshButton: (h, props) => RefreshButton(h, props as never),
@@ -286,14 +351,20 @@ const renderers: Record<string, Renderer> = {
   "Sidebar.SlidingViews": (h, props) => Sidebar.SlidingViews(h, props as never),
   SkeletonLine: (h, props) => SkeletonLine(h, props as never),
   Surface: (h, props) => Surface(h, props as never),
+  TableOfContents: (h, props) => TableOfContents(h, props as never),
+  "TableOfContents.Group": (h, props) =>
+    TableOfContents.Group(h, props as never),
+  "TableOfContents.Item": (h, props) => TableOfContents.Item(h, props as never),
+  "TableOfContents.List": (h, props) => TableOfContents.List(h, props as never),
+  "TableOfContents.Title": (h, props) =>
+    TableOfContents.Title(h, props as never),
   Tabs: (h, props) => Tabs(h, props as never),
   Text: (h, props) => Text(h, props as never),
-  ToastDemo: (h, props) => ToastDemo(h, props as never),
-  Toasty: (h, props) => Toasty(h, props as never),
   "Toolbar.Button": (h, props) => Toolbar.Button(h, props as never),
+  "Toolbar.Input": (h, props) => Toolbar.Input(h, props as never),
+  "Toolbar.InputGroup": (h, props) => Toolbar.InputGroup(h, props as never),
   "Toolbar.Link": (h, props) => Toolbar.Link(h, props as never),
   Toolbar: (h, props) => Toolbar(h, props as never),
-  Tooltip: (h, props) => Tooltip(h, props as never),
 };
 
 export const isRendered = (component: string): boolean =>

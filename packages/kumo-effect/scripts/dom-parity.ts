@@ -177,6 +177,7 @@ const kitWiring = new Set([
   "data-tooltip-trigger",
   "data-dialog-trigger",
   "data-menu-trigger",
+  "data-select-value",
 ]);
 const isKitWiring = (name: string) =>
   kitWiring.has(name) ||

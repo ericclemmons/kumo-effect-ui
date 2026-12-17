@@ -9,18 +9,27 @@
     "build": "vp build",
     "preview": "vp preview --port 4400 --strictPort",
     "typecheck": "tsc --noEmit",
-    "reference": "vp dev --config reference/vite.config.ts",
-    "compare": "cd ../kumo-effect && tsx ../kumo-effect-docs/reference/compare.mjs"
+    "compare": "cd ../kumo-effect && tsx ../kumo-effect-docs/reference/compare.mjs",
+    "page-parity": "tsx scripts/page-parity.ts",
+    "reference": "vp dev --config reference/vite.config.ts"
   },
   "dependencies": {
     "@kumo-effect/kumo": "workspace:*",
-    "effect": "4.2.1"
+    "effect": "4.2.1",
+    "github-slugger": "2.0.0"
   },
   "devDependencies": {
+    "@astrojs/internal-helpers": "0.13.1",
     "@tailwindcss/typography": "^0.5.19",
     "@tailwindcss/vite": "catalog:",
     "@types/node": "catalog:",
+    "@types/pngjs": "^6.0.5",
+    "pixelmatch": "^7.1.0",
+    "playwright": "catalog:",
+    "pngjs": "^7.0.0",
+    "shiki": "4.6.0",
     "tailwindcss": "catalog:",
+    "tsx": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"

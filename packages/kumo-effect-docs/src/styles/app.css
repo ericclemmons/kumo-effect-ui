@@ -1,0 +1,89 @@
+/* The docs site: kumo-docs-astro's global.css plus the styles its layouts and
+   components scope with <style> blocks. */
+@import "./global.css";
+
+/* ComponentExample.astro */
+.component-example-code pre.astro-code {
+  border-radius: 0;
+  border-bottom-left-radius: 0.5rem;
+  border-bottom-right-radius: 0.5rem;
+  border-top: 0;
+}
+
+/* MainLayout.astro: main content margin follows the sidebar state. */
+@media (min-width: 1024px) {
+  body:has(aside[data-sidebar-open="true"]) .main-content {
+    margin-left: 304px; /* 48px rail + 256px sidebar panel */
+  }
+
+  body:has(aside[data-sidebar-open="false"]) .main-content {
+    margin-left: 48px;
+  }
+}
+
+/* 404.astro */
+.not-found-page {
+  height: calc(100dvh - 3rem);
+}
+
+.not-found-logo-occlusion {
+  fill: var(--color-kumo-canvas);
+  stroke: var(--color-kumo-canvas);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.not-found-logo-button {
+  display: flex;
+  appearance: none;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+}
+
+.not-found-logo-button:focus-visible {
+  outline: 2px solid var(--color-kumo-brand);
+  outline-offset: 2px;
+}
+
+.not-found-logo-path {
+  animation: not-found-dash-move-reverse 600ms linear infinite;
+  animation-direction: normal;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.not-found-logo-path-forward {
+  animation-name: not-found-dash-move;
+}
+
+.not-found-logo-button.is-reversed .not-found-logo-path {
+  animation-direction: reverse;
+}
+
+@keyframes not-found-dash-move {
+  to {
+    stroke-dashoffset: 6.666666666666667;
+  }
+}
+
+@keyframes not-found-dash-move-reverse {
+  to {
+    stroke-dashoffset: -6.666666666666667;
+  }
+}
+
+@media (min-width: 1024px) {
+  .not-found-page {
+    height: 100dvh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .not-found-logo-path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
