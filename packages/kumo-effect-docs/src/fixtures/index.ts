@@ -1,6 +1,7 @@
 import type { Fixture } from "@kumo-effect/kumo/fixtures";
 import { badgeFixtures } from "./badge.ts";
 import { bannerFixtures } from "./banner.ts";
+import { breadcrumbsFixtures } from "./breadcrumbs.ts";
 import { buttonGroupFixtures } from "./button-group.ts";
 import { buttonFixtures } from "./button.ts";
 import { autocompleteFixtures } from "./autocomplete.ts";
@@ -10,6 +11,7 @@ import { cloudflareLogoFixtures } from "./cloudflare-logo.ts";
 import { codeFixtures } from "./code.ts";
 import { collapsibleFixtures } from "./collapsible.ts";
 import { comboboxFixtures } from "./combobox.ts";
+import { commandPaletteFixtures } from "./command-palette.ts";
 import { datePickerFixtures } from "./date-picker.ts";
 import { dateRangePickerFixtures } from "./date-range-picker.ts";
 import { deleteResourceFixtures } from "./delete-resource.ts";
@@ -31,10 +33,12 @@ import { radioFixtures } from "./radio.ts";
 import { resourceListFixtures } from "./resource-list.ts";
 import { selectFixtures } from "./select.ts";
 import { sensitiveInputFixtures } from "./sensitive-input.ts";
+import { sidebarFixtures } from "./sidebar.ts";
 import { skeletonLineFixtures } from "./skeleton-line.ts";
 import { sliderFixtures } from "./slider.ts";
 import { switchFixtures } from "./switch.ts";
 import { tableOfContentsFixtures } from "./table-of-contents.ts";
+import { tabsFixtures } from "./tabs.ts";
 import { tagInputFixtures } from "./tag-input.ts";
 import { textFixtures } from "./text.ts";
 import { toastFixtures } from "./toast.ts";
@@ -46,6 +50,7 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...autocompleteFixtures,
   ...badgeFixtures,
   ...bannerFixtures,
+  ...breadcrumbsFixtures,
   ...buttonFixtures,
   ...buttonGroupFixtures,
   ...checkboxFixtures,
@@ -54,6 +59,7 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...codeFixtures,
   ...collapsibleFixtures,
   ...comboboxFixtures,
+  ...commandPaletteFixtures,
   ...datePickerFixtures,
   ...dateRangePickerFixtures,
   ...deleteResourceFixtures,
@@ -75,10 +81,12 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...resourceListFixtures,
   ...selectFixtures,
   ...sensitiveInputFixtures,
+  ...sidebarFixtures,
   ...skeletonLineFixtures,
   ...sliderFixtures,
   ...switchFixtures,
   ...tableOfContentsFixtures,
+  ...tabsFixtures,
   ...tagInputFixtures,
   ...textFixtures,
   ...toastFixtures,
