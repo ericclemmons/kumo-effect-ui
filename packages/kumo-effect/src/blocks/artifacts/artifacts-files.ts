@@ -202,12 +202,13 @@ function ReadmeSection<M>(h: Html.H<M>, view: ArtifactsView<M>) {
       labels,
     });
   }
-  const title = h.div
-    .class(titleClasses)
-    .children(
-      fileIcon(h, view, readmePath, "size-3.5"),
-      ArtifactsFileLabel(h, { name: readmeEntry.name }),
-    );
+  const title = h.div.class(titleClasses).children(
+    fileIcon(h, view, readmePath, "size-3.5"),
+    ArtifactsFileLabel(h, {
+      key: `readme:${readmePath}`,
+      name: readmeEntry.name,
+    }),
+  );
   if (!readmeFile) {
     return ArtifactsSkeleton(h, {
       labels,
@@ -334,7 +335,11 @@ function EntryRow<M>(
       : fileIcon(h, view, path, "size-4"),
     isFolder
       ? h.span.class("min-w-0 flex-1 truncate").children(entry.name)
-      : ArtifactsFileLabel(h, { name: entry.name, className: "flex-1" }),
+      : ArtifactsFileLabel(h, {
+          key: `entry:${path}`,
+          name: entry.name,
+          className: "flex-1",
+        }),
     entry.type === "gitlink"
       ? Badge(h, {
           variant: "outline",
@@ -969,7 +974,10 @@ export function ArtifactsFileView<M>(
                             .class("flex min-w-0 items-center gap-1.5")
                             .children(
                               fileIcon(h, view, path, "size-3.5"),
-                              ArtifactsFileLabel(h, { name }),
+                              ArtifactsFileLabel(h, {
+                                key: `file-view:${path}`,
+                                name,
+                              }),
                             )
                         : null,
                       h.span
@@ -1225,7 +1233,7 @@ export function ArtifactsFinder<M>(
                 name: baseName(path),
                 query,
                 className: "max-w-full shrink-0",
-                key: path,
+                key: `finder:${path}`,
               }),
             ),
           ],

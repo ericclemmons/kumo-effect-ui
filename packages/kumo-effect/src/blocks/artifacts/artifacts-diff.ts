@@ -2268,7 +2268,6 @@ function DiffBadges<M>(
   if (!approximate) return null;
   return Badge(h, {
     variant: "secondary",
-    // Two text nodes, as React writes them; the browser shapes them apart.
     children: ["≈ ", labels.approximateDiff],
   });
 }

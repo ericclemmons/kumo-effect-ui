@@ -12,19 +12,6 @@ const before = [
   "export default app;",
   "",
 ];
-const after = [
-  'import { Hono } from "hono";',
-  'import { cors } from "hono/cors";',
-  "",
-  "const app = new Hono();",
-  'app.use("*", cors());',
-  "",
-  'app.get("/", (c) => c.text("Hello, world"));',
-  'app.get("/health", (c) => c.json({ ok: true, version: 2 }));',
-  "",
-  "export default app;",
-  "",
-];
 const modifiedPatch = [
   "diff --git a/src/index.ts b/src/index.ts",
   "index 3b18e51..a9c2f04 100644",

@@ -922,7 +922,10 @@ export function ArtifactsBreadcrumbs<M>(
               ])),
           Breadcrumbs.Current(h, {
             children: location.file
-              ? ArtifactsFileLabel(h, { key: current, name: current })
+              ? ArtifactsFileLabel(h, {
+                  key: `crumb:${current}`,
+                  name: current,
+                })
               : current,
           }),
         ]
@@ -993,6 +996,7 @@ function CompactBranchButton<M>(
           )
           .children(
             ArtifactsFileLabel(h, {
+              key: `ref:${name}`,
               name,
               className: cn("flex-1", !mobile && "font-mono"),
             }),
@@ -1156,6 +1160,7 @@ export function ArtifactsRefPicker<M>(
                               .class("flex min-w-0 items-baseline gap-2")
                               .children(
                                 ArtifactsFileLabel(h, {
+                                  key: `ref-item:${item.key}`,
                                   name: item.label,
                                   className: "font-mono text-xs",
                                 }),
@@ -1292,6 +1297,7 @@ function BranchSheetBody<M>(
                   .children(
                     h.span.class("grid min-w-0 flex-1").children(
                       ArtifactsFileLabel(h, {
+                        key: `branch-sheet:${item.key}`,
                         name: item.label,
                         className: "font-mono text-sm",
                       }),
@@ -1596,7 +1602,10 @@ export function ArtifactsPathBar<M>(
                         renderFileIcon: view.renderFileIcon,
                         previews: view.previews,
                       }),
-                      ArtifactsFileLabel(h, { name: baseName(path) }),
+                      ArtifactsFileLabel(h, {
+                        key: `bar:${path}`,
+                        name: baseName(path),
+                      }),
                     )
                 : null,
           })

@@ -393,8 +393,10 @@ function RepositoryTree<M>(
               renderFileIcon: view.renderFileIcon,
               previews: view.previews,
             }),
-      renderLabel: (h, { directory, label }) =>
-        directory ? undefined : ArtifactsFileLabel(h, { name: label }),
+      renderLabel: (h, { directory, label, path }) =>
+        directory
+          ? undefined
+          : ArtifactsFileLabel(h, { key: `tree:${path}`, name: label }),
     });
   }
   if (fallback && !sidebarOpen) return null;
@@ -476,7 +478,7 @@ export function ArtifactsFileSheet<M>(
       }),
       children: [
         ArtifactsFileLabel(h, {
-          key: name,
+          key: `sheet-button:${name}`,
           name,
           className: "flex-1 font-medium",
         }),
@@ -668,18 +670,18 @@ function FileSheetRows<M>(
           renderFileIcon: view.renderFileIcon,
           previews: view.previews,
         }),
-        h.span
-          .class("grid min-w-0 flex-1")
-          .children(
-            ArtifactsFileLabel(h, { name: baseName(path), query }),
-            folderPath
-              ? h.span
-                  .class("truncate text-sm font-normal text-kumo-subtle")
-                  .children(
-                    MatchedText(h, { text: folderPath, query }) as never,
-                  )
-              : null,
-          ),
+        h.span.class("grid min-w-0 flex-1").children(
+          ArtifactsFileLabel(h, {
+            key: `sheet:${path}`,
+            name: baseName(path),
+            query,
+          }),
+          folderPath
+            ? h.span
+                .class("truncate text-sm font-normal text-kumo-subtle")
+                .children(MatchedText(h, { text: folderPath, query }) as never)
+            : null,
+        ),
       ],
     });
   const fileRow = (path: string, folderPath: string) =>

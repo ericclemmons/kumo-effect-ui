@@ -7,9 +7,7 @@ import { buttonFixtures } from "./button.ts";
 import { artifactsDiffFixtures } from "./artifacts-diff.ts";
 import { artifactsFixtures } from "./artifacts.ts";
 import { artifactsFileTreeFixtures } from "./artifacts-file-tree.ts";
-import { artifactsFilesFixtures } from "./artifacts-files.ts";
 import { artifactsPreviewsFixtures } from "./artifacts-previews.ts";
-import { artifactsRepoBrowserFixtures } from "./artifacts-repo-browser.ts";
 import { artifactsSharedFixtures } from "./artifacts-shared.ts";
 import { autocompleteFixtures } from "./autocomplete.ts";
 import { checkboxFixtures } from "./checkbox.ts";
@@ -59,9 +57,7 @@ export const fixtures: ReadonlyArray<Fixture> = [
   ...artifactsFixtures,
   ...artifactsDiffFixtures,
   ...artifactsFileTreeFixtures,
-  ...artifactsFilesFixtures,
   ...artifactsPreviewsFixtures,
-  ...artifactsRepoBrowserFixtures,
   ...artifactsSharedFixtures,
   ...autocompleteFixtures,
   ...badgeFixtures,
