@@ -19,6 +19,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vp test run",
     "prepare": "node scripts/gen-icons.mjs",
+    "codegen:artifacts-glyphs": "tsx --tsconfig ../kumo/tsconfig.json scripts/gen-artifacts-glyphs.ts",
     "codegen:icons": "node scripts/gen-icons.mjs",
     "dom-parity": "tsx --tsconfig ../kumo/tsconfig.json scripts/dom-parity.ts",
     "react-dom": "tsx --tsconfig ../kumo/tsconfig.json scripts/react-dom.ts",
