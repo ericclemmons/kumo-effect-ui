@@ -5,6 +5,7 @@ import { Collapsible as KitCollapsible } from "effect/ui/kit";
 import { CaretDownIcon } from "../../icons/phosphor/CaretDown.ts";
 import { Icon } from "../../icons/icon.ts";
 import { cn } from "../../utils/cn.ts";
+import { scopedKey } from "../../utils/scoped-key.ts";
 import {
   type Children,
   type PassThroughAttributes,
@@ -285,7 +286,7 @@ const CollapsibleRoot = <M>(h: Html.H<M>, props: CollapsibleRootProps<M>) => {
     }
   });
   return CollapsibleRootComponent(h, {
-    ...(props.key !== undefined ? { key: props.key } : {}),
+    key: props.key ?? scopedKey(h, "collapsible", "collapsible"),
     props: {
       ...(props.open !== undefined ? { open: props.open } : {}),
       defaultOpen: props.defaultOpen ?? false,

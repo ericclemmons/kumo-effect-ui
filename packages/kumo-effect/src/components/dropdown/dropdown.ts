@@ -40,6 +40,7 @@ import {
   renderIconProp,
 } from "../../icons/icon.ts";
 import { cn } from "../../utils/cn.ts";
+import { scopedKey } from "../../utils/scoped-key.ts";
 import { fragment } from "../../utils/overlay.ts";
 import type { Children } from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
@@ -381,7 +382,7 @@ const Root = <M>(
     records.map((record) => [record.entry.value, record]),
   );
   return DropdownMenuRoot(h, {
-    ...(props.key !== undefined ? { key: props.key } : {}),
+    key: props.key ?? scopedKey(h, "dropdown-menu", "dropdown-menu"),
     props: {
       ...defined({
         open: props.open,

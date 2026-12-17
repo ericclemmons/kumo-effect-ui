@@ -1,6 +1,7 @@
 import { Html } from "effect/ui/html";
 import { Toolbar as KitToolbar } from "effect/ui/kit";
 import { cn } from "../../utils/cn.ts";
+import { scopedKey } from "../../utils/scoped-key.ts";
 import {
   type Children,
   type CommonProps,
@@ -196,7 +197,7 @@ const Root = <M>(h: Html.H<M>, props: ToolbarProps<M>) => {
   );
 
   return KitToolbar(h, {
-    ...(props.key !== undefined ? { key: props.key } : {}),
+    key: props.key ?? scopedKey(h, "toolbar", "toolbar"),
     props: {
       items,
       ...(props.orientation ? { orientation: props.orientation } : {}),
