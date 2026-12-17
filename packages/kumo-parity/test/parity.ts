@@ -192,9 +192,16 @@ function domDiffs(a: Element, b: Element, path = "root", out: string[] = []) {
     out.push(`${path} text: "${textOf(a)}" → "${textOf(b)}"`);
   // Effect UI views return one node, so overlays wrap their trigger and
   // portal in a `display: contents` span; React renders them as siblings.
+  // Base UI portals to <body>, outside React's root, while the port draws its
+  // `data-base-ui-portal` in place, so neither side's portals are compared
+  // here, as in dom-parity.
   const children = (el: Element): Element[] =>
     [...el.children].flatMap((child) =>
-      child.hasAttribute("data-kumo-fragment") ? children(child) : [child],
+      child.hasAttribute("data-kumo-fragment")
+        ? children(child)
+        : child.hasAttribute("data-base-ui-portal")
+          ? []
+          : [child],
     );
   const [ka, kb] = [children(a), children(b)];
   if (ka.length !== kb.length)
