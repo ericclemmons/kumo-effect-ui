@@ -24,6 +24,8 @@ const servers = [
 ];
 const viewport = { width: 360, height: 280 };
 
+const caret = { icon: "CaretUpDown" };
+
 export const comboboxFixtures: ReadonlyArray<Fixture> = [
   {
     id: "combobox/input",
@@ -129,5 +131,15 @@ export const comboboxFixtures: ReadonlyArray<Fixture> = [
       root: { defaultOpen: true },
     },
     viewport: { width: 360, height: 360 },
+  },
+  {
+    id: "combobox/custom-trigger",
+    component: "ComboboxCustomTriggerDemo",
+    props: { caret },
+  },
+  {
+    id: "combobox/custom-trigger-open",
+    component: "ComboboxCustomTriggerDemo",
+    props: { caret, open: true },
   },
 ];

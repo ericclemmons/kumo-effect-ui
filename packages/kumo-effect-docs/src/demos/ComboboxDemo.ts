@@ -2,7 +2,14 @@
 // The demos keep their state in the Combobox (`defaultValue`), which looks and
 // behaves the same as React's `useState`, so each instance has a `key`.
 // TODO(combobox): instances without a label share one autoId, so each gets its own `id`.
-import { Button, Combobox, type ComboboxParts, Text } from "@kumo-effect/kumo";
+import {
+  Button,
+  Combobox,
+  type ComboboxParts,
+  Icon,
+  Text,
+} from "@kumo-effect/kumo";
+import { CaretUpDownIcon } from "@kumo-effect/kumo/icons";
 import { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 
@@ -488,9 +495,9 @@ export const ComboboxDisabledItemsDemo = <M>(h: Html.H<M>) => {
               Combobox.Empty(h, combobox),
               Combobox.List(h, combobox, {
                 children: (item: DatabaseItemWithDisabled) =>
-                  // TODO(combobox): Combobox.Item has no `disabled` prop, so these rows stay selectable.
                   Combobox.Item(h, combobox, {
                     value: item,
+                    disabled: item.disabled,
                     children: h.span.children(
                       item.label,
                       item.reason &&
@@ -591,7 +598,6 @@ export const ComboboxSizesSearchableInsideDemo = <M>(h: Html.H<M>) =>
     ),
   );
 
-// TODO(combobox): Combobox.Trigger with `render` and Combobox.Value aren't ported, so this uses TriggerValue instead of a ghost Button trigger.
 export const ComboboxCustomTriggerDemo = <M>(h: Html.H<M>) =>
   Combobox(h, {
     key: "combobox-custom-trigger",
@@ -600,9 +606,23 @@ export const ComboboxCustomTriggerDemo = <M>(h: Html.H<M>) =>
     items: languages,
     children: (combobox) =>
       View.children([
-        Combobox.TriggerValue(h, combobox, {
-          children: (value: Language) =>
-            h.span.class("truncate").children(`${value.emoji} ${value.label}`),
+        Combobox.Trigger(h, combobox, {
+          render: Button(h, {
+            variant: "ghost",
+            size: "sm",
+            children: [
+              Combobox.Value(h, combobox, {
+                children: (value: Language) =>
+                  h.span
+                    .class("truncate")
+                    .children(`${value.emoji} ${value.label}`),
+              }),
+              Icon(h, CaretUpDownIcon, {
+                size: 14,
+                className: "shrink-0 text-kumo-subtle",
+              }),
+            ],
+          }),
         }),
         Combobox.Content(h, combobox, {
           children: [
