@@ -121,6 +121,34 @@ export const dropdownMenuFixtures: ReadonlyArray<Fixture> = [
     steps: click,
   },
   {
+    // Open on first render, so dom-parity compares the menu's DOM; not
+    // modal, so React adds no focus guards around the trigger.
+    id: "dropdown-menu/radio-open",
+    component: "DropdownMenu",
+    props: { defaultOpen: true, modal: false },
+    children: menu([
+      {
+        component: "DropdownMenu.RadioGroup",
+        props: { value: "top" },
+        children: [
+          {
+            component: "DropdownMenu.RadioItem",
+            props: { value: "top" },
+            children: ["Top", { component: "DropdownMenu.RadioItemIndicator" }],
+          },
+          {
+            component: "DropdownMenu.RadioItem",
+            props: { value: "bottom" },
+            children: [
+              "Bottom",
+              { component: "DropdownMenu.RadioItemIndicator" },
+            ],
+          },
+        ],
+      },
+    ]),
+  },
+  {
     id: "dropdown-menu/keyboard",
     component: "DropdownMenu",
     children: menu(basic),
