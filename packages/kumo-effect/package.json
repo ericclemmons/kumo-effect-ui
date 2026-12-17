@@ -7,7 +7,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./blocks/*": "./src/blocks/*/index.ts",
+    "./blocks/artifacts/*": "./src/blocks/artifacts/*.ts",
     "./fixtures": "./src/fixtures/render.ts",
+    "./fixtures/artifacts-mock": "./src/fixtures/artifacts-mock.ts",
     "./styles": "./src/styles/kumo.css",
     "./icons": "./src/icons/phosphor/index.ts",
     "./icons/*": "./src/icons/phosphor/*.ts",
@@ -19,6 +21,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vp test run",
     "prepare": "node scripts/gen-icons.mjs",
+    "codegen:artifacts-glyphs": "tsx --tsconfig ../kumo/tsconfig.json scripts/gen-artifacts-glyphs.ts",
     "codegen:icons": "node scripts/gen-icons.mjs",
     "dom-parity": "tsx --tsconfig ../kumo/tsconfig.json scripts/dom-parity.ts",
     "react-dom": "tsx --tsconfig ../kumo/tsconfig.json scripts/react-dom.ts",

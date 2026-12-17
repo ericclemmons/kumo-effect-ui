@@ -11,7 +11,7 @@
 //
 // Fixtures come from packages/kumo-effect-docs/src/fixtures.
 import { Effect, Schema } from "effect";
-import { Html, HtmlServer } from "effect/ui/html";
+import { BrowserHost, Html, HtmlServer } from "effect/ui/html";
 import { Window } from "happy-dom";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -64,13 +64,25 @@ const reactMode = process.env.DOM_PARITY_REACT ?? "client";
 // sizes), which happy-dom can't do: compare their server markup.
 const measured = new Set(["Flow"]);
 
-const reactHtml = async (element: any, ssr = false): Promise<string> => {
+// Components that load data after mounting: both sides render in happy-dom
+// and their async work settles before the markup is read.
+const clientRendered = new Set(["ArtifactsFixture"]);
+const SETTLE_ROUNDS = 12;
+
+const reactHtml = async (
+  element: any,
+  ssr = false,
+  settle = false,
+): Promise<string> => {
   if (reactMode === "ssr" || ssr) return renderToStaticMarkup(element);
   const container = window.document.createElement("div");
   window.document.body.appendChild(container);
   const root = createRoot(container as any);
   await React.act(async () => root.render(element));
-  await React.act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+  for (let round = 0; round < (settle ? SETTLE_ROUNDS : 1); round++)
+    await React.act(
+      async () => new Promise((resolve) => setTimeout(resolve, 0)),
+    );
   // ECharts draws into the container after mount (children, user-select,
   // the `aria` option's label). That's ECharts' DOM, not the component's, so
   // drop it: the pixel oracle compares the drawing.
@@ -104,10 +116,14 @@ const Phosphor = (await import(
 const Kumo = {
   ...(await import("../../kumo/src/index.ts")),
   // Blocks `kumo add` installs; the package root doesn't export them.
+  ...(await import("../../kumo-effect-docs/reference/artifacts-modules.ts"))
+    .ArtifactsModules,
   ...(await import("../../kumo/src/blocks/page-header/index.ts")),
   ...(await import("../../kumo/src/blocks/resource-list/index.ts")),
 } as unknown as Record<string, unknown>;
 const { makeDemos } = await import("../../kumo-effect-docs/reference/demos.ts");
+const { makeArtifactsFixture } =
+  await import("../../kumo-effect-docs/reference/artifacts-fixture.ts");
 const { makeNavigationDemos } =
   await import("../../kumo-effect-docs/reference/navigation-demos.ts");
 
@@ -174,6 +190,7 @@ const reactNode = (
         ...Kumo,
         ...makeDemos(React as never, Kumo),
         ...makeNavigationDemos(React as never, Kumo),
+        ...makeArtifactsFixture(React as never),
       });
   if (!type) throw new Error(`@cloudflare/kumo has no ${component}`);
   const resolved: Record<string, unknown> = {};
@@ -196,6 +213,35 @@ const effectHtml = async (fixture: Fixture) => {
     update: ($) => $,
     view: (h) => h.div(renderFixture(h, fixture)),
   });
+  if (clientRendered.has(fixture.component)) {
+    // Node has its own Event classes; the host dispatches on happy-dom nodes.
+    for (const key of ["Event", "CustomEvent", "EventTarget"])
+      (globalThis as any)[key] = (window as any)[key];
+    const container = window.document.createElement("div");
+    window.document.body.appendChild(container);
+    const settle = Effect.promise(
+      () => new Promise((resolve) => setTimeout(resolve, 0)),
+    );
+    const html = await Effect.runPromise(
+      Effect.scoped(
+        Effect.gen(function* () {
+          yield* BrowserHost.mountEffect(Root, {}, container as any);
+          for (let round = 0; round < SETTLE_ROUNDS; round++) yield* settle;
+          // React writes a controlled input's value as an attribute on
+          // mount; the host sets the property. The modal host marks the
+          // page behind an open dialog `inert`, where Base UI uses its own
+          // markers; neither paints.
+          for (const input of container.querySelectorAll("input, textarea"))
+            input.setAttribute("value", (input as any).value ?? "");
+          for (const node of container.querySelectorAll("[inert]"))
+            node.removeAttribute("inert");
+          return container.innerHTML;
+        }),
+      ) as Effect.Effect<string>,
+    );
+    container.remove();
+    return html;
+  }
   const { html } = await Effect.runPromise(HtmlServer.renderToHtml(Root, {}));
   return html;
 };
@@ -203,6 +249,7 @@ const effectHtml = async (fixture: Fixture) => {
 // Ids are generated differently by React and Effect UI; compare their shape.
 const idLike = new Set([
   "id",
+  "data-artifacts-view",
   "aria-describedby",
   "aria-labelledby",
   "aria-controls",
@@ -365,6 +412,7 @@ for (const fixture of fixtures) {
   const reference = await reactHtml(
     React.createElement("div", null, reactNode(fixture)),
     measured.has(fixture.component),
+    clientRendered.has(fixture.component),
   );
   let ours: string;
   try {

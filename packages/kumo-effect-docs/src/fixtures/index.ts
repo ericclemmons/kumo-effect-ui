@@ -4,6 +4,11 @@ import { bannerFixtures } from "./banner.ts";
 import { breadcrumbsFixtures } from "./breadcrumbs.ts";
 import { buttonGroupFixtures } from "./button-group.ts";
 import { buttonFixtures } from "./button.ts";
+import { artifactsDiffFixtures } from "./artifacts-diff.ts";
+import { artifactsFixtures } from "./artifacts.ts";
+import { artifactsFileTreeFixtures } from "./artifacts-file-tree.ts";
+import { artifactsPreviewsFixtures } from "./artifacts-previews.ts";
+import { artifactsSharedFixtures } from "./artifacts-shared.ts";
 import { autocompleteFixtures } from "./autocomplete.ts";
 import { chartLegendFixtures } from "./chart-legend.ts";
 import { chartFixtures } from "./chart.ts";
@@ -58,6 +63,11 @@ import { tooltipFixtures } from "./tooltip.ts";
 
 // Until packages/kumo-parity/fixtures lands, the fixture ids live here.
 export const fixtures: ReadonlyArray<Fixture> = [
+  ...artifactsFixtures,
+  ...artifactsDiffFixtures,
+  ...artifactsFileTreeFixtures,
+  ...artifactsPreviewsFixtures,
+  ...artifactsSharedFixtures,
   ...autocompleteFixtures,
   ...badgeFixtures,
   ...bannerFixtures,

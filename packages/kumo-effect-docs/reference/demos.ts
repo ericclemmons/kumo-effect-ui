@@ -1,6 +1,7 @@
 // Fixture-only React components, for flows a single Kumo element can't
 // show. kumo-effect's src/fixtures/toast-demo.ts has the same names. React
 // and Kumo come in as arguments: this package doesn't depend on React.
+import { makeArtifactsPreviewDemos } from "./artifacts-preview-demos.ts";
 type ReactLike = {
   createElement: (type: any, props?: any, ...children: any[]) => unknown;
 };
@@ -244,6 +245,7 @@ export const makeDemos = (React: ReactLike, Kumo: Record<string, any>) => {
     );
   };
   return {
+    ...makeArtifactsPreviewDemos(React),
     AutocompleteDemo,
     ComboboxCustomTriggerDemo,
     ComboboxDemo,

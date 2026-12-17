@@ -1,6 +1,37 @@
 import * as echarts from "echarts";
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
+import {
+  ArtifactsEmpty,
+  ArtifactsErrorBanner,
+  ArtifactsErrorState,
+  ArtifactsFileLabel,
+  ArtifactsFileListRetry,
+  ArtifactsListFooter,
+  ArtifactsLoading,
+  ArtifactsMatches,
+  ArtifactsSearchMorph,
+  ArtifactsSheetGroup,
+  ArtifactsSheetSearch,
+  ArtifactsSkeleton,
+  ArtifactsSkeletonShape,
+  ArtifactsSkeletonText,
+} from "../blocks/artifacts/artifacts-shared.ts";
+import { ArtifactsPlainCode } from "../blocks/artifacts/artifacts-code.ts";
+import {
+  ArtifactsMarkdownDemo,
+  ArtifactsPreviewDemo,
+  ArtifactsPreviewSlotDemo,
+} from "./artifacts-previews-demo.ts";
+import {
+  ArtifactsDiff,
+  ArtifactsDiffBrowser,
+  ArtifactsDiffLines,
+  ArtifactsDiffList,
+  ArtifactsDiffToolbar,
+} from "../blocks/artifacts/artifacts-diff.ts";
+import { ArtifactsFileIcon } from "../blocks/artifacts/artifacts-file-icon.ts";
+import { FileTree } from "../blocks/artifacts/file-tree.ts";
 import { DeleteResource } from "../blocks/delete-resource/delete-resource.ts";
 import { PageHeader } from "../blocks/page-header/page-header.ts";
 import { ResourceListPage } from "../blocks/resource-list/resource-list.ts";
@@ -79,6 +110,7 @@ import { Text } from "../components/text/text.ts";
 import { Toolbar } from "../components/toolbar/toolbar.ts";
 import { Icon, type IconData, type IconOptions } from "../icons/icon.ts";
 import { CommandPaletteDemo } from "./navigation-demos.ts";
+import { ArtifactsFixture } from "./artifacts-fixture.ts";
 import { ToastDemo } from "./toast-demo.ts";
 import { ToolbarComboboxDemo, ToolbarSelectDemo } from "./toolbar-demo.ts";
 import type { Fixture, FixtureNode } from "./types.ts";
@@ -417,6 +449,7 @@ const compounds: Record<string, CompoundRenderer> = {
         }),
     } as never),
 };
+compounds["Popover.Root"] = compounds.Popover!;
 
 /**
  * Every component the port renders, by its `@cloudflare/kumo` export name.
@@ -424,6 +457,38 @@ const compounds: Record<string, CompoundRenderer> = {
  * component is missing.
  */
 const renderers: Record<string, Renderer> = {
+  ArtifactsDiff: (h, props) => ArtifactsDiff(h, props as never),
+  ArtifactsFixture: (h, props) => ArtifactsFixture(h, props as never),
+  ArtifactsDiffBrowser: (h, props) => ArtifactsDiffBrowser(h, props as never),
+  ArtifactsDiffLines: (h, props) => ArtifactsDiffLines(h, props as never),
+  ArtifactsDiffList: (h, props) => ArtifactsDiffList(h, props as never),
+  ArtifactsDiffToolbar: (h, props) => ArtifactsDiffToolbar(h, props as never),
+  ArtifactsEmpty: (h, props) => ArtifactsEmpty(h, props as never),
+  ArtifactsErrorBanner: (h, props) => ArtifactsErrorBanner(h, props as never),
+  ArtifactsErrorState: (h, props) => ArtifactsErrorState(h, props as never),
+  ArtifactsFileIcon: (h, props) => ArtifactsFileIcon(h, props as never),
+  ArtifactsFileLabel: (h, props) => ArtifactsFileLabel(h, props as never),
+  ArtifactsFileListRetry: (h, props) =>
+    ArtifactsFileListRetry(h, props as never),
+  ArtifactsListFooter: (h, props) => ArtifactsListFooter(h, props as never),
+  ArtifactsLoading: (h, props) => ArtifactsLoading(h, props as never),
+  ArtifactsMarkdownDemo: (h, props) => ArtifactsMarkdownDemo(h, props as never),
+  ArtifactsMatches: (h, props) => ArtifactsMatches(h, props as never),
+  ArtifactsPlainCode: (h, props) => ArtifactsPlainCode(h, props as never),
+  ArtifactsPreviewDemo: (h, props) => ArtifactsPreviewDemo(h, props as never),
+  ArtifactsPreviewSlotDemo: (h, props) =>
+    ArtifactsPreviewSlotDemo(h, props as never),
+  ArtifactsSearchMorph: (h, props) => ArtifactsSearchMorph(h, props as never),
+  ArtifactsSheetGroup: (h, props) =>
+    ArtifactsSheetGroup(h, {
+      ...props,
+      children: ([] as unknown[]).concat(props.children ?? []),
+    } as never),
+  ArtifactsSheetSearch: (h, props) => ArtifactsSheetSearch(h, props as never),
+  ArtifactsSkeleton: (h, props) => ArtifactsSkeleton(h, props as never),
+  ArtifactsSkeletonShape: (h, props) =>
+    ArtifactsSkeletonShape(h, props as never),
+  ArtifactsSkeletonText: (h, props) => ArtifactsSkeletonText(h, props as never),
   Badge: (h, props) => Badge(h, props as never),
   Banner: (h, props) => Banner(h, props as never),
   "Banner.Action": (h, props) => Banner.Action(h, props as never),
@@ -447,6 +512,7 @@ const renderers: Record<string, Renderer> = {
   DeleteResource: (h, props) => DeleteResource(h, props as never),
   DateRangePicker: (h, props) => DateRangePicker(h, props as never),
   Field: (h, props) => Field(h, props as never),
+  FileTree: (h, props) => FileTree(h, props as never),
   Input: (h, props) => Input(h, props as never),
   InputArea: (h, props) => InputArea(h, props as never),
   InputGroup: (h, props) => InputGroup(h, props as never),
@@ -571,7 +637,8 @@ const renderers: Record<string, Renderer> = {
 };
 
 export const isRendered = (component: string): boolean =>
-  component in renderers || component in compounds;
+  // A lowercase `component` is an HTML element, which `renderNode` draws.
+  /^[a-z]/.test(component) || component in renderers || component in compounds;
 
 const iconData = (name: string): IconData | undefined => {
   const icons = Icons as Record<string, IconData>;
