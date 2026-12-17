@@ -3,8 +3,15 @@
 // Contract: packages/kumo-parity/fixtures/spec.ts.
 import { Effect, Schema, Scope } from "effect";
 import { BrowserHost, Html } from "effect/ui/html";
-import type { FixtureNode as SpecNode, PropValue } from "../../kumo-parity/fixtures/spec.ts";
-import { isRendered, renderFixture, type FixtureNode } from "./fixtures/render.ts";
+import type {
+  FixtureNode as SpecNode,
+  PropValue,
+} from "../../kumo-parity/fixtures/spec.ts";
+import {
+  isRendered,
+  renderFixture,
+  type FixtureNode,
+} from "./fixtures/render.ts";
 import { Icon, type IconData } from "./icons/icon.ts";
 import * as Icons from "./icons/phosphor/index.ts";
 
@@ -22,9 +29,15 @@ const isIntrinsic = (type: string) => /^[a-z]/.test(type);
 const toProp = (value: PropValue): unknown => {
   if (Array.isArray(value)) return value.map(toProp);
   if (value && typeof value === "object") {
-    if ("$icon" in value && typeof value.$icon === "string") return { icon: value.$icon };
+    if ("$icon" in value && typeof value.$icon === "string")
+      return { icon: value.$icon };
     if ("$element" in value) return toNode(value.$element as SpecNode);
-    return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, toProp(inner as PropValue)]));
+    return Object.fromEntries(
+      Object.entries(value).map(([key, inner]) => [
+        key,
+        toProp(inner as PropValue),
+      ]),
+    );
   }
   return value;
 };
@@ -33,31 +46,61 @@ const toProp = (value: PropValue): unknown => {
 const toNode = (node: SpecNode | string): FixtureNode => {
   if (typeof node === "string") return node;
   if (iconData(node.type) && !isRendered(node.type)) return { icon: node.type };
-  if (isIntrinsic(node.type) || node.type === "Fragment" || !isRendered(node.type))
+  if (
+    isIntrinsic(node.type) ||
+    node.type === "Fragment" ||
+    !isRendered(node.type)
+  )
     throw new MissingComponentError(node.type);
-  const props = Object.fromEntries(Object.entries(node.props ?? {}).map(([key, value]) => [key, toProp(value)]));
+  const props = Object.fromEntries(
+    Object.entries(node.props ?? {}).map(([key, value]) => [
+      key,
+      toProp(value),
+    ]),
+  );
   const children = (node.children ?? []).map(toNode);
   return {
     component: node.type,
     props,
-    ...(children.length ? { children: children.length === 1 ? children[0]! : children } : {}),
+    ...(children.length
+      ? { children: children.length === 1 ? children[0]! : children }
+      : {}),
   };
 };
 
-const ATTRIBUTE_NAMES: Record<string, string> = { htmlFor: "for", tabIndex: "tabindex" };
+const ATTRIBUTE_NAMES: Record<string, string> = {
+  htmlFor: "for",
+  tabIndex: "tabindex",
+};
+
+/** A string for scalar prop values; objects and arrays are not valid attributes. */
+const scalar = (value: PropValue): string | undefined =>
+  typeof value === "string" ||
+  typeof value === "number" ||
+  typeof value === "boolean"
+    ? String(value)
+    : undefined;
 
 const styleText = (style: Record<string, PropValue>) =>
   Object.entries(style)
-    .map(([key, value]) => `${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}:${typeof value === "number" ? `${value}px` : value}`)
+    .map(([key, value]) => {
+      const css =
+        typeof value === "number" ? `${value}px` : (scalar(value) ?? "");
+      return `${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}:${css}`;
+    })
     .join(";");
 
 const renderSpec = <M>(h: Html.H<M>, node: SpecNode | string): any => {
   if (typeof node === "string") return node;
-  if (node.type === "Fragment") return (node.children ?? []).map((child) => renderSpec(h, child));
+  if (node.type === "Fragment")
+    return (node.children ?? []).map((child) => renderSpec(h, child));
   if (!isIntrinsic(node.type)) {
     const data = iconData(node.type);
     if (data && !isRendered(node.type)) return Icon(h, data);
-    const fixture = toNode(node) as Exclude<FixtureNode, string | number | { icon: string }>;
+    const fixture = toNode(node) as Exclude<
+      FixtureNode,
+      string | number | { icon: string }
+    >;
     return renderFixture(h, {
       id: "parity",
       component: fixture.component,
@@ -67,10 +110,13 @@ const renderSpec = <M>(h: Html.H<M>, node: SpecNode | string): any => {
   }
   const attrs: Record<string, string> = {};
   for (const [key, value] of Object.entries(node.props ?? {})) {
-    if (key === "className") attrs.class = String(value);
-    else if (key === "style" && value && typeof value === "object") attrs.style = styleText(value as Record<string, PropValue>);
+    const text = scalar(value);
+    if (key === "style" && value && typeof value === "object")
+      attrs.style = styleText(value as Record<string, PropValue>);
+    else if (key === "className") attrs.class = text ?? "";
     else if (value === true) attrs[ATTRIBUTE_NAMES[key] ?? key] = "";
-    else if (value !== false && value !== null) attrs[ATTRIBUTE_NAMES[key] ?? key] = String(value);
+    else if (value !== false && text !== undefined)
+      attrs[ATTRIBUTE_NAMES[key] ?? key] = text;
   }
   return h
     .el(node.type as never)
@@ -81,13 +127,21 @@ const renderSpec = <M>(h: Html.H<M>, node: SpecNode | string): any => {
 /** Throw `MissingComponentError` for the first node type the port does not render. */
 const validate = (node: SpecNode | string): void => {
   if (typeof node === "string") return;
-  if (!isIntrinsic(node.type) && node.type !== "Fragment" && !isRendered(node.type) && !iconData(node.type))
+  if (
+    !isIntrinsic(node.type) &&
+    node.type !== "Fragment" &&
+    !isRendered(node.type) &&
+    !iconData(node.type)
+  )
     throw new MissingComponentError(node.type);
   for (const child of node.children ?? []) validate(child);
   for (const value of Object.values(node.props ?? {})) {
-    if (value && typeof value === "object" && "$element" in value) validate(value.$element as SpecNode);
-    if (value && typeof value === "object" && "$icon" in value && !iconData(String(value.$icon)))
-      throw new MissingComponentError(String(value.$icon));
+    if (value && typeof value === "object" && "$element" in value)
+      validate(value.$element as SpecNode);
+    if (value && typeof value === "object" && "$icon" in value) {
+      const icon = typeof value.$icon === "string" ? value.$icon : "";
+      if (!iconData(icon)) throw new MissingComponentError(icon);
+    }
   }
 };
 
@@ -95,12 +149,19 @@ const scope = Effect.runSync(Scope.make());
 
 export function mount(root: HTMLElement, tree: SpecNode): Promise<void> {
   validate(tree);
-  const Root = Html.component({ name: "ParityRoot", model: Schema.Null, message: Schema.Never }).make({
+  const Root = Html.component({
+    name: "ParityRoot",
+    model: Schema.Null,
+    message: Schema.Never,
+  }).make({
     init: () => null,
     update: ($) => $,
     view: (h) => renderSpec(h, tree),
   });
   return Effect.runPromise(
-    BrowserHost.mountEffect(Root, {}, root).pipe(Effect.asVoid, Scope.provide(scope)) as Effect.Effect<void>,
+    BrowserHost.mountEffect(Root, {}, root).pipe(
+      Effect.asVoid,
+      Scope.provide(scope),
+    ) as Effect.Effect<void>,
   );
 }

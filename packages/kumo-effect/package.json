@@ -25,12 +25,12 @@
     "effect": "4.2.1"
   },
   "devDependencies": {
-    "@types/node": "catalog:",
-    "typescript": "catalog:",
-    "vite-plus": "catalog:",
     "@phosphor-icons/react": "catalog:",
+    "@types/node": "catalog:",
+    "happy-dom": "catalog:",
     "react": "catalog:",
     "tsx": "catalog:",
-    "happy-dom": "catalog:"
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
   }
 }

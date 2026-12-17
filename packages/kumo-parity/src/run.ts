@@ -66,12 +66,6 @@ export interface Unit {
   fixtureApp: boolean;
   interactions: Interaction[];
   focusOrder: boolean;
-  /**
-   * Capture the reference a second time and mark states that differ between
-   * the two reference runs as invalid. Used for live docs pages, which are not
-   * fully deterministic (charts, layout measured before web fonts load).
-   */
-  stabilityCheck?: boolean;
 }
 
 export function componentUnits(
@@ -115,6 +109,24 @@ interface Side {
 }
 
 async function capture(
+  side: Side,
+  unit: Unit,
+  url: string,
+  steps: Interaction | undefined,
+): Promise<Snapshot[]> {
+  if (!unit.fixtureApp) {
+    // Docs pages run on a fake clock, which can only be installed on a fresh page.
+    const page = await preparePage(side.page.context(), "manual");
+    try {
+      return await captureOn({ page }, unit, url, steps);
+    } finally {
+      await page.close();
+    }
+  }
+  return captureOn(side, unit, url, steps);
+}
+
+async function captureOn(
   side: Side,
   unit: Unit,
   url: string,
@@ -233,16 +245,6 @@ function judge(
   return result;
 }
 
-function sameSnapshot(
-  a: Snapshot | undefined,
-  b: Snapshot | undefined,
-): boolean {
-  if (!a || !b || a.error || b.error) return a?.error === b?.error;
-  if (a.aria !== b.aria || a.focus !== b.focus) return false;
-  if (!a.png || !b.png) return a.png === b.png;
-  return diffImages(a.png, b.png, false).diffPixels === 0;
-}
-
 export interface RunOptions {
   units: Unit[];
   outDir: string;
@@ -275,9 +277,6 @@ export async function runUnits({
     const candidateContext = await newSideContext(browser);
     const reference: Side = { page: await preparePage(referenceContext) };
     const candidate: Side = { page: await preparePage(candidateContext) };
-    // A third, independent context for the reference stability check, so its conditions match the candidate's.
-    const stabilityContext = await newSideContext(browser);
-    const stability: Side = { page: await preparePage(stabilityContext) };
     while (next < units.length) {
       const unit = units[next++]!;
       const jobs: Array<{ name: string; interaction?: Interaction }> = [
@@ -300,22 +299,7 @@ export async function runUnits({
                 `${job.name}/${i + 1}-${step.kind}${"key" in step ? `-${step.key}` : ""}`,
             )
           : ["base"];
-        const again = unit.stabilityCheck
-          ? await capture(stability, unit, unit.referenceUrl, job.interaction)
-          : undefined;
         names.forEach((name, i) => {
-          if (again && !sameSnapshot(refShots[i], again[i])) {
-            results.push(
-              judge(
-                unit,
-                name,
-                { error: "not deterministic: two reference runs differ" },
-                undefined,
-                outDir,
-              ),
-            );
-            return;
-          }
           // A page that failed to open yields one error snapshot: apply it to every step.
           const ref =
             refShots.length === 1 && refShots[0]!.error
@@ -341,7 +325,6 @@ export async function runUnits({
     }
     await referenceContext.close();
     await candidateContext.close();
-    await stabilityContext.close();
   };
 
   try {

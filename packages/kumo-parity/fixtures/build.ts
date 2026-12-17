@@ -136,7 +136,9 @@ function matrix(
     extra: Partial<Fixture> = {},
   ) => {
     const suffix = Object.entries(set).map(([key, value]) =>
-      value === true ? kebab(key) : `${kebab(key)}-${value}`,
+      value === true
+        ? kebab(key)
+        : `${kebab(key)}-${JSON.stringify(value).replace(/"/g, "")}`,
     );
     out.push({
       id: [kebab(name), ...suffix].join("--") || kebab(name),
@@ -212,15 +214,24 @@ function findPath(node: FixtureNode, type: string): FixtureNode[] | undefined {
  * Rename icons to their `…Icon` export (`X` → `XIcon`) so a type is never
  * ambiguous: Phosphor also exports names like `Empty` and `Table`.
  */
-function normalizeIcons(node: FixtureNode, kumo: Set<string>, icons: Set<string>) {
+function normalizeIcons(
+  node: FixtureNode,
+  kumo: Set<string>,
+  icons: Set<string>,
+) {
   const rename = (name: string) =>
-    !kumo.has(name) && !name.endsWith("Icon") && icons.has(`${name}Icon`) ? `${name}Icon` : name;
+    !kumo.has(name) && !name.endsWith("Icon") && icons.has(`${name}Icon`)
+      ? `${name}Icon`
+      : name;
   node.type = rename(node.type);
-  for (const child of node.children ?? []) if (typeof child !== "string") normalizeIcons(child, kumo, icons);
+  for (const child of node.children ?? [])
+    if (typeof child !== "string") normalizeIcons(child, kumo, icons);
   for (const value of Object.values(node.props ?? {})) {
     if (!value || typeof value !== "object" || Array.isArray(value)) continue;
-    if ("$element" in value) normalizeIcons(value.$element as FixtureNode, kumo, icons);
-    else if ("$icon" in value && typeof value.$icon === "string") value.$icon = rename(value.$icon);
+    if ("$element" in value)
+      normalizeIcons(value.$element as FixtureNode, kumo, icons);
+    else if ("$icon" in value && typeof value.$icon === "string")
+      value.$icon = rename(value.$icon);
   }
 }
 

@@ -4,20 +4,42 @@ import type {} from "../fixtures/window.d.ts";
 
 /** Injected before any page script: deterministic time, randomness and no motion. */
 const INIT_SCRIPT = `(() => {
-  // Seeded per call site, so the order in which islands or chunks load does not change the numbers.
-  const seeds = new Map();
+  // Deterministic Math.random. Each call site (the top stack frames, without
+  // host or query) has its own seeded stream, and streams restart in every
+  // task. So the order islands hydrate in, or a component rendering twice,
+  // never changes the numbers.
+  const streams = new Map();
+  let resetQueued = false;
   Math.random = () => {
-    const site = (new Error().stack || "").split("\\n")[2] || "";
-    const key = site.replace(/https?:\\/\\/[^/]+/g, "").replace(/[?&]v=[^:)]+/g, "");
-    let seed = seeds.get(key);
+    if (!resetQueued) {
+      resetQueued = true;
+      queueMicrotask(() => {
+        streams.clear();
+        resetQueued = false;
+      });
+    }
+    const key = (new Error().stack || "")
+      .split("\\n")
+      .slice(2, 7)
+      .map((line) => line.replace(/https?:\\/\\/[^/]+/g, "").replace(/\\?[^:)]*/g, ""))
+      .join("|");
+    let seed = streams.get(key);
     if (seed === undefined) {
       seed = 42;
       for (let i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) % 4294967296;
     }
     seed = (seed * 1664525 + 1013904223) % 4294967296;
-    seeds.set(key, seed);
+    streams.set(key, seed);
     return seed / 4294967296;
   };
+  // Counts DOM changes, for settling pages that run on the fake clock.
+  window.__parityMutations = 0;
+  new MutationObserver(() => window.__parityMutations++).observe(document, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    characterData: true,
+  });
   const css = \`*, *::before, *::after {
     animation-delay: -1ms !important;
     animation-duration: 1ms !important;
@@ -83,14 +105,114 @@ export async function newSideContext(
     hasTouch: false,
   });
   await context.addInitScript(INIT_SCRIPT);
+  // `font-display: optional` (the docs load Inter from Google Fonts that way) picks the
+  // fallback font whenever the font is slow. Block instead, so text always uses the web font.
+  await context.route(/^https:\/\/fonts\.googleapis\.com\//, async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(
+      /font-display:\s*(optional|swap|fallback)/g,
+      "font-display: block",
+    );
+    await route.fulfill({ response, body });
+  });
   return context;
 }
 
-export async function preparePage(context: BrowserContext): Promise<Page> {
+const manualClock = new WeakSet<Page>();
+const pendingRequests = new WeakMap<Page, Set<unknown>>();
+const baseViewports = new WeakMap<Page, { width: number; height: number }>();
+
+/**
+ * Size the viewport to the whole page. Measure at the base viewport first:
+ * `min-h-screen` content would otherwise keep any taller earlier height.
+ */
+async function growToPage(page: Page) {
+  const base = baseViewports.get(page) ?? page.viewportSize()!;
+  await page.setViewportSize(base);
+  if (manualClock.has(page)) await page.clock.runFor(100);
+  const height = await page.evaluate(
+    () => document.documentElement.scrollHeight,
+  );
+  await page.setViewportSize({
+    width: base.width,
+    height: Math.min(height, 16_000),
+  });
+}
+
+/** Wait (in real time) until the page has had no requests in flight for `quietMs`. */
+async function networkQuiet(page: Page, quietMs = 100, timeoutMs = 15_000) {
+  const pending = pendingRequests.get(page);
+  if (!pending) return;
+  const deadline = Date.now() + timeoutMs;
+  let quietSince = Date.now();
+  while (Date.now() < deadline) {
+    if (pending.size) quietSince = Date.now();
+    else if (Date.now() - quietSince >= quietMs) return;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+}
+
+/**
+ * `fixed`: Date is frozen, timers and animation frames run in real time (fixture apps).
+ * `manual`: every timer, animation frame and Date only moves when `settle` advances the
+ * fake clock, so canvas charts and timers run the same way every time (docs pages).
+ */
+export async function preparePage(
+  context: BrowserContext,
+  clock: "fixed" | "manual" = "fixed",
+): Promise<Page> {
   const page = await context.newPage();
-  await page.clock.setFixedTime(FIXED_TIME);
+  if (clock === "manual") {
+    await page.clock.install({ time: FIXED_TIME.getTime() - 1000 });
+    // Installed clocks keep flowing with real time; pause so only `settle` moves time.
+    await page.clock.pauseAt(FIXED_TIME);
+    manualClock.add(page);
+    const pending = new Set<unknown>();
+    pendingRequests.set(page, pending);
+    page.on("request", (request) => pending.add(request));
+    page.on("requestfinished", (request) => pending.delete(request));
+    page.on("requestfailed", (request) => pending.delete(request));
+  } else {
+    await page.clock.setFixedTime(FIXED_TIME);
+  }
   page.setDefaultTimeout(4000);
   return page;
+}
+
+/** Advance the fake clock in 100 ms steps until the DOM is quiet (at least 3 s, at most 10 s of page time). */
+export async function settle(page: Page) {
+  let last = -1;
+  let quiet = 0;
+  for (let step = 0; step < 100; step++) {
+    // Let lazy chunks (Astro islands) arrive while time is paused, so every
+    // component renders at the same page time on every run.
+    await networkQuiet(page);
+    await page.clock.runFor(100);
+    await page.waitForTimeout(25);
+    // Canvas charts animate without touching the DOM: include their pixels in the quiet check.
+    const count = await page.evaluate(() => {
+      let hash = window.__parityMutations ?? 0;
+      for (const canvas of document.querySelectorAll("canvas")) {
+        const data = canvas.width && canvas.height ? canvas.toDataURL() : "";
+        for (let i = 0; i < data.length; i += 97)
+          hash = (hash * 31 + data.charCodeAt(i)) % 2147483647;
+      }
+      return hash;
+    });
+    quiet = count === last ? quiet + 1 : 0;
+    last = count;
+    if (step >= 30 && quiet >= 5) break;
+  }
+  // Images change layout without DOM mutations: wait for them too.
+  await networkQuiet(page, 200);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(
+      [...document.images]
+        .filter((image) => !image.complete)
+        .map((image) => image.decode().catch(() => undefined)),
+    );
+  });
 }
 
 export interface Snapshot {
@@ -116,6 +238,7 @@ export async function open(
 ): Promise<Snapshot | undefined> {
   await page.mouse.move(0, 0);
   await page.setViewportSize(options.viewport);
+  baseViewports.set(page, options.viewport);
   await page.emulateMedia({
     colorScheme: options.theme,
     reducedMotion: "reduce",
@@ -139,7 +262,28 @@ export async function open(
         waitUntil: "networkidle",
         timeout: 30_000,
       });
-      await page.evaluate(() => window.__parityIdle!(150));
+      if (manualClock.has(page)) {
+        // Show the whole page before time moves, so every client:visible island hydrates now.
+        await growToPage(page);
+        await networkQuiet(page, 300);
+        // Astro removes `ssr` from an island once it hydrates. Wait for every visible island,
+        // in real time with the clock paused, so none hydrates part-way through settling.
+        await page
+          .waitForFunction(
+            () =>
+              !document.querySelector(
+                "astro-island[ssr]:not([client='media']):not([client='only'])",
+              ),
+            undefined,
+            {
+              timeout: 10_000,
+              polling: 50,
+            },
+          )
+          .catch(() => {});
+        await networkQuiet(page, 300);
+        await settle(page);
+      } else await page.evaluate(() => window.__parityIdle!(150));
     }
   } catch (error) {
     return { error: (error as Error).message.split("\n")[0] };
@@ -210,8 +354,8 @@ export async function snapshot(
 ): Promise<Snapshot> {
   try {
     if (fullPage) {
-      // Grow the viewport to the whole page first and let scroll/intersection-driven UI settle,
-      // instead of letting the screenshot resize the page mid-capture.
+      // Grow the viewport to the whole page so nothing is measured during scrolling
+      // (sticky headers, intersection-driven islands), then let it settle.
       const viewport = page.viewportSize()!;
       const height = await page.evaluate(
         () => document.documentElement.scrollHeight,
@@ -220,22 +364,24 @@ export async function snapshot(
         width: viewport.width,
         height: Math.min(height, 16_000),
       });
-      await page.evaluate(() => window.__parityIdle!(300));
-      // Canvas animations (ECharts, maps) run on real time and do not mutate the DOM: give them time to finish.
-      await page.waitForTimeout(2000);
+      if (manualClock.has(page)) await settle(page);
+      else await page.evaluate(() => window.__parityIdle!(300));
     }
     // SMIL animations (the Loader spinner) ignore CSS: pause them at t=0.
-    await page.evaluate(async () => {
+    const manual = manualClock.has(page);
+    await page.evaluate(async (manual) => {
       for (const svg of document.querySelectorAll("svg")) {
         if (svg.ownerSVGElement) continue;
         svg.setCurrentTime(10);
         svg.pauseAnimations();
       }
+      if (manual) return;
       const frame = () =>
         new Promise((resolve) => requestAnimationFrame(resolve));
       await frame();
       await frame();
-    });
+    }, manual);
+    if (manual) await page.clock.runFor(100);
     const png = await page.screenshot({
       fullPage,
       animations: "disabled",

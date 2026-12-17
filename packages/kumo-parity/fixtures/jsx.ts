@@ -301,6 +301,13 @@ function convertValue(expression: ts.Expression, prop: string): PropValue {
   throw new UnsupportedJsx(`${ts.SyntaxKind[expression.kind]} in ${prop}`);
 }
 
+const scalarText = (value: PropValue): string =>
+  typeof value === "string" ||
+  typeof value === "number" ||
+  typeof value === "boolean"
+    ? String(value)
+    : "";
+
 const isPlainObject = (value: PropValue): value is Record<string, PropValue> =>
   !!value &&
   typeof value === "object" &&
@@ -411,7 +418,7 @@ function evaluate(
     const target = value(expression.expression.expression);
     const [callback] = expression.arguments;
     if (Array.isArray(target) && method === "join") {
-      const separator = callback ? value(callback) : ",";
+      const separator = callback ? scalarText(value(callback)) : ",";
       return new Evaluated(target.map(String).join(String(separator)));
     }
     if (
