@@ -174,11 +174,14 @@ function domDiffs(a: Element, b: Element, path = "root", out: string[] = []) {
     const [va, vb] = [sa.getPropertyValue(prop), sb.getPropertyValue(prop)];
     if (va !== vb) out.push(`${path} ${prop}: ${va} → ${vb}`);
   }
+  // Joined before trimming: Effect UI merges adjacent text nodes that React keeps apart.
   const textOf = (el: Element) =>
     [...el.childNodes]
       .filter((node) => node.nodeType === 3)
-      .map((node) => node.textContent!.trim())
-      .join("");
+      .map((node) => node.textContent!)
+      .join("")
+      .replace(/\s+/g, " ")
+      .trim();
   if (textOf(a) !== textOf(b))
     out.push(`${path} text: "${textOf(a)}" → "${textOf(b)}"`);
   // Effect UI views return one node, so overlays wrap their trigger and

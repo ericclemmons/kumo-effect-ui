@@ -306,24 +306,45 @@ const PointerFocus = Mount.makeStream(
               // the press's default action then focuses the trigger.
               const active = node.ownerDocument
                 .activeElement as HTMLElement | null;
-              pressedFocus =
-                active && controlled()?.contains(active) ? active : null;
+              const popup = controlled()?.closest("[data-base-ui-portal]");
+              pressedFocus = active && popup?.contains(active) ? active : null;
+              pressing = true;
             },
             { capture: true, signal: controller.signal },
           );
+          // The kit may open and focus the popup after this listener ran.
+          let pressing = false;
+          node.ownerDocument.addEventListener(
+            "focusin",
+            (event) => {
+              const target = event.target as HTMLElement;
+              const popup = controlled()?.closest("[data-base-ui-portal]");
+              if (pressing && popup?.contains(target)) pressedFocus = target;
+            },
+            { capture: true, signal: controller.signal },
+          );
+          const giveBack = () => {
+            if (
+              pressedFocus?.isConnected &&
+              node.getAttribute("aria-expanded") === "true"
+            ) {
+              pressedFocus.focus({
+                preventScroll: true,
+                focusVisible: false,
+              } as FocusOptions);
+            }
+          };
+          // As soon as the press focuses the trigger, not on mouseup: Base UI's
+          // popup has focus while the button is still down.
+          node.addEventListener("focus", giveBack, {
+            signal: controller.signal,
+          });
           node.addEventListener(
             "mouseup",
             () => {
-              if (
-                pressedFocus?.isConnected &&
-                node.getAttribute("aria-expanded") === "true"
-              ) {
-                pressedFocus.focus({
-                  preventScroll: true,
-                  focusVisible: false,
-                } as FocusOptions);
-              }
+              giveBack();
               pressedFocus = null;
+              pressing = false;
             },
             { signal: controller.signal },
           );
