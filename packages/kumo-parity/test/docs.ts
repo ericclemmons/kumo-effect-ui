@@ -1,4 +1,4 @@
-import { expect, test } from "vite-plus/test";
+import { afterAll, expect, test } from "vite-plus/test";
 import { commands as vitestCommands } from "vite-plus/test/browser";
 import type { DocsPageResult } from "../src/docs-parity.ts";
 
@@ -33,11 +33,38 @@ const cases = routes.flatMap((route) =>
   ),
 );
 
+/** One row per docs state in `.vitest-parity/docs.<shard>.json`, for agents without a browser. */
+interface DocsRow {
+  route: string;
+  theme: "light" | "dark";
+  width: number;
+  status: "identical" | "different" | "error";
+  diffPixels?: number;
+  /** [kumo-docs-astro, Effect UI] full-page heights. */
+  heights?: [number, number];
+  /** The whole canonical-DOM line diff (light 1440 only, as page-parity does). */
+  domDiff?: string[];
+  images?: { astro: string; effect: string; diff: string };
+  message?: string;
+}
+
 /**
  * Docs pages, kumo-docs-astro against the Effect UI docs, with page-parity's
  * checks. Test names start with `docs:`, so the component score leaves them out.
  */
 export function docsTests(shard: number, shards: number) {
+  const rows: DocsRow[] = [];
+  afterAll(async () => {
+    if (!rows.length) return;
+    await vitestCommands.writeFile(
+      `.vitest-parity/docs.${shard}.json`,
+      JSON.stringify(
+        { finishedAt: new Date().toISOString(), results: rows },
+        null,
+        2,
+      ),
+    );
+  });
   for (const { route, theme, width } of cases.filter(
     (_, i) => i % shards === shard,
   ))
@@ -45,11 +72,32 @@ export function docsTests(shard: number, shards: number) {
       `docs: ${route} ${theme} ${width}`,
       { timeout: 300_000 },
       async (ctx) => {
-        const result = await commands.docsPage(route, theme, width);
+        const row: DocsRow = { route, theme, width, status: "error" };
+        rows.push(row);
+        const result = await commands
+          .docsPage(route, theme, width)
+          .catch((error: Error) => {
+            row.message = error.message;
+            throw error;
+          });
+        row.diffPixels = result.diffPixels;
+        row.heights = result.heights;
+        if (result.domDiff?.length) row.domDiff = result.domDiff;
+        row.status =
+          result.diffPixels ||
+          row.domDiff ||
+          result.heights[0] !== result.heights[1]
+            ? "different"
+            : "identical";
         if (result.images) {
           const [astro, effect, diff] = result.images;
           // On disk too, beside the component failures, for agents without Vitest UI.
           const stem = `.vitest-parity/images/docs${route.replaceAll("/", "_")}.${theme}.${width}`;
+          row.images = {
+            astro: `${stem}.astro.png`,
+            effect: `${stem}.effect.png`,
+            diff: `${stem}.diff.png`,
+          };
           await Promise.all(
             (
               [
