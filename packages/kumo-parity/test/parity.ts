@@ -316,7 +316,17 @@ export function parityTests(shard: number, shards: number) {
       results.push(result);
       let sides: Awaited<ReturnType<typeof renderSides>> | undefined;
       try {
+        // Per-phase milliseconds, in the JSON reporter's `meta` (where a run's time goes).
+        const timing: Record<string, number> = {};
+        (ctx.task.meta as Record<string, unknown>).parityMs = timing;
+        let mark = performance.now();
+        const lap = (phase: string) => {
+          const now = performance.now();
+          timing[phase] = Math.round(now - mark);
+          mark = now;
+        };
         sides = await renderSides(fixture.id, theme, viewport);
+        lap("render");
         const frames = sides.frames as [HTMLIFrameElement, HTMLIFrameElement];
         const [ref, cand] = sides.states;
         if (ref!.status !== "ready")
@@ -339,6 +349,7 @@ export function parityTests(shard: number, shards: number) {
           });
         await new Promise((resolve) => requestAnimationFrame(resolve));
         const [a, b] = [await pixels(frames[0]), await pixels(frames[1])];
+        lap("screenshot");
         const diff = new ImageData(a.data.width, a.data.height);
         result.diffPixels = pixelmatch(
           a.data.data,
@@ -350,6 +361,7 @@ export function parityTests(shard: number, shards: number) {
         );
         // Vitest UI shows these on the test: kumo is the baseline, no stored PNGs.
         // Identical sides need only one picture.
+        lap("pixelmatch");
         if (!result.diffPixels)
           await ctx.annotate("kumo = Effect UI", "screenshot", {
             contentType: "image/png",
@@ -372,6 +384,7 @@ export function parityTests(shard: number, shards: number) {
         const roots = frames.map((f) =>
           f.contentDocument!.getElementById("root")!,
         );
+        lap("annotate");
         result.domDiffs = domDiffs(roots[0]!, roots[1]!);
         const tabs = {
           kumo: focusOrder(frames[0].contentDocument!),
@@ -379,6 +392,7 @@ export function parityTests(shard: number, shards: number) {
         };
         if (JSON.stringify(tabs.kumo) !== JSON.stringify(tabs.effect))
           result.focusOrder = tabs;
+        lap("dom");
         result.status = result.diffPixels ? "different" : "identical";
         expect
           .soft(result.diffPixels, `${result.diffPixels} px differ`)
