@@ -16,6 +16,7 @@ export const InputAreaWithLabelDemo = <M>(h: Html.H<M>) =>
     description: "Max 500 characters",
   });
 
+// TODO(input-area): after hydration a textarea with a value loses its text node, which React keeps.
 export const InputAreaErrorStringDemo = <M>(h: Html.H<M>) =>
   InputArea(h, {
     label: "Message",

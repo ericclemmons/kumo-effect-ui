@@ -10,7 +10,7 @@ import {
   updateSidebarNav,
 } from "./components/SidebarNav.ts";
 import { DocLayout, MainLayout } from "./layouts/layouts.ts";
-import { makeDoc } from "./lib/page.ts";
+import { type DocPage, makeDoc } from "./lib/page.ts";
 import { FixturePage } from "./pages/FixturePage.ts";
 import { HomePage } from "./pages/HomePage.ts";
 import {
@@ -18,7 +18,7 @@ import {
   notFoundDescription,
   notFoundTitle,
 } from "./pages/NotFoundPage.ts";
-import { componentPageBySlug } from "./pages/registry.ts";
+import { blockPageBySlug, componentPageBySlug } from "./pages/registry.ts";
 import { AppRoute } from "./routes.ts";
 
 export const AppMessage = UiSchema.TaggedEnum({
@@ -27,18 +27,20 @@ export const AppMessage = UiSchema.TaggedEnum({
   ChangedShowStickyTitle: { show: Schema.Boolean },
 });
 
+const docPageMeta = (page: DocPage | undefined) =>
+  page
+    ? { title: `${page.title} - Kumo`, description: page.description }
+    : { title: notFoundTitle, description: notFoundDescription };
+
 const pageMeta = (route: typeof AppRoute.Type) =>
   AppRoute.match(route, {
     Home: () => ({
       title: "Kumo",
       description: "Kumo – a modern component library",
     }),
-    Component: (route) => {
-      const page = componentPageBySlug.get(route.params.name);
-      return page
-        ? { title: `${page.title} - Kumo`, description: page.description }
-        : { title: notFoundTitle, description: notFoundDescription };
-    },
+    Block: (route) => docPageMeta(blockPageBySlug.get(route.params.name)),
+    Component: (route) =>
+      docPageMeta(componentPageBySlug.get(route.params.name)),
     Fixture: () => undefined,
     NotFound: () => ({
       title: notFoundTitle,
@@ -129,6 +131,30 @@ export const App = Html.component({
       toMessage: (message: SidebarNavMessage) =>
         AppMessage.Sidebar({ message }),
     };
+    const docPage = (page: DocPage | undefined) => {
+      if (!page) return MainLayout(h, { sidebar, children: [NotFoundPage(h)] });
+      const { doc, headings } = makeDoc(h);
+      const content = page.content(doc);
+      return MainLayout(h, {
+        sidebar,
+        children: [
+          DocLayout(h, {
+            key: page.slug,
+            title: page.title,
+            description: page.description,
+            sourceFile: page.sourceFile,
+            baseUIComponent: page.baseUIComponent,
+            headings,
+            scrapedHeadings: page.scrapedHeadings,
+            sidebarOpen: sidebarState.sidebarOpen,
+            showStickyTitle,
+            onShowStickyTitle: (show) =>
+              AppMessage.ChangedShowStickyTitle({ show }),
+            children: content,
+          }),
+        ],
+      });
+    };
     return noRequirements(
       AppRoute.match(route, {
         Fixture: (route) =>
@@ -137,32 +163,9 @@ export const App = Html.component({
             props: { id: route.params["*"], theme: route.params.theme },
           }),
         Home: () => MainLayout(h, { sidebar, children: [HomePage(h)] }),
-        Component: (route) => {
-          const page = componentPageBySlug.get(route.params.name);
-          if (!page)
-            return MainLayout(h, { sidebar, children: [NotFoundPage(h)] });
-          const { doc, headings } = makeDoc(h);
-          const content = page.content(doc);
-          return MainLayout(h, {
-            sidebar,
-            children: [
-              DocLayout(h, {
-                key: page.slug,
-                title: page.title,
-                description: page.description,
-                sourceFile: page.sourceFile,
-                baseUIComponent: page.baseUIComponent,
-                headings,
-                scrapedHeadings: page.scrapedHeadings,
-                sidebarOpen: sidebarState.sidebarOpen,
-                showStickyTitle,
-                onShowStickyTitle: (show) =>
-                  AppMessage.ChangedShowStickyTitle({ show }),
-                children: content,
-              }),
-            ],
-          });
-        },
+        Block: (route) => docPage(blockPageBySlug.get(route.params.name)),
+        Component: (route) =>
+          docPage(componentPageBySlug.get(route.params.name)),
         NotFound: () => MainLayout(h, { sidebar, children: [NotFoundPage(h)] }),
       }),
     );

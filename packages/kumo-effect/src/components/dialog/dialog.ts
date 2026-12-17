@@ -25,6 +25,7 @@ import { UiSchema, type View } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Dialog as KitDialog } from "effect/ui/kit";
 import { cn } from "../../utils/cn.ts";
+import { PORTAL_FONT } from "../tooltip/tooltip.ts";
 import { fragment } from "../../utils/overlay.ts";
 import type { Children } from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
@@ -70,11 +71,16 @@ export interface KumoDialogVariantsProps {
   readonly size?: KumoDialogSize | undefined;
 }
 
+// Kumo's string, verbatim. Kept out of `cn(...)`, so the formatter's Tailwind
+// sort leaves its order, and the class attribute, as React's.
+const POPUP_BASE_CLASSES =
+  "shadow-m ring ring-kumo-line fixed top-8 left-1/2 sm:top-16 w-full max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-4rem)] sm:max-h-[calc(100dvh-6rem)] -translate-x-1/2 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl bg-kumo-base text-kumo-default duration-150 data-ending-style:scale-90 data-ending-style:opacity-0 data-starting-style:scale-90 data-starting-style:opacity-0";
+
 export function dialogVariants({
   size = KUMO_DIALOG_DEFAULT_VARIANTS.size,
 }: KumoDialogVariantsProps = {}) {
   return cn(
-    "shadow-m fixed top-8 left-1/2 max-h-[calc(100dvh-4rem)] w-full max-w-[calc(100vw-2rem)] -translate-x-1/2 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl bg-kumo-base text-kumo-default ring ring-kumo-line duration-150 data-ending-style:scale-90 data-ending-style:opacity-0 data-starting-style:scale-90 data-starting-style:opacity-0 sm:top-16 sm:max-h-[calc(100dvh-6rem)]",
+    POPUP_BASE_CLASSES,
     resolveVariant(
       KUMO_DIALOG_VARIANTS.size,
       size,
@@ -156,7 +162,9 @@ export const DialogRoot = Html.component({
           b.attrs({ tabindex: "0", "data-base-ui-click-trigger": "" }),
         ),
         portal: p.part(dialog.portal, (b) =>
-          b.attrs({ id: portalId, "data-base-ui-portal": "" }),
+          b
+            .attrs({ id: portalId, "data-base-ui-portal": "" })
+            .style({ fontFamily: PORTAL_FONT } as Html.Style),
         ),
         backdrop: p.part(dialog.backdrop, (b) =>
           b.attrs({ role: "presentation" }),

@@ -1,0 +1,115 @@
+// Port of kumo-docs-astro/src/pages/components/inline-copy-text.mdx (drafted by scripts/port-mdx.mjs).
+import {
+  ComponentExample,
+  ComponentSection,
+} from "../../components/docs/ComponentExample.ts";
+import { PropsTable } from "../../components/docs/PropsTable.ts";
+import {
+  InlineCopyTextBasicDemo,
+  InlineCopyTextResourceRowDemo,
+  InlineCopyTextRichContentDemo,
+} from "../../demos/InlineCopyTextDemo.ts";
+import { demoCode, highlight } from "../../lib/highlight.ts";
+import { definePage } from "../../lib/page.ts";
+
+export default definePage({
+  slug: "inline-copy-text",
+  title: "Inline Copy Text",
+  description: "A compact, borderless copy control for short inline values.",
+  sourceFile: "components/inline-copy-text",
+  content: (d) => {
+    const { h } = d;
+    return [
+      ComponentSection(h, [
+        ComponentExample(h, {
+          code: demoCode("InlineCopyTextBasicDemo"),
+          children: [InlineCopyTextBasicDemo(h)],
+        }),
+      ]),
+      ComponentSection(h, [
+        d.h2("Installation"),
+        d.h3("Barrel"),
+        d.code(
+          highlight(
+            "tsx",
+            `import { InlineCopyText } from "@cloudflare/kumo";`,
+          ),
+        ),
+        d.h3("Granular"),
+        d.code(
+          highlight(
+            "tsx",
+            `import { InlineCopyText } from "@cloudflare/kumo/components/inline-copy-text";`,
+          ),
+        ),
+      ]),
+      ComponentSection(h, [
+        d.h2("Usage"),
+        h.p.children(
+          "Use ",
+          h.code("InlineCopyText"),
+          " for short identifiers and values in dense interfaces such as table cells. Use ",
+          h.a
+            .attr("href", "/components/clipboard-text")
+            .children(h.code("ClipboardText")),
+          " when the value should appear in a read-only, input-like field with an always-visible copy button.",
+        ),
+        d.code(
+          highlight(
+            "tsx",
+            `import { InlineCopyText } from "@cloudflare/kumo";
+
+export default function Example() {
+  return (
+    <InlineCopyText
+      labels={{ copyAction: "Copy database ID", copied: "Database ID copied" }}
+    >
+      f86b3f10-32e9-4db7-ae95-84a1b2c3d4e5
+    </InlineCopyText>
+  );
+}`,
+          ),
+        ),
+      ]),
+      ComponentSection(h, [
+        d.h2("Examples"),
+        d.h3("Resource row"),
+        h.p.children(
+          "An enclosing Tailwind ",
+          h.code("group"),
+          " can reveal the copy icon when the entire row is hovered or receives focus within.",
+        ),
+        ComponentExample(h, {
+          code: demoCode("InlineCopyTextResourceRowDemo"),
+          children: [InlineCopyTextResourceRowDemo(h)],
+        }),
+        d.h3("Rich content"),
+        h.p.children(
+          "String children are copied by default. When the children are not a string, provide the required ",
+          h.code("value"),
+          " prop with the value to copy. ",
+          h.code("InlineCopyText"),
+          " also accepts Text props such as ",
+          h.code("variant"),
+          ", ",
+          h.code("size"),
+          ", ",
+          h.code("bold"),
+          ", ",
+          h.code("truncate"),
+          ", and ",
+          h.code("as"),
+          "; heading variants are not supported.",
+        ),
+        ComponentExample(h, {
+          code: demoCode("InlineCopyTextRichContentDemo"),
+          children: [InlineCopyTextRichContentDemo(h)],
+        }),
+      ]),
+      ComponentSection(h, [
+        d.h2("API Reference"),
+        PropsTable(h, { component: "InlineCopyText" }),
+      ]),
+    ];
+  },
+});

@@ -1,0 +1,8 @@
+html,
+body {
+  margin: 0;
+}
+
+#root {
+  padding: 24px;
+}

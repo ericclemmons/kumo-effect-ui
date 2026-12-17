@@ -557,6 +557,8 @@ const Content = <M>(
               h.div
                 .attrs({
                   tabindex: "-1",
+                  "data-base-ui-focusable": "",
+                  "data-rootownerid": menu.portalId,
                   "data-kumo-component": "DropdownMenu",
                   "data-kumo-part": "popup",
                 })
@@ -755,8 +757,12 @@ const RadioItemIndicator = <M>(
   const element = h.span.class(cn("ml-auto", props.className));
   const content =
     (props.children as any) ?? Icon(h, CheckIcon, { className: "h-4 w-4" });
+  // The kit puts `aria-checked` on the indicator too; Base UI keeps it on the
+  // radio item only.
   return (
-    menu.kit.radioItemIndicator({ element, value })?.children(content) ?? null
+    (menu.kit.radioItemIndicator({ element, value }) as any)
+      ?.attr("aria-checked", undefined)
+      .children(content) ?? null
   );
 };
 

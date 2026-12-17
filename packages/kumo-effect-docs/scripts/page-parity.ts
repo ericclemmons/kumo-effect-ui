@@ -35,6 +35,9 @@ const canonicalBody = () => {
     "aria-labelledby",
     "aria-controls",
     "for",
+    // Flow's generated node ids.
+    "data-node-id",
+    "data-testid",
     "data-id",
   ]);
   const unwrap = new Set(["ASTRO-ISLAND", "ASTRO-SLOT"]);
@@ -44,20 +47,32 @@ const canonicalBody = () => {
     "data-tooltip-trigger",
     "data-dialog-trigger",
     "data-menu-trigger",
+    "data-select-value",
   ]);
   const lines: string[] = [];
+  // Adjacent text nodes read as one, since React splits text at each JSX
+  // expression and Effect UI joins it.
+  const walkChildren = (node: Node, depth: number) => {
+    let text = "";
+    const flush = () => {
+      const trimmed = text.replace(/\s+/g, " ").trim();
+      if (trimmed) lines.push(`${"  ".repeat(depth)}"${trimmed}"`);
+      text = "";
+    };
+    node.childNodes.forEach((c) => {
+      if (c.nodeType === 3) text += c.textContent;
+      // React's SSR separates text with `<!-- -->`.
+      else if (c.nodeType === 8) return;
+      else {
+        flush();
+        walk(c, depth);
+      }
+    });
+    flush();
+  };
   const walk = (node: Node, depth: number) => {
     if (node.nodeType === 3) {
-      // React keeps adjacent strings as separate text nodes (with a comment
-      // between them on the server); Effect UI joins them. Read a run as one.
-      const isText = (n: Node | null) => n?.nodeType === 3 || n?.nodeType === 8;
-      let before = node.previousSibling;
-      while (before?.nodeType === 8) before = before.previousSibling;
-      if (before?.nodeType === 3) return;
-      let run = "";
-      for (let n: Node | null = node; isText(n); n = n!.nextSibling)
-        if (n!.nodeType === 3) run += n!.textContent;
-      const text = run.replace(/\s+/g, " ");
+      const text = node.textContent!.replace(/\s+/g, " ");
       if (text.trim()) lines.push(`${"  ".repeat(depth)}"${text.trim()}"`);
       return;
     }
@@ -77,13 +92,14 @@ const canonicalBody = () => {
       el.hasAttribute("data-kumo-fragment") ||
       (el.id === "app" && el.getAttribute("style") === "display: contents")
     ) {
-      el.childNodes.forEach((c) => walk(c, depth));
+      walkChildren(el, depth);
       return;
     }
     const attrs = [...el.attributes]
       .filter(
         (a) =>
           !a.name.startsWith("data-astro") &&
+          !a.name.startsWith("data-combobox-") &&
           !a.name.startsWith("data-scroll-area-") &&
           !kitWiring.has(a.name),
       )
@@ -120,6 +136,12 @@ const canonicalBody = () => {
         // Base UI's ScrollArea suffixes its id.
         if (a.name === "data-id")
           value = value.replace(/-(viewport|scrollbar)$/, "");
+        // SVG references to generated ids, such as a marker's `url(#…)`.
+        value = value.replace(
+          /url\(#([^)]+)\)/g,
+          (_, v: string) =>
+            `url(#${ids.get(v) ?? (ids.set(v, `id${ids.size}`), `id${ids.size - 1}`)})`,
+        );
         if (
           (idLike.has(a.name) && value.startsWith("base-ui-")) ||
           (idLike.has(a.name) && /[:_]/.test(value))
@@ -138,7 +160,7 @@ const canonicalBody = () => {
     lines.push(
       `${"  ".repeat(depth)}<${el.tagName.toLowerCase()} ${attrs.join(" ")}>`,
     );
-    el.childNodes.forEach((c) => walk(c, depth + 1));
+    walkChildren(el, depth + 1);
   };
   walk(document.body, 0);
   return lines.join("\n");
@@ -146,19 +168,22 @@ const canonicalBody = () => {
 
 const settle = async (page: Page) => {
   await page.evaluate(() => document.fonts.ready);
-  // Astro hydrates `client:visible` demos once they scroll into view; the
-  // Effect UI docs hydrate the whole page. Scroll through so both have.
+  // Hydrated: the theme toggle has left its "Select theme" placeholder.
+  await page
+    .waitForFunction(
+      () => !document.querySelector('button[aria-label="Select theme"]'),
+      undefined,
+      { timeout: 60_000 },
+    )
+    .catch(() => undefined);
+  // Astro hydrates `client:visible` demos as they scroll into view, and
+  // some (CodeHighlighted) render differently once hydrated.
   await page.evaluate(async () => {
-    for (let y = 0; y < document.body.scrollHeight; y += innerHeight / 2) {
-      scrollTo(0, y);
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    }
-    // Astro removes `ssr` from an island once it has hydrated.
-    for (let i = 0; i < 200 && document.querySelector("astro-island[ssr]"); i++)
+    for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight) {
+      window.scrollTo(0, y);
       await new Promise((resolve) => setTimeout(resolve, 100));
-    // Let the table of contents' scroll spy settle on both sides.
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    scrollTo(0, 0);
+    }
+    window.scrollTo(0, 0);
   });
   await page.waitForTimeout(1500);
   // Playwright's `animations: "disabled"` skips SMIL, so Loader spinners
@@ -179,18 +204,53 @@ const open = async (page: Page, url: string, theme: string) => {
   // tsx (esbuild keepNames) wraps functions passed to `evaluate` in `__name`.
   await page.addInitScript("window.__name = (f) => f");
   await page.goto(url, { waitUntil: "load", timeout: 180_000 });
+  // Astro hydrates `client:visible` demos once they scroll into view.
+  await page.evaluate(async () => {
+    for (const island of document.querySelectorAll(
+      "astro-island[client='visible']",
+    )) {
+      (island.firstElementChild ?? island).scrollIntoView();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    scrollTo(0, 0);
+  });
+  await page
+    .waitForFunction(
+      () => !document.querySelector("astro-island[client='visible'][ssr]"),
+      null,
+      { timeout: 10_000 },
+    )
+    .catch(() =>
+      console.warn(`${url}: some client:visible demos never hydrated`),
+    );
   await settle(page);
 };
 
+/** Line diff on the longest common subsequence, so one extra line doesn't shift the rest. */
 const diffLines = (a: string, b: string) => {
   const al = a.split("\n");
   const bl = b.split("\n");
+  const n = al.length;
+  const m = bl.length;
+  const lcs = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
+  for (let i = n - 1; i >= 0; i--)
+    for (let j = m - 1; j >= 0; j--)
+      lcs[i]![j] =
+        al[i] === bl[j]
+          ? lcs[i + 1]![j + 1]! + 1
+          : Math.max(lcs[i + 1]![j]!, lcs[i]![j + 1]!);
   const lines: string[] = [];
-  for (let i = 0; i < Math.max(al.length, bl.length); i++) {
-    if (al[i] !== bl[i])
-      lines.push(
-        `${i}\n  - astro:  ${al[i] ?? ""}\n  + effect: ${bl[i] ?? ""}`,
-      );
+  let i = 0;
+  let j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && al[i] === bl[j]) {
+      i++;
+      j++;
+    } else if (j < m && (i === n || lcs[i]![j + 1]! >= lcs[i + 1]![j]!)) {
+      lines.push(`${j}\n  + effect: ${bl[j++]}`);
+    } else {
+      lines.push(`${i}\n  - astro:  ${al[i++]}`);
+    }
   }
   return lines;
 };

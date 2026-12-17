@@ -20,7 +20,10 @@ const steps = JSON.parse(process.env.STEPS ?? "[]");
 const browser = await chromium.launch();
 
 const run = async (name, url) => {
-  const page = await browser.newPage({ viewport: { width: 640, height: 480 } });
+  const page = await browser.newPage({
+    viewport: { width: 640, height: 480 },
+    permissions: ["clipboard-read", "clipboard-write"],
+  });
   page.on("pageerror", (e) => console.log(`[${name} pageerror] ${e.message}`));
   await page.goto(url, { timeout: 90000 });
   await page.waitForSelector("#fixture-root[data-fixture-id]", {
