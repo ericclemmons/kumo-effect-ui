@@ -118,10 +118,17 @@ export const makeDoc = <M>(
 ): { readonly doc: Doc<M>; readonly headings: Array<TocHeading> } => {
   const slugger = new GithubSlugger();
   const headings: Array<TocHeading> = [];
+  // `text` may hold inline code as `code`. Heading.astro reads its label
+  // from the rendered slot, so the code's HTML escapes stay in it.
   const heading = (level: 2 | 3 | 4) => (text: string) => {
-    const id = slugger.slug(text);
-    headings.push({ depth: level, slug: id, text });
-    return Heading(h, { level, id, text });
+    const plain = text.replace(/`/g, "");
+    const id = slugger.slug(plain);
+    headings.push({ depth: level, slug: id, text: plain });
+    if (!text.includes("`")) return Heading(h, { level, id, text });
+    const label = text.replace(/`([^`]*)`/g, (_, code: string) =>
+      code.replace(/"/g, "&quot;"),
+    );
+    return Heading(h, { level, id, text: label, children: inline(h, text) });
   };
   const p = (text: string) => h.p.children(...inline(h, text));
   return {

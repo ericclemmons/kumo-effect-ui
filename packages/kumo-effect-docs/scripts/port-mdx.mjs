@@ -198,7 +198,9 @@ const port = async (slug) => {
         }
         case "heading":
           if (n.depth >= 2 && n.depth <= 4)
-            return [`d.h${n.depth}(${q(toText(n))})`];
+            return [
+              `d.h${n.depth}(${q(n.children.map((c) => (c.type === "inlineCode" ? "`" + c.value + "`" : toText(c))).join(""))})`,
+            ];
           return [todo(`h${n.depth}`, n)];
         case "paragraph": {
           // MDX unravels a paragraph that holds only JSX and whitespace.

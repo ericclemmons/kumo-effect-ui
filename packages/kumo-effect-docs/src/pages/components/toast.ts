@@ -271,124 +271,152 @@ toastManager.promise(asyncFn(), {
           h.code("toastManager.add()"),
           " and promise handlers.",
         ),
-        h.div.attrs({ class: "overflow-x-auto" }).children(
-          h.table.attrs({ class: "w-full text-left text-sm" }).children(
-            h.thead.children(
-              h.tr
-                .attrs({ class: "border-b border-kumo-hairline" })
-                .children(
-                  h.th
-                    .attrs({ class: "py-3 pr-4 font-semibold" })
-                    .children("Prop"),
-                  h.th
-                    .attrs({ class: "py-3 pr-4 font-semibold" })
-                    .children("Type"),
-                  h.th
-                    .attrs({ class: "py-3 pr-4 font-semibold" })
-                    .children("Default"),
-                  h.th
-                    .attrs({ class: "py-3 font-semibold" })
-                    .children("Description"),
+        h.div
+          .attrs({ class: "overflow-x-auto" })
+          .children(
+            h.table
+              .attrs({ class: "w-full text-left text-sm" })
+              .children(
+                h.thead.children(
+                  h.tr
+                    .attrs({ class: "border-b border-kumo-hairline" })
+                    .children(
+                      h.th
+                        .attrs({ class: "py-3 pr-4 font-semibold" })
+                        .children("Prop"),
+                      h.th
+                        .attrs({ class: "py-3 pr-4 font-semibold" })
+                        .children("Type"),
+                      h.th
+                        .attrs({ class: "py-3 pr-4 font-semibold" })
+                        .children("Default"),
+                      h.th
+                        .attrs({ class: "py-3 font-semibold" })
+                        .children("Description"),
+                    ),
                 ),
-            ),
-            h.tbody.attrs({ class: "text-kumo-subtle" }).children(
-              h.tr.attrs({ class: "border-b border-kumo-hairline" }).children(
-                h.td
-                  .attrs({
-                    class: "py-3 pr-4 font-mono text-kumo-default",
-                  })
-                  .children("title"),
-                h.td.attrs({ class: "py-3 pr-4 font-mono" }).children("string"),
-                h.td.attrs({ class: "py-3 pr-4" }).children("—"),
-                h.td
-                  .attrs({ class: "py-3" })
-                  .children("The toast title displayed prominently."),
-              ),
-              h.tr.attrs({ class: "border-b border-kumo-hairline" }).children(
-                h.td
-                  .attrs({
-                    class: "py-3 pr-4 font-mono text-kumo-default",
-                  })
-                  .children("description"),
-                h.td.attrs({ class: "py-3 pr-4 font-mono" }).children("string"),
-                h.td.attrs({ class: "py-3 pr-4" }).children("—"),
-                h.td
-                  .attrs({ class: "py-3" })
-                  .children("Secondary text displayed below the title."),
-              ),
-              h.tr.attrs({ class: "border-b border-kumo-hairline" }).children(
-                h.td
-                  .attrs({
-                    class: "py-3 pr-4 font-mono text-kumo-default",
-                  })
-                  .children("variant"),
-                h.td
-                  .attrs({ class: "py-3 pr-4 font-mono" })
+                h.tbody
+                  .attrs({ class: "text-kumo-subtle" })
                   .children(
-                    h.p.children(
-                      '“default” | “success” | “error” | “warning” | “info"',
-                    ),
+                    h.tr
+                      .attrs({ class: "border-b border-kumo-hairline" })
+                      .children(
+                        h.td
+                          .attrs({
+                            class: "py-3 pr-4 font-mono text-kumo-default",
+                          })
+                          .children("title"),
+                        h.td
+                          .attrs({ class: "py-3 pr-4 font-mono" })
+                          .children("string"),
+                        h.td.attrs({ class: "py-3 pr-4" }).children("—"),
+                        h.td
+                          .attrs({ class: "py-3" })
+                          .children("The toast title displayed prominently."),
+                      ),
+                    h.tr
+                      .attrs({ class: "border-b border-kumo-hairline" })
+                      .children(
+                        h.td
+                          .attrs({
+                            class: "py-3 pr-4 font-mono text-kumo-default",
+                          })
+                          .children("description"),
+                        h.td
+                          .attrs({ class: "py-3 pr-4 font-mono" })
+                          .children("string"),
+                        h.td.attrs({ class: "py-3 pr-4" }).children("—"),
+                        h.td
+                          .attrs({ class: "py-3" })
+                          .children(
+                            "Secondary text displayed below the title.",
+                          ),
+                      ),
+                    h.tr
+                      .attrs({ class: "border-b border-kumo-hairline" })
+                      .children(
+                        h.td
+                          .attrs({
+                            class: "py-3 pr-4 font-mono text-kumo-default",
+                          })
+                          .children("variant"),
+                        h.td
+                          .attrs({ class: "py-3 pr-4 font-mono" })
+                          .children(
+                            h.p.children(
+                              '“default” | “success” | “error” | “warning” | “info"',
+                            ),
+                          ),
+                        h.td
+                          .attrs({ class: "py-3 pr-4 font-mono" })
+                          .children('"default”'),
+                        h.td
+                          .attrs({ class: "py-3" })
+                          .children("Visual style of the toast."),
+                      ),
+                    h.tr
+                      .attrs({ class: "border-b border-kumo-hairline" })
+                      .children(
+                        h.td
+                          .attrs({
+                            class: "py-3 pr-4 font-mono text-kumo-default",
+                          })
+                          .children("content"),
+                        h.td
+                          .attrs({ class: "py-3 pr-4 font-mono" })
+                          .children("ReactNode"),
+                        h.td.attrs({ class: "py-3 pr-4" }).children("—"),
+                        h.td
+                          .attrs({ class: "py-3" })
+                          .children(
+                            h.p.children(
+                              "Custom content to render inside the toast. Overrides title and\ndescription.",
+                            ),
+                          ),
+                      ),
+                    h.tr
+                      .attrs({ class: "border-b border-kumo-hairline" })
+                      .children(
+                        h.td
+                          .attrs({
+                            class: "py-3 pr-4 font-mono text-kumo-default",
+                          })
+                          .children("actions"),
+                        h.td
+                          .attrs({ class: "py-3 pr-4 font-mono" })
+                          .children("ButtonProps[]"),
+                        h.td.attrs({ class: "py-3 pr-4" }).children("—"),
+                        h.td
+                          .attrs({ class: "py-3" })
+                          .children(
+                            "Array of button props to render as action buttons.",
+                          ),
+                      ),
+                    h.tr
+                      .attrs({ class: "border-b border-kumo-hairline" })
+                      .children(
+                        h.td
+                          .attrs({
+                            class: "py-3 pr-4 font-mono text-kumo-default",
+                          })
+                          .children("timeout"),
+                        h.td
+                          .attrs({ class: "py-3 pr-4 font-mono" })
+                          .children("number"),
+                        h.td
+                          .attrs({ class: "py-3 pr-4 font-mono" })
+                          .children("5000"),
+                        h.td
+                          .attrs({ class: "py-3" })
+                          .children(
+                            h.p.children(
+                              "Time in milliseconds before the toast auto-dismisses.",
+                            ),
+                          ),
+                      ),
                   ),
-                h.td
-                  .attrs({ class: "py-3 pr-4 font-mono" })
-                  .children('"default”'),
-                h.td
-                  .attrs({ class: "py-3" })
-                  .children("Visual style of the toast."),
               ),
-              h.tr.attrs({ class: "border-b border-kumo-hairline" }).children(
-                h.td
-                  .attrs({
-                    class: "py-3 pr-4 font-mono text-kumo-default",
-                  })
-                  .children("content"),
-                h.td
-                  .attrs({ class: "py-3 pr-4 font-mono" })
-                  .children("ReactNode"),
-                h.td.attrs({ class: "py-3 pr-4" }).children("—"),
-                h.td
-                  .attrs({ class: "py-3" })
-                  .children(
-                    h.p.children(
-                      "Custom content to render inside the toast. Overrides title and\ndescription.",
-                    ),
-                  ),
-              ),
-              h.tr.attrs({ class: "border-b border-kumo-hairline" }).children(
-                h.td
-                  .attrs({
-                    class: "py-3 pr-4 font-mono text-kumo-default",
-                  })
-                  .children("actions"),
-                h.td
-                  .attrs({ class: "py-3 pr-4 font-mono" })
-                  .children("ButtonProps[]"),
-                h.td.attrs({ class: "py-3 pr-4" }).children("—"),
-                h.td
-                  .attrs({ class: "py-3" })
-                  .children(
-                    "Array of button props to render as action buttons.",
-                  ),
-              ),
-              h.tr.attrs({ class: "border-b border-kumo-hairline" }).children(
-                h.td
-                  .attrs({
-                    class: "py-3 pr-4 font-mono text-kumo-default",
-                  })
-                  .children("timeout"),
-                h.td.attrs({ class: "py-3 pr-4 font-mono" }).children("number"),
-                h.td.attrs({ class: "py-3 pr-4 font-mono" }).children("5000"),
-                h.td
-                  .attrs({ class: "py-3" })
-                  .children(
-                    h.p.children(
-                      "Time in milliseconds before the toast auto-dismisses.",
-                    ),
-                  ),
-              ),
-            ),
           ),
-        ),
       ]),
     ];
   },
