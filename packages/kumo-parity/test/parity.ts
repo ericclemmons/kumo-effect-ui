@@ -173,7 +173,18 @@ function domDiffs(a: Element, b: Element, path = "root", out: string[] = []) {
       .map((attr) => `${attr.name}=${attr.value}`)
       .sort()
       .join(" ");
-  if (attrs(a) !== attrs(b)) out.push(`${path}: [${attrs(a)}] → [${attrs(b)}]`);
+  // A modal Base UI popup portals outside React's root and sets `aria-hidden`
+  // on it; the port draws the popup inside the root and makes the rest of the
+  // root `inert` instead, so the root's own `aria-hidden` can't match.
+  const rootAttrs = (el: Element) =>
+    path === "root"
+      ? attrs(el)
+          .split(" ")
+          .filter((attr) => !attr.startsWith("aria-hidden="))
+          .join(" ")
+      : attrs(el);
+  if (rootAttrs(a) !== rootAttrs(b))
+    out.push(`${path}: [${attrs(a)}] → [${attrs(b)}]`);
   const sa = getComputedStyle(a);
   const sb = (b.ownerDocument.defaultView as Window).getComputedStyle(b);
   for (const prop of STYLE_PROPS) {
