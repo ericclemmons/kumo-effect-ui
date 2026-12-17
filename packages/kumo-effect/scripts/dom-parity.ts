@@ -52,9 +52,8 @@ const reactMode = process.env.DOM_PARITY_REACT ?? "client";
 // sizes), which happy-dom can't do: compare their server markup.
 const measured = new Set(["Flow"]);
 
-const reactHtml = async (element: any, component?: string): Promise<string> => {
-  if (reactMode === "ssr" || measured.has(component ?? ""))
-    return renderToStaticMarkup(element);
+const reactHtml = async (element: any, ssr = false): Promise<string> => {
+  if (reactMode === "ssr" || ssr) return renderToStaticMarkup(element);
   const container = window.document.createElement("div");
   window.document.body.appendChild(container);
   const root = createRoot(container as any);
@@ -83,6 +82,8 @@ const Kumo = (await import("../../kumo/src/index.ts")) as unknown as Record<
   unknown
 >;
 const { makeDemos } = await import("../../kumo-effect-docs/reference/demos.ts");
+const { makeNavigationDemos } =
+  await import("../../kumo-effect-docs/reference/navigation-demos.ts");
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" &&
@@ -131,10 +132,14 @@ const reactNode = (
   if ("icon" in node)
     return React.createElement(phosphor(node.icon) as any, (node as any).props);
   const { component, props = {}, children } = node as any;
-  const type = component.split(".").reduce((o: any, k: string) => o?.[k], {
-    ...Kumo,
-    ...makeDemos(React as never, Kumo),
-  });
+  // A lowercase `component` is an HTML element, such as a demo's `main`.
+  const type = /^[a-z]/.test(component)
+    ? component
+    : component.split(".").reduce((o: any, k: string) => o?.[k], {
+        ...Kumo,
+        ...makeDemos(React as never, Kumo),
+        ...makeNavigationDemos(React as never, Kumo),
+      });
   if (!type) throw new Error(`@cloudflare/kumo has no ${component}`);
   const resolved: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(props as object))
@@ -166,6 +171,8 @@ const idLike = new Set([
   "aria-describedby",
   "aria-labelledby",
   "aria-controls",
+  "aria-activedescendant",
+  "data-id",
   "for",
   "htmlFor",
   "data-rootownerid",
@@ -182,6 +189,11 @@ const kitWiring = new Set([
   "data-menu-item",
   "data-select-value",
 ]);
+const isKitWiring = (name: string) =>
+  kitWiring.has(name) ||
+  name.startsWith("data-combobox-") ||
+  name.startsWith("data-scroll-area-") ||
+  name.startsWith("data-dialog-");
 // DOM_PARITY_IGNORE=tabindex,… drops attributes a port sets as Base UI does
 // after hydration (the server markup differs), to check the rest.
 const ignored = new Set(
@@ -194,8 +206,11 @@ const canonical = (html: string): string => {
   const ids = new Map<string, string>();
   const walk = (node: any, depth: number): string => {
     const pad = "  ".repeat(depth);
+    // Base UI marks a live region's first text with a word joiner for 200ms.
     if (node.nodeType === 3)
-      return node.textContent.trim() ? `${pad}"${node.textContent}"\n` : "";
+      return node.textContent.trim()
+        ? `${pad}"${node.textContent.replace(/\u2060/g, "")}"\n`
+        : "";
     if (node.nodeType !== 1) return "";
     // Effect UI views return one node, so overlays wrap their trigger and
     // portal in a `display: contents` span (see components/tooltip). React
@@ -215,14 +230,12 @@ const canonical = (html: string): string => {
         node.attributes.length === 2)
     )
       return "";
-    // Sorted before ids are numbered, so attribute order doesn't change them.
     const attrs = [...node.attributes]
-      .sort((a: any, b: any) => (a.name < b.name ? -1 : 1))
-      .filter(
-        (a: any) =>
-          !kitWiring.has(a.name) &&
-          !a.name.startsWith("data-combobox-") &&
-          !ignored.has(a.name),
+      .filter((a: any) => !isKitWiring(a.name) && !ignored.has(a.name))
+      // Name order, so ids are numbered the same whatever order each side
+      // wrote the attributes in.
+      .sort((a: any, b: any) =>
+        a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
       )
       .map((a: any) => {
         let value: string = a.value;
@@ -237,8 +250,23 @@ const canonical = (html: string): string => {
           value = value
             .replace(/\s*([:;,])\s*/g, "$1")
             .replace(/;$/, "")
+            // SkeletonLine draws these at random, on both sides.
+            .replace(
+              /(--skeleton-width|--shimmer-duration|--shimmer-delay):[^;]*/g,
+              "$1:*",
+            )
+            // ScrollArea's measurements, which only a mounted one writes;
+            // the kit hides the native scrollbar inline, Base UI with a class.
+            .replace(/;?--scroll-area-[a-z-]+:[^;]*/g, "")
+            .replace(/;?scrollbar-width:none/g, "")
+            .replace(/^;/, "")
             // The DOM serializes `0` lengths as `0px`.
             .replace(/(^|[:\s,(])0px\b/g, "$10");
+        if (a.name === "class")
+          value = value.replace(/\s*\bbase-ui-disable-scrollbar\b/, "");
+        // Base UI's ScrollArea suffixes its id.
+        if (a.name === "data-id")
+          value = value.replace(/-(viewport|scrollbar)$/, "");
         if (idLike.has(a.name))
           value = value
             .split(" ")
@@ -290,7 +318,7 @@ for (const fixture of fixtures) {
     continue;
   const reference = await reactHtml(
     React.createElement("div", null, reactNode(fixture)),
-    fixture.component,
+    measured.has(fixture.component),
   );
   let ours: string;
   try {

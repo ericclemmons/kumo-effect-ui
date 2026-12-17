@@ -370,6 +370,13 @@ export interface TooltipProps<M> extends KumoTooltipVariantsProps {
   readonly children?: Children<M> | undefined;
   /** Element to render as the trigger, such as `Button(h, {...})`. */
   readonly render?: TooltipTriggerElement | undefined;
+  /**
+   * How the trigger's class joins `render`'s: `"merge"` through `cn`, as a
+   * Kumo component taking `className` does, or `"append"`, as Base UI does
+   * for a plain DOM element such as `h.button`.
+   * @default "merge"
+   */
+  readonly renderClass?: "merge" | "append" | undefined;
   readonly align?: "start" | "center" | "end" | undefined;
   readonly className?: string | undefined;
   /** @default 0 */
@@ -425,10 +432,12 @@ export const Tooltip = <M>(h: Html.H<M>, props: TooltipProps<M>) => {
       // Base UI hands the trigger's className to the rendered component,
       // which merges it with its own through `cn`.
       const renderClass = (element: any) =>
-        element.attr(
-          "class",
-          cn(element.elementAttrs?.class, "cursor-default", className),
-        );
+        props.renderClass === "append"
+          ? element.class(cn("cursor-default", className))
+          : element.attr(
+              "class",
+              cn(element.elementAttrs?.class, "cursor-default", className),
+            );
       const trigger = useRender
         ? tooltip.trigger(renderClass(render))
         : tooltip
