@@ -5,8 +5,8 @@
 // Base UI's edge-aligned thumbs measure the control after mount and write the
 // thumb's center as `--position`. Here `--position` is the same formula in
 // CSS, `thumb/2 + (100% − thumb) × fraction`, so thumbs sit right on first
-// paint. The thumb's, track's and indicator's inline styles and the range
-// input's hiding style therefore differ from Base UI's markup.
+// paint. The thumb's, track's and indicator's inline styles therefore differ
+// from Base UI's markup, and so does the range input's style attribute.
 import { Schema } from "effect";
 import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
@@ -256,6 +256,10 @@ const KumoSlider = Html.component({
                                 ? p.labelId
                                 : undefined,
                             "aria-valuetext": valueText(index),
+                            // Base UI's hiding box; the kit appends its own
+                            // (absolute, margin -1px) after this.
+                            style:
+                              "position:fixed !important;margin:0 !important;top:0;left:0",
                           } as Record<string, string | undefined>),
                         }),
                       ),
