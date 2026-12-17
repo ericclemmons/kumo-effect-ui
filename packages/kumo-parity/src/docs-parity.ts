@@ -247,6 +247,43 @@ const docsPage: BrowserCommand<
         shots[1]!.toString("base64"),
         PNG.sync.write(diff).toString("base64"),
       ];
+    // Failing pages keep their diffs and PNGs on disk, for agents without a
+    // browser, beside the component results.
+    const failed =
+      result.diffPixels > 0 ||
+      (result.domDiff?.length ?? 0) > 0 ||
+      result.heights[0] !== result.heights[1];
+    const stem = path.join(
+      PACKAGE_DIR,
+      ".vitest-parity",
+      "docs",
+      `${route.replace(/^\/|\/$/g, "").replace(/\//g, "_") || "index"}.${theme}.${width}`,
+    );
+    for (const ext of ["json", "astro.png", "effect.png", "diff.png"])
+      fs.rmSync(`${stem}.${ext}`, { force: true });
+    if (failed) {
+      fs.mkdirSync(path.dirname(stem), { recursive: true });
+      fs.writeFileSync(
+        `${stem}.json`,
+        JSON.stringify(
+          {
+            route,
+            theme,
+            width,
+            diffPixels: result.diffPixels,
+            heights: result.heights,
+            domDiff: result.domDiff ?? [],
+          },
+          null,
+          2,
+        ),
+      );
+      if (result.diffPixels) {
+        fs.writeFileSync(`${stem}.astro.png`, shots[0]!);
+        fs.writeFileSync(`${stem}.effect.png`, shots[1]!);
+        fs.writeFileSync(`${stem}.diff.png`, PNG.sync.write(diff));
+      }
+    }
     return result;
   } finally {
     await Promise.all(pages.map((p) => p.context().close()));
