@@ -1,6 +1,7 @@
 {
-  "score": 0,
-  "identical": 0,
-  "total": 0,
-  "kumoVersion": "2.21.0"
+  "score": 75,
+  "identical": 3042,
+  "total": 3995,
+  "kumoVersion": "2.22.0",
+  "note": "floor below the 76.14% run on 2026-12-17, to absorb render-timeout flakes"
 }
