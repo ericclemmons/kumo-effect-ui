@@ -48,6 +48,18 @@ const TOOLBAR_CONTROL_STYLES = cn(
   "focus-within:z-2 focus:z-2 focus-visible:z-2 has-[:focus-visible]:z-2",
 );
 
+/**
+ * For a `display: contents` wrapper that a toolbar item draws in (the
+ * `fragment` a kit view returns): applies the toolbar's corner and border
+ * rules for its children to the wrapper's first child, which React renders
+ * in its place.
+ */
+export const TOOLBAR_CONTENTS_STYLES = cn(
+  "[&:first-child>:first-child]:rounded-l-lg",
+  "[&:not(:has(~_:not([aria-hidden='true']):not([type='hidden'])))>:first-child]:rounded-r-lg",
+  "[&:not(:first-child)>:first-child]:border-l [&:not(:first-child)>:first-child]:border-kumo-line",
+);
+
 export type ToolbarButtonProps<M> = Omit<ButtonProps<M>, "size" | "variant"> & {
   /** @default true */
   readonly focusableWhenDisabled?: boolean | undefined;
@@ -81,7 +93,15 @@ type ToolbarChildren<M> =
   | ToolbarItem<M>
   | ReadonlyArray<ToolbarChildren<M>>;
 
-class ToolbarItem<M> {
+/** What a component gives a toolbar item it renders as: its own class, attributes and content. */
+export interface ToolbarRenderProps<M> {
+  readonly className?: string | undefined;
+  readonly attrs?: Record<string, string | undefined> | undefined;
+  readonly children?: Children<M> | undefined;
+  readonly disabled?: boolean | undefined;
+}
+
+export class ToolbarItem<M> {
   constructor(
     readonly kind: "button" | "link" | "input" | "inputGroup",
     readonly props:
@@ -89,7 +109,20 @@ class ToolbarItem<M> {
       | ToolbarLinkProps<M>
       | ToolbarInputProps<M>
       | ToolbarInputGroupProps<M>,
+    readonly draw?: (render: (props: ToolbarRenderProps<M>) => any) => unknown,
   ) {}
+
+  /**
+   * Base UI's `render={<Toolbar.Button />}`: the toolbar calls `draw` with a
+   * function that draws this item, merged with the props it's given, and
+   * the result takes this item's place.
+   */
+  compose(
+    draw: (render: (props: ToolbarRenderProps<M>) => any) => unknown,
+    props: ToolbarRenderProps<M> = {},
+  ): ToolbarItem<M> {
+    return new ToolbarItem(this.kind, { ...this.props, ...props }, draw);
+  }
 }
 
 const ToolbarButton = <M>(_h: Html.H<M>, props: ToolbarButtonProps<M>) =>
@@ -171,6 +204,23 @@ const Root = <M>(h: Html.H<M>, props: ToolbarProps<M>) => {
       const renderItem = (child: unknown, i: number): any => {
         if (!(child instanceof ToolbarItem)) return child;
         const value = String(i);
+        const draw = child.draw;
+        if (draw === undefined) return drawItem(child, value);
+        return draw((own) => {
+          const base = child.props as ToolbarRenderProps<M>;
+          return drawItem(
+            new ToolbarItem<M>(child.kind, {
+              ...child.props,
+              ...own,
+              className: cn(base.className, own.className),
+              attrs: { ...base.attrs, ...own.attrs },
+            } as never),
+            value,
+          );
+        });
+      };
+
+      const drawItem = (child: ToolbarItem<M>, value: string): any => {
         if (child.kind === "input") {
           const {
             className,
@@ -184,8 +234,8 @@ const Root = <M>(h: Html.H<M>, props: ToolbarProps<M>) => {
                 size,
                 className: cn(className, TOOLBAR_CONTROL_STYLES),
                 attrs: {
-                  ...rest.attrs,
                   "data-kumo-component": "Toolbar.Input",
+                  ...rest.attrs,
                 },
               }) as any,
               value,
@@ -250,7 +300,7 @@ const Root = <M>(h: Html.H<M>, props: ToolbarProps<M>) => {
           type: type ?? "button",
           variant: "ghost",
           className: cn(className, TOOLBAR_CONTROL_STYLES),
-          attrs: { ...rest.attrs, "data-kumo-component": "Toolbar.Button" },
+          attrs: { "data-kumo-component": "Toolbar.Button", ...rest.attrs },
           children,
         });
         // Base UI writes `aria-disabled` on every toolbar button and, once

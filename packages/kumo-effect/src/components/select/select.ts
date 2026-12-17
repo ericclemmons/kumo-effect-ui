@@ -46,6 +46,7 @@ import { Field, type FieldErrorMatch } from "../field/field.ts";
 import { KUMO_INPUT_VARIANTS, type KumoInputSize } from "../input/input.ts";
 import { Label } from "../label/label.ts";
 import { SkeletonLine } from "../skeleton-line/skeleton-line.ts";
+import type { ToolbarItem, ToolbarRenderProps } from "../toolbar/toolbar.ts";
 import { PORTAL_STYLE } from "../tooltip/tooltip.ts";
 
 export const KUMO_SELECT_VARIANTS = {
@@ -380,6 +381,14 @@ export interface SelectProps<M> extends KumoSelectVariantsProps {
   readonly id?: string | undefined;
   readonly "aria-label"?: string | undefined;
   readonly "aria-labelledby"?: string | undefined;
+  /**
+   * The element the trigger renders as, as Base UI's `render`:
+   * `Toolbar.Button(h, {})`. The Select is then a toolbar item, so it must be
+   * a direct child of a `Toolbar`.
+   */
+  readonly render?: ToolbarItem<M> | undefined;
+  /** @internal Draws the trigger, set by `render`. */
+  readonly drawTrigger?: ((props: ToolbarRenderProps<M>) => any) | undefined;
 }
 
 const textOf = (entries: ReadonlyArray<Entry>, value: string) =>
@@ -475,67 +484,75 @@ const drawSelect = <M>(
       ? labelOf(selected)
       : undefined;
 
-  const drawTrigger = (aria: Record<string, string | undefined>) =>
-    select
-      .trigger(
-        h.button
-          .attrs({
-            tabindex: props.disabled || loading ? "-1" : "0",
-            "data-kumo-component": "Select",
-            "data-kumo-part": "trigger",
-            "aria-label": triggerAriaLabel,
-            ...(useFieldWrapper &&
-            ariaLabel === undefined &&
-            ariaLabelledby === undefined
-              ? {}
-              : { "aria-labelledby": triggerLabelledBy }),
-          })
-          .class(
-            cn(
-              selectVariants({ size }),
-              props.disabled && "cursor-not-allowed opacity-50",
-              error &&
-                "!ring-kumo-danger focus:ring-[1.5px] focus:ring-kumo-danger/50",
-              props.className,
-            ),
-          ),
-      )
-      // After the part, as Base UI sets them after mount. The kit's
-      // `required` would draw its own hidden input.
-      .attrs({ ...aria, "aria-required": required ? "true" : undefined })
-      .onMount(PointerFocus({}))
-      .children(
-        loading
-          ? SkeletonLine(h, { className: "w-32" })
-          : select
-              .value(
-                h.span.class(
-                  "min-w-0 truncate data-[placeholder]:text-kumo-placeholder",
-                ),
-              )
-              .children(
-                (props.renderValue
-                  ? valueChildren()
-                  : filled
-                    ? valueText
-                    : placeholder) as any,
-              ),
-        select
-          .icon(
+  const triggerChildren = [
+    loading
+      ? SkeletonLine(h, { className: "w-32" })
+      : select
+          .value(
             h.span.class(
-              cn(
-                "flex shrink-0 items-center",
-                triggerIconStyles[size].className,
-              ),
+              "min-w-0 truncate data-[placeholder]:text-kumo-placeholder",
             ),
           )
           .children(
-            Icon(h, CaretUpDownIcon, {
-              size: triggerIconStyles[size].iconSize,
-              className: "fill-current",
-            }),
+            (props.renderValue
+              ? valueChildren()
+              : filled
+                ? valueText
+                : placeholder) as any,
           ),
-      );
+    select
+      .icon(
+        h.span.class(
+          cn("flex shrink-0 items-center", triggerIconStyles[size].className),
+        ),
+      )
+      .children(
+        Icon(h, CaretUpDownIcon, {
+          size: triggerIconStyles[size].iconSize,
+          className: "fill-current",
+        }),
+      ),
+  ];
+  const triggerAttrs = {
+    tabindex: props.disabled || loading ? "-1" : "0",
+    "data-kumo-component": "Select",
+    "data-kumo-part": "trigger",
+    "aria-label": triggerAriaLabel,
+    ...(useFieldWrapper &&
+    ariaLabel === undefined &&
+    ariaLabelledby === undefined
+      ? {}
+      : { "aria-labelledby": triggerLabelledBy }),
+  };
+  const triggerClassName = cn(
+    selectVariants({ size }),
+    props.disabled && "cursor-not-allowed opacity-50",
+    error && "!ring-kumo-danger focus:ring-[1.5px] focus:ring-kumo-danger/50",
+    props.className,
+  );
+
+  const drawTrigger = (aria: Record<string, string | undefined>) => {
+    const trigger = select
+      .trigger(
+        props.drawTrigger
+          ? props.drawTrigger({
+              className: triggerClassName,
+              attrs: triggerAttrs,
+              children: triggerChildren,
+            })
+          : h.button.attrs(triggerAttrs).class(triggerClassName),
+      )
+      // After the part, as Base UI sets them after mount. The kit's
+      // `required` would draw its own hidden input. In a toolbar, Base UI's
+      // trigger keeps its own `tabindex`, over the toolbar's roving one.
+      .attrs({
+        ...aria,
+        "aria-required": required ? "true" : undefined,
+        ...(props.drawTrigger ? { tabindex: triggerAttrs.tabindex } : {}),
+      })
+      .onMount(PointerFocus({}));
+    return props.drawTrigger ? trigger : trigger.children(...triggerChildren);
+  };
 
   const hiddenInput = (aria: Record<string, string | undefined>) =>
     h.input
@@ -696,7 +713,14 @@ const drawSelect = <M>(
     );
 };
 
-const SelectRoot = <M>(h: Html.H<M>, props: SelectProps<M>) => {
+const SelectRoot = <M>(h: Html.H<M>, props: SelectProps<M>): any => {
+  if (props.render) {
+    const { render, ...rest } = props;
+    return render.compose(
+      (drawTrigger) => SelectRoot(h, { ...rest, drawTrigger }),
+      { disabled: Boolean(props.disabled || props.loading) },
+    );
+  }
   const recorded: Array<Entry> = [];
   if (!props.items) props.children?.(makeParts(null, recorded));
   const entries = props.items ? entriesOfItems(props.items) : recorded;

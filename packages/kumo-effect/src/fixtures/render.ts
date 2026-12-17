@@ -55,6 +55,7 @@ import { Text } from "../components/text/text.ts";
 import { Toolbar } from "../components/toolbar/toolbar.ts";
 import { Icon, type IconData, type IconOptions } from "../icons/icon.ts";
 import { ToastDemo } from "./toast-demo.ts";
+import { ToolbarComboboxDemo, ToolbarSelectDemo } from "./toolbar-demo.ts";
 import type { Fixture, FixtureNode } from "./types.ts";
 
 export type { Fixture, FixtureNode, FixtureStep } from "./types.ts";
@@ -266,6 +267,8 @@ const renderers: Record<string, Renderer> = {
   Loader: (h, props) => Loader(h, props as never),
   MenuBar: (h, props) => MenuBar(h, props as never),
   ToastDemo: (h, props) => ToastDemo(h, props as never),
+  ToolbarComboboxDemo: (h, props) => ToolbarComboboxDemo(h, props as never),
+  ToolbarSelectDemo: (h, props) => ToolbarSelectDemo(h, props as never),
   Toasty: (h, props) => Toasty(h, props as never),
   Tooltip: (h, props) => Tooltip(h, props as never),
   Radio: (h, props) => Radio(h, props as never),

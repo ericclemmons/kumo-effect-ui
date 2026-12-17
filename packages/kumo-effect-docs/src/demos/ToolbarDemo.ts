@@ -1,4 +1,11 @@
-import { Icon, InputGroup, Toolbar } from "@kumo-effect/kumo";
+import {
+  Combobox,
+  type ComboboxParts,
+  Icon,
+  InputGroup,
+  Select,
+  Toolbar,
+} from "@kumo-effect/kumo";
 import {
   BookOpenIcon,
   DownloadSimpleIcon,
@@ -7,6 +14,7 @@ import {
   MagnifyingGlassIcon,
   UploadSimpleIcon,
 } from "@kumo-effect/kumo/icons";
+import { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 
 /** Basic Toolbar with an InputGroup and adjacent action buttons. */
@@ -121,12 +129,18 @@ export const ToolbarSelectDemo = <M>(h: Html.H<M>) =>
   Toolbar(h, {
     children: [
       Toolbar.Button(h, { icon: FunnelSimpleIcon, children: "Filter" }),
-      // TODO(select): Select aria-label="Sort records" defaultValue="name"
-      // items={{ name: "Name", created: "Created date", status: "Status" }} render={<Toolbar.Button />}.
-      // Select doesn't take a `render` trigger yet.
+      Select(h, {
+        key: "toolbar-select",
+        "aria-label": "Sort records",
+        defaultValue: "name",
+        items: { name: "Name", created: "Created date", status: "Status" },
+        render: Toolbar.Button(h, {}),
+      }),
       Toolbar.Button(h, { icon: GearSixIcon, "aria-label": "View settings" }),
     ],
   });
+
+const toolbarComboboxItems = ["All records", "Active", "Paused", "Failed"];
 
 /** Combobox composes its editable trigger with Toolbar.Input. */
 export const ToolbarComboboxDemo = <M>(h: Html.H<M>) =>
@@ -134,10 +148,29 @@ export const ToolbarComboboxDemo = <M>(h: Html.H<M>) =>
     className: "w-full max-w-md",
     children: [
       Toolbar.Button(h, { icon: FunnelSimpleIcon, children: "Status" }),
-      // TODO(combobox): Combobox items={["All records", "Active", "Paused", "Failed"]} with
-      // Combobox.TriggerInput aria-label="Filter status" className="flex-1" placeholder="Filter status…"
-      // render={<Toolbar.Input />}, and Combobox.Content > Combobox.List of
-      // Combobox.Item plus Combobox.Empty "No matching statuses.".
-      // Combobox.TriggerInput doesn't take a `render` input yet.
+      Combobox(h, {
+        key: "toolbar-combobox",
+        items: toolbarComboboxItems,
+        children: (combobox: ComboboxParts) =>
+          View.children([
+            Combobox.TriggerInput(h, combobox, {
+              "aria-label": "Filter status",
+              className: "flex-1",
+              placeholder: "Filter status…",
+              render: Toolbar.Input(h, {}),
+            }),
+            Combobox.Content(h, combobox, {
+              children: [
+                Combobox.List(h, combobox, {
+                  children: (item: string) =>
+                    Combobox.Item(h, combobox, { value: item, children: item }),
+                }),
+                Combobox.Empty(h, combobox, {
+                  children: "No matching statuses.",
+                }),
+              ],
+            }),
+          ]),
+      }),
     ],
   });
