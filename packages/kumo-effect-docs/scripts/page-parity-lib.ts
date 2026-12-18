@@ -108,6 +108,9 @@ export const canonicalBody = () => {
         let value = a.value;
         if (a.name === "style")
           value = value.replace(/\s*([:;,])\s*/g, "$1").replace(/;$/, "");
+        // React writes `border: 0px` through the CSSOM; Effect UI writes `0`.
+        if (a.name === "style")
+          value = value.replace(/([: ])0(?=[ ;]|$)/g, "$10px");
         // SkeletonLine picks a random width and timing on each render.
         if (a.name === "style")
           value = value.replace(
