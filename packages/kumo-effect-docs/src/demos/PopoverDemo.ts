@@ -5,9 +5,10 @@ import {
   type PopoverParts,
 } from "@kumo-effect/kumo";
 import { BellIcon, DotsThreeIcon } from "@kumo-effect/kumo/icons";
-import { Schema } from "effect";
-import { UiSchema } from "effect/ui";
+import { Effect, Queue, Schema, Stream } from "effect";
+import { Mount, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
+import { Positioning } from "effect/ui/kit";
 import { untitled } from "../lib/untitled.ts";
 
 /** React's `Popover.Portal > Popover.Positioner > Popover.Popup`. */
@@ -311,19 +312,47 @@ const rows = [
 ];
 
 const VirtualAnchorMessage = UiSchema.TaggedEnum({
-  SelectedRow: { id: Schema.NullOr(Schema.String) },
+  SelectedRow: { id: Schema.String, rect: Positioning.Rect },
+  ClosedPopover: {},
 });
+
+/** React's `handleEdit`: a click on the row's button reports the row's rect. */
+const MeasureRowOnClick = Mount.makeStream(
+  "PopoverDemoMeasureRowOnClick",
+  { args: {} },
+  (row: HTMLElement) =>
+    Stream.callback<Positioning.Rect>((queue) =>
+      Effect.acquireRelease(
+        Effect.sync(() => {
+          const onClick = (event: Event) => {
+            if (!(event.target as Element).closest("button")) return;
+            const { x, y, width, height } = row.getBoundingClientRect();
+            Queue.offerUnsafe(queue, { x, y, width, height });
+          };
+          row.addEventListener("click", onClick);
+          return onClick;
+        }),
+        (onClick) =>
+          Effect.sync(() => row.removeEventListener("click", onClick)),
+      ),
+    ),
+);
 
 const PopoverVirtualAnchor = Html.component({
   name: "PopoverVirtualAnchorDemo",
-  model: Schema.Struct({ selectedRow: Schema.NullOr(Schema.String) }),
+  model: Schema.Struct({
+    selectedRow: Schema.NullOr(Schema.String),
+    anchorRect: Schema.NullOr(Positioning.Rect),
+  }),
   message: VirtualAnchorMessage,
 }).make({
-  init: () => ({ selectedRow: null }),
+  init: () => ({ selectedRow: null, anchorRect: null }),
   update: {
-    SelectedRow: ($, { id }) => $.evolve({ selectedRow: id }),
+    SelectedRow: ($, { id, rect }) =>
+      $.evolve({ selectedRow: id, anchorRect: rect }),
+    ClosedPopover: ($) => $.evolve({ selectedRow: null }),
   },
-  view: (h, { selectedRow }) =>
+  view: (h, { selectedRow, anchorRect }) =>
     h.div.class("w-full").children(
       h.div
         .class("overflow-hidden rounded-lg border border-kumo-hairline")
@@ -345,7 +374,13 @@ const PopoverVirtualAnchor = Html.component({
             h.tbody.class("divide-y divide-kumo-hairline").children(
               ...rows.map((row) =>
                 h.tr
-                  .attr("id", h.id("popover-row", row.id))
+                  .onMount(
+                    MeasureRowOnClick({}).pipe(
+                      Mount.map((rect) =>
+                        VirtualAnchorMessage.SelectedRow({ id: row.id, rect }),
+                      ),
+                    ),
+                  )
                   .class(
                     selectedRow === row.id
                       ? "bg-kumo-recessed"
@@ -363,9 +398,6 @@ const PopoverVirtualAnchor = Html.component({
                         shape: "square",
                         icon: DotsThreeIcon,
                         "aria-label": `Actions for ${row.name}`,
-                        onClick: VirtualAnchorMessage.SelectedRow({
-                          id: row.id,
-                        }),
                       }),
                     ),
                   ),
@@ -373,14 +405,11 @@ const PopoverVirtualAnchor = Html.component({
             ),
           ),
         ),
-      // React anchors to the row's bounding rect; the kit takes the row's id.
       Popover.Root(h, {
         open: selectedRow !== null,
-        ...(selectedRow !== null
-          ? { anchor: h.id("popover-row", selectedRow) }
-          : {}),
+        ...(anchorRect !== null ? { anchor: anchorRect } : {}),
         onOpenChange: (open) =>
-          open ? undefined : VirtualAnchorMessage.SelectedRow({ id: null }),
+          open ? undefined : VirtualAnchorMessage.ClosedPopover(),
         side: "left",
         children: (popover) => [
           popup(h, popover, {
