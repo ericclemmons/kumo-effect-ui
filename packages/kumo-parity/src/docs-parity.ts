@@ -121,6 +121,18 @@ const serverEnv = () =>
  * point at running ones. Skipped when the run filters to components only.
  */
 export default async function setup() {
+  // Results of component shards that no longer exist (`Button.3.json` after
+  // going from 4 to 3 shards) would read as current to agents.
+  const shards = fs
+    .readdirSync(path.join(PACKAGE_DIR, "test"))
+    .filter((f) => /^parity\.shard-\d+\.browser\.test\.ts$/.test(f)).length;
+  const results = path.join(PACKAGE_DIR, ".vitest-parity");
+  if (fs.existsSync(results))
+    for (const f of fs.readdirSync(results)) {
+      const shard = /^[A-Z]\w*\.(\d+)\.json$/.exec(f)?.[1];
+      if (shard && Number(shard) >= shards)
+        fs.rmSync(path.join(results, f), { force: true });
+    }
   if (!docsWanted()) return;
   // kumo-docs-astro imports this generated, gitignored file: without it every
   // page fails with FailedToLoadModuleSSR. A fresh checkout doesn't have it.
