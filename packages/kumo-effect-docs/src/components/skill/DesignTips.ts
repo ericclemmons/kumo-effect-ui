@@ -450,7 +450,12 @@ export const designTips: ReadonlyArray<DesignTip> = [
             .children(
               h.span
                 .class("flex h-lh shrink-0 items-center")
-                .children(Icon(h, WarningIcon, { size: 14 }).attr("aria-hidden", "true")),
+                .children(
+                  Icon(h, WarningIcon, { size: 14 }).attr(
+                    "aria-hidden",
+                    "true",
+                  ),
+                ),
               iconText(h),
             ),
       },
@@ -462,7 +467,12 @@ export const designTips: ReadonlyArray<DesignTip> = [
             .children(
               h.span
                 .class("flex shrink-0 items-center")
-                .children(Icon(h, WarningIcon, { size: 14 }).attr("aria-hidden", "true")),
+                .children(
+                  Icon(h, WarningIcon, { size: 14 }).attr(
+                    "aria-hidden",
+                    "true",
+                  ),
+                ),
               iconText(h),
             ),
       },
@@ -472,7 +482,10 @@ export const designTips: ReadonlyArray<DesignTip> = [
           h.div
             .class("flex max-w-64 items-center gap-2")
             .children(
-              Icon(h, WarningIcon, { className: "shrink-0", size: 14 }).attr("aria-hidden", "true"),
+              Icon(h, WarningIcon, { className: "shrink-0", size: 14 }).attr(
+                "aria-hidden",
+                "true",
+              ),
               iconText(h),
             ),
       },
@@ -492,7 +505,8 @@ export const designTips: ReadonlyArray<DesignTip> = [
             children: [
               "Edit ",
               h.span.class("font-mono text-[0.9em]").children("wrangler.toml"),
-              " to continue.",
+              // React's `{" "}` then `to continue.` are two text nodes.
+              ...textRuns(h, "monospace-good-tail", " ", "to continue."),
             ],
           }),
       },
