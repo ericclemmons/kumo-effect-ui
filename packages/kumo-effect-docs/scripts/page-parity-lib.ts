@@ -263,6 +263,9 @@ export const open = async (page: Page, url: string, theme: string) => {
   // Chart demos build their data from `Date.now()` and `Math.random()`:
   // one fixed clock and one seeded sequence give both sites the same data.
   await page.clock.setFixedTime(PARITY_NOW);
+  // GlobeMap turns by animation-frame time, so its angle would depend on how
+  // long each page ran; both sites skip the rotation under reduced motion.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
     let seed = 1;
     Math.random = () => {
