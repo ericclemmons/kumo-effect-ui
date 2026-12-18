@@ -16,7 +16,7 @@ import { untitled } from "../lib/untitled.ts";
 const trigger = <M>(
   h: Html.H<M>,
   dialog: DialogParts,
-  label: string,
+  label: string | ReadonlyArray<string>,
   variant?: "secondary" | "destructive",
 ) =>
   Dialog.Trigger(h, dialog, {
@@ -376,7 +376,8 @@ export const DialogSizesDemo = <M>(h: Html.H<M>) =>
       Dialog.Root(h, {
         key: size,
         children: (dialog) => [
-          trigger(h, dialog, `${label} (${width})`, "secondary"),
+          // React's JSX text and expressions are separate text nodes.
+          trigger(h, dialog, [label, " (", width, ")"], "secondary"),
           Dialog.Content(h, dialog, {
             size,
             className: "p-8",
@@ -386,8 +387,10 @@ export const DialogSizesDemo = <M>(h: Html.H<M>) =>
                 className: "text-kumo-subtle",
                 children: [
                   "This ",
-                  h.code.children(`size="${size}"`),
-                  ` dialog should stay at ${width} wide regardless of the content below.`,
+                  h.code.children('size="', size, '"'),
+                  " dialog should stay at ",
+                  width,
+                  " wide regardless of the content below.",
                 ],
               }),
               h.div
