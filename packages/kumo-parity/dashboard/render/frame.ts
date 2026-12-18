@@ -32,6 +32,8 @@ declare global {
     __parityRender?: (fixtureId: string, theme: string) => Promise<FrameState>;
     /** focusin/focusout since the last mount started, for failing parity rows. */
     __parityFocusLog?: string[];
+    /** Give this frame back the focus the other side's frame took (see `heldFocus`). */
+    __parityRefocus?: () => void;
   }
 }
 
@@ -196,6 +198,37 @@ const logFocus = (event: FocusEvent) => {
 document.addEventListener("focusin", logFocus, true);
 document.addEventListener("focusout", logFocus, true);
 
+// Both sides mount at once in one page, which has one focus: the side that
+// focuses last (a dialog's initial focus, say) blurs the other. Keep what this
+// frame focused when focus leaves for another frame, and drop it when this
+// frame blurs on its own.
+let heldFocus: HTMLElement | null = null;
+document.addEventListener(
+  "focusin",
+  (event) => {
+    heldFocus = event.target instanceof HTMLElement ? event.target : null;
+  },
+  true,
+);
+document.addEventListener(
+  "focusout",
+  () =>
+    setTimeout(() => {
+      if (!document.hasFocus()) return;
+      const active = document.activeElement;
+      heldFocus =
+        active instanceof HTMLElement && active !== document.body
+          ? active
+          : null;
+    }),
+  true,
+);
+window.__parityRefocus = () => {
+  if (!heldFocus?.isConnected || document.activeElement === heldFocus) return;
+  window.focus();
+  heldFocus.focus({ preventScroll: true });
+};
+
 async function renderOnce(
   mount: Mount,
   root: HTMLElement,
@@ -212,6 +245,7 @@ async function renderOnce(
     if (!fixture) throw new Error(`Unknown fixture ${fixtureId}`);
     window.__parityReseed?.();
     window.__parityFocusLog = [];
+    heldFocus = null;
     focusStart = performance.now();
     await mount(root, fixture.tree);
     await window.__parityIdle!(100);

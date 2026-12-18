@@ -113,6 +113,8 @@ function waitFrame(iframe: HTMLIFrameElement): Promise<FrameState> {
 }
 
 async function pixels(iframe: HTMLIFrameElement) {
+  // Both sides mounted at once and share one focus: give this side its own back.
+  iframe.contentWindow?.__parityRefocus?.();
   iframe.style.visibility = "visible";
   await new Promise((resolve) => requestAnimationFrame(resolve));
   const base64 = (await page.screenshot({
