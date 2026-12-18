@@ -224,9 +224,26 @@ export const settle = async (page: Page) => {
     for (let i = 0; i < 2; i++)
       await new Promise((resolve) => requestAnimationFrame(resolve));
   });
+  // A full-page screenshot grows the viewport to the page's height, which
+  // relayouts the page and briefly reports the page header as out of view:
+  // the sticky title starts fading in mid-capture. Grow it here instead, so
+  // the observers and the fade settle before anything is captured.
+  const viewport = page.viewportSize();
+  if (viewport)
+    for (let i = 0; i < 3; i++) {
+      const height = await page.evaluate(
+        () => document.documentElement.scrollHeight,
+      );
+      if (height <= (page.viewportSize()?.height ?? 0)) break;
+      await page.setViewportSize({ width: viewport.width, height });
+      await page.evaluate(async () => {
+        for (let i = 0; i < 2; i++)
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      });
+    }
   // Scrolling back to the top hides the sticky header title with a 200 ms
-  // fade that can still be running here; light 1440 only passed because its
-  // DOM compare ran first.
+  // fade that can still be running here.
   await page
     .waitForFunction(
       () =>
