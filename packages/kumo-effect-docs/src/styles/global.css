@@ -40,6 +40,12 @@ kbd,
   letter-spacing: normal;
 }
 
+/* Base UI portals to <body>; Effect UI draws portals in place. Give them
+   the tracking a <body> portal inherits from html. */
+[data-base-ui-portal] {
+  letter-spacing: -0.01em;
+}
+
 /* ==========================================================================
    Kumo Prose — Tailwind Typography overrides using kumo semantic tokens
    Used on .kumo-prose wrapper in DocLayout and MdxDocLayout

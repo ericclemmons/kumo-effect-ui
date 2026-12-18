@@ -159,8 +159,10 @@ let focusStart = 0;
 const logFocus = (event: FocusEvent) => {
   const log = (window.__parityFocusLog ??= []);
   if (log.length >= 50) return;
-  // The frame's opacity at the time: 0 while settling, 1 for its screenshot.
-  const frame = `opacity ${(window.frameElement as HTMLElement | null)?.style.opacity || "?"}`;
+  // The frame element's state at the time (opacity 0 while settling, 1 for its
+  // screenshot), whether this document has focus, and its visibilityState.
+  const el = window.frameElement as HTMLElement | null;
+  const frame = `opacity ${el?.style.opacity || "?"} visibility ${el ? parent.getComputedStyle(el).visibility : "?"} hasFocus ${document.hasFocus()} ${document.visibilityState}`;
   const line = `${Math.round(performance.now() - focusStart)}ms ${event.type} ${focusPath(event.target)} (related ${focusPath(event.relatedTarget)}, frame ${frame})`;
   if (event.type !== "focusout" || !(event.target instanceof Element)) {
     log.push(line);

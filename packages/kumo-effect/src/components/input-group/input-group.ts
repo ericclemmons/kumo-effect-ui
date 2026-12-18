@@ -29,7 +29,7 @@ import {
   inputVariants,
   type KumoInputSize,
 } from "../input/input.ts";
-import { tooltipTrigger } from "../tooltip/tooltip.ts";
+import { Tooltip, type TooltipTriggerElement } from "../tooltip/tooltip.ts";
 
 export interface InputGroupSizeTokens {
   readonly inputOuter: string;
@@ -201,7 +201,7 @@ const drawButton = <M>(
     size,
     disabled,
     tooltip,
-    tooltipSide: _side,
+    tooltipSide = "bottom",
     icon,
     ...rest
   } = props;
@@ -252,11 +252,14 @@ const drawButton = <M>(
   // `Button` without a `title` is always the builder.
   return (
     tooltip
-      ? tooltipTrigger(
-          h,
-          button as Parameters<typeof tooltipTrigger>[1],
-          tooltip,
-        )
+      ? // Kumo renders `<Tooltip render={<Button />}>`, so the trigger's
+        // `cursor-default` merges through Button's `cn`.
+        Tooltip(h, {
+          key: `title:${tooltip}`,
+          content: tooltip,
+          side: tooltipSide,
+          render: button as TooltipTriggerElement,
+        })
       : button
   ) as typeof button;
 };

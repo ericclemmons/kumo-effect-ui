@@ -263,6 +263,9 @@ export const open = async (page: Page, url: string, theme: string) => {
   // Chart demos build their data from `Date.now()` and `Math.random()`:
   // one fixed clock and one seeded sequence give both sites the same data.
   await page.clock.setFixedTime(PARITY_NOW);
+  // GlobeMap turns by animation-frame time, so its angle would depend on how
+  // long each page ran; both sites skip the rotation under reduced motion.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
     let seed = 1;
     Math.random = () => {
@@ -273,9 +276,11 @@ export const open = async (page: Page, url: string, theme: string) => {
     // and ECharts draw some of their own in between, in their own order, so
     // restart the sequence at each clock read: every series gets the same data.
     // The waits below time themselves with `performance.now()` so they don't reset it.
+    // Only the chart demos' reads (both sites keep them in `demos/Chart/`):
+    // Astro's own hydration reads the clock between other islands.
     const now = Date.now.bind(Date);
     Date.now = () => {
-      seed = 1;
+      if (new Error().stack?.includes("/demos/Chart/")) seed = 1;
       return now();
     };
   });

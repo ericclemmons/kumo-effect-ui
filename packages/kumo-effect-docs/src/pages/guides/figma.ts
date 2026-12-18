@@ -107,12 +107,14 @@ export default definePage({
           `cp packages/kumo-figma/scripts/.env.example packages/kumo-figma/scripts/.env`,
         ),
       ),
-      h.ol.children(
-        h.li.children(
-          "Configure the environment variables in ",
-          h.code(".env"),
+      h.ol
+        .attr("start", "3")
+        .children(
+          h.li.children(
+            "Configure the environment variables in ",
+            h.code(".env"),
+          ),
         ),
-      ),
       d.h3("Required Variables"),
       h.div
         .attrs({ style: "overflow-x: auto;" })
@@ -282,6 +284,7 @@ pnpm --filter @cloudflare/kumo-figma figma:sync
 pnpm --filter @cloudflare/kumo-figma build
 
 # 5. Run in Figma: Plugins > Development > Kumo UI Kit Generator
+
 `,
         ),
       ),
