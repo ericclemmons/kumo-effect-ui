@@ -39,7 +39,7 @@ import {
   type PassThroughAttributes,
   passThrough,
 } from "../../utils/props.ts";
-import { scopedKey } from "../../utils/scoped-key.ts";
+import { restartScopedKeys, scopedKey } from "../../utils/scoped-key.ts";
 import { Button } from "../button/button.ts";
 import { SkeletonLine } from "../skeleton-line/skeleton-line.ts";
 import { Tooltip } from "../tooltip/tooltip.ts";
@@ -811,7 +811,7 @@ const Provider = <M>(h: Html.H<M>, props: SidebarProviderProps<M>) => {
       ChangedWidth: ({ width }) => props.onWidthChange?.(width),
       CompletedOpenChange: ({ open }) => props.onOpenChangeComplete?.(open),
     },
-    view: (sidebar) =>
+    view: restartScopedKeys(h, (sidebar) =>
       sidebar
         .wrapper(
           h.div
@@ -839,7 +839,7 @@ const Provider = <M>(h: Html.H<M>, props: SidebarProviderProps<M>) => {
               ),
             ),
         )
-        .children(...kids(props.children(sidebar))),
+        .children(...kids(props.children(sidebar)))),
   });
 };
 
@@ -1177,7 +1177,7 @@ const Content = <M>(
   ContentScrollArea(h, {
     key: props.key ?? scopedKey(h, "sidebar-content", "content"),
     props: {},
-    view: (scrollArea) =>
+    view: restartScopedKeys(h, (scrollArea) =>
       scrollArea
         .root(
           h.div
@@ -1223,7 +1223,7 @@ const Content = <M>(
               ),
             thumb: h.div.class("flex-1 rounded-full bg-kumo-line"),
           }),
-        ),
+        )),
   });
 
 /**
@@ -2137,7 +2137,7 @@ const buildCollapsible = <M>(
       ChangedOpen: ({ open }) => props.onOpenChange?.(open),
       CompletedOpenChange: ({ open }) => props.onOpenChangeComplete?.(open),
     },
-    view: (collapse) =>
+    view: restartScopedKeys(h, (collapse) =>
       collapse
         .root(
           h.div
@@ -2147,7 +2147,7 @@ const buildCollapsible = <M>(
         )
         .children(
           ...kids(withItemContext(context, () => props.children(collapse))),
-        ),
+        )),
   });
 
 export interface SidebarCollapsibleTriggerProps {

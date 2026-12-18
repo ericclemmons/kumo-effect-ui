@@ -27,7 +27,7 @@ import type { Html } from "effect/ui/html";
 import { Html as HtmlModule } from "effect/ui/html";
 import { Popover as KitPopover, Positioning } from "effect/ui/kit";
 import { cn } from "../../utils/cn.ts";
-import { scopedKey } from "../../utils/scoped-key.ts";
+import { restartScopedKeys, scopedKey } from "../../utils/scoped-key.ts";
 import { PORTAL_TEXT, retargetTooltip } from "../tooltip/tooltip.ts";
 import { ArrowSvg, fragment } from "../../utils/overlay.ts";
 import type { Children } from "../../utils/props.ts";
@@ -240,7 +240,7 @@ const Root = <M>(h: Html.H<M>, props: PopoverRootProps<M>) =>
       anchor: props.anchor,
     }),
     onEmit: { ChangedOpen: ({ open }) => props.onOpenChange?.(open) },
-    view: (popover) => fragment(h, ...props.children(popover)),
+    view: restartScopedKeys(h, (popover) => fragment(h, ...props.children(popover))),
   });
 
 /** A builder a part can render as, such as a Button's. */

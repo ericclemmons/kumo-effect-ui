@@ -23,6 +23,7 @@ import type { Children } from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
 import { InputGroup } from "../input-group/input-group.ts";
 import { Select } from "../select/select.ts";
+import { restartScopedKeys } from "../../utils/scoped-key.ts";
 
 const DEFAULT_PAGE_SIZE_OPTIONS = [25, 50, 100, 250] as const;
 
@@ -384,7 +385,7 @@ const drawControls = <M>(
               ChangedPage: ({ page: next }: { page: number }) =>
                 setPage?.(next),
             },
-            view: (input: PageInput) => input.wire(nav).children(group(input)),
+            view: restartScopedKeys(h, (input: PageInput) => input.wire(nav).children(group(input))),
           } as never)
         : nav.children(group(null)),
     );

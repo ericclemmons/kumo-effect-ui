@@ -5,7 +5,7 @@ import { Collapsible as KitCollapsible } from "effect/ui/kit";
 import { CaretDownIcon } from "../../icons/phosphor/CaretDown.ts";
 import { Icon } from "../../icons/icon.ts";
 import { cn } from "../../utils/cn.ts";
-import { scopedKey } from "../../utils/scoped-key.ts";
+import { restartScopedKeys, scopedKey } from "../../utils/scoped-key.ts";
 import {
   type Children,
   type PassThroughAttributes,
@@ -106,7 +106,7 @@ export const CollapsibleRootComponent = Html.component({
         Toggled: ({ open }) => Message.Toggled({ open }),
         Settled: () => undefined,
       },
-      view: (c) => {
+      view: restartScopedKeys(h, (c) => {
         const render = (item: Item, i: number): any => {
           switch (item.kind) {
             case "trigger":
@@ -181,7 +181,7 @@ export const CollapsibleRootComponent = Html.component({
         return c
           .root(h.div.attrs(p.attrs).class(p.className))
           .children(...p.items.map(render));
-      },
+      }),
     });
   },
 });

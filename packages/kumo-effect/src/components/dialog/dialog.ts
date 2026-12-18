@@ -25,7 +25,7 @@ import { UiSchema, type View } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Dialog as KitDialog } from "effect/ui/kit";
 import { cn } from "../../utils/cn.ts";
-import { scopedKey } from "../../utils/scoped-key.ts";
+import { restartScopedKeys, scopedKey } from "../../utils/scoped-key.ts";
 import { PORTAL_TEXT } from "../tooltip/tooltip.ts";
 import { fragment } from "../../utils/overlay.ts";
 import type { Children } from "../../utils/props.ts";
@@ -222,7 +222,7 @@ const Root = <M>(h: Html.H<M>, props: DialogRootProps<M>) =>
       disablePointerDismissal: props.disablePointerDismissal,
     }),
     onEmit: { ChangedOpen: ({ open }) => props.onOpenChange?.(open) },
-    view: (dialog) => fragment(h, ...props.children(dialog)),
+    view: restartScopedKeys(h, (dialog) => fragment(h, ...props.children(dialog))),
   });
 
 type RenderElement = View.PartTarget<"button">;

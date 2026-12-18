@@ -19,7 +19,7 @@ import {
 import { autoId } from "../../utils/id.ts";
 import type { Children } from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
-import { hintKey, scopedHint } from "../../utils/scoped-key.ts";
+import { hintKey, restartScopedKeys, scopedHint } from "../../utils/scoped-key.ts";
 import {
   visuallyHidden,
   visuallyHiddenInput,
@@ -543,7 +543,7 @@ const RadioGroup = <M>(h: Html.H<M>, props: RadioGroupProps<M>) => {
       ValueChanged: ({ value }: { value: string }) =>
         props.onValueChange?.(value),
     },
-    view: (radioGroup: {
+    view: restartScopedKeys(h, (radioGroup: {
       value: string | null;
       active: string | null;
       item: any;
@@ -630,7 +630,7 @@ const RadioGroup = <M>(h: Html.H<M>, props: RadioGroupProps<M>) => {
                 .children(description as any)
             : null,
         );
-    },
+    }),
   });
 };
 

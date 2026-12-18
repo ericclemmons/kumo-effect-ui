@@ -1,7 +1,7 @@
 import { Html } from "effect/ui/html";
 import { Toolbar as KitToolbar } from "effect/ui/kit";
 import { cn } from "../../utils/cn.ts";
-import { scopedKey } from "../../utils/scoped-key.ts";
+import { restartScopedKeys, scopedKey } from "../../utils/scoped-key.ts";
 import {
   type Children,
   type CommonProps,
@@ -204,7 +204,7 @@ const Root = <M>(h: Html.H<M>, props: ToolbarProps<M>) => {
       ...(props.loopFocus !== undefined ? { loopFocus: props.loopFocus } : {}),
       ...(props.disabled !== undefined ? { disabled: props.disabled } : {}),
     },
-    view: (toolbar) => {
+    view: restartScopedKeys(h, (toolbar) => {
       const renderItem = (child: unknown, i: number): any => {
         if (!(child instanceof ToolbarItem)) return child;
         const value = String(i);
@@ -334,7 +334,7 @@ const Root = <M>(h: Html.H<M>, props: ToolbarProps<M>) => {
         );
       if (style) root = root.style(style);
       return root.children(...children.map(renderItem));
-    },
+    }),
   });
 };
 

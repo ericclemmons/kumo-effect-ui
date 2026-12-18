@@ -35,7 +35,7 @@ import { Icon } from "../../icons/icon.ts";
 import { CaretDownIcon } from "../../icons/phosphor/CaretDown.ts";
 import { XIcon } from "../../icons/phosphor/X.ts";
 import { cn } from "../../utils/cn.ts";
-import { scopedKey } from "../../utils/scoped-key.ts";
+import { restartScopedKeys, scopedKey } from "../../utils/scoped-key.ts";
 import { PORTAL_TEXT } from "../tooltip/tooltip.ts";
 import { fragment } from "../../utils/overlay.ts";
 import type { Children } from "../../utils/props.ts";
@@ -349,7 +349,7 @@ const rootWith =
         disablePointerDismissal: props.disablePointerDismissal,
       }),
       onEmit: { ChangedOpen: ({ open }) => props.onOpenChange?.(open) },
-      view: (dialog) => fragment(h, ...props.children(dialog)),
+      view: restartScopedKeys(h, (dialog) => fragment(h, ...props.children(dialog))),
     });
 
 const Root = rootWith(false);
@@ -501,7 +501,7 @@ const Body = <M>(
           ),
         ScrollArea(h, {
           key: "layer-dialog-scroll",
-          view: (area) =>
+          view: restartScopedKeys(h, (area) =>
             area
               .root(h.div.class("relative flex min-h-0 flex-1 flex-col"))
               .children(
@@ -531,7 +531,7 @@ const Body = <M>(
                   ),
                   keepMounted: true,
                 }),
-              ),
+              )),
         }),
         !dialog.desktop && context.actions
           ? h.div

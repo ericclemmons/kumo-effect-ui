@@ -13,7 +13,7 @@ import { Html } from "effect/ui/html";
 import { Slider as KitSlider } from "effect/ui/kit";
 import { cn } from "../../utils/cn.ts";
 import { autoId } from "../../utils/id.ts";
-import { hintKey, scopedHint } from "../../utils/scoped-key.ts";
+import { hintKey, restartScopedKeys, scopedHint } from "../../utils/scoped-key.ts";
 import { passThrough, type PassThroughAttributes } from "../../utils/props.ts";
 
 export const KUMO_SLIDER_VARIANTS = {
@@ -152,7 +152,7 @@ const KumoSlider = Html.component({
         Moved: ({ value: next }) => Message.Moved({ value: next }),
         Committed: ({ value: next }) => Message.Committed({ value: next }),
       },
-      view: (slider) =>
+      view: restartScopedKeys(h, (slider) =>
         slider
           .root(h.div)
           .attrs({
@@ -278,7 +278,7 @@ const KumoSlider = Html.component({
                 h.span.children(formatNumber(p.min, p.locale, format)),
                 h.span.children(formatNumber(p.max, p.locale, format)),
               ),
-          ),
+          )),
     });
   },
 });

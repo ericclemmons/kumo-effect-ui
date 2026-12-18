@@ -42,7 +42,7 @@ import { Icon } from "../../icons/icon.ts";
 import { CheckIcon } from "../../icons/phosphor/Check.ts";
 import { cn } from "../../utils/cn.ts";
 import { autoId } from "../../utils/id.ts";
-import { hintKey, scopedHint } from "../../utils/scoped-key.ts";
+import { hintKey, restartScopedKeys, scopedHint } from "../../utils/scoped-key.ts";
 import { fragment } from "../../utils/overlay.ts";
 import type { Children, PartsChildren } from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
@@ -590,7 +590,7 @@ const Root = <M>(h: Html.H<M>, props: AutocompleteProps<M>) => {
         ChangedValue: ({ value }: { value: string }) =>
           props.onValueChange?.(value),
       },
-      view: (kit) => fragment(h, ...draw(kit, aria)),
+      view: restartScopedKeys(h, (kit) => fragment(h, ...draw(kit, aria))),
     });
 
   if (props.label) {

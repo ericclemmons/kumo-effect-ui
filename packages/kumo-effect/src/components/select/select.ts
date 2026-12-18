@@ -41,7 +41,7 @@ import { cn } from "../../utils/cn.ts";
 import { autoId } from "../../utils/id.ts";
 import { fragment } from "../../utils/overlay.ts";
 import type { Children, PartsChildren } from "../../utils/props.ts";
-import { hintKey, scopedHint } from "../../utils/scoped-key.ts";
+import { hintKey, restartScopedKeys, scopedHint } from "../../utils/scoped-key.ts";
 import { buttonVariants } from "../button/button.ts";
 import { Field, type FieldErrorMatch } from "../field/field.ts";
 import { KUMO_INPUT_VARIANTS, type KumoInputSize } from "../input/input.ts";
@@ -866,7 +866,7 @@ const SelectRoot = <M>(h: Html.H<M>, props: SelectProps<M>): any => {
       ChangedValue: ({ value }: { value: typeof Value.Type }) =>
         props.onValueChange?.(value),
     },
-    view: (select) => drawSelect(h, props, select, entries, ids),
+    view: restartScopedKeys(h, (select) => drawSelect(h, props, select, entries, ids)),
   });
 };
 

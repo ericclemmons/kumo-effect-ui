@@ -13,6 +13,7 @@ import { resolveVariant } from "../../utils/resolve-variant.ts";
 import { fragment } from "../../utils/overlay.ts";
 import { Button } from "../button/button.ts";
 import { TooltipRoot, TooltipSide } from "../tooltip/tooltip.ts";
+import { restartScopedKeys } from "../../utils/scoped-key.ts";
 
 const COPIED_FEEDBACK_MS = 1500;
 
@@ -290,7 +291,7 @@ export const ClipboardTextComponent = Html.component({
               triggerId: buttonId,
             },
             onEmit: { ChangedOpen: () => undefined },
-            view: (t) =>
+            view: restartScopedKeys(h, (t) =>
               fragment(
                 h,
                 t.trigger(button as any),
@@ -307,7 +308,7 @@ export const ClipboardTextComponent = Html.component({
                           ),
                       )
                   : null,
-              ),
+              )),
           }),
         ]
       : [button];

@@ -32,7 +32,7 @@ import { WarningOctagonIcon } from "../../icons/phosphor/WarningOctagon.ts";
 import { XIcon } from "../../icons/phosphor/X.ts";
 import { Icon } from "../../icons/icon.ts";
 import { cn } from "../../utils/cn.ts";
-import { scopedKey } from "../../utils/scoped-key.ts";
+import { restartScopedKeys, scopedKey } from "../../utils/scoped-key.ts";
 import { fragment } from "../../utils/overlay.ts";
 import type { Children } from "../../utils/props.ts";
 import { Button } from "../button/button.ts";
@@ -317,7 +317,7 @@ export const Toasty = <M>(h: Html.H<M>, props: ToastyProps<M> = {}) => {
     // Base UI's viewport is an ordinary element in a <body> portal, not a
     // top-layer popover.
     props: { swipeDirections: [...swipeDirections], topLayer: false },
-    view: (toasts) =>
+    view: restartScopedKeys(h, (toasts) =>
       fragment(
         h,
         props.children as any,
@@ -340,6 +340,6 @@ export const Toasty = <M>(h: Html.H<M>, props: ToastyProps<M> = {}) => {
                 ),
               ),
           ),
-      ),
+      )),
   });
 };

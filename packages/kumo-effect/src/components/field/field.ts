@@ -12,7 +12,7 @@ import type { Html } from "effect/ui/html";
 import { cn } from "../../utils/cn.ts";
 import { autoId } from "../../utils/id.ts";
 import type { Children } from "../../utils/props.ts";
-import { scopedHint } from "../../utils/scoped-key.ts";
+import { restartScopedKeys, scopedHint } from "../../utils/scoped-key.ts";
 import { labelContent } from "../label/label.ts";
 import { fragment } from "../../utils/overlay.ts";
 
@@ -155,7 +155,7 @@ const drawAsFieldControl = <M>(h: Html.H<M>, node: unknown): unknown => {
   const { view } = node;
   return {
     ...node,
-    view: (parts: unknown) => {
+    view: restartScopedKeys(h, (parts: unknown) => {
       const previous = drawingFieldControl;
       drawingFieldControl = true;
       try {
@@ -164,7 +164,7 @@ const drawAsFieldControl = <M>(h: Html.H<M>, node: unknown): unknown => {
       } finally {
         drawingFieldControl = previous;
       }
-    },
+    }),
   };
 };
 
@@ -191,7 +191,7 @@ export const registerFieldControl = <M>(
       const { view } = node;
       return {
         ...node,
-        view: (parts: unknown) => {
+        view: restartScopedKeys(h, (parts: unknown) => {
           found = false;
           const previous = drawingFieldControl;
           drawingFieldControl = true;
@@ -202,7 +202,7 @@ export const registerFieldControl = <M>(
           } finally {
             drawingFieldControl = previous;
           }
-        },
+        }),
       };
     }
     if (!isBuilder(node)) return node;

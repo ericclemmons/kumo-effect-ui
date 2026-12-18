@@ -15,7 +15,7 @@ import { Effect, Queue, Schema, Stream } from "effect";
 import { Mount, UiSchema, type View } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Tabs as KitTabs } from "effect/ui/kit";
-import { scopedKey } from "../../utils/scoped-key.ts";
+import { restartScopedKeys, scopedKey } from "../../utils/scoped-key.ts";
 import { cn } from "../../utils/cn.ts";
 import type { Children } from "../../utils/props.ts";
 
@@ -614,7 +614,7 @@ export const Tabs = <M>(h: Html.H<M>, props: TabsProps<M>) => {
       ...(activateOnFocus !== undefined ? { activateOnFocus } : {}),
     },
     onEmit: { ChangedValue: ({ value }) => onValueChange?.(value) },
-    view: (tabs) => {
+    view: restartScopedKeys(h, (tabs) => {
       const { isRtl, isOverflowing, canScrollStart, canScrollEnd } = tabs;
       const labels = {
         ...(isRtl ? DEFAULT_RTL_LABELS : DEFAULT_LABELS),
@@ -769,7 +769,7 @@ export const Tabs = <M>(h: Html.H<M>, props: TabsProps<M>) => {
               })
             : null,
         );
-    },
+    }),
   });
 };
 

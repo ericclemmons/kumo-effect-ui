@@ -440,7 +440,7 @@ export const Tooltip = <M>(h: Html.H<M>, props: TooltipProps<M>) => {
       align: props.align,
     }),
     onEmit: { ChangedOpen: ({ open }) => onOpenChange?.(open) },
-    view: (tooltip) => {
+    view: restartScopedKeys(h, (tooltip) => {
       const triggerClass = cn(
         !useRender &&
           "m-0 inline-flex h-auto min-h-0 items-center border-none bg-transparent p-0 shadow-none",
@@ -467,7 +467,7 @@ export const Tooltip = <M>(h: Html.H<M>, props: TooltipProps<M>) => {
             )
             .children(children as any);
       return fragment(h, trigger, tooltipPortal(h, tooltip, content));
-    },
+    }),
   });
 };
 
@@ -486,13 +486,13 @@ export const tooltipTrigger = <M>(
     key,
     props: {},
     onEmit: { ChangedOpen: () => undefined },
-    view: (tooltip) =>
+    view: restartScopedKeys(h, (tooltip) =>
       fragment(
         h,
         // A DOM element as `render`: Base UI appends the class.
         tooltip.trigger((element as any).class("cursor-default")),
         tooltipPortal(h, tooltip, String(content)),
-      ),
+      )),
   });
   if (typeof node === "object" && node !== null)
     tooltipSources.set(node, { element, content, key });

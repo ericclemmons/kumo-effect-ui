@@ -67,6 +67,7 @@ import {
 } from "../../utils/props.ts";
 import { layerCardVariants } from "../layer-card/layer-card.ts";
 import { Loader } from "../loader/loader.ts";
+import { restartScopedKeys } from "../../utils/scoped-key.ts";
 
 /** A single highlight range within a string [startIndex, endIndex] (inclusive) */
 export type HighlightRange = readonly [number, number];
@@ -199,7 +200,7 @@ const PaletteDialog = <M>(h: Html.H<M>, props: CommandPaletteDialogProps<M>) =>
       ChangedOpen: ({ open }) => props.onOpenChange(open),
       Settled: ({ open }) => props.onOpenChangeComplete?.(open),
     },
-    view: (dialog) => {
+    view: restartScopedKeys(h, (dialog) => {
       const empty = h.span
         .attr("data-kumo-fragment", "")
         .style({ display: "contents" });
@@ -235,7 +236,7 @@ const PaletteDialog = <M>(h: Html.H<M>, props: CommandPaletteDialogProps<M>) =>
             .children(kids(props.children)),
         ) ?? empty
       );
-    },
+    }),
   });
 
 // ─── Panel ────────────────────────────────────────────────────────────
@@ -545,7 +546,7 @@ const Panel = <M, TGroup, TItem = TGroup>(
           : props.onSelect(item, { newTab: true });
       },
     },
-    view: (panel) => {
+    view: restartScopedKeys(h, (panel) => {
       latest = panel.normalized;
       // A first pass finds whether the listbox is drawn, for the input.
       const probe: CommandPaletteParts = {
@@ -583,7 +584,7 @@ const Panel = <M, TGroup, TItem = TGroup>(
               left: "0px",
             } as Html.Style),
         );
-    },
+    }),
   });
 };
 
