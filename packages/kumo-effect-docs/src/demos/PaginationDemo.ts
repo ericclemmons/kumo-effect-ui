@@ -279,9 +279,9 @@ const PaginationI18n = pageComponent(
         Pagination.Info(h, {
           children: ({ pageShowingRange, totalCount }) => [
             // JSX's text nodes: `Affichage de{" "}` and ` sur{" "}` are two each.
-            textRuns(h, "pagination-i18n-before", "Affichage de", " "),
+            ...textRuns(h, "pagination-i18n-before", "Affichage de", " "),
             h.span.class("tabular-nums").children(pageShowingRange),
-            textRuns(h, "pagination-i18n-between", " sur", " "),
+            ...textRuns(h, "pagination-i18n-between", " sur", " "),
             h.span.class("tabular-nums").children(String(totalCount)),
           ],
         }),
