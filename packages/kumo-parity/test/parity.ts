@@ -484,11 +484,9 @@ export function parityTests(shard: number, shards: number) {
       results.push(result);
       let sides: Awaited<ReturnType<typeof renderSides>> | undefined;
       // The runner is headless, so the pair is viewed live and interactive in
-      // dashboard/pair.html on this same server.
-      await ctx.annotate(
-        `open live: ${location.origin}/dashboard/pair.html?${new URLSearchParams({ fixture: fixture.id, theme, viewport })}`,
-        "link",
-      );
+      // dashboard/pair.html on this same server. Part of the test's one
+      // annotation (the diff, or the error), not a round trip of its own.
+      const live = `open live: ${location.origin}/dashboard/pair.html?${new URLSearchParams({ fixture: fixture.id, theme, viewport })}`;
       try {
         // Per-phase milliseconds, in the JSON reporter's `meta` (where a run's time goes).
         const timing: Record<string, number> = {};
@@ -536,10 +534,14 @@ export function parityTests(shard: number, shards: number) {
         // Vitest UI shows the diff on every test; the "open live" link shows both sides.
         lap("pixelmatch");
         const diffPng = await toPng(diff);
-        await ctx.annotate(`diff: ${result.diffPixels} px`, "screenshot", {
-          contentType: "image/png",
-          body: diffPng,
-        });
+        await ctx.annotate(
+          `diff: ${result.diffPixels} px · ${live}`,
+          "screenshot",
+          {
+            contentType: "image/png",
+            body: diffPng,
+          },
+        );
         const roots = frames.map((f) =>
           f.contentDocument!.getElementById("root")!,
         );
@@ -593,6 +595,9 @@ export function parityTests(shard: number, shards: number) {
       } catch (error) {
         if (result.status === "missing") throw error;
         result.message ??= (error as Error).message;
+        // Failed before the diff annotation, which carries the link otherwise.
+        if (result.diffPixels === undefined)
+          await ctx.annotate(live, "link");
         // Whatever broke may have left a side half-rendered: start fresh, at
         // the next test, so this one's frames stay on screen.
         dropPending = true;
