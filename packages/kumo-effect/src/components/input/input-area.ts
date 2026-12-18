@@ -104,7 +104,8 @@ export const InputArea = <M>(h: Html.H<M>, props: InputAreaProps<M>) => {
       labelTooltip,
       description,
       error: normalizeFieldError(error),
-      filled: String(props.value ?? props.defaultValue ?? "") !== "",
+      // Never filled: Kumo's FieldBase.Control gets no value, and the
+      // textarea's own onChange replaces the one that would track it.
       children: textarea,
     });
   }

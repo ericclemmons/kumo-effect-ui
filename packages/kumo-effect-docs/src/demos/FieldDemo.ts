@@ -12,7 +12,6 @@ export const FieldSwitchDemo = <M>(h: Html.H<M>) => {
     // An uncontrolled Switch draws inside a state instance, where Field can't
     // find it, so the label is pointed at it through an explicit id.
     controlId: id,
-    // TODO(switch): Base UI also sets the Field's aria-describedby on the hidden checkbox.
     children: (aria) => Switch(h, { id, name: "emailNotifications", ...aria }),
   });
 };

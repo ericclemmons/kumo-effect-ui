@@ -189,6 +189,8 @@ const switchControl = <M>(h: Html.H<M>, o: ControlOptions) => {
     .attrs({
       type: "checkbox",
       "aria-hidden": "true",
+      // Base UI's hidden input also carries the Field's description.
+      "aria-describedby": o.attrs["aria-describedby"],
       name: o.name,
       form: o.form,
       required: flag(o.required),
