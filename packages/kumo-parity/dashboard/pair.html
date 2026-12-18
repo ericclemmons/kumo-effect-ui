@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Kumo parity: live pair</title>
+    <style>
+      body {
+        margin: 0;
+        font:
+          13px system-ui,
+          sans-serif;
+        color: #222;
+        background: #f4f4f4;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        left: 0;
+        z-index: 1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        padding: 8px 12px;
+        background: #fff;
+        border-bottom: 1px solid #ddd;
+      }
+      header input[type="search"] {
+        width: 420px;
+      }
+      main {
+        display: flex;
+        gap: 16px;
+        padding: 12px;
+        width: max-content;
+      }
+      figure {
+        margin: 0;
+      }
+      figcaption {
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      iframe {
+        display: block;
+        border: 1px solid #ccc;
+        background: #fff;
+      }
+      #diff-label {
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <input
+        type="search"
+        id="fixture"
+        list="fixtures"
+        placeholder="Fixture id or component"
+      />
+      <datalist id="fixtures"></datalist>
+      <select id="theme">
+        <option value="light">light</option>
+        <option value="dark">dark</option>
+      </select>
+      <select id="viewport">
+        <option value="desktop">desktop</option>
+        <option value="mobile">mobile</option>
+      </select>
+      <button type="button" id="rediff">Re-diff</button>
+      <span id="diff-label"></span>
+    </header>
+    <main>
+      <figure>
+        <figcaption>React (@cloudflare/kumo)</figcaption>
+        <iframe id="reference" title="React (@cloudflare/kumo)"></iframe>
+      </figure>
+      <figure>
+        <figcaption>Effect UI</figcaption>
+        <iframe id="candidate" title="Effect UI"></iframe>
+      </figure>
+      <figure>
+        <figcaption>
+          diff (modern-screenshot of both frames as they are now)
+        </figcaption>
+        <canvas id="diff"></canvas>
+      </figure>
+    </main>
+    <script type="module" src="./pair.ts"></script>
+  </body>
+</html>

@@ -444,9 +444,6 @@ function cleanupPrevious() {
   dropPending = false;
   for (const iframe of document.querySelectorAll("iframe"))
     iframe.style.visibility = "hidden";
-  for (const el of document.querySelectorAll("[data-parity-pair]")) el.remove();
-  document.documentElement.style.overflow = "";
-  scrollTo(0, 0);
 }
 
 /** Back to the measuring spot: fixed at (0,0), hidden. */
@@ -456,89 +453,6 @@ function measuring(iframe: HTMLIFrameElement) {
     left: "0px",
     top: "0px",
     visibility: "hidden",
-  });
-}
-
-const TOOLBAR = 32;
-const GAP = 16;
-
-/** An element of the live pair's chrome, removed by `cleanupPrevious`. */
-function chrome(tag: string, css: string, text = "") {
-  const el = document.createElement(tag);
-  el.dataset.parityPair = "";
-  el.textContent = text;
-  el.style.cssText = `position:absolute;font:600 12px system-ui,sans-serif;color:#555;${css}`;
-  document.body.append(el);
-  return el;
-}
-
-/**
- * After the screenshots: both sides side by side at 1:1, each at the full
- * viewport size so menus and dialogs have room, and fully interactive (each
- * side's portals land in its own frame). The tester page scrolls; nothing
- * covers the frames. Only moves and resizes the frames, so nothing reloads, and
- * `measuring` puts them back before the next capture. Re-diff rasterizes both
- * frames as they are now and shows the diff to the right of the pair.
- */
-function showPair(
-  frames: HTMLIFrameElement[],
-  { width, height }: { width: number; height: number },
-) {
-  document.documentElement.style.overflow = "auto";
-  frames.forEach((iframe, i) => {
-    const left = i * (width + GAP);
-    Object.assign(iframe.style, {
-      position: "absolute",
-      left: `${left}px`,
-      top: `${TOOLBAR}px`,
-      width: `${width}px`,
-      height: `${height}px`,
-      visibility: "visible",
-    });
-    chrome(
-      "div",
-      `left:${left}px;top:0;line-height:${TOOLBAR}px`,
-      i ? "Effect UI" : "React (@cloudflare/kumo)",
-    );
-  });
-  const button = chrome(
-    "button",
-    `left:${width - 80}px;top:4px;height:24px;padding:0 8px;cursor:pointer`,
-    "Re-diff",
-  );
-  const diffLeft = 2 * (width + GAP);
-  const label = chrome(
-    "div",
-    `left:${diffLeft}px;top:0;line-height:${TOOLBAR}px`,
-  );
-  const image = chrome(
-    "img",
-    `left:${diffLeft}px;top:${TOOLBAR}px;width:${width}px;height:${height}px`,
-  ) as HTMLImageElement;
-  image.alt = "";
-  button.addEventListener("click", async () => {
-    label.textContent = "diffing…";
-    try {
-      const canvases = await Promise.all(
-        frames.map((f) =>
-          f.contentWindow!.__frame!.rasterize({ width, height }),
-        ),
-      );
-      const [a, b] = canvases.map((c) =>
-        c.getContext("2d")!.getImageData(0, 0, width, height),
-      ) as [ImageData, ImageData];
-      const diff = new ImageData(width, height);
-      const px = pixelmatch(a.data, b.data, diff.data, width, height, {
-        threshold: 0,
-      });
-      const canvas = document.createElement("canvas");
-      Object.assign(canvas, { width, height });
-      canvas.getContext("2d")!.putImageData(diff, 0, 0);
-      image.src = canvas.toDataURL();
-      label.textContent = `live diff: ${px} px (modern-screenshot, not the test's Playwright capture)`;
-    } catch (error) {
-      label.textContent = `Re-diff failed: ${(error as Error).message}`;
-    }
   });
 }
 
@@ -569,6 +483,12 @@ export function parityTests(shard: number, shards: number) {
       };
       results.push(result);
       let sides: Awaited<ReturnType<typeof renderSides>> | undefined;
+      // The runner is headless, so the pair is viewed live and interactive in
+      // dashboard/pair.html on this same server.
+      await ctx.annotate(
+        `open live: ${location.origin}/dashboard/pair.html?${new URLSearchParams({ fixture: fixture.id, theme, viewport })}`,
+        "link",
+      );
       try {
         // Per-phase milliseconds, in the JSON reporter's `meta` (where a run's time goes).
         const timing: Record<string, number> = {};
@@ -613,7 +533,7 @@ export function parityTests(shard: number, shards: number) {
           a.data.height,
           { threshold: 0 },
         );
-        // Vitest UI shows the diff on every test; the live pair shows both sides.
+        // Vitest UI shows the diff on every test; the "open live" link shows both sides.
         lap("pixelmatch");
         const diffPng = await toPng(diff);
         await ctx.annotate(`diff: ${result.diffPixels} px`, "screenshot", {
@@ -663,8 +583,6 @@ export function parityTests(shard: number, shards: number) {
           (ctx.task.meta as Record<string, unknown>).parityImages =
             result.images;
         }
-        // Last: resizing the frames for the live pair changes their layout.
-        showPair(frames, VIEWPORTS[viewport]);
         expect
           .soft(result.diffPixels, `${result.diffPixels} px differ`)
           .toBe(0);
