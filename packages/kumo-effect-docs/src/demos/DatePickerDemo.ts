@@ -34,7 +34,14 @@ const DatePickerSingle = Html.component({
       }),
       h.p
         .class("text-sm text-kumo-subtle")
-        .children("Selected: ", date ? date.toLocaleDateString() : "None"),
+        .children(
+          textRuns(
+            h,
+            "date-picker-single-status",
+            "Selected: ",
+            date ? date.toLocaleDateString() : "None",
+          ),
+        ),
     );
   },
 });
@@ -74,7 +81,15 @@ const DatePickerMultiple = Html.component({
       }),
       h.p
         .class("text-sm text-kumo-subtle")
-        .children("Selected: ", String(model.dates?.length ?? 0), " date(s)"),
+        .children(
+          textRuns(
+            h,
+            "date-picker-multiple-status",
+            "Selected: ",
+            model.dates?.length ?? 0,
+            " date(s)",
+          ),
+        ),
     ),
 });
 
@@ -117,10 +132,15 @@ const DatePickerRange = Html.component({
       h.p
         .class("text-sm text-kumo-subtle")
         .children(
-          "Range: ",
-          from
-            ? `${from.toLocaleDateString()} - ${to?.toLocaleDateString() ?? "..."}`
-            : "None",
+          textRuns(
+            h,
+            "date-picker-range-status",
+            "Range:",
+            " ",
+            from
+              ? `${from.toLocaleDateString()} - ${to?.toLocaleDateString() ?? "..."}`
+              : "None",
+          ),
         ),
     );
   },
