@@ -442,47 +442,101 @@ function cleanupPrevious() {
   dropPending = false;
   for (const iframe of document.querySelectorAll("iframe"))
     iframe.style.visibility = "hidden";
-  for (const label of document.querySelectorAll("[data-parity-label]"))
-    label.remove();
+  for (const el of document.querySelectorAll("[data-parity-pair]")) el.remove();
+  document.documentElement.style.overflow = "";
+  scrollTo(0, 0);
 }
 
-/** Back to the measuring spot: (0,0), unscaled, hidden. */
+/** Back to the measuring spot: fixed at (0,0), hidden. */
 function measuring(iframe: HTMLIFrameElement) {
   Object.assign(iframe.style, {
+    position: "fixed",
     left: "0px",
     top: "0px",
-    transform: "none",
     visibility: "hidden",
   });
 }
 
+const TOOLBAR = 32;
+const GAP = 16;
+
+/** An element of the live pair's chrome, removed by `cleanupPrevious`. */
+function chrome(tag: string, css: string, text = "") {
+  const el = document.createElement(tag);
+  el.dataset.parityPair = "";
+  el.textContent = text;
+  el.style.cssText = `position:absolute;font:600 12px system-ui,sans-serif;color:#555;${css}`;
+  document.body.append(el);
+  return el;
+}
+
 /**
- * After the screenshots: show both sides side by side and labeled, scaled to
- * fit the tester page, for Vitest UI's live preview. Only moves the frames, so
- * nothing reloads, and `measuring` puts them back before the next capture.
+ * After the screenshots: both sides side by side at 1:1, each at the full
+ * viewport size so menus and dialogs have room, and fully interactive (each
+ * side's portals land in its own frame). The tester page scrolls; nothing
+ * covers the frames. Only moves and resizes the frames, so nothing reloads, and
+ * `measuring` puts them back before the next capture. Re-diff rasterizes both
+ * frames as they are now and shows the diff to the right of the pair.
  */
-function showPair(frames: HTMLIFrameElement[], width: number, height: number) {
-  const gap = 16;
-  const top = 24;
-  const scale = Math.min(
-    1,
-    (window.innerWidth - gap) / (2 * width),
-    (window.innerHeight - top) / height,
-  );
+function showPair(
+  frames: HTMLIFrameElement[],
+  { width, height }: { width: number; height: number },
+) {
+  document.documentElement.style.overflow = "auto";
   frames.forEach((iframe, i) => {
-    const left = Math.round(i * (width * scale + gap));
+    const left = i * (width + GAP);
     Object.assign(iframe.style, {
+      position: "absolute",
       left: `${left}px`,
-      top: `${top}px`,
-      transform: scale < 1 ? `scale(${scale})` : "none",
-      transformOrigin: "0 0",
+      top: `${TOOLBAR}px`,
+      width: `${width}px`,
+      height: `${height}px`,
       visibility: "visible",
     });
-    const label = document.createElement("div");
-    label.dataset.parityLabel = "";
-    label.textContent = i ? "Effect UI" : "React (@cloudflare/kumo)";
-    label.style.cssText = `position:fixed;left:${left}px;top:0;height:${top}px;line-height:${top}px;font:600 12px system-ui,sans-serif;color:#555`;
-    document.body.append(label);
+    chrome(
+      "div",
+      `left:${left}px;top:0;line-height:${TOOLBAR}px`,
+      i ? "Effect UI" : "React (@cloudflare/kumo)",
+    );
+  });
+  const button = chrome(
+    "button",
+    `left:${width - 80}px;top:4px;height:24px;padding:0 8px;cursor:pointer`,
+    "Re-diff",
+  );
+  const diffLeft = 2 * (width + GAP);
+  const label = chrome(
+    "div",
+    `left:${diffLeft}px;top:0;line-height:${TOOLBAR}px`,
+  );
+  const image = chrome(
+    "img",
+    `left:${diffLeft}px;top:${TOOLBAR}px;width:${width}px;height:${height}px`,
+  ) as HTMLImageElement;
+  image.alt = "";
+  button.addEventListener("click", async () => {
+    label.textContent = "diffing…";
+    try {
+      const canvases = await Promise.all(
+        frames.map((f) =>
+          f.contentWindow!.__frame!.rasterize({ width, height }),
+        ),
+      );
+      const [a, b] = canvases.map((c) =>
+        c.getContext("2d")!.getImageData(0, 0, width, height),
+      ) as [ImageData, ImageData];
+      const diff = new ImageData(width, height);
+      const px = pixelmatch(a.data, b.data, diff.data, width, height, {
+        threshold: 0,
+      });
+      const canvas = document.createElement("canvas");
+      Object.assign(canvas, { width, height });
+      canvas.getContext("2d")!.putImageData(diff, 0, 0);
+      image.src = canvas.toDataURL();
+      label.textContent = `live diff: ${px} px (modern-screenshot, not the test's Playwright capture)`;
+    } catch (error) {
+      label.textContent = `Re-diff failed: ${(error as Error).message}`;
+    }
   });
 }
 
@@ -557,18 +611,9 @@ export function parityTests(shard: number, shards: number) {
           a.data.height,
           { threshold: 0 },
         );
-        // Vitest UI shows these on every test: kumo is the baseline, no stored PNGs.
+        // Vitest UI shows the diff on every test; the live pair shows both sides.
         lap("pixelmatch");
-        showPair(frames, width, height);
         const diffPng = await toPng(diff);
-        await ctx.annotate("React (@cloudflare/kumo)", "screenshot", {
-          contentType: "image/png",
-          body: a.base64,
-        });
-        await ctx.annotate("Effect UI", "screenshot", {
-          contentType: "image/png",
-          body: b.base64,
-        });
         await ctx.annotate(`diff: ${result.diffPixels} px`, "screenshot", {
           contentType: "image/png",
           body: diffPng,
@@ -612,6 +657,8 @@ export function parityTests(shard: number, shards: number) {
           (ctx.task.meta as Record<string, unknown>).parityImages =
             result.images;
         }
+        // Last: resizing the frames for the live pair changes their layout.
+        showPair(frames, VIEWPORTS[viewport]);
         expect
           .soft(result.diffPixels, `${result.diffPixels} px differ`)
           .toBe(0);

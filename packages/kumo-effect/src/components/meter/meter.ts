@@ -1,5 +1,7 @@
 import type { Html } from "effect/ui/html";
 import { cn } from "../../utils/cn.ts";
+import { autoId } from "../../utils/id.ts";
+import { scopedHint } from "../../utils/scoped-key.ts";
 import { type CommonProps, passThrough } from "../../utils/props.ts";
 
 /** Meter variant definitions (currently empty, reserved for future additions). */
@@ -81,7 +83,8 @@ export const Meter = <M>(h: Html.H<M>, props: MeterProps) => {
       );
   const valueClasses = "text-sm font-medium text-kumo-default tabular-nums";
 
-  const labelId = h.id("meter-label");
+  // Each Meter in a view gets its own label id, as React's useId does.
+  const labelId = autoId(h, "meter-label", scopedHint(h, "meter", label));
   let root = h.div
     .attrs({
       "aria-labelledby": labelId,

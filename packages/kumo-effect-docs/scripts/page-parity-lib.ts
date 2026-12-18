@@ -267,6 +267,14 @@ export const open = async (page: Page, url: string, theme: string) => {
       seed = (seed * 16807) % 2147483647;
       return (seed - 1) / 2147483646;
     };
+    // Chart demos read `Date.now()` and then draw their randoms. React, Astro
+    // and ECharts draw some of their own in between, in their own order, so
+    // restart the sequence at each clock read: every series gets the same data.
+    const now = Date.now.bind(Date);
+    Date.now = () => {
+      seed = 1;
+      return now();
+    };
   });
   await page.goto(url, { waitUntil: "load", timeout: 180_000 });
   // Astro hydrates `client:visible` demos once they scroll into view.

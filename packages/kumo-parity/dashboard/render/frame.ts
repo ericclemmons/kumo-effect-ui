@@ -11,7 +11,11 @@ export interface FrameState {
   message?: string;
   width: number;
   height: number;
-  rasterize: () => Promise<HTMLCanvasElement>;
+  /** The crop by default; `size` for another box from the top left (the parity test's Re-diff). */
+  rasterize: (size?: {
+    width: number;
+    height: number;
+  }) => Promise<HTMLCanvasElement>;
 }
 
 /** Loads a side's test render helper: `render` mounts a fixture, `cleanup` unmounts it. */
@@ -165,10 +169,10 @@ async function renderOnce(
     const state: FrameState = {
       status: "ready",
       ...size,
-      rasterize: () =>
+      rasterize: (box = size) =>
         domToCanvas(document.body, {
-          width: size.width,
-          height: size.height,
+          width: box.width,
+          height: box.height,
           scale: 1,
           backgroundColor: background,
         }),
