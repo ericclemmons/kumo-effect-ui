@@ -4,8 +4,18 @@
 // init script does in page-parity-lib.ts.
 import http from "node:http";
 
+const random = Math.random;
+// Vite's module runner names its server calls with random ids; a sequence
+// that restarts per request repeats them and the renders time out.
+const internal =
+  /vite-plus-core|[\\/]vite[\\/]dist|[\\/]nanoid[\\/]|[\\/]astro[\\/]dist/;
+
 let seed = 1;
 Math.random = () => {
+  // Only the direct caller: a component rendered through Vite has Vite
+  // frames further down its stack.
+  const [, , caller = ""] = (new Error().stack ?? "").split("\n");
+  if (internal.test(caller)) return random();
   seed = (seed * 16807) % 2147483647;
   return (seed - 1) / 2147483646;
 };
