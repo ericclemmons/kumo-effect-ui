@@ -119,6 +119,8 @@ export const canonicalBody = () => {
         // React writes `border: 0px` through the CSSOM; Effect UI writes `0`.
         if (a.name === "style")
           value = value.replace(/([: ])0(?=[ ;]|$)/g, "$10px");
+        // ECharts numbers instances in init order, which follows hydration.
+        if (a.name === "_echarts_instance_") value = "*";
         // SkeletonLine picks a random width and timing on each render.
         if (a.name === "style")
           value = value.replace(
@@ -185,7 +187,7 @@ export const settle = async (page: Page) => {
     // mounts: park on each one, capped, as `open()` parks on Astro islands.
     const deadline = performance.now() + 15_000;
     for (const slot of document.querySelectorAll(
-      'div.w-full[style*="height"]:empty',
+      'div.w-full[style*="height"]:empty, div.w-full[style*="aspect-ratio"]:empty',
     )) {
       if (performance.now() > deadline) break;
       slot.scrollIntoView({ block: "center" });
