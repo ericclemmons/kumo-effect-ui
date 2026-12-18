@@ -28,6 +28,11 @@ export interface VitestParityResult {
    * kerning by subpixels). Informational; not part of the pass/fail checks.
    */
   textNodes?: string[];
+  /** Failing states: each side's document.activeElement and whether it shows :focus-visible. */
+  activeElement?: {
+    kumo: { path: string; focusVisible: boolean };
+    effect: { path: string; focusVisible: boolean };
+  };
   message?: string;
   /** Failing states only: PNG paths from the package root (kumo, Effect UI, diff). */
   images?: { kumo: string; effect: string; diff: string };
@@ -186,6 +191,30 @@ const rawChildren = (el: Element) =>
             : `node${node.nodeType}`,
     )
     .join(" ");
+
+/** `body>div#root>button[1][aria-label=Close]`: where focus sits, from <body>. */
+function activeElement(doc: Document) {
+  const el = doc.activeElement;
+  if (!el || el === doc.body) return { path: "body", focusVisible: false };
+  const parts: string[] = [];
+  for (
+    let node: Element | null = el;
+    node && node !== doc.body;
+    node = node.parentElement
+  ) {
+    const index = node.parentElement
+      ? [...node.parentElement.children].indexOf(node)
+      : 0;
+    const label = node.getAttribute("aria-label");
+    parts.unshift(
+      `${node.tagName.toLowerCase()}${node.id ? `#${node.id}` : ""}[${index}]${label ? `[aria-label=${label}]` : ""}`,
+    );
+  }
+  return {
+    path: `body>${parts.join(">")}`,
+    focusVisible: el.matches(":focus-visible"),
+  };
+}
 
 /** Walk both trees in step and list elements whose raw child nodes (text, comments, empty text) differ. */
 function textNodeDiffs(
@@ -503,6 +532,10 @@ export function parityTests(shard: number, shards: number) {
         result.status = result.diffPixels ? "different" : "identical";
         // Failing states keep their PNGs on disk, for agents without a browser.
         if (result.diffPixels || result.domDiffs.length || result.focusOrder) {
+          result.activeElement = {
+            kumo: activeElement(frames[0].contentDocument!),
+            effect: activeElement(frames[1].contentDocument!),
+          };
           const stem = `.vitest-parity/images/${fixture.id}.${theme}.${viewport}`;
           result.images = {
             kumo: `${stem}.kumo.png`,
