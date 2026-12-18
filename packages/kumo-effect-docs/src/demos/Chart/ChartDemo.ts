@@ -8,7 +8,27 @@ import {
   TimeseriesChart,
   type KumoChartOption,
 } from "@kumo-effect/kumo";
-import * as echarts from "echarts";
+import * as echarts from "echarts/core";
+import {
+  BarChart as EchartsBarChart,
+  LineChart as EchartsLineChart,
+  PieChart as EchartsPieChart,
+} from "echarts/charts";
+import {
+  AxisPointerComponent as EchartsAxisPointerComponent,
+  BrushComponent as EchartsBrushComponent,
+  GridComponent as EchartsGridComponent,
+  LegendComponent as EchartsLegendComponent,
+  MarkLineComponent as EchartsMarkLineComponent,
+  ToolboxComponent as EchartsToolboxComponent,
+  TooltipComponent as EchartsTooltipComponent,
+  AriaComponent as EchartsAriaComponent,
+} from "echarts/components";
+import {
+  LabelLayout as EchartsLabelLayout,
+  UniversalTransition as EchartsUniversalTransition,
+} from "echarts/features";
+import { CanvasRenderer as EchartsCanvasRenderer } from "echarts/renderers";
 import { Schema, Stream } from "effect";
 import { Component, Mount, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
@@ -23,6 +43,29 @@ import {
   onScreen,
   perMode,
 } from "./island.ts";
+
+// The modules this demo's React original registers. Registered when a
+// chart renders, not at import, so a page registers only its own demos'
+// modules, as Astro bundles them per page.
+const registered = () => {
+  echarts.use([
+    EchartsBarChart,
+    EchartsLineChart,
+    EchartsPieChart,
+    EchartsAxisPointerComponent,
+    EchartsBrushComponent,
+    EchartsGridComponent,
+    EchartsLegendComponent,
+    EchartsMarkLineComponent,
+    EchartsToolboxComponent,
+    EchartsTooltipComponent,
+    EchartsAriaComponent,
+    EchartsLabelLayout,
+    EchartsUniversalTransition,
+    EchartsCanvasRenderer,
+  ]);
+  return echarts;
+};
 
 const twoSeries = (points: number) =>
   perMode((isDarkMode) => [
@@ -62,7 +105,7 @@ export const PieChartDemo = islandDemo(
   "PieChartDemo",
   (h, { hydrated, isDarkMode }) =>
     ChartSlot(h, hydrated, {
-      echarts,
+      echarts: registered(),
       options: pieOptions,
       height: 400,
       isDarkMode,
@@ -78,7 +121,7 @@ export const BasicLineChartDemo = islandDemo(
   "BasicLineChartDemo",
   (h, { hydrated, isDarkMode }) =>
     TimeseriesSlot(h, hydrated, {
-      echarts,
+      echarts: registered(),
       isDarkMode,
       data: basicLineData(isDarkMode),
       xAxisName: "Time (UTC)",
@@ -108,7 +151,7 @@ export const IntegerYAxisChartDemo = islandDemo(
   "IntegerYAxisChartDemo",
   (h, { hydrated, isDarkMode }) =>
     TimeseriesSlot(h, hydrated, {
-      echarts,
+      echarts: registered(),
       isDarkMode,
       data: integerYAxisData(isDarkMode),
       xAxisName: "Time (UTC)",
@@ -150,7 +193,7 @@ export const ReferenceMarkersChartDemo = islandDemo(
   "ReferenceMarkersChartDemo",
   (h, { hydrated, isDarkMode }) =>
     TimeseriesSlot(h, hydrated, {
-      echarts,
+      echarts: registered(),
       isDarkMode,
       data: referenceMarkersData(isDarkMode),
       markers: referenceMarkers(isDarkMode),
@@ -178,7 +221,7 @@ export const ThresholdsChartDemo = islandDemo(
   "ThresholdsChartDemo",
   (h, { hydrated, isDarkMode }) =>
     TimeseriesSlot(h, hydrated, {
-      echarts,
+      echarts: registered(),
       isDarkMode,
       data: thresholdsData(isDarkMode),
       thresholds: thresholds(isDarkMode),
@@ -218,7 +261,7 @@ export const CustomAxisLabelFormatDemo = islandDemo(
   "CustomAxisLabelFormatDemo",
   (h, { hydrated, isDarkMode }) =>
     TimeseriesSlot(h, hydrated, {
-      echarts,
+      echarts: registered(),
       isDarkMode,
       data: customAxisData(isDarkMode),
       xAxisName: "Time (UTC)",
@@ -237,7 +280,7 @@ export const TimeseriesChartPreviewDemo = islandDemo(
   (h, { hydrated, isDarkMode }) =>
     TimeseriesSlot(h, hydrated, {
       yAxisTickCount: 2,
-      echarts,
+      echarts: registered(),
       isDarkMode,
       data: previewData(isDarkMode),
       height: 160,
@@ -253,7 +296,7 @@ export const GradientLineChartDemo = islandDemo(
   "GradientLineChartDemo",
   (h, { hydrated, isDarkMode }) =>
     TimeseriesSlot(h, hydrated, {
-      echarts,
+      echarts: registered(),
       isDarkMode,
       data: gradientData(isDarkMode),
       xAxisName: "Time (UTC)",
@@ -283,7 +326,7 @@ export const IncompleteDataChartDemo = islandDemo(
     const [first] = data;
     const incompleteTimestamp = first!.data[first!.data.length - 5]![0];
     return TimeseriesSlot(h, hydrated, {
-      echarts,
+      echarts: registered(),
       isDarkMode,
       data,
       xAxisName: "Time (UTC)",
@@ -302,7 +345,7 @@ export const TimeRangeSelectionChartDemo = islandDemo(
   "TimeRangeSelectionChartDemo",
   (h, { hydrated, isDarkMode }) =>
     TimeseriesSlot(h, hydrated, {
-      echarts,
+      echarts: registered(),
       isDarkMode,
       data: timeRangeData(isDarkMode),
       xAxisName: "Time (UTC)",
@@ -336,7 +379,7 @@ export const PieChartPreviewDemo = islandDemo(
   "PieChartPreviewDemo",
   (h, { hydrated, isDarkMode }) =>
     ChartSlot(h, hydrated, {
-      echarts,
+      echarts: registered(),
       options: piePreviewOptions,
       height: 160,
       isDarkMode,
@@ -426,7 +469,7 @@ export const BarChartDemo = islandDemo(
   "BarChartDemo",
   (h, { hydrated, isDarkMode }) =>
     TimeseriesSlot(h, hydrated, {
-      echarts,
+      echarts: registered(),
       isDarkMode,
       type: "bar",
       data: barData(isDarkMode),
@@ -446,7 +489,7 @@ export const LoadingChartDemo = islandDemo(
   (h, { isDarkMode }) =>
     h.div.class("flex w-full flex-1 flex-col").children(
       TimeseriesChart(h, {
-        echarts,
+        echarts: registered(),
         isDarkMode,
         xAxisName: "Time (UTC)",
         yAxisName: "Count",
@@ -467,7 +510,7 @@ export const LoadingBarChartDemo = islandDemo(
   (h, { isDarkMode }) =>
     h.div.class("flex w-full flex-1 flex-col").children(
       TimeseriesChart(h, {
-        echarts,
+        echarts: registered(),
         isDarkMode,
         type: "bar",
         xAxisName: "Time (UTC)",
@@ -526,7 +569,7 @@ const LoadingToggle = Html.component({
           }),
         ),
         TimeseriesChart(h, {
-          echarts,
+          echarts: registered(),
           isDarkMode,
           xAxisName: "Time (UTC)",
           yAxisName: "Count",
@@ -604,7 +647,7 @@ export const ChartExampleDemo = islandDemo(
               ),
             TimeseriesSlot(h, hydrated, {
               xAxisName: "Time (UTC)",
-              echarts,
+              echarts: registered(),
               isDarkMode,
               data: percentileData(isDarkMode),
               height: 300,
@@ -725,7 +768,7 @@ const LegendHighlight = Html.component({
                   highlightChart = chart;
                 },
                 xAxisName: "Time (UTC)",
-                echarts,
+                echarts: registered(),
                 isDarkMode,
                 data: highlightData(isDarkMode),
                 height: 300,
@@ -816,7 +859,7 @@ const LegendOnClick = Html.component({
                   onClickChart = chart;
                 },
                 xAxisName: "Time (UTC)",
-                echarts,
+                echarts: registered(),
                 isDarkMode,
                 data: onClickData(isDarkMode),
                 height: 300,
@@ -907,7 +950,7 @@ export const CustomTooltipChartDemo = islandDemo(
   "CustomTooltipChartDemo",
   (h, { hydrated, isDarkMode }) =>
     ChartSlot(h, hydrated, {
-      echarts,
+      echarts: registered(),
       options: customTooltipOptions,
       height: 400,
       isDarkMode,
@@ -982,7 +1025,7 @@ const TooltipFollowCursor = Html.component({
             ),
         }),
         TimeseriesSlot(h, hydrated, {
-          echarts,
+          echarts: registered(),
           isDarkMode,
           data,
           xAxisName: "Time (UTC)",
@@ -1046,7 +1089,7 @@ const TooltipBoundary = Html.component({
         : root.onMount(onScreen(TooltipBoundaryMessage.Hydrated()))
     ).children(
       TimeseriesSlot(h, hydrated, {
-        echarts,
+        echarts: registered(),
         isDarkMode,
         data: boundaryData(isDarkMode),
         xAxisName: "Time (UTC)",

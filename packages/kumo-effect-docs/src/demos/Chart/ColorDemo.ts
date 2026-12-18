@@ -5,9 +5,50 @@ import {
   Table,
   type KumoChartOption,
 } from "@kumo-effect/kumo";
-import * as echarts from "echarts";
+import * as echarts from "echarts/core";
+import {
+  BarChart as EchartsBarChart,
+  HeatmapChart as EchartsHeatmapChart,
+  LineChart as EchartsLineChart,
+  PieChart as EchartsPieChart,
+} from "echarts/charts";
+import {
+  AxisPointerComponent as EchartsAxisPointerComponent,
+  BrushComponent as EchartsBrushComponent,
+  GridComponent as EchartsGridComponent,
+  TooltipComponent as EchartsTooltipComponent,
+  VisualMapComponent as EchartsVisualMapComponent,
+  AriaComponent as EchartsAriaComponent,
+} from "echarts/components";
+import {
+  LabelLayout as EchartsLabelLayout,
+  UniversalTransition as EchartsUniversalTransition,
+} from "echarts/features";
+import { CanvasRenderer as EchartsCanvasRenderer } from "echarts/renderers";
 import type { Html } from "effect/ui/html";
 import { ChartSlot, islandDemo, perMode } from "./island.ts";
+
+// The modules this demo's React original registers. Registered when a
+// chart renders, not at import, so a page registers only its own demos'
+// modules, as Astro bundles them per page.
+const registered = () => {
+  echarts.use([
+    EchartsBarChart,
+    EchartsHeatmapChart,
+    EchartsLineChart,
+    EchartsPieChart,
+    EchartsAxisPointerComponent,
+    EchartsBrushComponent,
+    EchartsGridComponent,
+    EchartsTooltipComponent,
+    EchartsVisualMapComponent,
+    EchartsAriaComponent,
+    EchartsLabelLayout,
+    EchartsUniversalTransition,
+    EchartsCanvasRenderer,
+  ]);
+  return echarts;
+};
 
 // ─── Chart example data ─────────────────
 
@@ -385,7 +426,7 @@ export const SequentialHeatmapDemo = islandDemo(
       h,
       "Heatmap — request density by day and hour (sequential scale)",
       ChartSlot(h, hydrated, {
-        echarts,
+        echarts: registered(),
         options: heatmapOptions(isDarkMode),
         height: 300,
         isDarkMode,
@@ -464,7 +505,7 @@ export const CategoricalLineChartDemo = islandDemo(
       h,
       "Line chart — requests by region",
       ChartSlot(h, hydrated, {
-        echarts,
+        echarts: registered(),
         options: lineOptions(isDarkMode),
         height: 260,
         isDarkMode,
@@ -534,7 +575,7 @@ export const CategoricalBarChartDemo = islandDemo(
       h,
       "Bar chart — cache status by day (semantic tokens)",
       ChartSlot(h, hydrated, {
-        echarts,
+        echarts: registered(),
         options: barOptions(isDarkMode),
         height: 260,
         isDarkMode,
@@ -573,7 +614,7 @@ export const CategoricalDonutChartDemo = islandDemo(
       h,
       "Donut chart — traffic by country",
       ChartSlot(h, hydrated, {
-        echarts,
+        echarts: registered(),
         options: donutOptions(isDarkMode),
         height: 300,
         isDarkMode,

@@ -6,7 +6,10 @@ import {
   type SankeyNodeData,
   type SankeyTooltipParams,
 } from "@kumo-effect/kumo";
-import * as echarts from "echarts";
+import * as echarts from "echarts/core";
+import { SankeyChart as EchartsSankeyChart } from "echarts/charts";
+import { TooltipComponent as EchartsTooltipComponent } from "echarts/components";
+import { CanvasRenderer as EchartsCanvasRenderer } from "echarts/renderers";
 import { Schema } from "effect";
 import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
@@ -17,6 +20,18 @@ import {
   island,
   islandDemo,
 } from "./island.ts";
+
+// The modules this demo's React original registers. Registered when a
+// chart renders, not at import, so a page registers only its own demos'
+// modules, as Astro bundles them per page.
+const registered = () => {
+  echarts.use([
+    EchartsSankeyChart,
+    EchartsTooltipComponent,
+    EchartsCanvasRenderer,
+  ]);
+  return echarts;
+};
 
 /**
  * `SankeyChart`, or before hydration the container React's SSR sends (the
@@ -72,7 +87,7 @@ export const SankeyChartBasicDemo = islandDemo(
   "SankeyChartBasicDemo",
   (h, { hydrated, isDarkMode }) =>
     SankeySlot(h, hydrated, {
-      echarts,
+      echarts: registered(),
       nodes: basicNodes,
       links: basicLinks,
       height: 350,
@@ -101,7 +116,7 @@ export const SankeyChartPreviewDemo = islandDemo(
   "SankeyChartPreviewDemo",
   (h, { hydrated, isDarkMode }) =>
     SankeySlot(h, hydrated, {
-      echarts,
+      echarts: registered(),
       nodes: previewNodes,
       links: previewLinks,
       height: 200,
@@ -134,7 +149,7 @@ export const SankeyChartMultiLevelDemo = islandDemo(
   "SankeyChartMultiLevelDemo",
   (h, { hydrated, isDarkMode }) =>
     SankeySlot(h, hydrated, {
-      echarts,
+      echarts: registered(),
       nodes: multiLevelNodes,
       links: multiLevelLinks,
       height: 350,
@@ -163,7 +178,7 @@ export const SankeyChartCustomColorsDemo = islandDemo(
   "SankeyChartCustomColorsDemo",
   (h, { hydrated, isDarkMode }) =>
     SankeySlot(h, hydrated, {
-      echarts,
+      echarts: registered(),
       nodes: customColorNodes,
       links: customColorLinks,
       height: 250,
@@ -211,7 +226,7 @@ export const SankeyChartTooltipDemo = islandDemo(
   "SankeyChartTooltipDemo",
   (h, { hydrated, isDarkMode }) =>
     SankeySlot(h, hydrated, {
-      echarts,
+      echarts: registered(),
       nodes: tooltipNodes,
       links: tooltipLinks,
       height: 300,
@@ -257,7 +272,7 @@ export const SankeyChartRichTooltipDemo = islandDemo(
   "SankeyChartRichTooltipDemo",
   (h, { hydrated, isDarkMode }) =>
     SankeySlot(h, hydrated, {
-      echarts,
+      echarts: registered(),
       nodes: tooltipNodes,
       links: tooltipLinks,
       height: 300,
@@ -271,7 +286,7 @@ export const SankeyChartFullWidthDemo = islandDemo(
   "SankeyChartFullWidthDemo",
   (h, { hydrated, isDarkMode }) =>
     SankeySlot(h, hydrated, {
-      echarts,
+      echarts: registered(),
       nodes: basicNodes,
       links: basicLinks,
       height: 350,
@@ -285,7 +300,7 @@ export const SankeyChartInteractiveDemo = islandDemo(
   "SankeyChartInteractiveDemo",
   (h, { hydrated, isDarkMode }) =>
     SankeySlot(h, hydrated, {
-      echarts,
+      echarts: registered(),
       nodes: basicNodes,
       links: basicLinks,
       height: 350,
@@ -482,7 +497,7 @@ const DrillDown = Html.component({
                 .children("Reset"),
           ),
         SankeySlot(h, hydrated, {
-          echarts,
+          echarts: registered(),
           nodes: filteredNodes,
           links: filteredLinks,
           height: 300,
@@ -523,7 +538,7 @@ export const SankeyChartInlineLabelDemo = islandDemo(
   "SankeyChartInlineLabelDemo",
   (h, { hydrated, isDarkMode }) =>
     SankeySlot(h, hydrated, {
-      echarts,
+      echarts: registered(),
       nodes: inlineNodes,
       links: inlineLinks,
       height: 300,

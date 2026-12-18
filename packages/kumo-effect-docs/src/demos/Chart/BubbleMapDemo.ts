@@ -2,10 +2,29 @@
 // demos take the world GeoJSON maps.astro fetches at build time from
 // `virtual:world-geojson` instead of a `geoJson` prop.
 import { BubbleMap } from "@kumo-effect/kumo";
-import * as echarts from "echarts";
+import * as echarts from "echarts/core";
+import {
+  MapChart as EchartsMapChart,
+  ScatterChart as EchartsScatterChart,
+} from "echarts/charts";
+import { TooltipComponent as EchartsTooltipComponent } from "echarts/components";
+import { CanvasRenderer as EchartsCanvasRenderer } from "echarts/renderers";
 import geoJson from "virtual:world-geojson";
 import { islandDemo } from "./island.ts";
 import { MapPlaceholder } from "./mapSlot.ts";
+
+// The modules this demo's React original registers. Registered when a
+// chart renders, not at import, so a page registers only its own demos'
+// modules, as Astro bundles them per page.
+const registered = () => {
+  echarts.use([
+    EchartsMapChart,
+    EchartsScatterChart,
+    EchartsTooltipComponent,
+    EchartsCanvasRenderer,
+  ]);
+  return echarts;
+};
 
 /** A point-of-presence row — the kind of raw shape these maps consume. */
 interface Colo {
@@ -93,7 +112,7 @@ export const BubbleMapCloudflareLocationsDemo = islandDemo(
     if (!geoJson) return null;
     if (!hydrated) return MapPlaceholder(h);
     return BubbleMap<CfLocation, any>(h, {
-      echarts,
+      echarts: registered(),
       geoJson,
       data: cloudflareLocations,
       lng: "lon",
@@ -119,7 +138,7 @@ export const BubbleMapBasicDemo = islandDemo(
     if (!geoJson) return null;
     if (!hydrated) return MapPlaceholder(h);
     return BubbleMap<Colo, any>(h, {
-      echarts,
+      echarts: registered(),
       geoJson,
       data: colos,
       lng: "lon",
@@ -142,7 +161,7 @@ export const BubbleMapManyPointsDemo = islandDemo(
     if (!geoJson) return null;
     if (!hydrated) return MapPlaceholder(h);
     return BubbleMap<Colo, any>(h, {
-      echarts,
+      echarts: registered(),
       geoJson,
       data: colos2,
       lng: "lon",
