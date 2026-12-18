@@ -154,7 +154,9 @@ export const TailwindColorTokens = <M>(h: Html.H<M>) =>
         h.div
           .class("text-sm text-kumo-default")
           .children(
-            `Displaying ${textColors.length + colors.length + componentTokenCount} tokens`,
+            "Displaying ",
+            String(textColors.length + colors.length + componentTokenCount),
+            " tokens",
           ),
       ),
     h.section
@@ -162,7 +164,7 @@ export const TailwindColorTokens = <M>(h: Html.H<M>) =>
       .children(
         h.h2
           .class("text-sm font-semibold")
-          .children(`Text Colors (${textColors.length})`),
+          .children("Text Colors (", String(textColors.length), ")"),
         TokenGrid(h, textColors),
       ),
     h.section
@@ -170,14 +172,18 @@ export const TailwindColorTokens = <M>(h: Html.H<M>) =>
       .children(
         h.h2
           .class("text-sm font-semibold")
-          .children(`Surface, State & Theme Colors (${colors.length})`),
+          .children(
+            "Surface, State & Theme Colors (",
+            String(colors.length),
+            ")",
+          ),
         TokenGrid(h, colors),
       ),
     componentGroups.length > 0
       ? h.section.class("flex flex-col gap-3").children(
           h.h2
             .class("text-sm font-semibold")
-            .children(`Component Colors (${componentTokenCount})`),
+            .children("Component Colors (", String(componentTokenCount), ")"),
           componentGroups.map((group) =>
             h.div
               .key(group.component)
@@ -185,7 +191,12 @@ export const TailwindColorTokens = <M>(h: Html.H<M>) =>
               .children(
                 h.h3
                   .class("!m-0 text-xs font-semibold text-kumo-subtle")
-                  .children(`${group.displayName} (${group.tokens.length})`),
+                  .children(
+                    group.displayName,
+                    " (",
+                    String(group.tokens.length),
+                    ")",
+                  ),
                 TokenGrid(h, group.tokens),
               ),
           ),
