@@ -35,6 +35,8 @@ export interface VitestParityResult {
   };
   /** Failing states: each side's focusin/focusout from mount until capture (ms since mount, target, relatedTarget). */
   focusEvents?: { kumo: string[]; effect: string[] };
+  /** States that took the real-Tab walk: per side, where it started and each press (element, which document has focus). */
+  tabWalk?: { kumo: string[]; effect: string[] };
   message?: string;
   /** Failing states only: PNG paths from the package root (kumo, Effect UI, diff). */
   images?: { kumo: string; effect: string; diff: string };
@@ -202,9 +204,13 @@ const trapsFocus = (doc: Document) =>
  * up to 15 times and record each element focused, until one repeats or focus
  * leaves the frame. The frame is shown meanwhile, as when it's screenshotted.
  */
-async function tabWalk(iframe: HTMLIFrameElement) {
+async function tabWalk(iframe: HTMLIFrameElement, log: string[]) {
   const doc = iframe.contentDocument!;
   const win = iframe.contentWindow!;
+  const where = () => {
+    const outer = document.activeElement;
+    return `frame hasFocus=${doc.hasFocus()} tester active=${outer ? `${outer.tagName.toLowerCase()}${outer === iframe ? "(this frame)" : outer instanceof HTMLIFrameElement ? `(${outer.src.split("/").pop()?.split("?")[0]})` : ""}` : "none"}`;
+  };
   // Visible first: a visibility:hidden frame can't take focus, and the Tab
   // presses would land in the tester page.
   iframe.style.visibility = "visible";
@@ -212,7 +218,20 @@ async function tabWalk(iframe: HTMLIFrameElement) {
   iframe.focus();
   win.focus();
   win.__parityRefocus?.();
+  // Nothing focused: start from a sentinel at the top of the body, so "Tab
+  // from the page" starts at the same place on both sides, inside this frame.
+  let sentinel: HTMLElement | undefined;
+  if (!doc.activeElement || doc.activeElement === doc.body) {
+    sentinel = doc.createElement("span");
+    sentinel.tabIndex = -1;
+    sentinel.setAttribute("data-parity-sentinel", "");
+    doc.body.prepend(sentinel);
+    sentinel.focus({ preventScroll: true });
+  }
   const order: string[] = [];
+  log.push(
+    `start ${doc.activeElement === sentinel ? "sentinel" : doc.activeElement ? tabLabel(doc.activeElement) : "none"}; ${where()}; tabbable: ${focusOrder(doc).join(", ") || "none"}`,
+  );
   try {
     if (!doc.hasFocus()) return ["(frame never took focus)"];
     const seen = new Set<Element>();
@@ -221,6 +240,9 @@ async function tabWalk(iframe: HTMLIFrameElement) {
     for (let i = 0; i < 15; i++) {
       await userEvent.keyboard("{Tab}");
       const el = doc.activeElement;
+      log.push(
+        `tab ${i + 1}: ${el && el !== doc.body ? tabLabel(el) : "body"}; ${where()}`,
+      );
       if (!doc.hasFocus() || !el || el === doc.body) {
         order.push("(leaves the frame)");
         break;
@@ -230,6 +252,7 @@ async function tabWalk(iframe: HTMLIFrameElement) {
       order.push(tabLabel(el));
     }
   } finally {
+    sentinel?.remove();
     iframe.style.visibility = "hidden";
   }
   return order;
@@ -634,6 +657,7 @@ export function parityTests(shard: number, shards: number) {
         const [kumoActive, effectActive] = snapshotFocused(frames);
         result.domDiffs = domDiffs(roots[0]!, roots[1]!);
         styleSnapshot = null;
+        const walkLog: { kumo?: string[]; effect?: string[] } = {};
         let tabs = {
           kumo: focusOrder(frames[0].contentDocument!),
           effect: focusOrder(frames[1].contentDocument!),
@@ -647,8 +671,8 @@ export function parityTests(shard: number, shards: number) {
           JSON.stringify(tabs.kumo) !== JSON.stringify(tabs.effect)
         )
           tabs = {
-            kumo: await tabWalk(frames[0]),
-            effect: await tabWalk(frames[1]),
+            kumo: await tabWalk(frames[0], (walkLog.kumo = [])),
+            effect: await tabWalk(frames[1], (walkLog.effect = [])),
           };
         if (JSON.stringify(tabs.kumo) !== JSON.stringify(tabs.effect))
           result.focusOrder = tabs;
@@ -661,6 +685,11 @@ export function parityTests(shard: number, shards: number) {
         // Failing states keep their PNGs on disk, for agents without a browser.
         if (result.diffPixels || result.domDiffs.length || result.focusOrder) {
           result.activeElement = { kumo: kumoActive!, effect: effectActive! };
+          if (walkLog.kumo)
+            result.tabWalk = {
+              kumo: walkLog.kumo,
+              effect: walkLog.effect ?? [],
+            };
           result.focusEvents = {
             kumo: [...(frames[0].contentWindow?.__parityFocusLog ?? [])],
             effect: [...(frames[1].contentWindow?.__parityFocusLog ?? [])],
