@@ -183,14 +183,14 @@ export const settle = async (page: Page) => {
   await page.evaluate(async () => {
     // A chart container stays empty until its island hydrates and ECharts
     // mounts: park on each one, capped, as `open()` parks on Astro islands.
-    const deadline = Date.now() + 15_000;
+    const deadline = performance.now() + 15_000;
     for (const slot of document.querySelectorAll(
       'div.w-full[style*="height"]:empty',
     )) {
-      if (Date.now() > deadline) break;
+      if (performance.now() > deadline) break;
       slot.scrollIntoView({ block: "center" });
-      const start = Date.now();
-      while (!slot.firstChild && Date.now() - start < 3_000)
+      const start = performance.now();
+      while (!slot.firstChild && performance.now() - start < 3_000)
         await new Promise((resolve) => setTimeout(resolve, 50));
     }
     for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight) {
@@ -270,6 +270,7 @@ export const open = async (page: Page, url: string, theme: string) => {
     // Chart demos read `Date.now()` and then draw their randoms. React, Astro
     // and ECharts draw some of their own in between, in their own order, so
     // restart the sequence at each clock read: every series gets the same data.
+    // The waits below time themselves with `performance.now()` so they don't reset it.
     const now = Date.now.bind(Date);
     Date.now = () => {
       seed = 1;
@@ -290,18 +291,18 @@ export const open = async (page: Page, url: string, theme: string) => {
   // On a loaded machine an island scrolled past too fast can miss its
   // IntersectionObserver, so park on each one still unhydrated.
   const hydrated = await page.evaluate(async () => {
-    const deadline = Date.now() + 60_000;
+    const deadline = performance.now() + 60_000;
     for (;;) {
       const pending = document.querySelector<HTMLElement>(
         "astro-island[client='visible'][ssr]",
       );
       if (!pending) return true;
-      if (Date.now() > deadline) return false;
+      if (performance.now() > deadline) return false;
       (pending.firstElementChild ?? pending).scrollIntoView({
         block: "center",
       });
-      const start = Date.now();
-      while (pending.hasAttribute("ssr") && Date.now() - start < 5_000)
+      const start = performance.now();
+      while (pending.hasAttribute("ssr") && performance.now() - start < 5_000)
         await new Promise((resolve) => setTimeout(resolve, 100));
     }
   });
