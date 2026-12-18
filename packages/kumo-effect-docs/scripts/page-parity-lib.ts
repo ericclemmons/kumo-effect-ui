@@ -15,6 +15,8 @@ export const canonicalBody = () => {
     "data-node-id",
     "data-testid",
     "data-id",
+    // ArtifactsView: React fills it from `useId`, Effect UI from a scoped key.
+    "data-artifacts-view",
   ]);
   const generated = (value: string) =>
     value.startsWith("base-ui-") || /[:_]/.test(value);
