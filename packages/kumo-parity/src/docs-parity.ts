@@ -229,10 +229,11 @@ const docsPage: BrowserCommand<
           deviceScaleFactor: 1,
         });
         const page = await context.newPage();
-        // Media query listeners (useMediaQuery and the like) also see the
-        // capture's resizes: held while __parityFrozen, like the observers below.
+        // Media query and font-set listeners also see the capture's resizes
+        // (fonts go back to "loading" until loadingdone, and Flow lays out
+        // again on it): held while __parityFrozen, like the observers below.
         await page.addInitScript(`(() => {
-          const p = MediaQueryList.prototype, map = new WeakMap();
+          const map = new WeakMap();
           const wrap = (l) => {
             if (!l) return l;
             let f = map.get(l);
@@ -245,10 +246,13 @@ const docsPage: BrowserCommand<
             }
             return f;
           };
-          const add = p.addEventListener, remove = p.removeEventListener;
+          for (const p of [MediaQueryList.prototype, FontFaceSet.prototype]) {
+            const add = p.addEventListener, remove = p.removeEventListener;
+            p.addEventListener = function (t, l, o) { return add.call(this, t, wrap(l), o); };
+            p.removeEventListener = function (t, l, o) { return remove.call(this, t, (l && map.get(l)) || l, o); };
+          }
+          const p = MediaQueryList.prototype;
           const addListener = p.addListener, removeListener = p.removeListener;
-          p.addEventListener = function (t, l, o) { return add.call(this, t, wrap(l), o); };
-          p.removeEventListener = function (t, l, o) { return remove.call(this, t, (l && map.get(l)) || l, o); };
           p.addListener = function (l) { return addListener.call(this, wrap(l)); };
           p.removeListener = function (l) { return removeListener.call(this, (l && map.get(l)) || l); };
         })()`);
