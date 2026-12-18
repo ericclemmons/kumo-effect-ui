@@ -159,9 +159,8 @@ let focusStart = 0;
 const logFocus = (event: FocusEvent) => {
   const log = (window.__parityFocusLog ??= []);
   if (log.length >= 50) return;
-  // The frame's visibility at the time: hidden while measuring, visible as the live pair.
-  const frame =
-    (window.frameElement as HTMLElement | null)?.style.visibility || "?";
+  // The frame's opacity at the time: 0 while settling, 1 for its screenshot.
+  const frame = `opacity ${(window.frameElement as HTMLElement | null)?.style.opacity || "?"}`;
   log.push(
     `${Math.round(performance.now() - focusStart)}ms ${event.type} ${focusPath(event.target)} (related ${focusPath(event.relatedTarget)}, frame ${frame})`,
   );
