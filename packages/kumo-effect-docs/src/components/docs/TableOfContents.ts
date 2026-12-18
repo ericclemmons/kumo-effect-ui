@@ -69,7 +69,7 @@ const TrackActiveSection = Mount.makeStream(
             armSettleTimer();
           };
 
-          const elements = ids
+          let elements = ids
             .map((id) => document.getElementById(id))
             .filter((el): el is HTMLElement => el !== null);
           const intersecting = new Set<Element>();
@@ -85,6 +85,18 @@ const TrackActiveSection = Mount.makeStream(
             { rootMargin: `-${offset}px 0px 0px 0px` },
           );
           for (const el of elements) observer.observe(el);
+          // A detached heading never reports again: when the page replaces
+          // its headings after mount, watch the live ones instead.
+          const relink = new MutationObserver(() => {
+            if (elements.every((el) => el.isConnected)) return;
+            observer.disconnect();
+            intersecting.clear();
+            elements = ids
+              .map((id) => document.getElementById(id))
+              .filter((el): el is HTMLElement => el !== null);
+            for (const el of elements) observer.observe(el);
+          });
+          relink.observe(document.body, { childList: true, subtree: true });
 
           const knownIds = new Set(ids);
           const syncFromHash = () => {
@@ -116,6 +128,7 @@ const TrackActiveSection = Mount.makeStream(
 
           return () => {
             observer.disconnect();
+            relink.disconnect();
             cancelPendingUnpin?.();
             window.removeEventListener("hashchange", syncFromHash);
             node.removeEventListener("click", onClick);

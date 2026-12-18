@@ -17,7 +17,7 @@ const ObservePageHeader = Mount.makeStream(
     Stream.callback<boolean>((queue) =>
       Effect.acquireRelease(
         Effect.sync(() => {
-          const pageHeader = document.getElementById("page-header");
+          let pageHeader = document.getElementById("page-header");
           if (!pageHeader) return undefined;
           const margin = Math.round(node.getBoundingClientRect().bottom);
           const observer = new IntersectionObserver(
@@ -27,9 +27,21 @@ const ObservePageHeader = Mount.makeStream(
             { rootMargin: `-${margin}px 0px 0px 0px` },
           );
           observer.observe(pageHeader);
-          return observer;
+          // A detached header never reports again: when the page replaces it
+          // after mount, watch the live one instead.
+          const relink = new MutationObserver(() => {
+            if (pageHeader?.isConnected) return;
+            observer.disconnect();
+            pageHeader = document.getElementById("page-header");
+            if (pageHeader) observer.observe(pageHeader);
+          });
+          relink.observe(document.body, { childList: true, subtree: true });
+          return () => {
+            observer.disconnect();
+            relink.disconnect();
+          };
         }),
-        (observer) => Effect.sync(() => observer?.disconnect()),
+        (cleanup) => Effect.sync(() => cleanup?.()),
       ),
     ),
 );
