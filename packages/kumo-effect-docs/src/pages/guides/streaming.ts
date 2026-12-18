@@ -258,7 +258,7 @@ evaluateVisibility(
           ),
           h.tr.children(
             h.td.children(h.code("auth")),
-            h.td.children("”signedIn” or “signedOut”"),
+            h.td.children("“signedIn” or “signedOut”"),
           ),
           h.tr.children(
             h.td.children(h.code("eq"), " / ", h.code("neq")),

@@ -342,7 +342,7 @@ pnpm --filter @cloudflare/kumo-figma build
         ".",
       ),
       d.h2("Troubleshooting"),
-      d.h3("”kumo-colors collection not found”"),
+      d.h3("“kumo-colors collection not found”"),
       h.p.children(
         "The target Figma file needs the variable collection. Run the token sync script first:",
       ),
@@ -353,7 +353,7 @@ pnpm --filter @cloudflare/kumo-figma build
       h.p.children(
         "Variable names must match the kumo-colors collection. Verify tokens synced correctly by checking the Variables panel in Figma.",
       ),
-      d.h3("”Font not found”"),
+      d.h3("“Font not found”"),
       h.p.children(
         "The plugin uses Inter font, which is a default Figma font. Ensure you have it available in your Figma fonts.",
       ),
