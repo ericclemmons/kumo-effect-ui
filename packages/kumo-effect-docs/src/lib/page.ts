@@ -127,6 +127,7 @@ export interface Doc<M> {
 
 export const makeDoc = <M>(
   h: Html.H<M>,
+  options: { readonly astro?: boolean | undefined } = {},
 ): { readonly doc: Doc<M>; readonly headings: Array<TocHeading> } => {
   const slugger = new GithubSlugger();
   const headings: Array<TocHeading> = [];
@@ -138,9 +139,17 @@ export const makeDoc = <M>(
       const plain = text.replace(/`/g, "");
       const id = given ?? slugger.slug(plain);
       headings.push({ depth: level, slug: id, text: plain });
+      // An MDX heading reaches Heading.astro's slot with `&`, `<` and `>`
+      // escaped; an `.astro` page's literal text doesn't.
+      const escaped = options.astro
+        ? text
+        : text
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
       if (!text.includes("`"))
-        return Heading(h, { level, id, text, className });
-      const label = text.replace(/`([^`]*)`/g, (_, code: string) =>
+        return Heading(h, { level, id, text: escaped, className });
+      const label = escaped.replace(/`([^`]*)`/g, (_, code: string) =>
         code.replace(/"/g, "&quot;"),
       );
       return Heading(h, {

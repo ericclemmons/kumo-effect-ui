@@ -148,7 +148,7 @@ export const App = Html.component({
     };
     const docPage = (page: DocPage | undefined) => {
       if (!page) return MainLayout(h, { sidebar, children: [NotFoundPage(h)] });
-      const { doc, headings } = makeDoc(h);
+      const { doc, headings } = makeDoc(h, { astro: page.astro });
       const content = page.content(doc);
       return MainLayout(h, {
         sidebar,
