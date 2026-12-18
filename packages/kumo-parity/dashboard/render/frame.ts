@@ -161,9 +161,35 @@ const logFocus = (event: FocusEvent) => {
   if (log.length >= 50) return;
   // The frame's opacity at the time: 0 while settling, 1 for its screenshot.
   const frame = `opacity ${(window.frameElement as HTMLElement | null)?.style.opacity || "?"}`;
-  log.push(
-    `${Math.round(performance.now() - focusStart)}ms ${event.type} ${focusPath(event.target)} (related ${focusPath(event.relatedTarget)}, frame ${frame})`,
+  const line = `${Math.round(performance.now() - focusStart)}ms ${event.type} ${focusPath(event.target)} (related ${focusPath(event.relatedTarget)}, frame ${frame})`;
+  if (event.type !== "focusout" || !(event.target instanceof Element)) {
+    log.push(line);
+    return;
+  }
+  // Why focus left: removed (isConnected), made unfocusable (inert, aria-hidden,
+  // display:none on it or an ancestor), or blurred by script (the stack).
+  const target = event.target;
+  const hiddenBy: string[] = [];
+  for (let el: Element | null = target; el; el = el.parentElement) {
+    const where = el === target ? "self" : focusPath(el);
+    if (el.hasAttribute("inert")) hiddenBy.push(`inert@${where}`);
+    if (el.getAttribute("aria-hidden") === "true")
+      hiddenBy.push(`aria-hidden@${where}`);
+    if (getComputedStyle(el).display === "none")
+      hiddenBy.push(`display:none@${where}`);
+  }
+  const stack = (new Error().stack ?? "")
+    .split("\n")
+    .slice(2, 8)
+    .map((frame) => frame.trim().replace(/\?[^:)]*(?=:\d)/, ""))
+    .join(" | ");
+  const index = log.push(
+    `${line} connected=${target.isConnected} hiddenBy=[${hiddenBy.join(", ")}] stack: ${stack}`,
   );
+  // Removal fires focusout before the node leaves the tree: record whether it's still there after.
+  queueMicrotask(() => {
+    log[index - 1] += ` connectedAfter=${target.isConnected}`;
+  });
 };
 document.addEventListener("focusin", logFocus, true);
 document.addEventListener("focusout", logFocus, true);
