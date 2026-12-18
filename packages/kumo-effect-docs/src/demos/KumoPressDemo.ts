@@ -13,6 +13,7 @@ import {
   Pagination,
   Select,
   Table,
+  textRuns,
   Tooltip,
 } from "@kumo-effect/kumo";
 import {
@@ -551,7 +552,15 @@ const view = (h: Html.H<Msg>, model: Model) => {
                     tab.label,
                     h.span
                       .class("ml-1 text-kumo-subtle")
-                      .children(`(${statusCounts[tab.key] || 0})`),
+                      .children(
+                        textRuns(
+                          h,
+                          `status-${tab.key}`,
+                          "(",
+                          statusCounts[tab.key] || 0,
+                          ")",
+                        ),
+                      ),
                   ),
                 idx < arr.length - 1 &&
                   h.span.class("mx-2 text-kumo-subtle").children("|"),
