@@ -52,6 +52,7 @@ Known gaps (fix when `effect/ui/kit` allows it, not with local focus hacks):
 - Toast: the kit adds a visually hidden `aria-live="assertive"` region inside the viewport, and `data-toast-root` plus `touch-action: none` on each root. The viewport is an ordinary element drawn in place (the kit's `topLayer: false`, 0f4ac62b), not a `<body>` portal (kit gap 12). Classes, ids and every other attribute match.
 - Toast: the kit's toast data holds strings only, so `content`, `actions` and the update bump aren't supported.
 - Tooltip / MenuBar: the kit's `Positioning.popupSize()` uses integer `offsetWidth`, so a popup with a fractional width can sit 1px off.
+- `/` light 1440 (DOM): kit gaps only. The home Tooltip tile's open "Add" popup is drawn in place instead of at the end of `<body>` (kit 12), so every later id shifts by 2; its positioner writes `inset`/`margin`/`width` instead of floating-ui's `transform: translate(804px, …)`, at x 803 px (kit 5); the range Slider's thumb and indicator style variables are `calc()`s plus the kit's own (kit 3), and its hidden inputs use the kit's hiding style (kit 4).
 
 Known pixel gaps, data:
 

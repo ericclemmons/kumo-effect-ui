@@ -1,4 +1,4 @@
-import { Icon } from "@kumo-effect/kumo";
+import { Icon, textRuns } from "@kumo-effect/kumo";
 import { WarningIcon } from "@kumo-effect/kumo/icons";
 import type { Html } from "effect/ui/html";
 import { type ColorToken, kumoColors } from "virtual:kumo-colors";
@@ -154,9 +154,13 @@ export const TailwindColorTokens = <M>(h: Html.H<M>) =>
         h.div
           .class("text-sm text-kumo-default")
           .children(
-            "Displaying ",
-            String(textColors.length + colors.length + componentTokenCount),
-            " tokens",
+            ...textRuns(
+              h,
+              "displaying",
+              "Displaying ",
+              textColors.length + colors.length + componentTokenCount,
+              " tokens",
+            ),
           ),
       ),
     h.section
@@ -164,7 +168,9 @@ export const TailwindColorTokens = <M>(h: Html.H<M>) =>
       .children(
         h.h2
           .class("text-sm font-semibold")
-          .children("Text Colors (", String(textColors.length), ")"),
+          .children(
+            ...textRuns(h, "text-colors", "Text Colors (", textColors.length, ")"),
+          ),
         TokenGrid(h, textColors),
       ),
     h.section
@@ -173,9 +179,13 @@ export const TailwindColorTokens = <M>(h: Html.H<M>) =>
         h.h2
           .class("text-sm font-semibold")
           .children(
-            "Surface, State & Theme Colors (",
-            String(colors.length),
-            ")",
+            ...textRuns(
+              h,
+              "colors",
+              "Surface, State & Theme Colors (",
+              colors.length,
+              ")",
+            ),
           ),
         TokenGrid(h, colors),
       ),
@@ -183,7 +193,9 @@ export const TailwindColorTokens = <M>(h: Html.H<M>) =>
       ? h.section.class("flex flex-col gap-3").children(
           h.h2
             .class("text-sm font-semibold")
-            .children("Component Colors (", String(componentTokenCount), ")"),
+            .children(
+              ...textRuns(h, "component-colors", "Component Colors (", componentTokenCount, ")"),
+            ),
           componentGroups.map((group) =>
             h.div
               .key(group.component)
@@ -192,10 +204,14 @@ export const TailwindColorTokens = <M>(h: Html.H<M>) =>
                 h.h3
                   .class("!m-0 text-xs font-semibold text-kumo-subtle")
                   .children(
-                    group.displayName,
-                    " (",
-                    String(group.tokens.length),
-                    ")",
+                    ...textRuns(
+                      h,
+                      `group-${group.component}`,
+                      group.displayName,
+                      " (",
+                      group.tokens.length,
+                      ")",
+                    ),
                   ),
                 TokenGrid(h, group.tokens),
               ),
