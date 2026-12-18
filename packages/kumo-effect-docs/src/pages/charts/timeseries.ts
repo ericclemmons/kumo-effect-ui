@@ -46,7 +46,7 @@ export default definePage({
       ComponentSection(h, [
         d.h2("Discrete Count Data"),
         ...d.jsxP(
-          "Set `yAxisMinInterval={1}` for discrete values such as request\ncounts. This prevents fractional y-axis tick marks while leaving the default\naxis behavior unchanged for rates and other continuous values.",
+          "Set `yAxisMinInterval=1` for discrete values such as request\ncounts. This prevents fractional y-axis tick marks while leaving the default\naxis behavior unchanged for rates and other continuous values.",
         ),
         ComponentExample(h, {
           code: demoCode("IntegerYAxisChartDemo"),
