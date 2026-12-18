@@ -472,8 +472,8 @@ export const tooltipTrigger = <M>(
   content: string | number,
   /** Tells sibling triggers apart (see `autoId`). */
   key: string = `title:${content}`,
-) =>
-  TooltipRoot(h, {
+) => {
+  const node = TooltipRoot(h, {
     key,
     props: {},
     onEmit: { ChangedOpen: () => undefined },
@@ -485,3 +485,40 @@ export const tooltipTrigger = <M>(
         tooltipPortal(h, tooltip, String(content)),
       ),
   });
+  if (typeof node === "object" && node !== null)
+    tooltipSources.set(node, { element, content, key });
+  return node;
+};
+
+interface TooltipSource {
+  readonly element: TooltipTriggerElement;
+  readonly content: string | number;
+  readonly key: string;
+}
+
+const tooltipSources = new WeakMap<object, TooltipSource>();
+
+/**
+ * Base UI's `render` merging through a titled Button: when `node` is
+ * `tooltipTrigger`'s result, wraps its button with `wrap` (a menu or popover
+ * trigger) and puts the tooltip back around it, so one button carries both.
+ * Returns `undefined` for anything else.
+ */
+export const retargetTooltip = <M>(
+  h: Html.H<M>,
+  node: unknown,
+  wrap: (element: TooltipTriggerElement) => unknown,
+) => {
+  const source =
+    typeof node === "object" && node !== null
+      ? tooltipSources.get(node)
+      : undefined;
+  return source
+    ? tooltipTrigger(
+        h,
+        wrap(source.element) as TooltipTriggerElement,
+        source.content,
+        source.key,
+      )
+    : undefined;
+};

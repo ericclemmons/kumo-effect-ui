@@ -28,7 +28,7 @@ import { Html as HtmlModule } from "effect/ui/html";
 import { Popover as KitPopover, Positioning } from "effect/ui/kit";
 import { cn } from "../../utils/cn.ts";
 import { scopedKey } from "../../utils/scoped-key.ts";
-import { PORTAL_TEXT } from "../tooltip/tooltip.ts";
+import { PORTAL_TEXT, retargetTooltip } from "../tooltip/tooltip.ts";
 import { ArrowSvg, fragment } from "../../utils/overlay.ts";
 import type { Children } from "../../utils/props.ts";
 
@@ -262,12 +262,23 @@ const renderAs = (element: any, className: string | undefined) =>
     ? element.attr("class", cn(element.elementAttrs?.class, className))
     : element;
 
+// Trigger calls itself for a titled Button; typed loosely, since its inferred
+// return type would refer to itself.
+const retrigger: { current: (...args: Array<any>) => unknown } = {
+  current: () => null,
+};
+
 const Trigger = <M>(
   h: Html.H<M>,
   popover: PopoverParts,
   props: PopoverTriggerProps<M> = {},
 ) => {
   const { render, className, children } = props;
+  // A titled Button is a tooltip around the button: trigger the button.
+  const titled = retargetTooltip(h, render, (element) =>
+    retrigger.current(h, popover, { ...props, render: element }),
+  );
+  if (titled) return titled;
   const element = render
     ? renderAs(render, className)
     : h.button
@@ -287,6 +298,7 @@ const Trigger = <M>(
     }),
   );
 };
+retrigger.current = Trigger;
 
 export interface PopoverPartProps<M> {
   readonly className?: string | undefined;

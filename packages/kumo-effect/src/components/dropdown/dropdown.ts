@@ -44,7 +44,7 @@ import { scopedKey } from "../../utils/scoped-key.ts";
 import { fragment } from "../../utils/overlay.ts";
 import type { Children } from "../../utils/props.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
-import { PORTAL_STYLE } from "../tooltip/tooltip.ts";
+import { PORTAL_STYLE, retargetTooltip } from "../tooltip/tooltip.ts";
 
 export const KUMO_DROPDOWN_VARIANTS = {
   variant: {
@@ -515,6 +515,12 @@ export interface DropdownMenuTriggerProps<M> {
   readonly disabled?: boolean | undefined;
 }
 
+// Trigger calls itself for a titled Button; typed loosely, since its inferred
+// return type would refer to itself.
+const retrigger: { current: (...args: Array<any>) => unknown } = {
+  current: () => null,
+};
+
 const Trigger = <M>(
   h: Html.H<M>,
   menu: DropdownMenuParts,
@@ -527,6 +533,11 @@ const Trigger = <M>(
     (child && typeof child === "object" && "elementAttrs" in child
       ? child
       : undefined);
+  // A titled Button is a tooltip around the button: trigger the button.
+  const titled = retargetTooltip(h, render, (element) =>
+    retrigger.current(h, menu, { ...props, render: element }),
+  );
+  if (titled) return titled;
   const element = render
     ? renderAs(render, props.className)
     : h.button
@@ -545,6 +556,7 @@ const Trigger = <M>(
     ...(disabled !== undefined ? { disabled } : {}),
   });
 };
+retrigger.current = Trigger;
 
 export interface DropdownMenuContentProps<M> {
   readonly className?: string | undefined;

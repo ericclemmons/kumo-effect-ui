@@ -361,21 +361,20 @@ const RepoSwitcherComponent = Html.component({
       onOpenChange: (open) => SwitcherMessage.ChangedOpen({ open }),
       children: (menu) => [
         DropdownMenu.Trigger(h, menu, {
-          render: asTooltipTrigger(
-            Button(h, {
-              variant: "ghost",
-              size: "sm",
-              className: "max-w-64 min-w-0 shrink",
-              children: [
-                h.span
-                  .class("truncate font-medium text-kumo-default")
-                  .children(current),
-                Icon(h, CaretUpDownIcon, {
-                  className: "size-3.5 shrink-0 text-kumo-subtle",
-                }),
-              ],
-            }),
-          ),
+          render: Button(h, {
+            variant: "ghost",
+            size: "sm",
+            className: "max-w-64 min-w-0 shrink",
+            title: config.labels.switchRepository,
+            children: [
+              h.span
+                .class("truncate font-medium text-kumo-default")
+                .children(current),
+              Icon(h, CaretUpDownIcon, {
+                className: "size-3.5 shrink-0 text-kumo-subtle",
+              }),
+            ],
+          }) as any,
         }) as View.Input<SwitcherMessage, any>,
         DropdownMenu.Content(h, menu, {
           align: "start",
@@ -834,16 +833,15 @@ function ParentFolderPopover<M>(
     sideOffset: 6,
     children: (popover: PopoverParts) => [
       Popover.Trigger(h, popover, {
-        render: asTooltipTrigger(
-          Button(h, {
-            variant: "ghost",
-            shape: "square",
-            size: "sm",
-            className: "shrink-0",
-            icon: Icon(h, DotsThreeIcon, { weight: "bold" }),
-            "aria-label": labels.parentFolders,
-          }),
-        ),
+        render: Button(h, {
+          variant: "ghost",
+          shape: "square",
+          size: "sm",
+          className: "shrink-0",
+          icon: Icon(h, DotsThreeIcon, { weight: "bold" }),
+          "aria-label": labels.parentFolders,
+          title: labels.parentFolders,
+        }) as any,
       }) as View.Input<M, any>,
       Popover.Content(h, popover, {
         className:

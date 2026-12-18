@@ -686,7 +686,7 @@ export const ArtifactsFileActions = Html.component({
       icon: IconData;
       label: string;
     } | null;
-    const trigger = (title: boolean) =>
+    const trigger = () =>
       Button(h, {
         size: "sm",
         shape: "square",
@@ -699,8 +699,7 @@ export const ArtifactsFileActions = Html.component({
         "aria-disabled": !file || undefined,
         "aria-busy": !file || undefined,
         "aria-label": labels.fileActions,
-        // A menu trigger keeps its tooltip's marker; the menu owns the button.
-        ...(title && { title: labels.fileActions }),
+        title: labels.fileActions,
         children:
           file && model.copied
             ? Icon(h, CheckIcon, { className: "size-3.5" })
@@ -710,13 +709,11 @@ export const ArtifactsFileActions = Html.component({
               }),
       });
     // Keep the button in the layout, but unmount the previous file's menu.
-    if (!file) return trigger(true);
+    if (!file) return trigger();
     return DropdownMenu.Root(h, {
       children: (menu) => [
         DropdownMenu.Trigger(h, menu, {
-          render: (trigger(false) as any)
-            .attr("data-base-ui-tooltip-trigger", "")
-            .class("cursor-default"),
+          render: trigger() as any,
         }),
         DropdownMenu.Content(h, menu, {
           align: "end",
