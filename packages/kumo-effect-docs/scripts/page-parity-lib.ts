@@ -263,10 +263,12 @@ export const open = async (page: Page, url: string, theme: string) => {
   // Chart demos build their data from `Date.now()` and `Math.random()`:
   // one fixed clock and one seeded sequence give both sites the same data.
   await page.clock.setFixedTime(PARITY_NOW);
-  // GlobeMap turns by animation-frame time, so its angle would depend on how
-  // long each page ran; both sites skip the rotation under reduced motion.
-  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
+    // GlobeMap's autoRotate turns by the rAF timestamp's delta, so its angle
+    // would follow how long each page ran: frozen time, as the component
+    // suite does (cc49f116).
+    const raf = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (callback) => raf(() => callback(0));
     let seed = 1;
     Math.random = () => {
       seed = (seed * 16807) % 2147483647;
