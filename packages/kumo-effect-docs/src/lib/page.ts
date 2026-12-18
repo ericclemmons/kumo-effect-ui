@@ -140,7 +140,8 @@ export const makeDoc = <M>(
       const id = given ?? slugger.slug(plain);
       headings.push({ depth: level, slug: id, text: plain });
       // An MDX heading reaches Heading.astro's slot with `&`, `<` and `>`
-      // escaped; an `.astro` page's literal text doesn't.
+      // escaped into the anchor's label; an `.astro` page's literal text
+      // doesn't. The visible heading text stays unescaped either way.
       const escaped = options.astro
         ? text
         : text
@@ -148,7 +149,13 @@ export const makeDoc = <M>(
             .replace(/</g, "&lt;")
             .replace(/>/g, "&gt;");
       if (!text.includes("`"))
-        return Heading(h, { level, id, text: escaped, className });
+        return Heading(h, {
+          level,
+          id,
+          text: escaped,
+          children: [text],
+          className,
+        });
       const label = escaped.replace(/`([^`]*)`/g, (_, code: string) =>
         code.replace(/"/g, "&quot;"),
       );

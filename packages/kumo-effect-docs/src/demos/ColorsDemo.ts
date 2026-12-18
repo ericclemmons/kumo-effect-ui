@@ -63,12 +63,37 @@ const componentTokenCount = componentGroups.reduce(
   0,
 );
 
+// ColorsDemo's `colorToHex` reads the browser's canvas, whose oklch → sRGB
+// rounding differs from the build-time hex by a step on some tokens, so the
+// browser redraws with the canvas's value. The server keeps the build-time hex.
+const canvasHex = new Map<string, string | null>();
+const browserHex = (value: string, built: string | null) => {
+  if (built === null || typeof document === "undefined") return built;
+  const cached = canvasHex.get(value);
+  if (cached !== undefined) return cached;
+  const ctx = Object.assign(document.createElement("canvas"), {
+    width: 1,
+    height: 1,
+  }).getContext("2d");
+  let hex = built;
+  if (ctx) {
+    ctx.fillStyle = value.match(/^var\([^,]+,\s*(.+)\)$/)?.[1] ?? value;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r = 0, g = 0, b = 0] = ctx.getImageData(0, 0, 1, 1).data;
+    hex = `#${[r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("")}`;
+  }
+  canvasHex.set(value, hex);
+  return hex;
+};
+
 const ColorSwatch = <M>(
   h: Html.H<M>,
   label: string,
   value: string,
-  hex: string | null,
-) =>
+  builtHex: string | null,
+) => {
+  const hex = browserHex(value, builtHex);
+  return
   h.div
     .class("flex min-w-0 items-start gap-2")
     .children(
@@ -93,6 +118,7 @@ const ColorSwatch = <M>(
             ),
         ),
     );
+};
 
 const TokenGrid = <M>(h: Html.H<M>, tokens: ReadonlyArray<ColorToken>) =>
   h.div.class("grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-2").children(
