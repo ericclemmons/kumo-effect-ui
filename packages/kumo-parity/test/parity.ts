@@ -247,6 +247,39 @@ function textNodeDiffs(
 }
 
 /** Walk both trees in step and list where tags, text, ARIA or computed styles differ. */
+/**
+ * Computed styles read while each side held the page's focus. Both sides
+ * share one focus, so read live after both screenshots, one side would show
+ * no focus ring (box-shadow, outline-style) only because the other side holds focus.
+ */
+let styleSnapshot: WeakMap<Element, Map<string, string>> | null = null;
+
+/** Refocus each side in turn and copy its styles and active element. */
+function snapshotFocused(frames: HTMLIFrameElement[]) {
+  styleSnapshot = new WeakMap();
+  return frames.map((iframe) => {
+    iframe.contentWindow?.__parityRefocus?.();
+    const doc = iframe.contentDocument!;
+    const view = doc.defaultView!;
+    for (const el of doc.body.querySelectorAll("*")) {
+      const live = view.getComputedStyle(el);
+      styleSnapshot!.set(
+        el,
+        new Map(STYLE_PROPS.map((prop) => [prop, live.getPropertyValue(prop)])),
+      );
+    }
+    return activeElement(doc);
+  });
+}
+
+const styleOf = (el: Element, prop: string) => {
+  const saved = styleSnapshot?.get(el);
+  if (saved?.has(prop)) return saved.get(prop)!;
+  return (el.ownerDocument.defaultView as Window)
+    .getComputedStyle(el)
+    .getPropertyValue(prop);
+};
+
 function domDiffs(a: Element, b: Element, path = "root", out: string[] = []) {
   if (out.length >= 20) return out;
   if (a.tagName !== b.tagName) {
@@ -282,10 +315,8 @@ function domDiffs(a: Element, b: Element, path = "root", out: string[] = []) {
       .join(" ");
   if (exposed(a) !== exposed(b))
     out.push(`${path}: [${attrs(a)}] → [${attrs(b)}]`);
-  const sa = getComputedStyle(a);
-  const sb = (b.ownerDocument.defaultView as Window).getComputedStyle(b);
   for (const prop of STYLE_PROPS) {
-    const [va, vb] = [sa.getPropertyValue(prop), sb.getPropertyValue(prop)];
+    const [va, vb] = [styleOf(a, prop), styleOf(b, prop)];
     if (va !== vb) out.push(`${path} ${prop}: ${va} → ${vb}`);
   }
   // Joined before trimming: Effect UI merges adjacent text nodes that React keeps apart.
@@ -548,7 +579,9 @@ export function parityTests(shard: number, shards: number) {
           f.contentDocument!.getElementById("root")!,
         );
         lap("annotate");
+        const [kumoActive, effectActive] = snapshotFocused(frames);
         result.domDiffs = domDiffs(roots[0]!, roots[1]!);
+        styleSnapshot = null;
         const tabs = {
           kumo: focusOrder(frames[0].contentDocument!),
           effect: focusOrder(frames[1].contentDocument!),
@@ -563,10 +596,7 @@ export function parityTests(shard: number, shards: number) {
         result.status = result.diffPixels ? "different" : "identical";
         // Failing states keep their PNGs on disk, for agents without a browser.
         if (result.diffPixels || result.domDiffs.length || result.focusOrder) {
-          result.activeElement = {
-            kumo: activeElement(frames[0].contentDocument!),
-            effect: activeElement(frames[1].contentDocument!),
-          };
+          result.activeElement = { kumo: kumoActive!, effect: effectActive! };
           result.focusEvents = {
             kumo: [...(frames[0].contentWindow?.__parityFocusLog ?? [])],
             effect: [...(frames[1].contentWindow?.__parityFocusLog ?? [])],
