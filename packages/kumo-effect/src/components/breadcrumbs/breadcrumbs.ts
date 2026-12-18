@@ -120,20 +120,28 @@ export interface BreadcrumbsCurrentProps<M> {
 }
 
 const Current = <M>(h: Html.H<M>, props: BreadcrumbsCurrentProps<M> = {}) =>
-  mark(
-    props.loading
-      ? h.div
-          .class("flex w-[125px] min-w-0 items-center gap-1")
-          .children(iconSlot(h, props.icon), SkeletonLine(h))
-      : h.div
+  props.loading
+    ? // React mounts a SkeletonLine in each trail, each with its own draw;
+      // one built per trail gets its own key.
+      mark<ClipboardChild>(
+        {
+          [ClipboardTypeId]: () =>
+            h.div
+              .class("flex w-[125px] min-w-0 items-center gap-1")
+              .children(iconSlot(h, props.icon), SkeletonLine(h)),
+        },
+        "current",
+      )
+    : mark(
+        h.div
           .class("flex max-w-full min-w-0 items-center gap-1 font-medium")
           .attr("aria-current", "page")
           .children(
             iconSlot(h, props.icon),
             h.span.class("truncate").children(props.children as any),
           ),
-    "current",
-  );
+        "current",
+      );
 
 const Separator = <M>(h: Html.H<M>) =>
   mark(
