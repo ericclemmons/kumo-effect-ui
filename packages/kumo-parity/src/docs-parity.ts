@@ -193,6 +193,8 @@ export interface DocsPageResult {
   domDiff?: string[];
   diffPixels: number;
   heights: [number, number];
+  /** Per side [astro, effect]: what was still scrolled after settling, reset before capture. */
+  scrolled?: [string[], string[]];
   /** Base64 PNGs, only when the pixels differ: astro, effect, diff. */
   images?: [string, string, string];
 }
@@ -218,6 +220,35 @@ const docsPage: BrowserCommand<
   const [a, b] = pages as [Page, Page];
   try {
     const result: DocsPageResult = { diffPixels: 0, heights: [0, 0] };
+    // Scroll-driven state (StickyDocHeader's IntersectionObserver on
+    // #page-header shows the sticky title once it scrolls away) must reflect
+    // the top of the page on both sides: put the window and every scrolled
+    // element back at 0, let IntersectionObserver deliver (it reports in a
+    // rendering step), React re-render, and the 200 ms opacity transition end.
+    const scrolled = await Promise.all(
+      pages.map((p) =>
+        p.evaluate(async () => {
+          const found: string[] = [];
+          if (scrollX || scrollY) found.push(`window ${scrollX},${scrollY}`);
+          for (const el of document.querySelectorAll("*"))
+            if (el.scrollTop || el.scrollLeft) {
+              found.push(
+                `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""} ${el.scrollLeft},${el.scrollTop}`,
+              );
+              el.scrollTo(0, 0);
+            }
+          scrollTo(0, 0);
+          for (let i = 0; i < 2; i++)
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+          await new Promise((resolve) => setTimeout(resolve, 300));
+          for (let i = 0; i < 2; i++)
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+          return found;
+        }),
+      ),
+    );
+    if (scrolled.some((list) => list.length))
+      result.scrolled = scrolled as [string[], string[]];
     if (theme === "light" && width === 1440) {
       const [domA, domB] = await Promise.all([
         a.evaluate(canonicalBody),
@@ -285,6 +316,7 @@ const docsPage: BrowserCommand<
             width,
             diffPixels: result.diffPixels,
             heights: result.heights,
+            scrolled: result.scrolled,
             domDiff: result.domDiff ?? [],
           },
           null,
