@@ -93,8 +93,7 @@ const ColorSwatch = <M>(
   builtHex: string | null,
 ) => {
   const hex = browserHex(value, builtHex);
-  return
-  h.div
+  return h.div
     .class("flex min-w-0 items-start gap-2")
     .children(
       h.span
