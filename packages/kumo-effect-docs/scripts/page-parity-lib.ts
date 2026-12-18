@@ -174,6 +174,11 @@ export const settle = async (page: Page) => {
   await page.evaluate(async () => {
     for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight) {
       window.scrollTo(0, y);
+      // Two frames, so IntersectionObserver runs at this position even when
+      // hydration keeps the main thread busy (Effect's OnScreen chart islands).
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
     // Back up in half-screen steps rather than jumping: the table of contents
@@ -181,6 +186,9 @@ export const settle = async (page: Page) => {
     // both sites end on the first heading below the fold.
     for (let y = window.scrollY; y > 0; y -= window.innerHeight / 2) {
       window.scrollTo(0, y);
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
     window.scrollTo(0, 0);
