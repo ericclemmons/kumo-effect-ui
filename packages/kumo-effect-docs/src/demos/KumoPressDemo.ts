@@ -40,7 +40,6 @@ import {
 import { Schema } from "effect";
 import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
-import { untitled } from "../lib/untitled.ts";
 
 const wpThemeStyles = `
 [data-theme="wordpress"] {
@@ -361,28 +360,24 @@ const WPTopBar = (h: Html.H<Msg>, darkMode: boolean) =>
         }),
         Tooltip(h, {
           content: darkMode ? "Light mode" : "Dark mode",
-          render: untitled(
-            Button(h, {
-              variant: "ghost",
-              size: "sm",
-              shape: "square",
-              "aria-label": darkMode ? "Light mode" : "Dark mode",
-              onClick: Msg.ToggledDarkMode(),
-              children: Icon(h, darkMode ? SunIcon : MoonIcon, { size: 16 }),
-            }),
-          ),
+          children: Button(h, {
+            variant: "ghost",
+            size: "sm",
+            shape: "square",
+            "aria-label": darkMode ? "Light mode" : "Dark mode",
+            onClick: Msg.ToggledDarkMode(),
+            children: Icon(h, darkMode ? SunIcon : MoonIcon, { size: 16 }),
+          }),
         }),
         Tooltip(h, {
           content: "View site",
-          render: untitled(
-            Button(h, {
-              variant: "ghost",
-              size: "sm",
-              shape: "square",
-              "aria-label": "View site",
-              children: Icon(h, EyeIcon, { size: 16 }),
-            }),
-          ),
+          children: Button(h, {
+            variant: "ghost",
+            size: "sm",
+            shape: "square",
+            "aria-label": "View site",
+            children: Icon(h, EyeIcon, { size: 16 }),
+          }),
         }),
         Button(h, {
           variant: "ghost",
