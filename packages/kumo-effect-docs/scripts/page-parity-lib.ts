@@ -203,7 +203,9 @@ export const open = async (page: Page, url: string, theme: string) => {
   await page.addInitScript("window.__name = (f) => f");
   // Chart demos build their data from `Date.now()` and `Math.random()`:
   // one fixed clock and one seeded sequence give both sites the same data.
-  await page.clock.setFixedTime(new Date("2026-01-15T12:00:00Z"));
+  // The current hour, not a constant: Effect UI renders a DatePicker's month
+  // on the server, with the real date.
+  await page.clock.setFixedTime(Math.floor(Date.now() / 3_600_000) * 3_600_000);
   await page.addInitScript(() => {
     let seed = 1;
     Math.random = () => {
