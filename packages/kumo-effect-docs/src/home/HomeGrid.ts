@@ -40,6 +40,18 @@ import { WarningIcon } from "@kumo-effect/kumo/icons/Warning";
 import { WarningOctagonIcon } from "@kumo-effect/kumo/icons/WarningOctagon";
 import type { Html } from "effect/ui/html";
 import { InputGroupDemo } from "../demos/InputGroupDemo.ts";
+import {
+  CodeHighlightedTile,
+  CommandPaletteTile,
+  DialogTile,
+  DropdownTile,
+  LayerDialogTile,
+  PaginationTile,
+  PopoverTile,
+  TabsTile,
+  ToastTile,
+  TooltipTile,
+} from "./overlayTiles.ts";
 
 /**
  * One tile of the home page grid, in `HomeGrid.tsx` order. A group that
@@ -219,9 +231,9 @@ const tiles: ReadonlyArray<Tile> = [
     // TODO(switch): without a label, Kumo puts the hidden checkbox after the button, not inside it.
     demo: (h) => Switch(h, { key: "home-switch", defaultChecked: true }),
   },
-  { name: "Dialog", id: "dialog" },
-  { name: "Tooltip", id: "tooltip" },
-  { name: "Dropdown", id: "dropdown" },
+  { name: "Dialog", id: "dialog", demo: DialogTile },
+  { name: "Tooltip", id: "tooltip", demo: TooltipTile },
+  { name: "Dropdown", id: "dropdown", demo: DropdownTile },
   {
     name: "Collapsible",
     id: "collapsible",
@@ -260,7 +272,7 @@ const tiles: ReadonlyArray<Tile> = [
         ],
       }),
   },
-  { name: "LayerDialog", id: "layer-dialog" },
+  { name: "LayerDialog", id: "layer-dialog", demo: LayerDialogTile },
   { name: "Loader", id: "loader", demo: (h) => Loader(h, {}) },
   {
     name: "SkeletonLine",
@@ -274,7 +286,11 @@ const tiles: ReadonlyArray<Tile> = [
           SkeletonLine(h, { minWidth: 50, maxWidth: 75 }),
         ),
   },
-  { name: "CodeHighlighted", id: "code-highlighted" },
+  {
+    name: "CodeHighlighted",
+    id: "code-highlighted",
+    demo: CodeHighlightedTile,
+  },
   {
     name: "Banner",
     id: "banner",
@@ -293,7 +309,7 @@ const tiles: ReadonlyArray<Tile> = [
         }),
       ),
   },
-  { name: "Tabs", id: "tabs" },
+  { name: "Tabs", id: "tabs", demo: TabsTile },
   {
     name: "Badge",
     id: "badge",
@@ -313,8 +329,8 @@ const tiles: ReadonlyArray<Tile> = [
     id: "cloudflare-logo",
     demo: (h) => CloudflareLogo(h, { className: "w-48 max-w-full" }),
   },
-  { name: "Toast", id: "toast" },
-  { name: "Pagination", id: "pagination" },
+  { name: "Toast", id: "toast", demo: ToastTile },
+  { name: "Pagination", id: "pagination", demo: PaginationTile },
   {
     name: "InputArea",
     id: "input-area",
@@ -365,7 +381,11 @@ const tiles: ReadonlyArray<Tile> = [
     id: "clipboard-text",
     demo: (h) => ClipboardText(h, { text: "npx kumo add button" }),
   },
-  { name: "CommandPalette", id: "command-palette" },
+  {
+    name: "CommandPalette",
+    id: "command-palette",
+    demo: CommandPaletteTile,
+  },
   {
     name: "Flow",
     id: "flow",
@@ -432,7 +452,7 @@ const tiles: ReadonlyArray<Tile> = [
           Label(h, { tooltip: "More info", children: "With Tooltip" }),
         ),
   },
-  { name: "Popover", id: "popover" },
+  { name: "Popover", id: "popover", demo: PopoverTile },
   {
     name: "Radio",
     id: "radio",
