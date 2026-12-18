@@ -32,8 +32,6 @@ export const canonicalBody = () => {
     "data-select-value",
   ]);
   const lines: string[] = [];
-  const deferred: Element[] = [];
-  let deferring = false;
   // Adjacent text nodes read as one, since React splits text at each JSX
   // expression and Effect UI joins it.
   const walkChildren = (node: Node, depth: number) => {
@@ -90,16 +88,6 @@ export const canonicalBody = () => {
       el.getAttribute("aria-live") === "polite"
     )
       return;
-    // Base UI appends portals to <body>; Effect UI draws them in place. Read
-    // an in-place portal after the page, where React's lands, so ids number
-    // in the same order. Its popover and style only stand in for <body>.
-    const inPlace =
-      el.hasAttribute("data-base-ui-portal") &&
-      el.parentElement !== document.body;
-    if (inPlace && !deferring) {
-      deferred.push(el);
-      return;
-    }
     if (
       unwrap.has(el.tagName) ||
       // Overlays wrap trigger and portal in a `display: contents` span,
@@ -117,7 +105,6 @@ export const canonicalBody = () => {
           !a.name.startsWith("data-combobox-") &&
           !a.name.startsWith("data-scroll-area-") &&
           !kitWiring.has(a.name) &&
-          !(inPlace && (a.name === "popover" || a.name === "style")) &&
           !(el instanceof HTMLOptionElement && a.name === "selected"),
       )
       .map((a) => {
@@ -180,8 +167,6 @@ export const canonicalBody = () => {
     walkChildren(el, depth + 1);
   };
   walk(document.body, 0);
-  deferring = true;
-  for (const el of deferred) walk(el, 1);
   return lines.join("\n");
 };
 
