@@ -104,7 +104,8 @@ export const canonicalBody = () => {
           !a.name.startsWith("data-astro") &&
           !a.name.startsWith("data-combobox-") &&
           !a.name.startsWith("data-scroll-area-") &&
-          !kitWiring.has(a.name),
+          !kitWiring.has(a.name) &&
+          !(el instanceof HTMLOptionElement && a.name === "selected"),
       )
       .map((a) => {
         let value = a.value;
@@ -153,8 +154,11 @@ export const canonicalBody = () => {
         if (idLike.has(a.name) && generated(value))
           value = value.split(" ").map(mapId).join(" ");
         return `${a.name}="${value}"`;
-      })
-      .sort();
+      });
+    // React sets an option's `selected` property; Effect UI writes the attribute.
+    if (el instanceof HTMLOptionElement && el.selected)
+      attrs.push('selected=""');
+    attrs.sort();
     lines.push(
       `${"  ".repeat(depth)}<${el.tagName.toLowerCase()} ${attrs.join(" ")}>`,
     );
