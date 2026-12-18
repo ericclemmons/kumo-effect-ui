@@ -149,6 +149,10 @@ export const canonicalBody = () => {
         // Base UI's ScrollArea suffixes its id.
         if (a.name === "data-id")
           value = value.replace(/-(viewport|scrollbar)$/, "");
+        // A bare number attribute (GlobeMap's `cy`, `opacity`) carries float
+        // noise in its last digits, as style values do.
+        if (/^-?\d+\.\d{6,}$/.test(value))
+          value = String(+Number(value).toFixed(4));
         // SVG references (`clip-path="url(#id)"`) point at generated ids too, as in dom-parity.
         value = value.replace(/url\(#([^)]+)\)/g, (ref, id: string) =>
           generated(id) ? `url(#${mapId(id)})` : ref,
@@ -269,20 +273,29 @@ export const open = async (page: Page, url: string, theme: string) => {
     // suite does (cc49f116).
     const raf = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (callback) => raf(() => callback(0));
-    let seed = 1;
+    // Chart demos draw their data from `Math.random()`. React, Astro and
+    // ECharts draw some of their own in between, in their own order, so each
+    // chart demo file (both sites keep them in `demos/Chart/<Name>`) draws
+    // from its own sequence, and everything else from a shared one.
+    const seeds = new Map<string, number>();
+    const chartDemo = (frames: string) =>
+      /\/demos\/Chart\/([\w-]+)\.tsx?\b/.exec(frames)?.[1];
     Math.random = () => {
-      seed = (seed * 16807) % 2147483647;
+      const [, , caller = ""] = (new Error().stack ?? "").split("\n");
+      const key = chartDemo(caller) ?? "";
+      const seed = ((seeds.get(key) ?? 1) * 16807) % 2147483647;
+      seeds.set(key, seed);
       return (seed - 1) / 2147483646;
     };
-    // Chart demos read `Date.now()` and then draw their randoms. React, Astro
-    // and ECharts draw some of their own in between, in their own order, so
-    // restart the sequence at each clock read: every series gets the same data.
-    // The waits below time themselves with `performance.now()` so they don't reset it.
-    // Only the chart demos' reads (both sites keep them in `demos/Chart/`):
-    // Astro's own hydration reads the clock between other islands.
+    // A chart demo reads `Date.now()` and then draws, so its sequence restarts
+    // at each of its clock reads: every series gets the same data. The waits
+    // below time themselves with `performance.now()`, and Astro's hydration
+    // reads the clock between islands; neither restarts anything.
     const now = Date.now.bind(Date);
     Date.now = () => {
-      if (new Error().stack?.includes("/demos/Chart/")) seed = 1;
+      const key = chartDemo(new Error().stack ?? "");
+      // The shared sequence restarts too, for helpers a demo draws through.
+      if (key !== undefined) seeds.set(key, 1).set("", 1);
       return now();
     };
   });
