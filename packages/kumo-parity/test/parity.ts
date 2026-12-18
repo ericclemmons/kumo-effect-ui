@@ -22,6 +22,12 @@ export interface VitestParityResult {
   domDiffs?: string[];
   /** Tab sequence on each side, when they differ. */
   focusOrder?: { kumo: string[]; effect: string[] };
+  /**
+   * States with a pixel diff: elements whose raw child nodes differ while the
+   * joined text matches (how text is split into nodes changes shaping and
+   * kerning by subpixels). Informational; not part of the pass/fail checks.
+   */
+  textNodes?: string[];
   message?: string;
   /** Failing states only: PNG paths from the package root (kumo, Effect UI, diff). */
   images?: { kumo: string; effect: string; diff: string };
@@ -166,6 +172,45 @@ function focusOrder(doc: Document) {
       (el.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 40);
     return `${el.tagName.toLowerCase()}${role ? `[role=${role}]` : ""} "${name}"`;
   });
+}
+
+const rawChildren = (el: Element) =>
+  [...el.childNodes]
+    .map((node) =>
+      node.nodeType === 1
+        ? `<${(node as Element).tagName.toLowerCase()}>`
+        : node.nodeType === 3
+          ? `text${JSON.stringify(node.textContent)}`
+          : node.nodeType === 8
+            ? `comment${JSON.stringify(node.textContent)}`
+            : `node${node.nodeType}`,
+    )
+    .join(" ");
+
+/** Walk both trees in step and list elements whose raw child nodes (text, comments, empty text) differ. */
+function textNodeDiffs(
+  a: Element,
+  b: Element,
+  path = "root",
+  out: string[] = [],
+) {
+  if (out.length >= 10 || a.tagName !== b.tagName) return out;
+  const [ra, rb] = [rawChildren(a), rawChildren(b)];
+  if (ra !== rb) out.push(`${path}: ${ra} → ${rb}`);
+  const children = (el: Element): Element[] =>
+    [...el.children].flatMap((child) =>
+      child.hasAttribute("data-kumo-fragment") ? children(child) : [child],
+    );
+  const [ka, kb] = [children(a), children(b)];
+  ka.slice(0, kb.length).forEach((child, i) =>
+    textNodeDiffs(
+      child,
+      kb[i]!,
+      `${path}>${child.tagName.toLowerCase()}[${i}]`,
+      out,
+    ),
+  );
+  return out;
 }
 
 /** Walk both trees in step and list where tags, text, ARIA or computed styles differ. */
@@ -450,6 +495,10 @@ export function parityTests(shard: number, shards: number) {
         };
         if (JSON.stringify(tabs.kumo) !== JSON.stringify(tabs.effect))
           result.focusOrder = tabs;
+        if (result.diffPixels) {
+          const textNodes = textNodeDiffs(roots[0]!, roots[1]!);
+          if (textNodes.length) result.textNodes = textNodes;
+        }
         lap("dom");
         result.status = result.diffPixels ? "different" : "identical";
         // Failing states keep their PNGs on disk, for agents without a browser.
