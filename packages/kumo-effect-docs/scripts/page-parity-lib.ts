@@ -108,6 +108,11 @@ export const canonicalBody = () => {
       )
       .map((a) => {
         let value = a.value;
+        // React writes styles through the CSSOM, which normalizes values
+        // (`#f6821f` → `rgb(246, 130, 31)`, `59.7%` → `0.597`); Effect UI
+        // writes the attribute as is. Read both back through the CSSOM.
+        if (a.name === "style" && el instanceof HTMLElement && el.style.cssText)
+          value = el.style.cssText;
         if (a.name === "style")
           value = value.replace(/\s*([:;,])\s*/g, "$1").replace(/;$/, "");
         // React writes `border: 0px` through the CSSOM; Effect UI writes `0`.
