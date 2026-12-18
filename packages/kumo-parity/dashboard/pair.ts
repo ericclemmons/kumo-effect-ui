@@ -13,6 +13,7 @@ const $ = <T extends HTMLElement>(id: string) =>
 const picker = $<HTMLInputElement>("fixture");
 const themeSelect = $<HTMLSelectElement>("theme");
 const viewportSelect = $<HTMLSelectElement>("viewport");
+const fitToggle = $<HTMLInputElement>("fit");
 const label = $<HTMLSpanElement>("diff-label");
 const diffCanvas = $<HTMLCanvasElement>("diff");
 const frames = [
@@ -24,6 +25,7 @@ const params = new URLSearchParams(location.search);
 picker.value = params.get("fixture") ?? "";
 themeSelect.value = params.get("theme") ?? "light";
 viewportSelect.value = params.get("viewport") ?? "desktop";
+fitToggle.checked = params.get("fit") !== "0";
 
 const { fixtures } = (await (
   await fetch("/fixtures.json")
@@ -50,8 +52,27 @@ function waitFrame(iframe: HTMLIFrameElement): Promise<FrameState> {
 
 const size = () => VIEWPORTS[viewportSelect.value as ViewportName];
 
+/** Room below the content box for menus, popovers and dialogs to open into. */
+const POPUP_ROOM = 320;
+const MIN_FIT_WIDTH = 320;
+
+/**
+ * Frame size: the viewport, or with fit the larger content box of the two
+ * sides (the crop the test compares; it resizes frames to it too) plus room
+ * for popups. Always 1:1, so pointer and keyboard input work as usual.
+ */
+function frameBox(states: FrameState[]) {
+  const viewport = size();
+  if (!fitToggle.checked) return viewport;
+  const width = Math.max(MIN_FIT_WIDTH, ...states.map((s) => s.width));
+  const height = Math.max(...states.map((s) => s.height)) + POPUP_ROOM;
+  return {
+    width: Math.min(width, viewport.width),
+    height: Math.min(height, viewport.height),
+  };
+}
+
 async function rediff() {
-  const { width, height } = size();
   label.textContent = "diffing…";
   try {
     const states = await Promise.all(frames.map(waitFrame));
@@ -60,6 +81,14 @@ async function rediff() {
       label.textContent = `${bad.status}: ${bad.message ?? ""}`;
       return;
     }
+    const { width, height } = frameBox(states);
+    for (const iframe of frames)
+      Object.assign(iframe.style, {
+        width: `${width}px`,
+        height: `${height}px`,
+      });
+    document.querySelector("main")!.classList.toggle("fit", fitToggle.checked);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
     const canvases = await Promise.all(
       frames.map((f) => f.contentWindow!.__frame!.rasterize({ width, height })),
     );
@@ -86,7 +115,7 @@ function load() {
   history.replaceState(
     null,
     "",
-    `?${new URLSearchParams({ fixture, theme, viewport })}`,
+    `?${new URLSearchParams({ fixture, theme, viewport, ...(fitToggle.checked ? {} : { fit: "0" }) })}`,
   );
   document.title = `${fixture || "pick a fixture"} · live pair`;
   if (!fixtures.some((f) => f.id === fixture)) {
@@ -109,5 +138,6 @@ function load() {
 picker.addEventListener("change", load);
 themeSelect.addEventListener("change", load);
 viewportSelect.addEventListener("change", load);
+fitToggle.addEventListener("change", load);
 $("rediff").addEventListener("click", () => void rediff());
 load();

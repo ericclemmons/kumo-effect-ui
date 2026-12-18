@@ -34,6 +34,12 @@
         padding: 12px;
         width: max-content;
       }
+      /* Fit: frames at their content box, stacking when the window is narrow. */
+      main.fit {
+        flex-wrap: wrap;
+        width: auto;
+        align-items: flex-start;
+      }
       figure {
         margin: 0;
       }
@@ -68,6 +74,11 @@
         <option value="desktop">desktop</option>
         <option value="mobile">mobile</option>
       </select>
+      <label
+        title="Size each frame to the fixture's content box (what the test compares) plus room for popups, and stack the frames when the window is narrow"
+      >
+        <input type="checkbox" id="fit" checked /> fit
+      </label>
       <button type="button" id="rediff">Re-diff</button>
       <span id="diff-label"></span>
     </header>
