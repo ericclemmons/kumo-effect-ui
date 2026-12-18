@@ -146,6 +146,20 @@ async function renderOnce(
     window.__parityReseed?.();
     await mount(root, fixture.tree);
     await window.__parityIdle!(100);
+    // Content still loading (the Artifacts mock answers after 220–600 ms plus
+    // jitter): wait it out, up to 5 s, then for 300 ms of quiet DOM, so both
+    // sides are captured at the same stage. A SkeletonLine fixture is a
+    // skeleton for good, so it only waits on aria-busy.
+    const loading =
+      fixture.component === "SkeletonLine"
+        ? '[aria-busy="true"]'
+        : '[aria-busy="true"], [style*="--skeleton-width"]';
+    if (document.querySelector(loading)) {
+      const deadline = performance.now() + 5_000;
+      while (document.querySelector(loading) && performance.now() < deadline)
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      await window.__parityIdle!(300);
+    }
     const size = crop(root);
     const background = getComputedStyle(document.body).backgroundColor;
     const state: FrameState = {
