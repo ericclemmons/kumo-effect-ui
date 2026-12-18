@@ -30,12 +30,11 @@ export default defineConfig({
   test: {
     include: ["test/**/*.browser.test.ts"],
     testTimeout: 120_000,
-    // One worker per test file: 3 component shards and 3 docs-page shards.
-    // More kept Eric's Mac above load 40 alongside the other agents. A docs
-    // state takes ~6.5 s (mostly waiting on navigation and settling) against
-    // ~0.45 s for a component state, so 4+2 left the docs shards on the
-    // critical path (~15 min); 3+3 evens them out at ~8-10 min.
-    maxWorkers: 6,
+    // One worker per test file: 2 component shards and 2 docs-page shards.
+    // Eric's Mac runs other agents too: at load 47, 6 workers made each state
+    // slower (render 187 -> 589 ms) and the run longer (1386 s), so 4. Back to 6
+    // (3+3) if that is slower once load is below 30.
+    maxWorkers: 4,
     // Starts both docs sites for test/docs.ts (skipped for a components-only filter).
     globalSetup: ["./src/docs-parity.ts"],
     browser: {

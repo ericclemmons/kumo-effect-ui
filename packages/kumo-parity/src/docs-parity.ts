@@ -122,16 +122,20 @@ const serverEnv = () =>
  * point at running ones. Skipped when the run filters to components only.
  */
 export default async function setup() {
-  // Results of component shards that no longer exist (`Button.3.json` after
-  // going from 4 to 3 shards) would read as current to agents.
-  const shards = fs
-    .readdirSync(path.join(PACKAGE_DIR, "test"))
-    .filter((f) => /^parity\.shard-\d+\.browser\.test\.ts$/.test(f)).length;
+  // Results of shards that no longer exist (`Button.2.json`, `docs.2.json`
+  // after going from 3 to 2 shards) would read as current to agents.
+  const tests = fs.readdirSync(path.join(PACKAGE_DIR, "test"));
+  const shards = (kind: string) =>
+    tests.filter((f) => f.startsWith(`${kind}.shard-`)).length;
+  const counts = { parity: shards("parity"), docs: shards("docs") };
   const results = path.join(PACKAGE_DIR, ".vitest-parity");
   if (fs.existsSync(results))
     for (const f of fs.readdirSync(results)) {
-      const shard = /^[A-Z]\w*\.(\d+)\.json$/.exec(f)?.[1];
-      if (shard && Number(shard) >= shards)
+      // <Component>.<n>.json from component shards, docs.<n>.json from docs shards.
+      const match = /^(?:([A-Z]\w*)|docs)\.(\d+)\.json$/.exec(f);
+      if (!match) continue;
+      const count = match[1] ? counts.parity : counts.docs;
+      if (Number(match[2]) >= count)
         fs.rmSync(path.join(results, f), { force: true });
     }
   if (!docsWanted()) return;

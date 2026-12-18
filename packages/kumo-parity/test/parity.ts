@@ -596,8 +596,7 @@ export function parityTests(shard: number, shards: number) {
         if (result.status === "missing") throw error;
         result.message ??= (error as Error).message;
         // Failed before the diff annotation, which carries the link otherwise.
-        if (result.diffPixels === undefined)
-          await ctx.annotate(live, "link");
+        if (result.diffPixels === undefined) await ctx.annotate(live, "link");
         // Whatever broke may have left a side half-rendered: start fresh, at
         // the next test, so this one's frames stay on screen.
         dropPending = true;
