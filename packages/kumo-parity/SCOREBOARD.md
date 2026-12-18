@@ -75,3 +75,145 @@ Known diffs, blocks:
 - DeleteResource `deleting`: the Loader spinner's phase at screenshot time (3–4 px).
 - `/blocks/page-header`: Astro hydrates these demos `client:visible`, so its full-page screenshot shows the off-screen demos' server markup (Tabs indicator `hidden`, `tabindex="-1"`); ours are hydrated. In the hero, whose tabs overflow, React's Tabs indicator measures the first tab 1.9 px narrower than its laid-out width (Tabs, navigation group).
 - `/blocks/artifacts` light 1440 (6 px, DOM equal): the underline Tabs indicator under "Files" anti-aliases its right edge 1 px further right, in three places. `--active-tab-width`/`-left` match to 4 decimals and the classes are verbatim, so it's sub-pixel rasterization in Tabs. Accepted.
+
+## Kit changes needed (effect/ui)
+
+Everything the port can't reach without changing `effect` (4.2.1). Paths are in `effect/src/ui/`, lines as of 4.2.1. Not filed upstream; that's Eric's call. "States" are parity fixtures or docs states that differ today, or that pass only through a port workaround.
+
+### 1. A text node that doesn't merge (`View.text(s, { split: true })`)
+
+- Where: `View.ts:558` `pushChild` folds each string or `Text` node into the previous `Text` node (lines 563–577), with no opt-out.
+- Why: React writes one DOM text node per JSX expression, and Chromium doesn't kern across text nodes. Merged text kerns and comes out narrower (0.03–1 px).
+- States: today, DeleteResource `worker` (6 px). Through the `textRuns` workaround (`utils/text-runs.ts`, one child component per run): Select `custom-rendering`, SelectStressTest `render-value-placeholder` and `multiple`, DatePicker `disabled-with-footer`, Pagination `i18n`, Sidebar `full-screen-mobile`, KumoPress, and `/skill`. The workaround costs a component instance per run and needs unique keys (the `/skill` render break, 822e8e84).
+- API: `View.text("r", { split: true })`, a `Text` node that `pushChild` keeps as its own DOM node.
+- Patch sketch:
+  ```ts
+  // View.ts, in pushChild, before merging
+  if (last !== undefined && last._tag === "Text" && !last.split && !node.split)
+    out[out.length - 1] = text(last.text + node.text);
+  else out.push(node);
+  ```
+  The renderer and hydration then treat a split `Text` as a boundary: on hydration, split the server's text node at its length.
+
+### 2. A Combobox `removedStatus` part (or `announceRemoved: false`)
+
+- Where: `kit/internal/combobox.ts:927` defines `removedStatus` (`role="status"`, visually hidden). `:1863` appends it inside every `chips` element.
+- Why: Base UI has no such region, so the chips element has one child more (DOM diff, 0 px). The kit also puts `aria-keyshortcuts` on each chip.
+- States: `combobox--demo-combobox-multiple…` (all 4), and Combobox on `/components/combobox` light 1440 DOM.
+- API: a `removedStatus` part the consumer places, or `announceRemoved: false` on the root props.
+- Patch sketch:
+  ```ts
+  // combobox.ts:1861
+  .forward((node) => props.announceRemoved === false ? node
+    : node.children(removedStatus.children(/* as today */)))
+  ```
+
+### 3. Slider style variables the consumer can replace
+
+- Where: `kit/Slider.ts:1006` (thumb `--slider-thumb-position`) and `:1037–1038` (indicator `--slider-indicator-start`/`-size`), each appended with `withStyle(node.elementAttrs.style, …)`, after the consumer's style. Hidden inputs use `:848` (`clip:rect(0,0,0,0)`).
+- Why: Base UI measures after mount and writes `--position` and `--start-position`/`--relative-size`/`--end-position` as percentages, with the hidden input styled `clip-path:inset(50%)`. The port has to write `calc()`s, and the kit's variables are appended as well, so the style attributes differ (0 px).
+- States: `/components/slider` light 1440 DOM (62 lines), and the Slider DOM checks for range and single-thumb demos.
+- API: `styleVars: false` on the root (the kit writes no variables; the consumer reads `positionOf` from the part's state), or a `thumbStyle(position)` and `indicatorStyle(start, size)` callback.
+- Patch sketch:
+  ```ts
+  // Slider.ts:1003
+  node.attr(
+    "style",
+    p.props.styleVars === false
+      ? node.elementAttrs.style
+      : withStyle(
+          node.elementAttrs.style,
+          "--slider-thumb-position:" + cssPercent(pos),
+        ),
+  );
+  ```
+
+### 4. Visually hidden style matching Base UI
+
+- Where: `kit/internal/attributes.ts:46–47` `visuallyHidden` (`position:absolute;…;margin:-1px;clip:rect(0,0,0,0)`), and `kit/Slider.ts:848`.
+- Why: Base UI's `visuallyHidden` is `clip-path:inset(50%);position:fixed;top:0;left:0;…;margin:0`. Every hidden input or status span differs in `style` (0 px).
+- States: the Slider, Checkbox, Switch and Radio hidden inputs on `/components/slider`, and the `/` light 1440 DOM line 678.
+- API: none; change the constant (or export it so a consumer can override it).
+- Patch sketch:
+  ```ts
+  export const visuallyHidden =
+    "border:0;clip-path:inset(50%);height:1px;margin:0;overflow:hidden;padding:0;position:fixed;top:0;left:0;white-space:nowrap;width:1px";
+  ```
+
+### 5. Positioning: size the popup with its fractional width
+
+- Where: `kit/Positioning.ts:1605–1607` `popupSize()` returns `node.offsetWidth`/`offsetHeight`, which round to whole pixels (also `:1653` for the arrow).
+- Why: floating-ui (Base UI) reads the fractional computed CSS size (`getCssDimensions`). A centered popup's x is `anchorCenter − width / 2`, so a 41.5px popup sits 0.25 px further left before both sides snap to device pixels (the kit `Math.round(origin + x)`, floating-ui `roundByDPR(x)`), which can tip it 1 px: `/` home "Add" tooltip at left 803px vs React's `translate(804px, …)`. b29e08c8 fixed that page's main cause (letter-spacing); the rounding stays for any fractional-width popup.
+- States: `/` (all 4) while the popup is fractional; any Tooltip, Popover or MenuBar popup with fractional text width.
+- API: none.
+- Patch sketch:
+  ```ts
+  const popupSize = (): Size => {
+    const { width, height } = node.getBoundingClientRect() // ÷ origin.scale
+    return { width: Math.max(0, width - bridged("left") - bridged("right")), height: … }
+  }
+  ```
+
+### 6. Textarea auto-resize (InputArea `autoResize`)
+
+- Where: `kit/Input.ts` has no textarea sizing; there is no Mount for it.
+- Why: Kumo measures `scrollHeight` and writes an inline `height`; the port uses `field-sizing-content`, so the style attribute differs and older engines don't resize.
+- States: `input-area--demo-input-area-auto-resize…` DOM, and `/components/input-area` light 1440 DOM.
+- API: `Input.autoResize({ minRows, maxRows })`, a Mount for a `<textarea>` that sets `style.height` from `scrollHeight` on input and on resize.
+- Patch sketch:
+  ```ts
+  export const AutoResize = Mount.make(
+    "AutoResize",
+    {},
+    (node: HTMLTextAreaElement) => {
+      const fit = () => {
+        node.style.height = "auto";
+        node.style.height = node.scrollHeight + "px";
+      };
+      fit();
+      node.addEventListener("input", fit); // released with the mount
+    },
+  );
+  ```
+
+### 7. Select highlights the selected option when it opens from `defaultOpen`
+
+- Where: `kit/Select.ts:1412` starts the model with `active: null`. Only the open-by-press path (`:612`) sets `active` to the selected item.
+- States: `select--demo-…default-open` (432 px), `toolbar/select-open` (488 px).
+- API: none; match Base UI.
+- Patch sketch:
+  ```ts
+  // Select.ts:1412
+  active: props.defaultOpen ? (selectedValues[0] ?? null) : null,
+  ```
+
+### 8. Popups: Base UI's dismiss spans, focus guards and outside `aria-hidden`
+
+- Where: `kit/internal/blocker.ts` (`dismissSpan`, `blockers`), used by `kit/Select.ts:231`, Combobox and Autocomplete. The kit blocks the page with its own layer instead of Base UI's focus-guard spans, `aria-owns` span and `aria-hidden`/`data-base-ui-inert` on outside elements.
+- States: Select, Combobox and Autocomplete open states (also `toolbar/select-open`, `toolbar/combobox-open`, `combobox/custom-trigger-open`), DOM only.
+- API: a `baseUiMarkup: true` (or `inertOutside: "aria-hidden"`) option on the popup that draws the same markers.
+- Patch sketch: in the open path, `for (const el of outsideSiblings(popup)) el.setAttribute("aria-hidden", "true")`, restored on close, plus two `data-base-ui-focus-guard` spans around the popup.
+
+### 9. Focus return on close (Popover, Dialog `alertdialog`, Toast)
+
+- Where: `kit/Popover.ts`, `kit/Dialog.ts` (backdrop press), `kit/Toast.ts` (F6).
+- Why: Base UI moves focus back to the trigger on Tab past the end (Popover), blurs to `<body>` after a backdrop press (`alertdialog`), and returns to the viewport on F6 after Escape (Toast). The kit stays on the popup or goes to the page.
+- States: focus-order checks for `popover--…`, `dialog--demo-alert…`, `toasty--…` (0 px).
+- API: none; match Base UI's focus rules.
+- Patch sketch: on `Tab` from the last tabbable with no next one, `trigger.focus()`; on backdrop press with `role: "alertdialog"`, `document.activeElement.blur()`.
+
+### 10. Toast data: views, actions and update bump
+
+- Where: `kit/Toast.ts` toast data schema (strings only).
+- States: Toasty demos with `content`/`actions` (port shows title and description only).
+- API: `content?: View.Content`, `actions?: ReadonlyArray<{ label; onPress }>` in the toast data, kept out of the serialized model (an id into a consumer-held map).
+
+### 11. Views with several roots and unkeyed sibling instances
+
+- Where: a component view returns one node (`Component.ts`), and two unkeyed instances of one component under the same parent share the instance path `/<name>` (`Renderer.ts:823`) and fail the whole view.
+- Why: React fragments and repeated unkeyed components just work. The port works around it: `scopedKey` on Collapsible, Toolbar, DropdownMenu, Tooltip, Popover, Tabs and Button (d245d8d1, d6bbaf8c); array-returning demos in the parity loader (KumoPress); Checkbox and Switch put their hidden input inside the root.
+- States: fixed through the workaround (KumoPress was an empty root before d6bbaf8c); Checkbox and Switch uncontrolled without a label still differ in DOM.
+- API: `View.fragment(...nodes)` as a view root, and a default key from sibling position (React's index key) when none is given.
+- Patch sketch: in the renderer's child reconciliation, `key ?? \`#${indexAmongSameType}\``; allow a `Fragment` node at a component root that mounts its children in place.
+
+Port-side, not kit: Toast's top-layer viewport (`popover="manual"`, popover resets) can be avoided with the kit's existing `topLayer: false` on the provider (`kit/Toast.ts:134`). The overlays group should try that before treating it as a gap.
