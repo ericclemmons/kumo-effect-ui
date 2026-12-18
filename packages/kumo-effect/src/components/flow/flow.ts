@@ -429,21 +429,25 @@ const LayoutFlow = Mount.makeStream(
           if (root && tree.kind === "list") walk(tree.children, root);
         };
 
-        // Layout resizes observed elements, so it runs in the next frame, as
-        // React's state update does, not inside the observer's callback.
-        let frame = 0;
-        let stale = false;
+        // Layout resizes observed elements, so it runs in a task after the
+        // observer's callback, as React's state update does (its scheduler
+        // posts a MessageChannel message). An animation frame would wait for
+        // a page that isn't drawing frames, leaving the layout a step behind.
+        let pending = false;
+        const run = () => {
+          pending = false;
+          if (!signal.aborted) layout();
+        };
+        const channel =
+          typeof view.MessageChannel === "undefined"
+            ? null
+            : new view.MessageChannel();
+        if (channel) channel.port1.onmessage = run;
         const scheduleLayout = () => {
-          if (frame) return;
-          frame = view.requestAnimationFrame(() => {
-            frame = 0;
-            if (stale) {
-              stale = false;
-              index();
-              observe();
-            }
-            layout();
-          });
+          if (pending) return;
+          pending = true;
+          if (channel) channel.port2.postMessage(null);
+          else view.setTimeout(run, 0);
         };
         const resizeObserver =
           typeof view.ResizeObserver === "undefined"
@@ -475,7 +479,7 @@ const LayoutFlow = Mount.makeStream(
           Effect.sync(() => {
             controller.abort();
             resizeObserver?.disconnect();
-            if (frame) view.cancelAnimationFrame(frame);
+            channel?.port1.close();
             document.body.style.cursor = "";
             document.body.style.userSelect = "";
           }),
@@ -489,25 +493,6 @@ const LayoutFlow = Mount.makeStream(
         void document.fonts?.ready.then(() => {
           if (!signal.aborted) scheduleLayout();
         });
-        // React observes each node through its ref, so a node element that is
-        // replaced (for example by hydration) is observed again. Watch for
-        // replaced elements; the connector paths are ours, so skip the svg.
-        const mutationObserver =
-          typeof view.MutationObserver === "undefined"
-            ? null
-            : new view.MutationObserver((records) => {
-                if (
-                  records.some(
-                    (record) =>
-                      record.target !== svg && !svg.contains(record.target),
-                  )
-                ) {
-                  stale = true;
-                  scheduleLayout();
-                }
-              });
-        mutationObserver?.observe(contents, { childList: true, subtree: true });
-        signal.addEventListener("abort", () => mutationObserver?.disconnect());
 
         wrapper.addEventListener(
           "wheel",
