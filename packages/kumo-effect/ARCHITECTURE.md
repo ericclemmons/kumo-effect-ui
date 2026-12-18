@@ -168,6 +168,13 @@ hand it to compound children drawn again by their parent (`Checkbox.Item`).
 - Charts (ECharts) → a `Mount` that hands the element to ECharts, same options.
 - Shiki (`@cloudflare/kumo/code`) → Shiki runs on the server at render time
   (SSR), so the highlighted HTML is identical.
+- Caller-supplied async loaders (React's `useLoader`, as in the Artifacts
+  block) → the root `Html.component` keeps every result in its Model, keyed by
+  the loader's name, the JSON of its args and a generation (never by the
+  function, which a caller may pass anew each render). Each wanted result is a
+  Subscription keyed the same way, so leaving a place aborts the loader's
+  `AbortSignal`. Parts are view functions that read one shared view value
+  built from the Model (`artifacts-data.ts`, `artifacts-context.ts`).
 
 ## Rule 3: the docs site
 
