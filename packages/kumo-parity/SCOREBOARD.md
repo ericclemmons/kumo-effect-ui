@@ -216,4 +216,12 @@ Everything the port can't reach without changing `effect` (4.2.1). Paths are in 
 - API: `View.fragment(...nodes)` as a view root, and a default key from sibling position (React's index key) when none is given.
 - Patch sketch: in the renderer's child reconciliation, `key ?? \`#${indexAmongSameType}\``; allow a `Fragment` node at a component root that mounts its children in place.
 
+### 12. Popups portaled to the end of `<body>`
+
+- Where: `kit/internal/topLayer.ts:69` (`layered`: a top-layer popover or, with `topLayer: false`, an ordinary element where the view draws it) and `kit/Tooltip.ts:889` (the positioner, likewise in Popover, Menu, Select, Combobox, Dialog and Toast). The renderer mounts every node where its view puts it, and has no way to place one under `<body>`.
+- Why: Base UI's `Portal` appends the popup to `<body>` (or a `container`), after the page. That sets its reading order in the accessibility tree and its stacking context. The port draws it in place, inside a `data-base-ui-portal` div next to the trigger, so the canonical DOM and AT reading order differ. Moving the node from a Mount would fight the renderer's reconciliation.
+- States: docs `/` (the home grid's open "Add" tooltip: the DOM diff and every later id shifted by 2); any open popup on a docs page with content after it.
+- API: `portal: "body" | Element` on popup roots (or a `View.portal(target, node)` node), mounting the subtree at the end of the target while keeping it in the owning component's instance tree. Combines with `topLayer: false` for Base UI's exact layering.
+- Patch sketch: in the DOM host, a `Portal` node kind whose children render into a host-owned container appended to the target (removed on unmount); hydration matches containers at the end of `<body>` by portal id; events still dispatch through the owning component.
+
 Port-side, not kit: Toast's top-layer viewport (`popover="manual"`, popover resets) can be avoided with the kit's existing `topLayer: false` on the provider (`kit/Toast.ts:134`). The overlays group should try that before treating it as a gap.
