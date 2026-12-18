@@ -1,4 +1,4 @@
-import { Button, cn, LayerCard, Text, Icon } from "@kumo-effect/kumo";
+import { Button, cn, LayerCard, Text, Icon, textRuns } from "@kumo-effect/kumo";
 import { CodeHighlighted } from "@kumo-effect/kumo/code";
 import {
   CheckCircleIcon,
@@ -230,8 +230,9 @@ const fontWeight =
             children: "Account settings",
           }),
       Text(h, {
+        // React's `This action is{" "}` is two text nodes.
         children: [
-          "This action is ",
+          ...textRuns(h, "required-intro", "This action is", " "),
           good
             ? Text(h, { as: "strong", bold: true, children: "required" })
             : Text(h, {
@@ -580,7 +581,7 @@ const DesignTipExample = <M>(
           size: 32,
           weight: "fill",
           className: cn(isGood ? "text-kumo-success" : "text-kumo-danger"),
-        }),
+        }).attr("aria-hidden", "true"),
         h.span
           .class(cn("sr-only"))
           .children(isGood ? "Recommended example" : "Example to avoid"),
