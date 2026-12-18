@@ -23,15 +23,20 @@ interface TokenDefinition {
 const fallback = (value: string) =>
   value.match(/^var\([^,]+,\s*(.+)\)$/)?.[1] ?? value;
 
-type Oklch = readonly [l: number, c: number, h: number];
+type Oklch = readonly [l: number, c: number, h: number, alpha?: number];
 
 const parseOklch = (value: string): Oklch | undefined => {
   const match = value.match(
-    /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)\s*\)$/,
+    /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)\s*(?:\/\s*([\d.]+)\s*)?\)$/,
   );
   if (!match) return undefined;
-  const [, l, percent, c, h] = match;
-  return [percent ? Number(l) / 100 : Number(l), Number(c), Number(h)];
+  const [, l, percent, c, h, alpha] = match;
+  return [
+    percent ? Number(l) / 100 : Number(l),
+    Number(c),
+    Number(h),
+    alpha === undefined ? 1 : Number(alpha),
+  ];
 };
 
 // `color-mix(in oklch, <oklch>, black N%)`; black has no hue, so the other's is kept.
@@ -46,7 +51,15 @@ const parseMix = (value: string): Oklch | undefined => {
 };
 
 // OKLCH → sRGB, clipped per channel as a 2D canvas draws it.
-const toHex = ([l, c, h]: Oklch) => {
+const toHex = ([l, c, h, alpha = 1]: Oklch) => {
+  // The canvas stores the pixel premultiplied by alpha; getImageData divides it back out.
+  const a8 = Math.round(alpha * 255);
+  const roundTrip = (byte: number) =>
+    a8 === 255
+      ? byte
+      : a8 === 0
+        ? 0
+        : Math.round((Math.round((byte * a8) / 255) * 255) / a8);
   const a = c * Math.cos((h * Math.PI) / 180);
   const b = c * Math.sin((h * Math.PI) / 180);
   const lms = [
@@ -63,8 +76,10 @@ const toHex = ([l, c, h]: Oklch) => {
     .map((x) => {
       const encoded =
         x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055;
-      const byte = Math.round(Math.min(1, Math.max(0, encoded)) * 255);
-      return byte.toString(16).padStart(2, "0");
+      const byte = roundTrip(
+        Math.round(Math.min(1, Math.max(0, encoded)) * 255),
+      );
+      return Math.min(255, byte).toString(16).padStart(2, "0");
     })
     .join("")}`;
 };

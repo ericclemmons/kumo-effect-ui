@@ -35,7 +35,11 @@ export const Heading = <M>(
     )
     .children(
       h.a
-        .attrs({ href: `#${id}`, "aria-label": `Link to section: ${text}` })
+        .attrs({
+          href: `#${id}`,
+          // Heading.astro reads the text from the rendered slot, still escaped.
+          "aria-label": `Link to section: ${text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}`,
+        })
         .class("no-underline hover:underline")
         .children(
           h.span
