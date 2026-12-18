@@ -13,6 +13,7 @@ import {
   canonicalBody,
   diffLines,
   open,
+  PARITY_NOW,
 } from "../../kumo-effect-docs/scripts/page-parity-lib.ts";
 import { PACKAGE_DIR } from "./paths.ts";
 
@@ -150,7 +151,7 @@ export default async function setup() {
           cwd: site.cwd,
           stdio: ["ignore", log, log],
           detached: true,
-          env: serverEnv(),
+          env: { ...serverEnv(), KUMO_DOCS_NOW: PARITY_NOW },
         });
         children.push(child);
         const deadline = Date.now() + 300_000;

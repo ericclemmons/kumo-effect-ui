@@ -194,6 +194,12 @@ export const settle = async (page: Page) => {
   );
 };
 
+/**
+ * The instant both docs sites see. The browser clock is set to it below; the
+ * Effect docs server reads it from `KUMO_DOCS_NOW` for server-rendered dates.
+ */
+export const PARITY_NOW = "2026-01-15T12:00:00.000Z";
+
 export const open = async (page: Page, url: string, theme: string) => {
   await page.addInitScript(
     (theme) => localStorage.setItem("theme", theme),
@@ -203,9 +209,7 @@ export const open = async (page: Page, url: string, theme: string) => {
   await page.addInitScript("window.__name = (f) => f");
   // Chart demos build their data from `Date.now()` and `Math.random()`:
   // one fixed clock and one seeded sequence give both sites the same data.
-  // The current hour, not a constant: Effect UI renders a DatePicker's month
-  // on the server, with the real date.
-  await page.clock.setFixedTime(Math.floor(Date.now() / 3_600_000) * 3_600_000);
+  await page.clock.setFixedTime(PARITY_NOW);
   await page.addInitScript(() => {
     let seed = 1;
     Math.random = () => {
