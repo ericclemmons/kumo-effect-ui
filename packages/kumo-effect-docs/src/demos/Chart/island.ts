@@ -30,15 +30,21 @@ const getIsDark = () => {
 export const initialIsDark = () =>
   typeof document === "undefined" ? false : getIsDark();
 
-/** Port of `useIsDarkMode`: the current mode, then every change. */
-export const darkModeSubscription = <M>(toMessage: (isDark: boolean) => M) =>
+/**
+ * Port of `useIsDarkMode`: the current mode (`initial`, which React already
+ * has from `useState(getIsDark)`), then every change.
+ */
+export const darkModeSubscription = <M>(
+  toMessage: (isDark: boolean, initial: boolean) => M,
+) =>
   Subscription.make(
     "darkMode",
     Stream.callback<M>((queue) =>
       Effect.acquireRelease(
         Effect.sync(() => {
-          const update = () => Queue.offerUnsafe(queue, toMessage(getIsDark()));
-          update();
+          const update = () =>
+            Queue.offerUnsafe(queue, toMessage(getIsDark(), false));
+          Queue.offerUnsafe(queue, toMessage(getIsDark(), true));
           const observer = new MutationObserver(update);
           observer.observe(document.documentElement, {
             attributes: true,
@@ -68,17 +74,48 @@ export const IslandFields = {
   /** Hydrated: on screen once (`client:visible`) or from the start (`client:only`). */
   hydrated: Schema.Boolean,
   isDarkMode: Schema.Boolean,
+  /** The mode markup colors use (see `markupIsDark`). */
+  markupDark: Schema.optional(Schema.Boolean),
 };
 
 export const IslandMessages = {
   Hydrated: {},
-  ChangedDarkMode: { isDarkMode: Schema.Boolean },
+  ChangedDarkMode: {
+    isDarkMode: Schema.Boolean,
+    initial: Schema.optional(Schema.Boolean),
+  },
 };
 
 export interface Island {
   readonly hydrated: boolean;
   readonly isDarkMode: boolean;
+  readonly markupDark?: boolean | undefined;
 }
+
+/**
+ * The mode for markup colors (legend dots), not ECharts options. React hydrates
+ * an island's server HTML, rendered light, with the page's mode already in
+ * state and doesn't patch the mismatched attributes, so that markup keeps the
+ * mode it first rendered in until the mode changes. Init `markupDark` with
+ * `initialIsDark()`: hydration adopts the server's model (light), a client
+ * mount gets the page's mode.
+ */
+export const markupIsDark = (island: Island) =>
+  island.markupDark ?? island.isDarkMode;
+
+/** `ChangedDarkMode`: `markupDark` follows once the mode really changes. */
+export const changedDarkMode = <T extends Island>(
+  model: T,
+  {
+    isDarkMode,
+    initial,
+  }: { isDarkMode: boolean; initial?: boolean | undefined },
+): T =>
+  initial
+    ? { ...model, isDarkMode }
+    : isDarkMode === model.isDarkMode
+      ? model
+      : { ...model, isDarkMode, markupDark: isDarkMode };
 
 /**
  * Runs the island's behavior around a stateful demo's view: until hydrated,
@@ -89,13 +126,16 @@ export const island = <H, D>(
   model: Island,
   messages: {
     readonly Hydrated: () => H;
-    readonly ChangedDarkMode: (args: { isDarkMode: boolean }) => D;
+    readonly ChangedDarkMode: (args: {
+      isDarkMode: boolean;
+      initial: boolean;
+    }) => D;
   },
 ) => ({
   subscriptions: model.hydrated
     ? [
-        darkModeSubscription((isDarkMode) =>
-          messages.ChangedDarkMode({ isDarkMode }),
+        darkModeSubscription((isDarkMode, initial) =>
+          messages.ChangedDarkMode({ isDarkMode, initial }),
         ),
       ]
     : [],
@@ -126,10 +166,11 @@ export const islandDemo = (
     init: () => ({
       hydrated: options.eager ?? false,
       isDarkMode: initialIsDark(),
+      markupDark: initialIsDark(),
     }),
     update: {
       Hydrated: ($) => $.evolve({ hydrated: true }),
-      ChangedDarkMode: ($, { isDarkMode }) => $.evolve({ isDarkMode }),
+      ChangedDarkMode: ($, args) => changedDarkMode($.model, args),
     },
     subscriptions: ({ model }) => island(model, DemoMessage).subscriptions,
     view: (h, model) => island(model, DemoMessage).root(view(h, model)),

@@ -36,6 +36,8 @@ import {
   ChartSlot,
   IslandFields,
   IslandMessages,
+  changedDarkMode,
+  markupIsDark,
   TimeseriesSlot,
   island,
   initialIsDark,
@@ -429,24 +431,25 @@ const legendStates = <M>(
 /**
  * Legend items with default variant showing semantic colors.
  */
-export const LegendDefaultDemo = islandDemo(
-  "LegendDefaultDemo",
-  (h, { isDarkMode }) =>
-    legendStates(
-      h,
-      isDarkMode,
-      ChartLegend.LargeItem,
-      "flex flex-wrap gap-4 divide-x divide-kumo-hairline",
-    ),
+export const LegendDefaultDemo = islandDemo("LegendDefaultDemo", (h, state) =>
+  legendStates(
+    h,
+    markupIsDark(state),
+    ChartLegend.LargeItem,
+    "flex flex-wrap gap-4 divide-x divide-kumo-hairline",
+  ),
 );
 
 /**
  * Legend items with compact variant using categorical colors.
  */
-export const LegendCompactDemo = islandDemo(
-  "LegendCompactDemo",
-  (h, { isDarkMode }) =>
-    legendStates(h, isDarkMode, ChartLegend.SmallItem, "flex flex-wrap gap-4"),
+export const LegendCompactDemo = islandDemo("LegendCompactDemo", (h, state) =>
+  legendStates(
+    h,
+    markupIsDark(state),
+    ChartLegend.SmallItem,
+    "flex flex-wrap gap-4",
+  ),
 );
 
 const barData = perMode((isDarkMode) => [
@@ -609,55 +612,55 @@ const percentileData = perMode((isDarkMode) => [
   },
 ]);
 
-export const ChartExampleDemo = islandDemo(
-  "ChartExampleDemo",
-  (h, { hydrated, isDarkMode }) =>
-    LayerCard(h, {
-      children: [
-        LayerCard.Secondary(h, { children: "Read latency" }),
-        LayerCard.Primary(h, {
-          children: [
-            h.div
-              .class("mb-2 flex gap-4 divide-x divide-kumo-hairline px-2")
-              .children(
-                ChartLegend.LargeItem(h, {
-                  name: "P99",
-                  color: ChartPalette.semantic("Attention", isDarkMode),
-                  value: "124",
-                  unit: "ms",
-                }),
-                ChartLegend.LargeItem(h, {
-                  name: "P95",
-                  color: ChartPalette.semantic("Warning", isDarkMode),
-                  value: "76",
-                  unit: "ms",
-                }),
-                ChartLegend.LargeItem(h, {
-                  name: "P75",
-                  color: ChartPalette.semantic("Neutral", isDarkMode),
-                  value: "32",
-                  unit: "ms",
-                }),
-                ChartLegend.LargeItem(h, {
-                  name: "P50",
-                  color: ChartPalette.semantic("Neutral", isDarkMode),
-                  value: "10",
-                  unit: "ms",
-                }),
-              ),
-            TimeseriesSlot(h, hydrated, {
-              xAxisName: "Time (UTC)",
-              echarts: registered(),
-              isDarkMode,
-              data: percentileData(isDarkMode),
-              height: 300,
-              tooltipFooter: "Percentiles use a five-minute rolling window.",
-            }),
-          ],
-        }),
-      ],
-    }),
-);
+export const ChartExampleDemo = islandDemo("ChartExampleDemo", (h, state) => {
+  const { hydrated, isDarkMode } = state;
+  const markupDark = markupIsDark(state);
+  return LayerCard(h, {
+    children: [
+      LayerCard.Secondary(h, { children: "Read latency" }),
+      LayerCard.Primary(h, {
+        children: [
+          h.div
+            .class("mb-2 flex gap-4 divide-x divide-kumo-hairline px-2")
+            .children(
+              ChartLegend.LargeItem(h, {
+                name: "P99",
+                color: ChartPalette.semantic("Attention", markupDark),
+                value: "124",
+                unit: "ms",
+              }),
+              ChartLegend.LargeItem(h, {
+                name: "P95",
+                color: ChartPalette.semantic("Warning", markupDark),
+                value: "76",
+                unit: "ms",
+              }),
+              ChartLegend.LargeItem(h, {
+                name: "P75",
+                color: ChartPalette.semantic("Neutral", markupDark),
+                value: "32",
+                unit: "ms",
+              }),
+              ChartLegend.LargeItem(h, {
+                name: "P50",
+                color: ChartPalette.semantic("Neutral", markupDark),
+                value: "10",
+                unit: "ms",
+              }),
+            ),
+          TimeseriesSlot(h, hydrated, {
+            xAxisName: "Time (UTC)",
+            echarts: registered(),
+            isDarkMode,
+            data: percentileData(isDarkMode),
+            height: 300,
+            tooltipFooter: "Percentiles use a five-minute rolling window.",
+          }),
+        ],
+      }),
+    ],
+  });
+});
 
 const legendSeries = perMode((isDarkMode) => [
   {
@@ -715,11 +718,12 @@ const LegendHighlight = Html.component({
   init: () => ({
     hydrated: false,
     isDarkMode: initialIsDark(),
+    markupDark: initialIsDark(),
     hoveredSeries: null,
   }),
   update: {
     Hydrated: ($) => $.evolve({ hydrated: true }),
-    ChangedDarkMode: ($, { isDarkMode }) => $.evolve({ isDarkMode }),
+    ChangedDarkMode: ($, args) => changedDarkMode($.model, args),
     HoveredSeries: ($, { name }) => $.evolve({ hoveredSeries: name }),
   },
   subscriptions: ({ model }) =>
@@ -733,7 +737,7 @@ const LegendHighlight = Html.component({
           LayerCard.Primary(h, {
             children: [
               h.div.class("mb-2 flex divide-x divide-kumo-line px-2").children(
-                ...legendSeries(isDarkMode).map((s) =>
+                ...legendSeries(markupIsDark(model)).map((s) =>
                   ChartLegend.LargeItem(h, {
                     name: s.name,
                     color: s.color,
@@ -806,14 +810,17 @@ const LegendOnClick = Html.component({
   init: () => ({
     hydrated: false,
     isDarkMode: initialIsDark(),
+    markupDark: initialIsDark(),
     hiddenSeries: {},
   }),
   update: {
     Hydrated: ($) => $.evolve({ hydrated: true }),
     // A theme switch re-inits the ECharts instance, resetting legend
     // selection to all-visible. Reset our state to match.
-    ChangedDarkMode: ($, { isDarkMode }) =>
-      $.evolve({ isDarkMode, hiddenSeries: {} }),
+    ChangedDarkMode: ($, args) => ({
+      ...changedDarkMode($.model, args),
+      hiddenSeries: {},
+    }),
     ClickedSeries: ($, { name }) =>
       $.evolve({ hiddenSeries: () => hiddenAfterClick($.model, name) }),
   },
@@ -828,7 +835,7 @@ const LegendOnClick = Html.component({
           LayerCard.Primary(h, {
             children: [
               h.div.class("mb-2 flex divide-x divide-kumo-line px-2").children(
-                ...legendSeries(isDarkMode).map((s) =>
+                ...legendSeries(markupIsDark(model)).map((s) =>
                   ChartLegend.LargeItem(h, {
                     name: s.name,
                     color: s.color,
