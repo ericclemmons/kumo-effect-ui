@@ -168,12 +168,8 @@ export default async function setup() {
             ...serverEnv(),
             KUMO_DOCS_NOW: PARITY_NOW,
             // Server-rendered randoms from one seeded sequence per page request.
-            NODE_OPTIONS: [
-              process.env.NODE_OPTIONS,
-              `--import=${pathToFileURL(path.join(PACKAGES, "kumo-effect-docs/scripts/seeded-random.mjs")).href}`,
-            ]
-              .filter(Boolean)
-              .join(" "),
+            // Not Vitest's own NODE_OPTIONS: serverEnv() drops them on purpose.
+            NODE_OPTIONS: `--import=${pathToFileURL(path.join(PACKAGES, "kumo-effect-docs/scripts/seeded-random.mjs")).href}`,
           },
         });
         children.push(child);
