@@ -73,4 +73,4 @@ Known diffs, blocks:
 - DeleteResource `worker`: React writes `{resourceType.toLowerCase()}` and `.` as two text nodes, so Chromium doesn't kern "r." across them (6 px). Effect UI merges adjacent text into one node by design (`View.children`), so the pair kerns.
 - DeleteResource `deleting`: the Loader spinner's phase at screenshot time (3–4 px).
 - `/blocks/page-header`: Astro hydrates these demos `client:visible`, so its full-page screenshot shows the off-screen demos' server markup (Tabs indicator `hidden`, `tabindex="-1"`); ours are hydrated. In the hero, whose tabs overflow, React's Tabs indicator measures the first tab 1.9 px narrower than its laid-out width (Tabs, navigation group).
-- `@cloudflare/kumo@latest` (2.22.0) adds an `artifacts` block (~17k lines). Not ported here.
+- `/blocks/artifacts` light 1440 (6 px, DOM equal): the underline Tabs indicator under "Files" anti-aliases its right edge 1 px further right, in three places. `--active-tab-width`/`-left` match to 4 decimals and the classes are verbatim, so it's sub-pixel rasterization in Tabs. Accepted.
