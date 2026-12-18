@@ -8,6 +8,7 @@ import {
   type SidebarParts,
   type SidebarState,
   scrollSidebarToItem,
+  textRuns,
 } from "@kumo-effect/kumo";
 import { ArrowLeftIcon } from "@kumo-effect/kumo/icons/ArrowLeft";
 import { ArrowsLeftRightIcon } from "@kumo-effect/kumo/icons/ArrowsLeftRight";
@@ -1662,7 +1663,7 @@ const SidebarFullScreenMobile = Html.component({
             ),
           h.span
             .class("w-14 shrink-0 text-right tabular-nums")
-            .children(String(width), "px"),
+            .children(textRuns(h, "sidebar-viewport-width", width, "px")),
         ),
       h.div
         .class(

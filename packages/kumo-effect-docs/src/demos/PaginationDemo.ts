@@ -1,5 +1,5 @@
 // Port of kumo-docs-astro/src/components/demos/PaginationDemo.tsx.
-import { Pagination } from "@kumo-effect/kumo";
+import { Pagination, textRuns } from "@kumo-effect/kumo";
 import { Schema } from "effect";
 import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
@@ -279,11 +279,9 @@ const PaginationI18n = pageComponent(
         Pagination.Info(h, {
           children: ({ pageShowingRange, totalCount }) => [
             // JSX's text nodes: `Affichage de{" "}` and ` sur{" "}` are two each.
-            "Affichage de",
-            " ",
+            textRuns(h, "pagination-i18n-before", "Affichage de", " "),
             h.span.class("tabular-nums").children(pageShowingRange),
-            " sur",
-            " ",
+            textRuns(h, "pagination-i18n-between", " sur", " "),
             h.span.class("tabular-nums").children(String(totalCount)),
           ],
         }),
