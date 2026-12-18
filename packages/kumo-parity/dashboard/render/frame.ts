@@ -159,7 +159,7 @@ let focusStart = 0;
 const logFocus = (event: FocusEvent) => {
   const log = (window.__parityFocusLog ??= []);
   if (log.length >= 50) return;
-  // The frame element's state at the time (opacity 0 while settling, 1 for its
+  // The frame element's state at the time (hidden while settling, visible for its
   // screenshot), whether this document has focus, and its visibilityState.
   const el = window.frameElement as HTMLElement | null;
   const frame = `opacity ${el?.style.opacity || "?"} visibility ${el ? parent.getComputedStyle(el).visibility : "?"} hasFocus ${document.hasFocus()} ${document.visibilityState}`;

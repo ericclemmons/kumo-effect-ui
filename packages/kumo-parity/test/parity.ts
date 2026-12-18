@@ -113,7 +113,7 @@ function waitFrame(iframe: HTMLIFrameElement): Promise<FrameState> {
 }
 
 async function pixels(iframe: HTMLIFrameElement) {
-  iframe.style.opacity = "1";
+  iframe.style.visibility = "visible";
   await new Promise((resolve) => requestAnimationFrame(resolve));
   const base64 = (await page.screenshot({
     element: iframe,
@@ -124,7 +124,7 @@ async function pixels(iframe: HTMLIFrameElement) {
     // into a parity failure.
     timeout: 30_000,
   } as Parameters<typeof page.screenshot>[0])) as unknown as string;
-  iframe.style.opacity = "0";
+  iframe.style.visibility = "hidden";
   const image = new Image();
   image.src = `data:image/png;base64,${base64}`;
   await image.decode();
@@ -333,13 +333,11 @@ const query = (fixtureId: string, theme: string) =>
 const SIDES = ["reference", "candidate"] as const;
 
 // Both sides sit at the same spot (0,0) and take turns being visible: an
-// element's paint can depend on where it sits on the page. Hidden is opacity 0,
-// not visibility: Chrome won't focus anything in a visibility:hidden frame, so
-// Base UI's focus on open (Dialog.Close, in a rAF after mount) silently failed.
+// element's paint can depend on where it sits on the page.
 function sideFrame(src: string, viewport: keyof typeof VIEWPORTS) {
   const iframe = document.createElement("iframe");
   iframe.style.cssText =
-    "border:0;display:block;position:fixed;left:0;top:0;opacity:0";
+    "border:0;display:block;position:fixed;left:0;top:0;visibility:hidden";
   sizeFrame(iframe, VIEWPORTS[viewport]);
   iframe.src = src;
   document.body.append(iframe);
@@ -445,7 +443,7 @@ function cleanupPrevious() {
   if (dropPending) dropFrames();
   dropPending = false;
   for (const iframe of document.querySelectorAll("iframe"))
-    iframe.style.opacity = "0";
+    iframe.style.visibility = "hidden";
 }
 
 /** Back to the measuring spot: fixed at (0,0), hidden. */
@@ -454,7 +452,7 @@ function measuring(iframe: HTMLIFrameElement) {
     position: "fixed",
     left: "0px",
     top: "0px",
-    opacity: "0",
+    visibility: "hidden",
   });
 }
 
