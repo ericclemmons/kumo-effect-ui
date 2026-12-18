@@ -184,6 +184,19 @@ export const settle = async (page: Page) => {
     for (let i = 0; i < 2; i++)
       await new Promise((resolve) => requestAnimationFrame(resolve));
   });
+  // Scrolling back to the top hides the sticky header title with a 200 ms
+  // fade that can still be running here; light 1440 only passed because its
+  // DOM compare ran first.
+  await page
+    .waitForFunction(
+      () =>
+        !document
+          .getAnimations()
+          .some((a) => a instanceof CSSTransition && a.playState === "running"),
+      undefined,
+      { timeout: 5_000 },
+    )
+    .catch(() => undefined);
   // Playwright's `animations: "disabled"` skips SMIL, so Loader spinners
   // would differ by load time.
   await page.evaluate(() =>
