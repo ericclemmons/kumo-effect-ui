@@ -1,4 +1,8 @@
-import * as echarts from "echarts";
+import * as echartsCharts from "echarts/charts";
+import * as echartsComponents from "echarts/components";
+import * as echarts from "echarts/core";
+import * as echartsFeatures from "echarts/features";
+import * as echartsRenderers from "echarts/renderers";
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import {
@@ -650,8 +654,24 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
   v !== null &&
   [Object.prototype, null].includes(Object.getPrototypeOf(v));
 
-// `{ module: "echarts" }` stands for the consumer's ECharts import.
-const modules: Record<string, unknown> = { echarts };
+// `{ module: "echarts" }` stands for the consumer's ECharts import: the full
+// package, registered on first use rather than at import, so a page that
+// loads this renderer without drawing a fixture chart (the docs site)
+// registers only what its own charts import.
+const fullEcharts = () => {
+  echarts.use(
+    [
+      echartsCharts,
+      echartsComponents,
+      echartsFeatures,
+      echartsRenderers,
+    ].flatMap((group) => Object.values(group)) as Parameters<
+      typeof echarts.use
+    >[0],
+  );
+  return echarts;
+};
+const modules: Record<string, () => unknown> = { echarts: fullEcharts };
 
 const iconNode = <M>(
   h: Html.H<M>,
@@ -681,7 +701,7 @@ const toProp = <M>(
     typeof value.module === "string" &&
     Object.keys(value).length === 1
   ) {
-    return modules[value.module];
+    return modules[value.module]?.();
   }
   if (
     isRecord(value) &&
