@@ -432,10 +432,16 @@ const LayoutFlow = Mount.makeStream(
         // Layout resizes observed elements, so it runs in the next frame, as
         // React's state update does, not inside the observer's callback.
         let frame = 0;
+        let stale = false;
         const scheduleLayout = () => {
           if (frame) return;
           frame = view.requestAnimationFrame(() => {
             frame = 0;
+            if (stale) {
+              stale = false;
+              index();
+              observe();
+            }
             layout();
           });
         };
@@ -483,6 +489,25 @@ const LayoutFlow = Mount.makeStream(
         void document.fonts?.ready.then(() => {
           if (!signal.aborted) scheduleLayout();
         });
+        // React observes each node through its ref, so a node element that is
+        // replaced (for example by hydration) is observed again. Watch for
+        // replaced elements; the connector paths are ours, so skip the svg.
+        const mutationObserver =
+          typeof view.MutationObserver === "undefined"
+            ? null
+            : new view.MutationObserver((records) => {
+                if (
+                  records.some(
+                    (record) =>
+                      record.target !== svg && !svg.contains(record.target),
+                  )
+                ) {
+                  stale = true;
+                  scheduleLayout();
+                }
+              });
+        mutationObserver?.observe(contents, { childList: true, subtree: true });
+        signal.addEventListener("abort", () => mutationObserver?.disconnect());
 
         wrapper.addEventListener(
           "wheel",
