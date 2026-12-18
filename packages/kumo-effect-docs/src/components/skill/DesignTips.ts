@@ -633,7 +633,8 @@ export const DesignTips = <M>(h: Html.H<M>) =>
               variant: "secondary",
               DANGEROUS_className: "text-xl font-semibold hidden md:block",
               as: "span",
-              children: `${tipIndex + 1}.`,
+              // React's `{tipIndex + 1}.` is two text nodes.
+              children: textRuns(h, `tip-number-${tip.id}`, tipIndex + 1, "."),
             }),
             h.span.children(...inline(h, tip.title)),
           ),
