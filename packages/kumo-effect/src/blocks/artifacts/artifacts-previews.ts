@@ -11,7 +11,9 @@ import { Command, Subscription, UiSchema, View } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Button } from "../../components/button/button.ts";
 import { Link } from "../../components/link/link.ts";
+import { Table } from "../../components/table/table.ts";
 import { cn } from "../../utils/cn.ts";
+import type { Children } from "../../utils/props.ts";
 import { ArtifactsLink, type ArtifactsView } from "./artifacts-context.ts";
 import {
   ArtifactsDiffList,
@@ -505,49 +507,31 @@ const splitRow = (line: string) =>
     .split("|")
     .map((cell) => cell.trim());
 
-// Kumo's Table, as `@cloudflare/kumo` renders it with its defaults: there's
-// no kumo-effect Table yet.
-const TABLE_CLASSES = cn(
-  "isolate w-full",
-  "[&_td]:p-3",
-  "[&_th]:border-b [&_th]:border-kumo-fill [&_th]:p-3 [&_th]:text-base [&_th]:font-semibold",
-  "[&_th]:bg-kumo-base",
-  "text-left text-base text-kumo-default",
-);
-const TABLE_ROW_CLASSES =
-  "even:bg-kumo-elevated [--kumo-table-row-bg:var(--color-kumo-base)] even:[--kumo-table-row-bg:var(--color-kumo-elevated)]";
-
 function KumoTable<M>(
   h: Html.H<M>,
   head: readonly unknown[],
   rows: readonly (readonly unknown[])[],
 ) {
-  return h.table
-    .class(TABLE_CLASSES)
-    .children(
-      h.thead
-        .class("group/header")
-        .children(
-          h.tr
-            .class(TABLE_ROW_CLASSES)
-            .children(
-              ...head.map((cell) =>
-                h.th.class("group relative").children(cell as any),
-              ),
+  return Table(h, {
+    children: [
+      Table.Header(h, {
+        children: Table.Row(h, {
+          children: head.map((cell) =>
+            Table.Head(h, { children: cell as Children<M> }),
+          ),
+        }),
+      }),
+      Table.Body(h, {
+        children: rows.map((row) =>
+          Table.Row(h, {
+            children: row.map((cell) =>
+              Table.Cell(h, { children: cell as Children<M> }),
             ),
+          }),
         ),
-      h.tbody.children(
-        ...rows.map((row) =>
-          h.tr
-            .class(TABLE_ROW_CLASSES)
-            .children(
-              ...row.map((cell) =>
-                h.td.attr("class", "").children(cell as any),
-              ),
-            ),
-        ),
-      ),
-    );
+      }),
+    ],
+  });
 }
 
 /** Block Markdown: headings, paragraphs, lists, code fences, quotes, rules and tables. */
