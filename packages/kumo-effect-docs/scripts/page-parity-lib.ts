@@ -176,6 +176,13 @@ export const settle = async (page: Page) => {
       window.scrollTo(0, y);
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
+    // Back up in half-screen steps rather than jumping: the table of contents
+    // keeps the last heading it saw, so when no heading is in view at the top
+    // both sites end on the first heading below the fold.
+    for (let y = window.scrollY; y > 0; y -= window.innerHeight / 2) {
+      window.scrollTo(0, y);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
     window.scrollTo(0, 0);
   });
   await page.waitForTimeout(1500);
