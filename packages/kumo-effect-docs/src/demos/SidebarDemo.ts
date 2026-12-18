@@ -973,9 +973,13 @@ const SidebarSlidingViews = Html.component({
                 h.p
                   .class("font-medium text-kumo-default")
                   .children(
-                    "Active: ",
-                    surface === "account" ? "Account" : "Zone",
-                    " surface",
+                    textRuns(
+                      h,
+                      "sidebar-active-surface",
+                      "Active: ",
+                      surface === "account" ? "Account" : "Zone",
+                      " surface",
+                    ),
                   ),
                 h.p.children("Click the header button to slide between views"),
               ),
