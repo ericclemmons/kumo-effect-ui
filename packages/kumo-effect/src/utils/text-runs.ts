@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import { View } from "effect/ui";
 import { Html } from "effect/ui/html";
 
 const TextRun = Html.component({
@@ -10,7 +11,7 @@ const TextRun = Html.component({
 }).make({
   init: () => null,
   update: ($) => $,
-  view: (h) => h.props.text,
+  view: (h) => View.text(h.props.text),
 });
 
 /**
@@ -26,4 +27,6 @@ export const textRuns = <M>(
   key: string,
   ...runs: ReadonlyArray<string | number>
 ) =>
-  runs.map((run, i) => TextRun(h, { key: `${key}/${i}`, props: { text: String(run) } }));
+  runs.map((run, i) =>
+    TextRun(h, { key: `${key}/${i}`, props: { text: String(run) } }),
+  );
