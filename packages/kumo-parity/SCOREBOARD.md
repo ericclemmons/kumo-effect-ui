@@ -49,7 +49,7 @@ Known gaps (fix when `effect/ui/kit` allows it, not with local focus hacks):
 - Popover: Tab past the end of the document. Base UI moves focus back to the trigger; the kit doesn't.
 - Dialog `role: "alertdialog"`: after a backdrop press, the kit keeps focus on the popup; Base UI blurs to body.
 - Toast: F6 after Escape closes the focused toast. Base UI returns to the viewport; the kit goes to the page.
-- Toast: the kit's viewport is a manual popover in the top layer, not a `<body>` portal, so it adds `popover="manual"` and popover-box resets to the viewport's `style`, a visually hidden `aria-live="assertive"` region, and `data-toast-root` plus `touch-action: none` on each root. Kept as is: a modal Dialog would otherwise cover and block toasts. Classes, ids and every other attribute match.
+- Toast: the kit adds a visually hidden `aria-live="assertive"` region inside the viewport, and `data-toast-root` plus `touch-action: none` on each root. The viewport is an ordinary element drawn in place (the kit's `topLayer: false`, 0f4ac62b), not a `<body>` portal (kit gap 12). Classes, ids and every other attribute match.
 - Toast: the kit's toast data holds strings only, so `content`, `actions` and the update bump aren't supported.
 - Tooltip / MenuBar: the kit's `Positioning.popupSize()` uses integer `offsetWidth`, so a popup with a fractional width can sit 1px off.
 
@@ -224,4 +224,4 @@ Everything the port can't reach without changing `effect` (4.2.1). Paths are in 
 - API: `portal: "body" | Element` on popup roots (or a `View.portal(target, node)` node), mounting the subtree at the end of the target while keeping it in the owning component's instance tree. Combines with `topLayer: false` for Base UI's exact layering.
 - Patch sketch: in the DOM host, a `Portal` node kind whose children render into a host-owned container appended to the target (removed on unmount); hydration matches containers at the end of `<body>` by portal id; events still dispatch through the owning component.
 
-Port-side, not kit: Toast's top-layer viewport (`popover="manual"`, popover resets) can be avoided with the kit's existing `topLayer: false` on the provider (`kit/Toast.ts:134`). The overlays group should try that before treating it as a gap.
+Port-side, done: Toast's top-layer viewport (`popover="manual"`, popover resets) is gone, using the kit's existing `topLayer: false` on the provider (`kit/Toast.ts:134`, 0f4ac62b). Toasty 9/9 and docs `/components/toast` still pass.
