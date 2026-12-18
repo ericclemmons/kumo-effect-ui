@@ -1261,24 +1261,21 @@ const SidebarScrollToItem = Html.component({
             ],
           }),
           DemoMain(h, [
-            h.div
-              .class("flex flex-col items-center gap-2")
-              .children(
-                h.p.children("Jump to any tagged item."),
-                h.div
-                  .class("flex flex-wrap justify-center gap-2")
-                  .children(
-                    ...(
-                      ["home", "workers", "zero-trust", "settings"] as const
-                    ).map((id) =>
-                      h.button
-                        .attr("type", "button")
-                        .class(demoButtonClass)
-                        .on("click", ScrollMessage.RequestedScroll({ id }))
-                        .children("Scroll to ", id),
-                    ),
-                  ),
+            h.div.class("flex flex-col items-center gap-2").children(
+              h.p.children("Jump to any tagged item."),
+              h.div.class("flex flex-wrap justify-center gap-2").children(
+                ...(["home", "workers", "zero-trust", "settings"] as const).map(
+                  (id) =>
+                    h.button
+                      .attr("type", "button")
+                      .class(demoButtonClass)
+                      .on("click", ScrollMessage.RequestedScroll({ id }))
+                      .children(
+                        textRuns(h, `scroll-to-${id}`, "Scroll to ", id),
+                      ),
+                ),
               ),
+            ),
           ]),
         ],
       }),
