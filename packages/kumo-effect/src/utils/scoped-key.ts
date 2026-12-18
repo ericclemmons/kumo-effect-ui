@@ -35,19 +35,23 @@ export const scopedKey = <M>(
 
 /**
  * Wraps a render closure that a component runs again on its own (a
- * provider's `view`), so every run counts `scopedKey` from where the counts
- * stood when the closure was made. Its keys then stay the same across runs,
- * instead of a second run in the same pass taking `key~2` and replacing the
- * nodes of the first.
+ * provider's `view`), so a later run counts `scopedKey` from where the first
+ * run started. Its keys then stay the same across runs, instead of a second
+ * run in the same pass taking `key~2` and replacing the nodes of the first.
+ * The first run counts on from the live counts, as an unwrapped closure
+ * does: a kit can run it after siblings drawn later have taken their keys.
  */
 export const restartScopedKeys = <M, A extends ReadonlyArray<unknown>, R>(
   h: Html.H<M>,
   view: (...args: A) => R,
 ): ((...args: A) => R) => {
-  const start = new Map(scopes.get(h));
+  let start: Map<string, number> | undefined;
   return (...args) => {
-    scopes.set(h, new Map(start));
-    queueMicrotask(() => scopes.delete(h));
+    if (start === undefined) start = new Map(scopes.get(h));
+    else {
+      scopes.set(h, new Map(start));
+      queueMicrotask(() => scopes.delete(h));
+    }
     return view(...args);
   };
 };
