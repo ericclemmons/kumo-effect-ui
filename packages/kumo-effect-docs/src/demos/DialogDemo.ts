@@ -1,5 +1,6 @@
 import {
   Button,
+  type Children,
   Combobox,
   Dialog,
   type DialogParts,
@@ -7,6 +8,7 @@ import {
   Icon,
   type KumoDialogSize,
   Select,
+  textRuns,
 } from "@kumo-effect/kumo";
 import { WarningIcon, XIcon } from "@kumo-effect/kumo/icons";
 import type { View } from "effect/ui";
@@ -16,7 +18,7 @@ import { untitled } from "../lib/untitled.ts";
 const trigger = <M>(
   h: Html.H<M>,
   dialog: DialogParts,
-  label: string,
+  label: Children<M>,
   variant?: "secondary" | "destructive",
 ) =>
   Dialog.Trigger(h, dialog, {
@@ -376,7 +378,12 @@ export const DialogSizesDemo = <M>(h: Html.H<M>) =>
       Dialog.Root(h, {
         key: size,
         children: (dialog) => [
-          trigger(h, dialog, `${label} (${width})`, "secondary"),
+          trigger(
+            h,
+            dialog,
+            textRuns(h, `dialog-size-${size}`, label, " (", width, ")"),
+            "secondary",
+          ),
           Dialog.Content(h, dialog, {
             size,
             className: "p-8",
