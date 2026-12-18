@@ -5,6 +5,7 @@
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import pixelmatch from "pixelmatch";
 import type { Page } from "playwright";
 import { PNG } from "pngjs";
@@ -163,7 +164,17 @@ export default async function setup() {
           cwd: site.cwd,
           stdio: ["ignore", log, log],
           detached: true,
-          env: { ...serverEnv(), KUMO_DOCS_NOW: PARITY_NOW },
+          env: {
+            ...serverEnv(),
+            KUMO_DOCS_NOW: PARITY_NOW,
+            // Server-rendered randoms from one seeded sequence per page request.
+            NODE_OPTIONS: [
+              process.env.NODE_OPTIONS,
+              `--import=${pathToFileURL(path.join(PACKAGES, "kumo-effect-docs/scripts/seeded-random.mjs")).href}`,
+            ]
+              .filter(Boolean)
+              .join(" "),
+          },
         });
         children.push(child);
         const deadline = Date.now() + 300_000;
