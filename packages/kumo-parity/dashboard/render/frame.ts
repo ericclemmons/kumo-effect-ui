@@ -30,6 +30,8 @@ declare global {
     __frameCleanup?: () => Promise<void>;
     /** Reused frames (`?reuse`): unmount the last fixture, then render this one. */
     __parityRender?: (fixtureId: string, theme: string) => Promise<FrameState>;
+    /** focusin/focusout since the last mount started, for failing parity rows. */
+    __parityFocusLog?: string[];
   }
 }
 
@@ -133,6 +135,40 @@ const NOT_RENDERED = {
   rasterize: () => Promise.reject(new Error("not rendered")),
 };
 
+/** `div#root[0]>button[2][aria-label=Close]`, from <body>. */
+function focusPath(el: EventTarget | null) {
+  if (!(el instanceof Element)) return el ? "document" : "null";
+  const parts: string[] = [];
+  for (
+    let node: Element | null = el;
+    node && node !== document.body;
+    node = node.parentElement
+  ) {
+    const index = node.parentElement
+      ? [...node.parentElement.children].indexOf(node)
+      : 0;
+    const label = node.getAttribute("aria-label");
+    parts.unshift(
+      `${node.tagName.toLowerCase()}${node.id ? `#${node.id}` : ""}[${index}]${label ? `[aria-label=${label}]` : ""}`,
+    );
+  }
+  return parts.join(">") || "body";
+}
+
+let focusStart = 0;
+const logFocus = (event: FocusEvent) => {
+  const log = (window.__parityFocusLog ??= []);
+  if (log.length >= 50) return;
+  // The frame's visibility at the time: hidden while measuring, visible as the live pair.
+  const frame =
+    (window.frameElement as HTMLElement | null)?.style.visibility || "?";
+  log.push(
+    `${Math.round(performance.now() - focusStart)}ms ${event.type} ${focusPath(event.target)} (related ${focusPath(event.relatedTarget)}, frame ${frame})`,
+  );
+};
+document.addEventListener("focusin", logFocus, true);
+document.addEventListener("focusout", logFocus, true);
+
 async function renderOnce(
   mount: Mount,
   root: HTMLElement,
@@ -148,6 +184,8 @@ async function renderOnce(
     const fixture = fixtures.find((f) => f.id === fixtureId);
     if (!fixture) throw new Error(`Unknown fixture ${fixtureId}`);
     window.__parityReseed?.();
+    window.__parityFocusLog = [];
+    focusStart = performance.now();
     await mount(root, fixture.tree);
     await window.__parityIdle!(100);
     // Content still loading (the Artifacts mock answers after 220–600 ms plus

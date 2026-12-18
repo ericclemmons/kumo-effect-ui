@@ -33,6 +33,8 @@ export interface VitestParityResult {
     kumo: { path: string; focusVisible: boolean };
     effect: { path: string; focusVisible: boolean };
   };
+  /** Failing states: each side's focusin/focusout from mount until capture (ms since mount, target, relatedTarget). */
+  focusEvents?: { kumo: string[]; effect: string[] };
   message?: string;
   /** Failing states only: PNG paths from the package root (kumo, Effect UI, diff). */
   images?: { kumo: string; effect: string; diff: string };
@@ -640,6 +642,10 @@ export function parityTests(shard: number, shards: number) {
           result.activeElement = {
             kumo: activeElement(frames[0].contentDocument!),
             effect: activeElement(frames[1].contentDocument!),
+          };
+          result.focusEvents = {
+            kumo: [...(frames[0].contentWindow?.__parityFocusLog ?? [])],
+            effect: [...(frames[1].contentWindow?.__parityFocusLog ?? [])],
           };
           const stem = `.vitest-parity/images/${fixture.id}.${theme}.${viewport}`;
           result.images = {
