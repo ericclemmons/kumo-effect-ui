@@ -181,6 +181,18 @@ export const settle = async (page: Page) => {
   // Astro hydrates `client:visible` demos as they scroll into view, and
   // some (CodeHighlighted) render differently once hydrated.
   await page.evaluate(async () => {
+    // A chart container stays empty until its island hydrates and ECharts
+    // mounts: park on each one, capped, as `open()` parks on Astro islands.
+    const deadline = Date.now() + 15_000;
+    for (const slot of document.querySelectorAll(
+      'div.w-full[style*="height"]:empty',
+    )) {
+      if (Date.now() > deadline) break;
+      slot.scrollIntoView({ block: "center" });
+      const start = Date.now();
+      while (!slot.firstChild && Date.now() - start < 3_000)
+        await new Promise((resolve) => setTimeout(resolve, 50));
+    }
     for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight) {
       window.scrollTo(0, y);
       // Two frames, so IntersectionObserver runs at this position even when
