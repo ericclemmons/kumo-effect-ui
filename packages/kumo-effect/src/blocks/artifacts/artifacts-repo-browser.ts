@@ -192,20 +192,56 @@ export function ArtifactsRepoContent<M>(h: Html.H<M>, view: ArtifactsView<M>) {
 // React mounts the tree only while its CSS column shows, so phones never ask
 // for the full index. Here the root decides when the index loads, so the
 // tree is always drawn.
+/** Reports whether the column is displayed (narrow containers hide it). */
+const WatchDisplayed = Mount.makeStream(
+  "kumo/ArtifactsTreeColumn",
+  { args: {} },
+  (el: HTMLElement) =>
+    Stream.callback<boolean>((queue) =>
+      Effect.acquireRelease(
+        Effect.sync(() => {
+          let last: boolean | undefined;
+          const sync = () => {
+            const next = getComputedStyle(el).display !== "none";
+            if (next === last) return;
+            last = next;
+            Queue.offerUnsafe(queue, next);
+          };
+          sync();
+          if (typeof ResizeObserver === "undefined") return undefined;
+          const observer = new ResizeObserver(sync);
+          observer.observe(el);
+          return observer;
+        }),
+        (observer) => Effect.sync(() => observer?.disconnect()),
+      ),
+    ),
+);
+
 function TreeColumn<M>(
   h: Html.H<M>,
   view: ArtifactsView<M>,
   current: string | undefined,
 ) {
   const { sidebarId, sidebarOpen } = view;
+  const visible = view.ui("treeColumn.visible", false);
   return h.div
     .class("min-h-0 self-stretch @max-[640px]/artifacts:hidden")
+    .onMount(
+      WatchDisplayed({}).pipe(
+        Mount.map((next) => view.setUi("treeColumn.visible", next)),
+      ),
+    )
     .children(
       // Keep the tree mounted so reopening restores expanded folders and scroll.
       h.div
         .attrs({ id: sidebarId, hidden: sidebarOpen ? undefined : "" })
         .class("h-full w-64 border-r border-kumo-hairline")
-        .children(ArtifactsFileTree(h, view, { current, className: "h-full" })),
+        .children(
+          visible
+            ? ArtifactsFileTree(h, view, { current, className: "h-full" })
+            : null,
+        ),
     );
 }
 
