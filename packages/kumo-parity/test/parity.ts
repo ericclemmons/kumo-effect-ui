@@ -374,6 +374,7 @@ async function renderSidesOnce(
   theme: string,
   viewport: keyof typeof VIEWPORTS,
 ) {
+  cleanupPrevious();
   const frames = await Promise.all(
     SIDES.map(async (side) => {
       let iframe = reused.get(side);
@@ -397,10 +398,13 @@ async function renderSidesOnce(
     return {
       frames: fresh,
       states: await Promise.all(fresh.map(waitFrame)),
-      done: () => fresh.forEach((f) => f.remove()),
+      done: () => leftovers.push(...fresh),
     };
   }
-  for (const iframe of frames) sizeFrame(iframe, VIEWPORTS[viewport]);
+  for (const iframe of frames) {
+    measuring(iframe);
+    sizeFrame(iframe, VIEWPORTS[viewport]);
+  }
   // Let media queries see the new size before anything mounts.
   await new Promise((resolve) => requestAnimationFrame(resolve));
   const states = await Promise.all(
@@ -410,7 +414,7 @@ async function renderSidesOnce(
     frames,
     states,
     done: () => {
-      if (states.some((s) => s.status === "error")) dropFrames();
+      if (states.some((s) => s.status === "error")) dropPending = true;
     },
   };
 }
@@ -418,6 +422,64 @@ async function renderSidesOnce(
 function dropFrames() {
   for (const iframe of reused.values()) iframe.remove();
   reused.clear();
+}
+
+/**
+ * Cleanup deferred to the start of the next test, so the last test's pair
+ * stays on screen in Vitest UI's browser preview: frames to remove, or whether
+ * the reused frames must be dropped.
+ */
+const leftovers: HTMLIFrameElement[] = [];
+let dropPending = false;
+
+function cleanupPrevious() {
+  for (const iframe of leftovers.splice(0)) iframe.remove();
+  if (dropPending) dropFrames();
+  dropPending = false;
+  for (const iframe of document.querySelectorAll("iframe"))
+    iframe.style.visibility = "hidden";
+  for (const label of document.querySelectorAll("[data-parity-label]"))
+    label.remove();
+}
+
+/** Back to the measuring spot: (0,0), unscaled, hidden. */
+function measuring(iframe: HTMLIFrameElement) {
+  Object.assign(iframe.style, {
+    left: "0px",
+    top: "0px",
+    transform: "none",
+    visibility: "hidden",
+  });
+}
+
+/**
+ * After the screenshots: show both sides side by side and labeled, scaled to
+ * fit the tester page, for Vitest UI's live preview. Only moves the frames, so
+ * nothing reloads, and `measuring` puts them back before the next capture.
+ */
+function showPair(frames: HTMLIFrameElement[], width: number, height: number) {
+  const gap = 16;
+  const top = 24;
+  const scale = Math.min(
+    1,
+    (window.innerWidth - gap) / (2 * width),
+    (window.innerHeight - top) / height,
+  );
+  frames.forEach((iframe, i) => {
+    const left = Math.round(i * (width * scale + gap));
+    Object.assign(iframe.style, {
+      left: `${left}px`,
+      top: `${top}px`,
+      transform: scale < 1 ? `scale(${scale})` : "none",
+      transformOrigin: "0 0",
+      visibility: "visible",
+    });
+    const label = document.createElement("div");
+    label.dataset.parityLabel = "";
+    label.textContent = i ? "Effect UI" : "React (@cloudflare/kumo)";
+    label.style.cssText = `position:fixed;left:${left}px;top:0;height:${top}px;line-height:${top}px;font:600 12px system-ui,sans-serif;color:#555`;
+    document.body.append(label);
+  });
 }
 
 /**
@@ -491,28 +553,22 @@ export function parityTests(shard: number, shards: number) {
           a.data.height,
           { threshold: 0 },
         );
-        // Vitest UI shows these on the test: kumo is the baseline, no stored PNGs.
-        // Identical sides need only one picture.
+        // Vitest UI shows these on every test: kumo is the baseline, no stored PNGs.
         lap("pixelmatch");
-        if (!result.diffPixels)
-          await ctx.annotate("kumo = Effect UI", "screenshot", {
-            contentType: "image/png",
-            body: a.base64,
-          });
-        else {
-          await ctx.annotate("kumo (baseline)", "screenshot", {
-            contentType: "image/png",
-            body: a.base64,
-          });
-          await ctx.annotate("Effect UI", "screenshot", {
-            contentType: "image/png",
-            body: b.base64,
-          });
-          await ctx.annotate(`diff: ${result.diffPixels} px`, "screenshot", {
-            contentType: "image/png",
-            body: await toPng(diff),
-          });
-        }
+        showPair(frames, width, height);
+        const diffPng = await toPng(diff);
+        await ctx.annotate("React (@cloudflare/kumo)", "screenshot", {
+          contentType: "image/png",
+          body: a.base64,
+        });
+        await ctx.annotate("Effect UI", "screenshot", {
+          contentType: "image/png",
+          body: b.base64,
+        });
+        await ctx.annotate(`diff: ${result.diffPixels} px`, "screenshot", {
+          contentType: "image/png",
+          body: diffPng,
+        });
         const roots = frames.map((f) =>
           f.contentDocument!.getElementById("root")!,
         );
@@ -542,7 +598,6 @@ export function parityTests(shard: number, shards: number) {
             effect: `${stem}.effect.png`,
             diff: `${stem}.diff.png`,
           };
-          const diffPng = await toPng(diff);
           let binary = "";
           for (const byte of diffPng) binary += String.fromCharCode(byte);
           await Promise.all([
@@ -563,8 +618,9 @@ export function parityTests(shard: number, shards: number) {
       } catch (error) {
         if (result.status === "missing") throw error;
         result.message ??= (error as Error).message;
-        // Whatever broke may have left a side half-rendered: start fresh.
-        dropFrames();
+        // Whatever broke may have left a side half-rendered: start fresh, at
+        // the next test, so this one's frames stay on screen.
+        dropPending = true;
         throw error;
       } finally {
         sides?.done();
@@ -572,13 +628,8 @@ export function parityTests(shard: number, shards: number) {
     });
   }
 
+  // The last state's pair stays mounted, for Vitest UI's preview.
   afterAll(async () => {
-    await Promise.all(
-      [...reused.values()].map(async (f) =>
-        f.contentWindow?.__frameCleanup?.(),
-      ),
-    );
-    dropFrames();
     const byComponent = new Map<string, VitestParityResult[]>();
     for (const r of results)
       byComponent.set(r.component, [
