@@ -303,7 +303,11 @@ function domDiffs(a: Element, b: Element, path = "root", out: string[] = []) {
     [...el.children].flatMap((child) =>
       child.hasAttribute("data-kumo-fragment")
         ? children(child)
-        : child.hasAttribute("data-base-ui-portal") || isFocusPlumbing(child)
+        : child.hasAttribute("data-base-ui-portal") ||
+            isFocusPlumbing(child) ||
+            // Never rendered; a demo's inline <style> goes in the head in Effect UI.
+            child.tagName === "STYLE" ||
+            child.tagName === "SCRIPT"
           ? []
           : [child],
     );
