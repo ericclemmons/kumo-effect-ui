@@ -551,10 +551,14 @@ const Trigger = <M>(
     (element as any).elementProps?.disabled === true ||
     (element as any).elementAttrs?.disabled !== undefined;
   const disabled = props.disabled ?? (renderDisabled || undefined);
-  return menu.kit.trigger({
+  const trigger = menu.kit.trigger({
     element: (element as any).attr("tabindex", "0").onMount(PointerFocus({})),
     ...(disabled !== undefined ? { disabled } : {}),
   });
+  // Only the `render` button is disabled, not Base UI's trigger: no `data-disabled`.
+  return props.disabled === undefined && renderDisabled
+    ? (trigger as any).attr("data-disabled", undefined)
+    : trigger;
 };
 retrigger.current = Trigger;
 
