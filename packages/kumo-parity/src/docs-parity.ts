@@ -195,6 +195,12 @@ export interface DocsPageResult {
   heights: [number, number];
   /** Per side [astro, effect]: what was still scrolled after settling, reset before capture. */
   scrolled?: [string[], string[]];
+  /**
+   * Per side: IntersectionObserver activity on #page-header (StickyDocHeader's
+   * title): each observer's rootMargin when created and each callback entry,
+   * in ms since navigation. Failing pages only, in the docs JSON.
+   */
+  observers?: [string[], string[]];
   /** Base64 PNGs, only when the pixels differ: astro, effect, diff. */
   images?: [string, string, string];
 }
@@ -212,6 +218,41 @@ const docsPage: BrowserCommand<
           deviceScaleFactor: 1,
         });
         const page = await context.newPage();
+        // Log IntersectionObserver use on #page-header, for the sticky title.
+        // (`__name`: a keepNames transpile may wrap the class below; open()
+        // defines it too, but only after this script.)
+        await page.addInitScript("window.__name ||= (f) => f");
+        await page.addInitScript(() => {
+          const log: string[] = [];
+          Object.assign(window, { __parityObservers: log });
+          const Native = window.IntersectionObserver;
+          const ms = () => Math.round(performance.now());
+          window.IntersectionObserver = class extends Native {
+            constructor(
+              callback: IntersectionObserverCallback,
+              options?: IntersectionObserverInit,
+            ) {
+              const margin = options?.rootMargin ?? "";
+              super((entries, observer) => {
+                for (const e of entries)
+                  if (e.target.id === "page-header" && log.length < 100)
+                    log.push(
+                      `${ms()}ms callback rootMargin=${margin} intersecting=${e.isIntersecting} targetTop=${Math.round(e.boundingClientRect.top)} targetBottom=${Math.round(e.boundingClientRect.bottom)} rootTop=${Math.round(e.rootBounds?.top ?? -1)} scrollY=${Math.round(scrollY)}`,
+                    );
+                callback(entries, observer);
+              }, options);
+              this.margin = margin;
+            }
+            margin: string;
+            override observe(target: Element) {
+              if (target.id === "page-header" && log.length < 100)
+                log.push(
+                  `${ms()}ms observe rootMargin=${this.margin} targetTop=${Math.round(target.getBoundingClientRect().top)} scrollY=${Math.round(scrollY)} stylesheets=${document.styleSheets.length} fonts=${document.fonts.status}`,
+                );
+              super.observe(target);
+            }
+          };
+        });
         await open(page, base + route, theme);
         return page;
       },
@@ -306,6 +347,15 @@ const docsPage: BrowserCommand<
     for (const ext of ["json", "astro.png", "effect.png", "diff.png"])
       fs.rmSync(`${stem}.${ext}`, { force: true });
     if (failed) {
+      result.observers = (await Promise.all(
+        pages.map((p) =>
+          p.evaluate(
+            () =>
+              (window as unknown as { __parityObservers?: string[] })
+                .__parityObservers ?? [],
+          ),
+        ),
+      )) as [string[], string[]];
       fs.mkdirSync(path.dirname(stem), { recursive: true });
       fs.writeFileSync(
         `${stem}.json`,
@@ -317,6 +367,7 @@ const docsPage: BrowserCommand<
             diffPixels: result.diffPixels,
             heights: result.heights,
             scrolled: result.scrolled,
+            observers: result.observers,
             domDiff: result.domDiff ?? [],
           },
           null,
