@@ -162,12 +162,16 @@ const isFocusPlumbing = (el: Element) =>
 /** The Tab sequence: tabindex > 0 first (ascending), then tabindex 0 in document order. */
 function focusOrder(doc: Document) {
   const view = doc.defaultView!;
+  // An open modal in Base UI aria-hides the page and traps Tab with focus
+  // guards, so the page can't be reached; the kit makes it inert instead.
+  const trapped = doc.querySelector("[data-base-ui-focus-guard]") !== null;
   const items = [...doc.body.querySelectorAll<HTMLElement>(TABBABLE)].filter(
     (el) =>
       el.tabIndex >= 0 &&
       !isFocusPlumbing(el) &&
       !(el as HTMLButtonElement).disabled &&
       !el.closest("[inert]") &&
+      !(trapped && el.closest('[aria-hidden="true"]')) &&
       view.getComputedStyle(el).visibility !== "hidden" &&
       el.getClientRects().length > 0,
   );
