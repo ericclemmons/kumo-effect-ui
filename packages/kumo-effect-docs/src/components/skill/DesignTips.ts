@@ -61,11 +61,10 @@ const collapseSize = (name: string, preserveContentSize: boolean) =>
           children: open ? "Close" : "Open",
         }),
         h.div
+          // motion's `animate` leaves only the width in the style attribute;
+          // global.css animates it.
           .class(cn("overflow-hidden rounded-lg ring ring-kumo-line"))
-          .style({
-            width: open ? "256px" : "0px",
-            transition: "width 0.5s cubic-bezier(0.4, 0, 0.2, 1)",
-          })
+          .style({ width: open ? "256px" : "0px" })
           .children(
             LayerCard(h, {
               className: cn(
@@ -451,7 +450,7 @@ export const designTips: ReadonlyArray<DesignTip> = [
             .children(
               h.span
                 .class("flex h-lh shrink-0 items-center")
-                .children(Icon(h, WarningIcon, { size: 14 })),
+                .children(Icon(h, WarningIcon, { size: 14 }).attr("aria-hidden", "true")),
               iconText(h),
             ),
       },
@@ -463,7 +462,7 @@ export const designTips: ReadonlyArray<DesignTip> = [
             .children(
               h.span
                 .class("flex shrink-0 items-center")
-                .children(Icon(h, WarningIcon, { size: 14 })),
+                .children(Icon(h, WarningIcon, { size: 14 }).attr("aria-hidden", "true")),
               iconText(h),
             ),
       },
@@ -473,7 +472,7 @@ export const designTips: ReadonlyArray<DesignTip> = [
           h.div
             .class("flex max-w-64 items-center gap-2")
             .children(
-              Icon(h, WarningIcon, { className: "shrink-0", size: 14 }),
+              Icon(h, WarningIcon, { className: "shrink-0", size: 14 }).attr("aria-hidden", "true"),
               iconText(h),
             ),
       },
