@@ -250,7 +250,14 @@ const docsPage: BrowserCommand<
                     log.push(
                       `${ms()}ms callback rootMargin=${margin} intersecting=${e.isIntersecting} targetTop=${Math.round(e.boundingClientRect.top)} targetBottom=${Math.round(e.boundingClientRect.bottom)} rootTop=${Math.round(e.rootBounds?.top ?? -1)} scrollY=${Math.round(scrollY)}`,
                     );
-                callback(entries, observer);
+                // Frozen for the capture: the full-page screenshot grows the
+                // viewport, and the relayout would report #page-header out of
+                // view for a moment and start the sticky title's fade.
+                if (
+                  !(window as unknown as { __parityFrozen?: boolean })
+                    .__parityFrozen
+                )
+                  callback(entries, observer);
               }, options);
               this.margin = margin;
             }
@@ -308,15 +315,32 @@ const docsPage: BrowserCommand<
       ]);
       result.domDiff = diffLines(domA, domB);
     }
-    const shots = await Promise.all(
-      [a, b].map((p) =>
-        p.screenshot({ fullPage: true, animations: "disabled", caret: "hide" }),
+    // Scroll-driven state was settled at the top above; keep it through the
+    // capture's resize (see the IntersectionObserver wrapper).
+    await Promise.all(
+      pages.map((p) =>
+        p.evaluate(() => Object.assign(window, { __parityFrozen: true })),
       ),
     );
-    const [imgA, imgB] = shots.map((s) => PNG.sync.read(s)) as unknown as [
-      PNG,
-      PNG,
-    ];
+    const sides = ["astro", "effect"];
+    const shots = await Promise.all(
+      [a, b].map((p, i) =>
+        p
+          .screenshot({ fullPage: true, animations: "disabled", caret: "hide" })
+          .catch((error: Error) => {
+            throw new Error(`${sides[i]} screenshot: ${error.message}`);
+          }),
+      ),
+    );
+    const [imgA, imgB] = shots.map((s, i) => {
+      try {
+        return PNG.sync.read(s);
+      } catch (error) {
+        throw new Error(
+          `${sides[i]} PNG (${s.length} bytes): ${(error as Error).message}`,
+        );
+      }
+    }) as unknown as [PNG, PNG];
     const w = Math.max(imgA.width, imgB.width);
     const h = Math.max(imgA.height, imgB.height);
     const pad = (img: PNG) => {
