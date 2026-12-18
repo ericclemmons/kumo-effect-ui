@@ -485,15 +485,6 @@ const LayoutFlow = Mount.makeStream(
           }),
         );
         wrapper.addEventListener(ANCHOR_EVENT, relayout, { signal });
-        // A web font that lands after the first layout resizes every node;
-        // lay out again then, in case a node's resize went unobserved.
-        document.fonts?.addEventListener("loadingdone", scheduleLayout, {
-          signal,
-        });
-        void document.fonts?.ready.then(() => {
-          if (!signal.aborted) scheduleLayout();
-        });
-
         wrapper.addEventListener(
           "wheel",
           (event) => {
