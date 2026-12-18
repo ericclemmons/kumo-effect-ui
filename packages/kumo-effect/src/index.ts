@@ -58,4 +58,5 @@ export {
   type IconWeight,
 } from "./icons/icon.ts";
 export { cn } from "./utils/cn.ts";
+export { textRuns } from "./utils/text-runs.ts";
 export type { Children, CommonProps } from "./utils/props.ts";

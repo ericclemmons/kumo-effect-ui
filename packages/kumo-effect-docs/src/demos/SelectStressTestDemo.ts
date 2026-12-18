@@ -2,7 +2,7 @@
 // demos that need `renderValue` (the others are scored from static fixtures).
 // TODO(select): values are strings, so object-valued demos select an id and
 // look the object up, and the status line shows the initial (empty) state.
-import { Select } from "@kumo-effect/kumo";
+import { Select, textRuns } from "@kumo-effect/kumo";
 import type { Html } from "effect/ui/html";
 
 interface User {
@@ -17,10 +17,14 @@ const users: User[] = [
   { id: "3", name: "Charlie Brown", email: "charlie@example.com" },
 ];
 
-const status = <M>(h: Html.H<M>, label: string, text: string) =>
+// With `key`, the space and the text stay two text nodes, as React's `{" "}{text}`.
+const status = <M>(h: Html.H<M>, label: string, text: string, key?: string) =>
   h.div
     .class("rounded bg-kumo-tint p-3 text-sm")
-    .children(h.strong.children(label), " ", text);
+    .children(
+      h.strong.children(label),
+      key === undefined ? [" ", text] : textRuns(h, key, " ", text),
+    );
 
 /** Tests: `value={objectOrNull}` with strictNullChecks. */
 export const SelectStrictNullChecksDemo = <M>(h: Html.H<M>) =>
@@ -84,6 +88,7 @@ export const SelectRenderValuePlaceholderDemo = <M>(h: Html.H<M>) =>
         h,
         "Status:",
         "No selection (placeholder should be visible above)",
+        "select-stress-placeholder-status",
       ),
     );
 

@@ -2,7 +2,7 @@
 // TODO(select): values are strings, so object-valued demos select an object's
 // `value` (or `id`) and look the object up. Uncontrolled demos use
 // `defaultValue`, which looks and behaves the same as React's state.
-import { Badge, Select } from "@kumo-effect/kumo";
+import { Badge, Select, textRuns } from "@kumo-effect/kumo";
 import { Effect, Schema } from "effect";
 import { Command, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
@@ -125,7 +125,15 @@ export const SelectCustomRenderingDemo = <M>(h: Html.H<M>) =>
     className: "w-[200px]",
     renderValue: (value: string) => {
       const language = languages.find((l) => l.value === value);
-      return h.span.children(`${language?.emoji} ${language?.label}`);
+      return h.span.children(
+        textRuns(
+          h,
+          "select-custom-rendering-value",
+          language?.emoji ?? "",
+          " ",
+          language?.label ?? "",
+        ),
+      );
     },
     defaultValue: "en",
     children: (select) =>

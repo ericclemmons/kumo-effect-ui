@@ -1,5 +1,5 @@
 // Port of kumo-docs-astro/src/components/demos/DatePickerDemo.tsx.
-import { Button, DatePicker, Popover } from "@kumo-effect/kumo";
+import { Button, DatePicker, Popover, textRuns } from "@kumo-effect/kumo";
 import { CalendarDotsIcon } from "@kumo-effect/kumo/icons/CalendarDots";
 import { Schema } from "effect";
 import { UiSchema } from "effect/ui";
@@ -451,7 +451,14 @@ const DatePickerDisabledWithFooter = Html.component({
       footer: h.p
         .class("w-full pt-2 text-xs text-kumo-subtle")
         .children(
-          `${selectedCount}/${maxDays} days selected. Grayed dates are unavailable.`,
+          textRuns(
+            h,
+            "date-picker-disabled-footer",
+            selectedCount,
+            "/",
+            maxDays,
+            " days selected. Grayed dates are unavailable.",
+          ),
         ),
     });
   },
