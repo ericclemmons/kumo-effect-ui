@@ -34,6 +34,25 @@ export const scopedKey = <M>(
 };
 
 /**
+ * Wraps a render closure that a component runs again on its own (a
+ * provider's `view`), so every run counts `scopedKey` from where the counts
+ * stood when the closure was made. Its keys then stay the same across runs,
+ * instead of a second run in the same pass taking `key~2` and replacing the
+ * nodes of the first.
+ */
+export const restartScopedKeys = <M, A extends ReadonlyArray<unknown>, R>(
+  h: Html.H<M>,
+  view: (...args: A) => R,
+): ((...args: A) => R) => {
+  const start = new Map(scopes.get(h));
+  return (...args) => {
+    scopes.set(h, new Map(start));
+    queueMicrotask(() => scopes.delete(h));
+    return view(...args);
+  };
+};
+
+/**
  * The hint `autoId` would pick from `hints` (the first non-empty string or
  * number), made unique among the render's calls with `scope` by `scopedKey`:
  * the first instance keeps the hint (or `undefined`), later ones get `~2`,

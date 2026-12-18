@@ -145,6 +145,30 @@ let drawingFieldControl = false;
 export const isDrawingFieldControl = () => drawingFieldControl;
 
 /**
+ * Draws a stateful child control (an uncontrolled Switch) as the field's
+ * control, so its hidden input is the control's sibling, as in Base UI.
+ */
+const drawAsFieldControl = <M>(h: Html.H<M>, node: unknown): unknown => {
+  if (Array.isArray(node))
+    return node.map((item) => drawAsFieldControl(h, item));
+  if (!isStatefulChild(node)) return node;
+  const { view } = node;
+  return {
+    ...node,
+    view: (parts: unknown) => {
+      const previous = drawingFieldControl;
+      drawingFieldControl = true;
+      try {
+        const drawn = view(parts);
+        return Array.isArray(drawn) ? fragment(h, ...drawn) : drawn;
+      } finally {
+        drawingFieldControl = previous;
+      }
+    },
+  };
+};
+
+/**
  * Finds the field's control among `children` (depth-first through builders
  * and arrays) and returns its id, giving it `fallbackId` when it has none.
  */
@@ -256,7 +280,10 @@ export const Field = <M>(h: Html.H<M>, props: FieldProps<M>) => {
       : props.children;
   const registered =
     props.controlId !== undefined
-      ? { children, controlId: props.controlId }
+      ? {
+          children: drawAsFieldControl(h, children),
+          controlId: props.controlId,
+        }
       : registerFieldControl(
           h,
           children,

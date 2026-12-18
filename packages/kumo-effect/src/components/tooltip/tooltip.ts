@@ -19,7 +19,7 @@ import {
   TooltipProvider as KitTooltipProvider,
 } from "effect/ui/kit";
 import { cn } from "../../utils/cn.ts";
-import { scopedKey } from "../../utils/scoped-key.ts";
+import { restartScopedKeys, scopedKey } from "../../utils/scoped-key.ts";
 import { resolveVariant } from "../../utils/resolve-variant.ts";
 import { ArrowSvg, fragment } from "../../utils/overlay.ts";
 import type { Children } from "../../utils/props.ts";
@@ -337,7 +337,16 @@ export const TooltipRoot = Html.component({
   },
 });
 
-export const TooltipProvider = KitTooltipProvider;
+/**
+ * The kit's provider. It runs `view` again when a tooltip in it mounts, in
+ * the same pass, so the view's `scopedKey` counts restart on each run: the
+ * tooltips keep their keys, and their triggers aren't replaced.
+ */
+export const TooltipProvider = ((h: Html.H<any>, options: any) =>
+  KitTooltipProvider(h, {
+    ...options,
+    view: restartScopedKeys(h, options.view),
+  })) as typeof KitTooltipProvider;
 
 type TooltipParts = Parameters<
   Parameters<typeof TooltipRoot>[1]["view"] & {}
