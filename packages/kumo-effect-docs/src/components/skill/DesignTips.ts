@@ -232,7 +232,12 @@ const fontWeight =
       Text(h, {
         // React's `This action is{" "}` is two text nodes.
         children: [
-          ...textRuns(h, "required-intro", "This action is", " "),
+          ...textRuns(
+            h,
+            good ? "required-intro-good" : "required-intro-bad",
+            "This action is",
+            " ",
+          ),
           good
             ? Text(h, { as: "strong", bold: true, children: "required" })
             : Text(h, {
