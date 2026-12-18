@@ -19,8 +19,9 @@
  * - The variant travels as the kit's `type`, so variant toasts carry
  *   `data-type` on their parts. The kit also writes `data-toast-root` and
  *   a visually hidden assertive live region inside the viewport.
- * - The viewport is a top-layer popover drawn in place, inside a
- *   `data-base-ui-portal` div (see tooltip.ts).
+ * - The viewport is drawn in place, inside a `data-base-ui-portal` div
+ *   (see tooltip.ts), with the kit's `topLayer: false`: an ordinary element,
+ *   as Base UI's is.
  */
 import { ToastProvider, type ToastItem } from "effect/ui/kit";
 import type { Html } from "effect/ui/html";
@@ -313,7 +314,9 @@ export const Toasty = <M>(h: Html.H<M>, props: ToastyProps<M> = {}) => {
   const key = scopedKey(h, "toasty", "kumo-toasty");
   return ToastProvider(h, {
     key,
-    props: { swipeDirections: [...swipeDirections] },
+    // Base UI's viewport is an ordinary element in a <body> portal, not a
+    // top-layer popover.
+    props: { swipeDirections: [...swipeDirections], topLayer: false },
     view: (toasts) =>
       fragment(
         h,
@@ -327,15 +330,9 @@ export const Toasty = <M>(h: Html.H<M>, props: ToastyProps<M> = {}) => {
           .children(
             toasts
               .viewport(
-                h.div
-                  .class(
-                    "fixed top-auto end-4 bottom-4 z-1 mx-auto flex w-[calc(100%-2rem)] sm:end-8 sm:bottom-8 sm:w-[340px]",
-                  )
-                  // The browser's popover box: reset it, as the kit asks.
-                  .attr(
-                    "style",
-                    "inset-inline-start:auto;padding:0;border:0;background:transparent;color:inherit;overflow:visible",
-                  ) as any,
+                h.div.class(
+                  "fixed top-auto end-4 bottom-4 z-1 mx-auto flex w-[calc(100%-2rem)] sm:end-8 sm:bottom-8 sm:w-[340px]",
+                ) as any,
               )
               .children(
                 ...toasts.toasts.map((toast) =>
