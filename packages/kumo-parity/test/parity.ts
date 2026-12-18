@@ -187,7 +187,11 @@ function tabLabel(el: Element) {
   return `${el.tagName.toLowerCase()}${role ? `[role=${role}]` : ""} "${name}"`;
 }
 
-/** An open modal or a focus trap: what Tab reaches depends on script, not markup. */
+/**
+ * An open modal, or Base UI focus guards (its portal adds them around any open
+ * popup, a Tooltip too, to keep Tab order): what Tab reaches depends on
+ * script, not markup.
+ */
 const trapsFocus = (doc: Document) =>
   doc.querySelector(
     '[aria-modal="true"], [data-base-ui-focus-guard], [data-focus-guard]',
@@ -200,14 +204,20 @@ const trapsFocus = (doc: Document) =>
  */
 async function tabWalk(iframe: HTMLIFrameElement) {
   const doc = iframe.contentDocument!;
-  iframe.contentWindow!.__parityRefocus?.();
-  if (!doc.hasFocus()) iframe.contentWindow!.focus();
+  const win = iframe.contentWindow!;
+  // Visible first: a visibility:hidden frame can't take focus, and the Tab
+  // presses would land in the tester page.
   iframe.style.visibility = "visible";
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  iframe.focus();
+  win.focus();
+  win.__parityRefocus?.();
   const order: string[] = [];
-  const seen = new Set<Element>();
-  if (doc.activeElement && doc.activeElement !== doc.body)
-    seen.add(doc.activeElement);
   try {
+    if (!doc.hasFocus()) return ["(frame never took focus)"];
+    const seen = new Set<Element>();
+    if (doc.activeElement && doc.activeElement !== doc.body)
+      seen.add(doc.activeElement);
     for (let i = 0; i < 15; i++) {
       await userEvent.keyboard("{Tab}");
       const el = doc.activeElement;
