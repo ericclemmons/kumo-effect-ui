@@ -229,6 +229,29 @@ const docsPage: BrowserCommand<
           deviceScaleFactor: 1,
         });
         const page = await context.newPage();
+        // Media query listeners (useMediaQuery and the like) also see the
+        // capture's resizes: held while __parityFrozen, like the observers below.
+        await page.addInitScript(`(() => {
+          const p = MediaQueryList.prototype, map = new WeakMap();
+          const wrap = (l) => {
+            if (!l) return l;
+            let f = map.get(l);
+            if (!f) {
+              f = function (e) {
+                if (window.__parityFrozen) return;
+                return typeof l === "function" ? l.call(this, e) : l.handleEvent(e);
+              };
+              map.set(l, f);
+            }
+            return f;
+          };
+          const add = p.addEventListener, remove = p.removeEventListener;
+          const addListener = p.addListener, removeListener = p.removeListener;
+          p.addEventListener = function (t, l, o) { return add.call(this, t, wrap(l), o); };
+          p.removeEventListener = function (t, l, o) { return remove.call(this, t, (l && map.get(l)) || l, o); };
+          p.addListener = function (l) { return addListener.call(this, wrap(l)); };
+          p.removeListener = function (l) { return removeListener.call(this, (l && map.get(l)) || l); };
+        })()`);
         // Log IntersectionObserver use on #page-header, for the sticky title.
         // (`__name`: a keepNames transpile may wrap the class below; open()
         // defines it too, but only after this script.)
@@ -270,6 +293,27 @@ const docsPage: BrowserCommand<
               super.observe(target);
             }
           };
+          // The capture also shrinks the window and grows it back: hold every
+          // other layout signal measuring components (Flow, the Tabs
+          // indicator, charts) react to, the same way on both sides.
+          const frozen = () =>
+            (window as unknown as { __parityFrozen?: boolean }).__parityFrozen;
+          const NativeResize = window.ResizeObserver;
+          window.ResizeObserver = class extends NativeResize {
+            constructor(callback: ResizeObserverCallback) {
+              super((entries, observer) => {
+                if (!frozen()) callback(entries, observer);
+              });
+            }
+          };
+          // First listener on window, so it runs before the page's own.
+          window.addEventListener(
+            "resize",
+            (event) => {
+              if (frozen()) event.stopImmediatePropagation();
+            },
+            true,
+          );
         });
         await open(page, base + route, theme);
         return page;
@@ -315,8 +359,9 @@ const docsPage: BrowserCommand<
       ]);
       result.domDiff = diffLines(domA, domB);
     }
-    // Scroll-driven state was settled at the top above; keep it through the
-    // capture's resize (see the IntersectionObserver wrapper).
+    // Scroll- and size-driven state was settled above; keep it through the
+    // capture's resizes (IntersectionObserver, ResizeObserver, resize and
+    // media query listeners are held: see the init script).
     await Promise.all(
       pages.map((p) =>
         p.evaluate(() => Object.assign(window, { __parityFrozen: true })),
