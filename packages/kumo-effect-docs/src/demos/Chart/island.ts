@@ -169,7 +169,10 @@ export const islandDemo = (
       markupDark: initialIsDark(),
     }),
     update: {
-      Hydrated: ($) => $.evolve({ hydrated: true }),
+      // React's island reads the page's mode as it hydrates (`useState(getIsDark)`);
+      // the server's model, adopted on hydration, is light.
+      Hydrated: ($) =>
+        $.evolve({ hydrated: true, isDarkMode: initialIsDark() }),
       ChangedDarkMode: ($, args) => changedDarkMode($.model, args),
     },
     subscriptions: ({ model }) => island(model, DemoMessage).subscriptions,

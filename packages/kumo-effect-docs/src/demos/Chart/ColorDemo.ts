@@ -506,7 +506,8 @@ export const CategoricalLineChartDemo = islandDemo(
       "Line chart — requests by region",
       ChartSlot(h, hydrated, {
         echarts: registered(),
-        options: lineOptions(isDarkMode),
+        // Random series: draw them once hydrated, in the page's mode, as React does.
+        options: hydrated ? lineOptions(isDarkMode) : {},
         height: 260,
         isDarkMode,
       }),
