@@ -273,9 +273,11 @@ export const open = async (page: Page, url: string, theme: string) => {
     // and ECharts draw some of their own in between, in their own order, so
     // restart the sequence at each clock read: every series gets the same data.
     // The waits below time themselves with `performance.now()` so they don't reset it.
+    // Only the chart demos' reads (both sites keep them in `demos/Chart/`):
+    // Astro's own hydration reads the clock between other islands.
     const now = Date.now.bind(Date);
     Date.now = () => {
-      seed = 1;
+      if (new Error().stack?.includes("/demos/Chart/")) seed = 1;
       return now();
     };
   });
