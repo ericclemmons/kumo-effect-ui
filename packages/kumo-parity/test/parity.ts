@@ -1,6 +1,6 @@
 import pixelmatch from "pixelmatch";
 import { afterAll, expect, test } from "vite-plus/test";
-import { commands, page } from "vite-plus/test/browser";
+import { commands, page, userEvent } from "vite-plus/test/browser";
 import {
   THEMES,
   VIEWPORTS,
@@ -178,13 +178,55 @@ function focusOrder(doc: Document) {
   const positive = items
     .filter((el) => el.tabIndex > 0)
     .sort((a, b) => a.tabIndex - b.tabIndex);
-  return [...positive, ...items.filter((el) => el.tabIndex === 0)].map((el) => {
-    const role = el.getAttribute("role");
-    const name =
-      el.getAttribute("aria-label") ??
-      (el.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 40);
-    return `${el.tagName.toLowerCase()}${role ? `[role=${role}]` : ""} "${name}"`;
-  });
+  return [...positive, ...items.filter((el) => el.tabIndex === 0)].map(
+    tabLabel,
+  );
+}
+
+function tabLabel(el: Element) {
+  const role = el.getAttribute("role");
+  const name =
+    el.getAttribute("aria-label") ??
+    (el.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 40);
+  return `${el.tagName.toLowerCase()}${role ? `[role=${role}]` : ""} "${name}"`;
+}
+
+/** An open modal or a focus trap: what Tab reaches depends on script, not markup. */
+const trapsFocus = (doc: Document) =>
+  doc.querySelector(
+    '[aria-modal="true"], [data-base-ui-focus-guard], [data-focus-guard]',
+  ) !== null;
+
+/**
+ * What a keyboard user gets: from where focus is, press Tab (a real key press)
+ * up to 15 times and record each element focused, until one repeats or focus
+ * leaves the frame. The frame is shown meanwhile, as when it's screenshotted.
+ */
+async function tabWalk(iframe: HTMLIFrameElement) {
+  const doc = iframe.contentDocument!;
+  iframe.contentWindow!.__parityRefocus?.();
+  if (!doc.hasFocus()) iframe.contentWindow!.focus();
+  iframe.style.visibility = "visible";
+  const order: string[] = [];
+  const seen = new Set<Element>();
+  if (doc.activeElement && doc.activeElement !== doc.body)
+    seen.add(doc.activeElement);
+  try {
+    for (let i = 0; i < 15; i++) {
+      await userEvent.keyboard("{Tab}");
+      const el = doc.activeElement;
+      if (!doc.hasFocus() || !el || el === doc.body) {
+        order.push("(leaves the frame)");
+        break;
+      }
+      if (seen.has(el)) break;
+      seen.add(el);
+      order.push(tabLabel(el));
+    }
+  } finally {
+    iframe.style.visibility = "hidden";
+  }
+  return order;
 }
 
 const rawChildren = (el: Element) =>
@@ -586,10 +628,22 @@ export function parityTests(shard: number, shards: number) {
         const [kumoActive, effectActive] = snapshotFocused(frames);
         result.domDiffs = domDiffs(roots[0]!, roots[1]!);
         styleSnapshot = null;
-        const tabs = {
+        let tabs = {
           kumo: focusOrder(frames[0].contentDocument!),
           effect: focusOrder(frames[1].contentDocument!),
         };
+        // Real Tab presses where markup can't tell: an open modal or focus
+        // trap on either side, a fixture that asks, or static lists that
+        // differ. Last, since it moves focus.
+        if (
+          (fixture as { focusOrder?: boolean }).focusOrder ||
+          frames.some((f) => trapsFocus(f.contentDocument!)) ||
+          JSON.stringify(tabs.kumo) !== JSON.stringify(tabs.effect)
+        )
+          tabs = {
+            kumo: await tabWalk(frames[0]),
+            effect: await tabWalk(frames[1]),
+          };
         if (JSON.stringify(tabs.kumo) !== JSON.stringify(tabs.effect))
           result.focusOrder = tabs;
         if (result.diffPixels) {
