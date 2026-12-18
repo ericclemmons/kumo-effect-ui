@@ -17,36 +17,44 @@ const users: User[] = [
   { id: "3", name: "Charlie Brown", email: "charlie@example.com" },
 ];
 
-// With `key`, the space and the text stay two text nodes, as React's `{" "}{text}`.
-const status = <M>(h: Html.H<M>, label: string, text: string, key?: string) =>
+// With `key`, each label part, the space and the text are separate text
+// nodes, as React's `{" "}{text}`.
+const status = <M>(
+  h: Html.H<M>,
+  label: string | ReadonlyArray<string>,
+  text: string,
+  key?: string,
+) =>
   h.div
     .class("rounded bg-kumo-tint p-3 text-sm")
     .children(
-      h.strong.children(label),
+      h.strong.children(
+        key === undefined
+          ? label
+          : textRuns(h, `${key}-label`, ...[label].flat()),
+      ),
       key === undefined ? [" ", text] : textRuns(h, key, " ", text),
     );
 
 /** Tests: `value={objectOrNull}` with strictNullChecks. */
 export const SelectStrictNullChecksDemo = <M>(h: Html.H<M>) =>
-  h.div
-    .class("space-y-4")
-    .children(
-      Select(h, {
-        key: "select-strict-null-checks",
-        label: "Select User (Object | Null)",
-        placeholder: "Choose a user...",
-        defaultValue: null,
-        renderValue: (id: string) => {
-          const user = users.find((u) => u.id === id);
-          return h.span.children(`${user?.name} (${user?.email})`);
-        },
-        children: (select) =>
-          users.map((user) =>
-            Select.Option(h, select, { value: user.id, children: user.name }),
-          ),
-      }),
-      status(h, "Selected:", "None"),
-    );
+  h.div.class("space-y-4").children(
+    Select(h, {
+      key: "select-strict-null-checks",
+      label: "Select User (Object | Null)",
+      placeholder: "Choose a user...",
+      defaultValue: null,
+      renderValue: (id: string) => {
+        const user = users.find((u) => u.id === id);
+        return h.span.children(`${user?.name} (${user?.email})`);
+      },
+      children: (select) =>
+        users.map((user) =>
+          Select.Option(h, select, { value: user.id, children: user.name }),
+        ),
+    }),
+    status(h, "Selected:", "None"),
+  );
 
 interface Country {
   code: string;
@@ -64,33 +72,31 @@ const countries: Country[] = [
 
 /** Tests: renderValue is not called with null; the placeholder shows instead. */
 export const SelectRenderValuePlaceholderDemo = <M>(h: Html.H<M>) =>
-  h.div
-    .class("space-y-4")
-    .children(
-      Select(h, {
-        key: "select-render-value-placeholder",
-        label: "Select Country",
-        placeholder: "Pick a country...",
-        defaultValue: null,
-        renderValue: (code: string) => {
-          const c = countries.find((country) => country.code === code);
-          return h.span.children(`${c?.flag} ${c?.name}`);
-        },
-        children: (select) =>
-          countries.map((c) =>
-            Select.Option(h, select, {
-              value: c.code,
-              children: `${c.flag} ${c.name}`,
-            }),
-          ),
-      }),
-      status(
-        h,
-        "Status:",
-        "No selection (placeholder should be visible above)",
-        "select-stress-placeholder-status",
-      ),
-    );
+  h.div.class("space-y-4").children(
+    Select(h, {
+      key: "select-render-value-placeholder",
+      label: "Select Country",
+      placeholder: "Pick a country...",
+      defaultValue: null,
+      renderValue: (code: string) => {
+        const c = countries.find((country) => country.code === code);
+        return h.span.children(`${c?.flag} ${c?.name}`);
+      },
+      children: (select) =>
+        countries.map((c) =>
+          Select.Option(h, select, {
+            value: c.code,
+            children: `${c.flag} ${c.name}`,
+          }),
+        ),
+    }),
+    status(
+      h,
+      "Status:",
+      "No selection (placeholder should be visible above)",
+      "select-stress-placeholder-status",
+    ),
+  );
 
 interface Priority {
   level: number;
@@ -120,7 +126,9 @@ export const SelectItemsArrayDemo = <M>(h: Html.H<M>) =>
       })),
       renderValue: (level: string) => {
         const p = priorities.find((x) => String(x.level) === level);
-        return h.span.class(p?.color ?? "").children(`[${p?.level}] ${p?.name}`);
+        return h.span
+          .class(p?.color ?? "")
+          .children(`[${p?.level}] ${p?.name}`);
       },
     }),
     status(h, "Selected:", "None"),
@@ -128,25 +136,27 @@ export const SelectItemsArrayDemo = <M>(h: Html.H<M>) =>
 
 /** Tests: multiple selection with object values. */
 export const SelectMultipleDemo = <M>(h: Html.H<M>) =>
-  h.div
-    .class("space-y-4")
-    .children(
-      Select(h, {
-        key: "select-stress-multiple",
-        label: "Select Users (Multiple)",
-        placeholder: "Choose users...",
-        multiple: true,
-        defaultValue: [],
-        renderValue: (ids: ReadonlyArray<string>) =>
-          h.span.children(
-            ids
-              .map((id) => users.find((u) => u.id === id)?.name)
-              .join(", ") || "None selected",
-          ),
-        children: (select) =>
-          users.map((user) =>
-            Select.Option(h, select, { value: user.id, children: user.name }),
-          ),
-      }),
-      status(h, "Selected (0):", "None"),
-    );
+  h.div.class("space-y-4").children(
+    Select(h, {
+      key: "select-stress-multiple",
+      label: "Select Users (Multiple)",
+      placeholder: "Choose users...",
+      multiple: true,
+      defaultValue: [],
+      renderValue: (ids: ReadonlyArray<string>) =>
+        h.span.children(
+          ids.map((id) => users.find((u) => u.id === id)?.name).join(", ") ||
+            "None selected",
+        ),
+      children: (select) =>
+        users.map((user) =>
+          Select.Option(h, select, { value: user.id, children: user.name }),
+        ),
+    }),
+    status(
+      h,
+      ["Selected (", "0", "):"],
+      "None",
+      "select-stress-multiple-status",
+    ),
+  );
