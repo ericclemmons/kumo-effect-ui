@@ -31,6 +31,8 @@ const componentsDir = resolve(
   "../../kumo-effect/src/components",
 );
 
+const blocksDir = resolve(componentsDir, "../blocks");
+
 const files = new Map<string, ts.SourceFile>();
 const parse = (path: string) => {
   let file = files.get(path);
@@ -53,20 +55,21 @@ export const readFiles = () => [...files.keys()];
 const kebab = (name: string) =>
   name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 
-/** `components/<kebab>/<kebab>.ts`, else the component file that exports `name`. */
+/** `components/<kebab>/<kebab>.ts`, else the component or block file that exports `name`. */
 const componentFile = (name: string): string | undefined => {
   const guess = resolve(componentsDir, kebab(name), `${kebab(name)}.ts`);
   const exported = new RegExp(`^export (const|function) ${name}\\b`, "m");
   if (existsSync(guess) && exported.test(readFileSync(guess, "utf8")))
     return guess;
-  for (const dir of readdirSync(componentsDir, { withFileTypes: true })) {
-    if (!dir.isDirectory()) continue;
-    for (const file of readdirSync(resolve(componentsDir, dir.name))) {
-      const path = resolve(componentsDir, dir.name, file);
-      if (file.endsWith(".ts") && exported.test(readFileSync(path, "utf8")))
-        return path;
+  for (const root of [componentsDir, blocksDir])
+    for (const dir of readdirSync(root, { withFileTypes: true })) {
+      if (!dir.isDirectory()) continue;
+      for (const file of readdirSync(resolve(root, dir.name))) {
+        const path = resolve(root, dir.name, file);
+        if (file.endsWith(".ts") && exported.test(readFileSync(path, "utf8")))
+          return path;
+      }
     }
-  }
   return undefined;
 };
 

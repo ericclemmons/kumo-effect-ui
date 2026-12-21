@@ -80,7 +80,7 @@ if (uses("effectProps") && !src.includes("effectProps }"))
   );
 
 for (const m of src.matchAll(
-  /(?<!effectCode\()highlight\(\s*"(tsx|jsx|ts|js)"/g,
+  /(?<!effectCode\(\s*)highlight\(\s*"(tsx|jsx|ts|js)"/g,
 )) {
   const line = src.slice(0, m.index).split("\n").length;
   left.push(
