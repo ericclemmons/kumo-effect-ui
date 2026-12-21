@@ -12,7 +12,8 @@ import {
   LabelStandaloneDemo,
   LabelWithTooltipDemo,
 } from "../../demos/LabelDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -43,7 +44,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("LabelBasicDemo"),
+          code: effectDemoCode("LabelBasicDemo"),
           children: [LabelBasicDemo(h)],
         }),
       ]),
@@ -51,12 +52,19 @@ export default definePage({
       ComponentSection(h, [
         d.h2("Installation"),
         d.h3("Barrel"),
-        d.code(highlight("tsx", `import { Label } from "@cloudflare/kumo";`)),
+        d.code(
+          effectCode(
+            highlight("ts", `import { Label } from "@kumo-effect/kumo";`),
+          ),
+        ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Label } from "@cloudflare/kumo/components/label";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Label } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -107,19 +115,19 @@ export default function Example() {
         d.h3("Optional Field"),
         d.p("Shows gray “(optional)” text when `required={false}`."),
         ComponentExample(h, {
-          code: demoCode("LabelOptionalFieldDemo"),
+          code: effectDemoCode("LabelOptionalFieldDemo"),
           children: [LabelOptionalFieldDemo(h)],
         }),
         d.h3("With Tooltip"),
         d.p("Shows an info icon with a tooltip for additional context."),
         ComponentExample(h, {
-          code: demoCode("LabelWithTooltipDemo"),
+          code: effectDemoCode("LabelWithTooltipDemo"),
           children: [LabelWithTooltipDemo(h)],
         }),
         d.h3("ReactNode Label Content"),
         d.p("Labels support ReactNode content for rich formatting."),
         ComponentExample(h, {
-          code: demoCode("LabelReactNodeDemo"),
+          code: effectDemoCode("LabelReactNodeDemo"),
           children: [LabelReactNodeDemo(h)],
         }),
         d.h3("Form with Mixed Fields"),
@@ -127,13 +135,13 @@ export default function Example() {
           "Real-world example showing required and optional fields together.",
         ),
         ComponentExample(h, {
-          code: demoCode("LabelFormMixedDemo"),
+          code: effectDemoCode("LabelFormMixedDemo"),
           children: [LabelFormMixedDemo(h)],
         }),
         d.h3("Standalone Label"),
         d.p("Use Label directly for custom layouts or non-form contexts."),
         ComponentExample(h, {
-          code: demoCode("LabelStandaloneDemo"),
+          code: effectDemoCode("LabelStandaloneDemo"),
           children: [LabelStandaloneDemo(h)],
         }),
       ]),
@@ -144,7 +152,7 @@ export default function Example() {
         d.p(
           "Pass the label content as `children`. `showOptional` defaults to `false`.",
         ),
-        PropsTable(h, { component: "Label" }),
+        PropsTable(h, { component: "Label", effect: effectProps("Label") }),
         d.h3("Form Component Label Props"),
         ...d.jsxP(
           "These props are available on Input, InputArea, Select, Checkbox, Switch,\nSensitiveInput, and Combobox:",

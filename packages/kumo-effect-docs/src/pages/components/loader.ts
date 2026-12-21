@@ -8,7 +8,8 @@ import {
   LoaderBasicDemo,
   LoaderCustomSizeDemo,
 } from "../../demos/LoaderDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -21,19 +22,26 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("LoaderBasicDemo"),
+          code: effectDemoCode("LoaderBasicDemo"),
           children: [LoaderBasicDemo(h)],
         }),
       ]),
       ComponentSection(h, [
         d.h2("Installation"),
         d.h3("Barrel"),
-        d.code(highlight("tsx", `import { Loader } from "@cloudflare/kumo";`)),
+        d.code(
+          effectCode(
+            highlight("ts", `import { Loader } from "@kumo-effect/kumo";`),
+          ),
+        ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Loader } from "@cloudflare/kumo/components/loader";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Loader } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -54,19 +62,19 @@ export default function Example() {
         d.h2("Examples"),
         d.h3("Default Size"),
         ComponentExample(h, {
-          code: demoCode("LoaderBasicDemo"),
+          code: effectDemoCode("LoaderBasicDemo"),
           key: "LoaderBasicDemo-2",
           children: [LoaderBasicDemo(h)],
         }),
         d.h3("Custom Size"),
         ComponentExample(h, {
-          code: demoCode("LoaderCustomSizeDemo"),
+          code: effectDemoCode("LoaderCustomSizeDemo"),
           children: [LoaderCustomSizeDemo(h)],
         }),
       ]),
       ComponentSection(h, [
         d.h2("API Reference"),
-        PropsTable(h, { component: "Loader" }),
+        PropsTable(h, { component: "Loader", effect: effectProps("Loader") }),
       ]),
     ];
   },

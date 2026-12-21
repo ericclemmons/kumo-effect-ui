@@ -19,7 +19,8 @@ import {
   InputGroupTextDemo,
   InputGroupTooltipButtonDemo,
 } from "../../demos/InputGroupDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -58,7 +59,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("InputGroupDemo"),
+          code: effectDemoCode("InputGroupDemo"),
           children: [InputGroupDemo(h)],
         }),
       ]),
@@ -67,16 +68,18 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { InputGroup } from "@cloudflare/kumo";`,
+          code: effectCode(
+            highlight("ts", `import { InputGroup } from "@kumo-effect/kumo";`),
           ),
         }),
         d.h3("Granular"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { InputGroup } from "@cloudflare/kumo/components/input-group";`,
+          code: effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { InputGroup } from "@kumo-effect/kumo";`,
+            ),
           ),
         }),
       ]),
@@ -137,7 +140,7 @@ export default function Example() {
           "Use Addon to place an icon at the start of the input as a visual identifier.",
         ),
         ComponentExample(h, {
-          code: demoCode("InputGroupIconsDemo"),
+          code: effectDemoCode("InputGroupIconsDemo"),
           children: [InputGroupIconsDemo(h)],
         }),
 
@@ -146,7 +149,7 @@ export default function Example() {
           "Use Addon to place text prefixes or suffixes alongside the input.",
         ),
         ComponentExample(h, {
-          code: demoCode("InputGroupTextDemo"),
+          code: effectDemoCode("InputGroupTextDemo"),
           children: [InputGroupTextDemo(h)],
         }),
 
@@ -155,7 +158,7 @@ export default function Example() {
           "Place `InputGroup.Button` inside an Addon for actions that operate directly on\nthe input value, such as reveal/hide or clear.",
         ),
         ComponentExample(h, {
-          code: demoCode("InputGroupButtonsDemo"),
+          code: effectDemoCode("InputGroupButtonsDemo"),
           children: [InputGroupButtonsDemo(h)],
         }),
 
@@ -164,14 +167,14 @@ export default function Example() {
           "Pass a `tooltip` prop to `InputGroup.Button` to show a tooltip on hover. When\nno explicit `aria-label` is provided, the button derives it from a string\ntooltip value.",
         ),
         ComponentExample(h, {
-          code: demoCode("InputGroupTooltipButtonDemo"),
+          code: effectDemoCode("InputGroupTooltipButtonDemo"),
           children: [InputGroupTooltipButtonDemo(h)],
         }),
 
         d.h3("Kbd"),
         d.p("Place a keyboard shortcut hint inside an end Addon."),
         ComponentExample(h, {
-          code: demoCode("InputGroupKbdDemo"),
+          code: effectDemoCode("InputGroupKbdDemo"),
           children: [InputGroupKbdDemo(h)],
         }),
 
@@ -180,7 +183,7 @@ export default function Example() {
           "Place a Loader inside an end Addon as a status indicator while validating the\ninput value.",
         ),
         ComponentExample(h, {
-          code: demoCode("InputGroupLoadingDemo"),
+          code: effectDemoCode("InputGroupLoadingDemo"),
           children: [InputGroupLoadingDemo(h)],
         }),
 
@@ -189,7 +192,7 @@ export default function Example() {
           "Suffix renders text that flows seamlessly next to the typed value — useful for\ndomain inputs like `.workers.dev`. Pair with a status icon Addon to show\nvalidation state.",
         ),
         ComponentExample(h, {
-          code: demoCode("InputGroupSuffixDemo"),
+          code: effectDemoCode("InputGroupSuffixDemo"),
           children: [InputGroupSuffixDemo(h)],
         }),
 
@@ -198,7 +201,7 @@ export default function Example() {
           "Four sizes: `xs`, `sm`, `base` (default), and `lg`. The size applies to the\nentire group.",
         ),
         ComponentExample(h, {
-          code: demoCode("InputGroupSizesDemo"),
+          code: effectDemoCode("InputGroupSizesDemo"),
           children: [InputGroupSizesDemo(h)],
         }),
 
@@ -207,7 +210,7 @@ export default function Example() {
           "Various input states including error, disabled, and with description. Pass `label`, `error`, and `description` props directly to `InputGroup`.",
         ),
         ComponentExample(h, {
-          code: demoCode("InputGroupStatesDemo"),
+          code: effectDemoCode("InputGroupStatesDemo"),
           children: [InputGroupStatesDemo(h)],
         }),
       ]),
@@ -219,31 +222,46 @@ export default function Example() {
         ...d.jsxP(
           "The root container that provides context to all child components. Accepts\nField props (`label`, `description`, `error`) and wraps content in a Field\nwhen label is provided.",
         ),
-        PropsTable(h, { component: "InputGroup" }),
+        PropsTable(h, {
+          component: "InputGroup",
+          effect: effectProps("InputGroup"),
+        }),
 
         codeH3("InputGroup.Input"),
         ...d.jsxP(
           "The text input element. Inherits `size`, `disabled`, and `error` from\nInputGroup context. Accepts all standard input attributes except Field-related\nprops which are handled by the parent.",
         ),
-        PropsTable(h, { component: "InputGroup.Input" }),
+        PropsTable(h, {
+          component: "InputGroup.Input",
+          effect: effectProps("InputGroup.Input"),
+        }),
 
         codeH3("InputGroup.Addon"),
         ...d.jsxP(
           "Container for icons, text, or compact buttons positioned at the start or end\nof the input.",
         ),
-        PropsTable(h, { component: "InputGroup.Addon" }),
+        PropsTable(h, {
+          component: "InputGroup.Addon",
+          effect: effectProps("InputGroup.Addon"),
+        }),
 
         codeH3("InputGroup.Button"),
         ...d.jsxP(
           "Button for secondary actions like toggle, copy, or help. Renders inside an\nAddon. Pass a `tooltip` prop to show a tooltip on hover.",
         ),
-        PropsTable(h, { component: "InputGroup.Button" }),
+        PropsTable(h, {
+          component: "InputGroup.Button",
+          effect: effectProps("InputGroup.Button"),
+        }),
 
         codeH3("InputGroup.Suffix"),
         ...d.jsxP(
           "Inline text that flows seamlessly next to the typed value (e.g.,\n`.workers.dev`). The input width adjusts automatically as the user types.",
         ),
-        PropsTable(h, { component: "InputGroup.Suffix" }),
+        PropsTable(h, {
+          component: "InputGroup.Suffix",
+          effect: effectProps("InputGroup.Suffix"),
+        }),
 
         d.h3("Validation Error Types"),
         ...d.jsxP(

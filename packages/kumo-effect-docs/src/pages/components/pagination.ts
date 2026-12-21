@@ -20,7 +20,8 @@ import {
   PaginationSimpleDemo,
   PaginationUnknownTotalDemo,
 } from "../../demos/PaginationDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -34,7 +35,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("PaginationBasicDemo"),
+          code: effectDemoCode("PaginationBasicDemo"),
           children: [PaginationBasicDemo(h)],
         }),
       ]),
@@ -43,13 +44,18 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         d.code(
-          highlight("tsx", `import { Pagination } from "@cloudflare/kumo";`),
+          effectCode(
+            highlight("ts", `import { Pagination } from "@kumo-effect/kumo";`),
+          ),
         ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Pagination } from "@cloudflare/kumo/components/pagination";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Pagination } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -80,7 +86,7 @@ export default function Example() {
           "The default pagination includes first, previous, page input, next, and last\nbuttons.",
         ),
         ComponentExample(h, {
-          code: demoCode("PaginationFullDemo"),
+          code: effectDemoCode("PaginationFullDemo"),
           children: [PaginationFullDemo(h)],
         }),
 
@@ -89,7 +95,7 @@ export default function Example() {
           'Use `controls="simple"` for a minimal pagination with only previous and next\nbuttons.',
         ),
         ComponentExample(h, {
-          code: demoCode("PaginationSimpleDemo"),
+          code: effectDemoCode("PaginationSimpleDemo"),
           children: [PaginationSimpleDemo(h)],
         }),
 
@@ -120,7 +126,7 @@ return (
           ),
         ),
         ComponentExample(h, {
-          code: demoCode("PaginationUnknownTotalDemo"),
+          code: effectDemoCode("PaginationUnknownTotalDemo"),
           children: [PaginationUnknownTotalDemo(h)],
         }),
 
@@ -129,7 +135,7 @@ return (
           "Pagination in the middle of a dataset with all navigation enabled.",
         ),
         ComponentExample(h, {
-          code: demoCode("PaginationMidPageDemo"),
+          code: effectDemoCode("PaginationMidPageDemo"),
           children: [PaginationMidPageDemo(h)],
         }),
 
@@ -138,7 +144,7 @@ return (
           "With `totalCount={0}`, Pagination shows a single empty page and `setPage` is\nnever called with page 0. On page 1, every navigation button is disabled. If\nresults can become empty while on a later page (for example, after filtering),\nreset `page` to 1.",
         ),
         ComponentExample(h, {
-          code: demoCode("PaginationEmptyDemo"),
+          code: effectDemoCode("PaginationEmptyDemo"),
           children: [PaginationEmptyDemo(h)],
         }),
 
@@ -150,14 +156,14 @@ return (
         d.h3("Large Dataset"),
         d.p("Pagination handles large datasets with many pages."),
         ComponentExample(h, {
-          code: demoCode("PaginationLargeDatasetDemo"),
+          code: effectDemoCode("PaginationLargeDatasetDemo"),
           children: [PaginationLargeDatasetDemo(h)],
         }),
 
         d.h3("Custom Text"),
         d.p("You can set custom pagination text."),
         ComponentExample(h, {
-          code: demoCode("PaginationCustomTextDemo"),
+          code: effectDemoCode("PaginationCustomTextDemo"),
           children: [PaginationCustomTextDemo(h)],
         }),
       ]),
@@ -171,7 +177,7 @@ return (
         d.h3("Page Size Selector"),
         d.p("Add a dropdown to let users select the number of items per page."),
         ComponentExample(h, {
-          code: demoCode("PaginationPageSizeSelectorDemo"),
+          code: effectDemoCode("PaginationPageSizeSelectorDemo"),
           children: [PaginationPageSizeSelectorDemo(h)],
         }),
 
@@ -180,14 +186,14 @@ return (
           "Customize the available page size options with the `options` prop. Defaults to\n`[25, 50, 100, 250]`.",
         ),
         ComponentExample(h, {
-          code: demoCode("PaginationCustomPageSizeOptionsDemo"),
+          code: effectDemoCode("PaginationCustomPageSizeOptionsDemo"),
           children: [PaginationCustomPageSizeOptionsDemo(h)],
         }),
 
         d.h3("Custom Info Text"),
         d.p("Use a render function to customize the info text."),
         ComponentExample(h, {
-          code: demoCode("PaginationCompoundCustomInfoDemo"),
+          code: effectDemoCode("PaginationCompoundCustomInfoDemo"),
           children: [PaginationCompoundCustomInfoDemo(h)],
         }),
 
@@ -196,7 +202,7 @@ return (
           "Arrange components in any order. Here the page size selector is on the right.",
         ),
         ComponentExample(h, {
-          code: demoCode("PaginationPageSizeRightDemo"),
+          code: effectDemoCode("PaginationPageSizeRightDemo"),
           children: [PaginationPageSizeRightDemo(h)],
         }),
 
@@ -231,14 +237,17 @@ return (
           "Use the `labels` prop to customize all UI strings for different locales. All labels default to English.",
         ),
         ComponentExample(h, {
-          code: demoCode("PaginationI18nDemo"),
+          code: effectDemoCode("PaginationI18nDemo"),
           children: [PaginationI18nDemo(h)],
         }),
       ]),
 
       ComponentSection(h, [
         d.h2("API Reference"),
-        PropsTable(h, { component: "Pagination" }),
+        PropsTable(h, {
+          component: "Pagination",
+          effect: effectProps("Pagination"),
+        }),
       ]),
     ];
   },

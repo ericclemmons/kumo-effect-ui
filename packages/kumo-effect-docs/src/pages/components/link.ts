@@ -11,7 +11,8 @@ import {
   LinkInParagraphDemo,
   LinkRenderDemo,
 } from "../../demos/LinkDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -25,19 +26,26 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("LinkBasicDemo"),
+          code: effectDemoCode("LinkBasicDemo"),
           children: [LinkBasicDemo(h)],
         }),
       ]),
       ComponentSection(h, [
         d.h2("Installation"),
         d.h3("Barrel"),
-        d.code(highlight("tsx", `import { Link } from "@cloudflare/kumo";`)),
+        d.code(
+          effectCode(
+            highlight("ts", `import { Link } from "@kumo-effect/kumo";`),
+          ),
+        ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Link } from "@cloudflare/kumo/components/link";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Link } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -180,7 +188,7 @@ export default function Example() {
           "Links flow naturally within paragraph text with proper underline offset.",
         ),
         ComponentExample(h, {
-          code: demoCode("LinkInParagraphDemo"),
+          code: effectDemoCode("LinkInParagraphDemo"),
           children: [LinkInParagraphDemo(h)],
         }),
         d.h3("External Link with Icon"),
@@ -192,7 +200,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("LinkExternalDemo"),
+          code: effectDemoCode("LinkExternalDemo"),
           children: [LinkExternalDemo(h)],
         }),
         d.h3("Current Variant (Color Inheritance)"),
@@ -204,7 +212,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("LinkCurrentVariantDemo"),
+          code: effectDemoCode("LinkCurrentVariantDemo"),
           children: [LinkCurrentVariantDemo(h)],
         }),
         d.h3("Composition with render prop"),
@@ -216,7 +224,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("LinkRenderDemo"),
+          code: effectDemoCode("LinkRenderDemo"),
           children: [LinkRenderDemo(h)],
         }),
       ]),
@@ -224,7 +232,7 @@ export default function Example() {
         d.h2("API Reference"),
         d.h3("Link Props"),
         h.p.children("Extends all native anchor element attributes."),
-        PropsTable(h, { component: "Link" }),
+        PropsTable(h, { component: "Link", effect: effectProps("Link") }),
         h.p.children(
           h.code("to"),
           " is deprecated. Use ",

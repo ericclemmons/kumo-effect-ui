@@ -20,7 +20,8 @@ import {
   LayerDialogSplitActionDemo,
   LayerDialogTopAlignDemo,
 } from "../../demos/LayerDialogDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -35,7 +36,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("LayerDialogActionDemo"),
+          code: effectDemoCode("LayerDialogActionDemo"),
           children: [LayerDialogActionDemo(h)],
         }),
       ]),
@@ -43,13 +44,18 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         d.code(
-          highlight("tsx", `import { LayerDialog } from "@cloudflare/kumo";`),
+          effectCode(
+            highlight("ts", `import { LayerDialog } from "@kumo-effect/kumo";`),
+          ),
         ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { LayerDialog } from "@cloudflare/kumo/components/layer-dialog";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { LayerDialog } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -139,7 +145,7 @@ export default function Example() {
           " always live in the bordered body surface. The title frame remains visible while the body scrolls and has the sole automatic X dismissal action. Once the body scrolls past the top, the description folds away beneath the title to give the content more room, and unfolds again at the top.",
         ),
         ComponentExample(h, {
-          code: demoCode("LayerDialogInformationalDemo"),
+          code: effectDemoCode("LayerDialogInformationalDemo"),
           children: [LayerDialogInformationalDemo(h)],
         }),
       ]),
@@ -157,7 +163,7 @@ export default function Example() {
           ".",
         ),
         ComponentExample(h, {
-          code: demoCode("LayerDialogActionDemo"),
+          code: effectDemoCode("LayerDialogActionDemo"),
           key: "LayerDialogActionDemo-2",
           children: [LayerDialogActionDemo(h)],
         }),
@@ -179,7 +185,7 @@ export default function Example() {
           " attribute. This preserves built-in validation and supports uncontrolled form fields without React state.",
         ),
         ComponentExample(h, {
-          code: demoCode("LayerDialogFormDemo"),
+          code: effectDemoCode("LayerDialogFormDemo"),
           children: [LayerDialogFormDemo(h)],
         }),
       ]),
@@ -193,7 +199,7 @@ export default function Example() {
           ". The body leaves room above its content, so the input’s border and focus ring are not clipped by the scroll area.",
         ),
         ComponentExample(h, {
-          code: demoCode("LayerDialogSearchDemo"),
+          code: effectDemoCode("LayerDialogSearchDemo"),
           children: [LayerDialogSearchDemo(h)],
         }),
       ]),
@@ -251,7 +257,7 @@ export default function Example() {
           ". The divider extends through the body’s horizontal padding to span the full content surface.",
         ),
         ComponentExample(h, {
-          code: demoCode("LayerDialogSeparatorDemo"),
+          code: effectDemoCode("LayerDialogSeparatorDemo"),
           children: [LayerDialogSeparatorDemo(h)],
         }),
       ]),
@@ -274,7 +280,7 @@ export default function Example() {
           " is disabled, the caret is disabled too. While any menu item stays enabled, the caret remains available.",
         ),
         ComponentExample(h, {
-          code: demoCode("LayerDialogSplitActionDemo"),
+          code: effectDemoCode("LayerDialogSplitActionDemo"),
           children: [LayerDialogSplitActionDemo(h)],
         }),
       ]),
@@ -293,7 +299,7 @@ export default function Example() {
           " only when this dialog needs more specific wording, such as “Keep editing” or “Discard changes”. The label does not change the button’s behavior: it always closes the dialog.",
         ),
         ComponentExample(h, {
-          code: demoCode("LayerDialogCancelDemo"),
+          code: effectDemoCode("LayerDialogCancelDemo"),
           children: [LayerDialogCancelDemo(h)],
         }),
       ]),
@@ -310,7 +316,7 @@ export default function Example() {
           " to the primary action when the confirmation is irreversible. Alerts that confirm a non-destructive but critical step keep the default primary styling.",
         ),
         ComponentExample(h, {
-          code: demoCode("LayerDialogAlertDemo"),
+          code: effectDemoCode("LayerDialogAlertDemo"),
           children: [LayerDialogAlertDemo(h)],
         }),
       ]),
@@ -324,7 +330,7 @@ export default function Example() {
           " inside the parent dialog’s body when the user must confirm a related action. Each dialog portals independently; Base UI keeps the nested drawer active above its parent and returns focus to the parent trigger when it closes. The nested drawer renders its own backdrop over the parent, so the parent remains intact but clearly inactive. No z-index overrides are needed.",
         ),
         ComponentExample(h, {
-          code: demoCode("LayerDialogNestedDemo"),
+          code: effectDemoCode("LayerDialogNestedDemo"),
           children: [LayerDialogNestedDemo(h)],
         }),
       ]),
@@ -339,7 +345,7 @@ export default function Example() {
           " prop, still work so a successful action can dismiss the dialog. The single primary action owns its separate loading or disabled state.",
         ),
         ComponentExample(h, {
-          code: demoCode("LayerDialogPendingDemo"),
+          code: effectDemoCode("LayerDialogPendingDemo"),
           children: [LayerDialogPendingDemo(h)],
         }),
       ]),
@@ -351,7 +357,7 @@ export default function Example() {
           ", rather than in a dismissal click handler, so it runs for X, Close, Escape, backdrop, and swipe.",
         ),
         ComponentExample(h, {
-          code: demoCode("LayerDialogCleanupDemo"),
+          code: effectDemoCode("LayerDialogCleanupDemo"),
           children: [LayerDialogCleanupDemo(h)],
         }),
       ]),
@@ -410,7 +416,7 @@ export default function Example() {
           " (768px) when the content needs a different width. Mobile dialogs remain full-width at every size.",
         ),
         ComponentExample(h, {
-          code: demoCode("LayerDialogSizeDemo"),
+          code: effectDemoCode("LayerDialogSizeDemo"),
           children: [LayerDialogSizeDemo(h)],
         }),
       ]),
@@ -422,7 +428,7 @@ export default function Example() {
           " override only when its content benefits from top alignment; mobile remains a bottom sheet.",
         ),
         ComponentExample(h, {
-          code: demoCode("LayerDialogTopAlignDemo"),
+          code: effectDemoCode("LayerDialogTopAlignDemo"),
           children: [LayerDialogTopAlignDemo(h)],
         }),
       ]),
@@ -432,7 +438,7 @@ export default function Example() {
           "Height is derived from content and capped by the viewport. Following Base UI’s inside-scroll pattern, the viewport reserves the vertical breathing room for each placement and the popup fills it, so a top-aligned dialog can never extend past the bottom edge. Past the cap, only the body scrolls while the title frame and actions stay pinned. Mobile sheets cap at 85% of the viewport instead. There are no height props: consumers control height only through the content they render.",
         ),
         ComponentExample(h, {
-          code: demoCode("LayerDialogMaxHeightDemo"),
+          code: effectDemoCode("LayerDialogMaxHeightDemo"),
           children: [LayerDialogMaxHeightDemo(h)],
         }),
       ]),
@@ -521,28 +527,46 @@ export default function Example() {
         h.p,
         d.h3("LayerDialog.Trigger"),
         h.p.children("A button that opens the dialog when clicked."),
-        PropsTable(h, { component: "LayerDialog.Trigger" }),
+        PropsTable(h, {
+          component: "LayerDialog.Trigger",
+          effect: effectProps("LayerDialog.Trigger"),
+        }),
         d.h3("LayerDialog.Content"),
         h.p.children(
           "Portals the backdrop and popup and validates the composition.",
         ),
-        PropsTable(h, { component: "LayerDialog.Content" }),
+        PropsTable(h, {
+          component: "LayerDialog.Content",
+          effect: effectProps("LayerDialog.Content"),
+        }),
         d.h3("LayerDialog.Title"),
         h.p.children("A heading that labels the dialog for accessibility."),
-        PropsTable(h, { component: "LayerDialog.Title" }),
+        PropsTable(h, {
+          component: "LayerDialog.Title",
+          effect: effectProps("LayerDialog.Title"),
+        }),
         d.h3("LayerDialog.Description"),
         h.p,
         h.p.children(
           "Optional supporting copy beneath the title. Becomes the dialog’s accessible\ndescription.",
         ),
         h.p,
-        PropsTable(h, { component: "LayerDialog.Description" }),
+        PropsTable(h, {
+          component: "LayerDialog.Description",
+          effect: effectProps("LayerDialog.Description"),
+        }),
         d.h3("LayerDialog.Body"),
         h.p.children("The scrollable content region."),
-        PropsTable(h, { component: "LayerDialog.Body" }),
+        PropsTable(h, {
+          component: "LayerDialog.Body",
+          effect: effectProps("LayerDialog.Body"),
+        }),
         d.h3("LayerDialog.Separator"),
         h.p.children("A full-width divider between sections of body content."),
-        PropsTable(h, { component: "LayerDialog.Separator" }),
+        PropsTable(h, {
+          component: "LayerDialog.Separator",
+          effect: effectProps("LayerDialog.Separator"),
+        }),
         d.h3("LayerDialog.Actions"),
         h.p,
         h.p.children(
@@ -551,7 +575,10 @@ export default function Example() {
           ".",
         ),
         h.p,
-        PropsTable(h, { component: "LayerDialog.Actions" }),
+        PropsTable(h, {
+          component: "LayerDialog.Actions",
+          effect: effectProps("LayerDialog.Actions"),
+        }),
         d.h3("LayerDialog.Action"),
         h.p,
         h.p.children(
@@ -568,7 +595,10 @@ export default function Example() {
           " to render a matching split-button menu.",
         ),
         h.p,
-        PropsTable(h, { component: "LayerDialog.Action" }),
+        PropsTable(h, {
+          component: "LayerDialog.Action",
+          effect: effectProps("LayerDialog.Action"),
+        }),
       ]),
     ];
   },

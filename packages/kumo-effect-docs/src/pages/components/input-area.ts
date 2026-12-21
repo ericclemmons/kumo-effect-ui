@@ -18,7 +18,8 @@ import {
   InputAreaSizesDemo,
   InputAreaWithLabelDemo,
 } from "../../demos/InputAreaDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage, inline } from "../../lib/page.ts";
 
 export default definePage({
@@ -32,7 +33,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("InputAreaBasicDemo"),
+          code: effectDemoCode("InputAreaBasicDemo"),
           children: [InputAreaBasicDemo(h)],
         }),
       ]),
@@ -41,13 +42,18 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         d.code(
-          highlight("tsx", `import { InputArea } from "@cloudflare/kumo";`),
+          effectCode(
+            highlight("ts", `import { InputArea } from "@kumo-effect/kumo";`),
+          ),
         ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { InputArea } from "@cloudflare/kumo/components/input";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { InputArea } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
         d.p(
@@ -97,13 +103,13 @@ export default function Example() {
         d.h2("Examples"),
         d.h3("With Label"),
         ComponentExample(h, {
-          code: demoCode("InputAreaWithLabelDemo"),
+          code: effectDemoCode("InputAreaWithLabelDemo"),
           children: [InputAreaWithLabelDemo(h)],
         }),
         d.h3("Custom Row Count"),
         d.p("Use the `rows` prop to control the initial height."),
         ComponentExample(h, {
-          code: demoCode("InputAreaRowsDemo"),
+          code: effectDemoCode("InputAreaRowsDemo"),
           children: [InputAreaRowsDemo(h)],
         }),
         d.h3("Error State (String)"),
@@ -111,24 +117,24 @@ export default function Example() {
           "Error styling is automatically applied when the `error` prop is truthy.",
         ),
         ComponentExample(h, {
-          code: demoCode("InputAreaErrorStringDemo"),
+          code: effectDemoCode("InputAreaErrorStringDemo"),
           children: [InputAreaErrorStringDemo(h)],
         }),
         d.h3("Error State (Object)"),
         d.p("Use an error object with `match` for constraint validation."),
         ComponentExample(h, {
-          code: demoCode("InputAreaErrorObjectDemo"),
+          code: effectDemoCode("InputAreaErrorObjectDemo"),
           children: [InputAreaErrorObjectDemo(h)],
         }),
         d.h3("Sizes"),
         d.p("Four sizes available: `xs`, `sm`, `base` (default), `lg`."),
         ComponentExample(h, {
-          code: demoCode("InputAreaSizesDemo"),
+          code: effectDemoCode("InputAreaSizesDemo"),
           children: [InputAreaSizesDemo(h)],
         }),
         d.h3("Disabled"),
         ComponentExample(h, {
-          code: demoCode("InputAreaDisabledDemo"),
+          code: effectDemoCode("InputAreaDisabledDemo"),
           children: [InputAreaDisabledDemo(h)],
         }),
         d.h3("Auto Resize"),
@@ -136,7 +142,7 @@ export default function Example() {
           "Use `autoResize` to let the textarea grow vertically as users type or paste\nmulti-line content. `minRows` sets the minimum height, and the optional\n`maxRows` caps growth — content beyond the cap scrolls.",
         ),
         ComponentExample(h, {
-          code: demoCode("InputAreaAutoResizeDemo"),
+          code: effectDemoCode("InputAreaAutoResizeDemo"),
           children: [InputAreaAutoResizeDemo(h)],
         }),
         d.h3("Bare InputArea"),
@@ -144,7 +150,7 @@ export default function Example() {
           "InputArea without `label` renders as a bare textarea. Must provide\n`aria-label` for accessibility.",
         ),
         ComponentExample(h, {
-          code: demoCode("InputAreaBareDemo"),
+          code: effectDemoCode("InputAreaBareDemo"),
           children: [InputAreaBareDemo(h)],
         }),
         d.h3("Optional Field"),
@@ -152,7 +158,7 @@ export default function Example() {
           "Set `required={false}` to show “(optional)” text after the label.",
         ),
         ComponentExample(h, {
-          code: demoCode("InputAreaOptionalFieldDemo"),
+          code: effectDemoCode("InputAreaOptionalFieldDemo"),
           children: [InputAreaOptionalFieldDemo(h)],
         }),
         d.h3("Label with Tooltip"),
@@ -160,13 +166,13 @@ export default function Example() {
           "Use `labelTooltip` to add an info icon with additional context on hover.",
         ),
         ComponentExample(h, {
-          code: demoCode("InputAreaLabelTooltipDemo"),
+          code: effectDemoCode("InputAreaLabelTooltipDemo"),
           children: [InputAreaLabelTooltipDemo(h)],
         }),
         d.h3("React Node Label"),
         d.p("The `label` prop accepts ReactNode for rich formatting."),
         ComponentExample(h, {
-          code: demoCode("InputAreaReactNodeLabelDemo"),
+          code: effectDemoCode("InputAreaReactNodeLabelDemo"),
           children: [InputAreaReactNodeLabelDemo(h)],
         }),
       ]),
@@ -176,7 +182,10 @@ export default function Example() {
         ...d.jsxP(
           "InputArea accepts all standard HTML textarea attributes plus the following:",
         ),
-        PropsTable(h, { component: "InputArea" }),
+        PropsTable(h, {
+          component: "InputArea",
+          effect: effectProps("InputArea"),
+        }),
       ]),
 
       ComponentSection(h, [

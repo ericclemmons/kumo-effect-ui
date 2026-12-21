@@ -11,7 +11,8 @@ import {
   MeterHiddenValueDemo,
   MeterLowDemo,
 } from "../../demos/MeterDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -25,19 +26,26 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("MeterBasicDemo"),
+          code: effectDemoCode("MeterBasicDemo"),
           children: [MeterBasicDemo(h)],
         }),
       ]),
       ComponentSection(h, [
         d.h2("Installation"),
         d.h3("Barrel"),
-        d.code(highlight("tsx", `import { Meter } from "@cloudflare/kumo";`)),
+        d.code(
+          effectCode(
+            highlight("ts", `import { Meter } from "@kumo-effect/kumo";`),
+          ),
+        ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Meter } from "@cloudflare/kumo/components/meter";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Meter } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -61,7 +69,7 @@ export default function Example() {
           "The default meter displays a label and percentage value.",
         ),
         ComponentExample(h, {
-          code: demoCode("MeterBasicDemo"),
+          code: effectDemoCode("MeterBasicDemo"),
           key: "MeterBasicDemo-2",
           children: [MeterBasicDemo(h)],
         }),
@@ -72,7 +80,7 @@ export default function Example() {
           " to show a custom string instead of the percentage.",
         ),
         ComponentExample(h, {
-          code: demoCode("MeterCustomValueDemo"),
+          code: effectDemoCode("MeterCustomValueDemo"),
           children: [MeterCustomValueDemo(h)],
         }),
         d.h3("Hidden Value"),
@@ -82,25 +90,25 @@ export default function Example() {
           " to hide the value display.",
         ),
         ComponentExample(h, {
-          code: demoCode("MeterHiddenValueDemo"),
+          code: effectDemoCode("MeterHiddenValueDemo"),
           children: [MeterHiddenValueDemo(h)],
         }),
         d.h3("Full Meter"),
         h.p.children("A meter at 100% capacity."),
         ComponentExample(h, {
-          code: demoCode("MeterFullDemo"),
+          code: effectDemoCode("MeterFullDemo"),
           children: [MeterFullDemo(h)],
         }),
         d.h3("Low Value"),
         h.p.children("A meter with a low value."),
         ComponentExample(h, {
-          code: demoCode("MeterLowDemo"),
+          code: effectDemoCode("MeterLowDemo"),
           children: [MeterLowDemo(h)],
         }),
       ]),
       ComponentSection(h, [
         d.h2("API Reference"),
-        PropsTable(h, { component: "Meter" }),
+        PropsTable(h, { component: "Meter", effect: effectProps("Meter") }),
       ]),
     ];
   },

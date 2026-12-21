@@ -22,7 +22,8 @@ import {
   InputTypesDemo,
   InputWithLabelDemo,
 } from "../../demos/InputDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage, inline } from "../../lib/page.ts";
 
 export default definePage({
@@ -44,7 +45,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("InputBasicDemo"),
+          code: effectDemoCode("InputBasicDemo"),
           children: [InputBasicDemo(h)],
         }),
       ]),
@@ -53,13 +54,18 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         CodeBlock(h, {
-          code: highlight("tsx", `import { Input } from "@cloudflare/kumo";`),
+          code: effectCode(
+            highlight("ts", `import { Input } from "@kumo-effect/kumo";`),
+          ),
         }),
         d.h3("Granular"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { Input } from "@cloudflare/kumo/components/input";`,
+          code: effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Input } from "@kumo-effect/kumo";`,
+            ),
           ),
         }),
       ]),
@@ -109,7 +115,7 @@ export default function Example() {
           "The `label` prop enables the built-in Field wrapper with automatic vertical\nlayout (label above input).",
         ),
         ComponentExample(h, {
-          code: demoCode("InputWithLabelDemo"),
+          code: effectDemoCode("InputWithLabelDemo"),
           children: [InputWithLabelDemo(h)],
         }),
         d.h3("With Error (String)"),
@@ -117,7 +123,7 @@ export default function Example() {
           "Pass `error` as a string for simple error messages. Error styling is\nautomatically applied when the `error` prop is truthy.",
         ),
         ComponentExample(h, {
-          code: demoCode("InputErrorStringDemo"),
+          code: effectDemoCode("InputErrorStringDemo"),
           children: [InputErrorStringDemo(h)],
         }),
         d.h3("With Error (Validation Object)"),
@@ -125,18 +131,18 @@ export default function Example() {
           "Pass `error` as an object with `message` and `match` for HTML5 validation.\nError shows when field validity matches.",
         ),
         ComponentExample(h, {
-          code: demoCode("InputErrorObjectDemo"),
+          code: effectDemoCode("InputErrorObjectDemo"),
           children: [InputErrorObjectDemo(h)],
         }),
         d.h3("Input Sizes"),
         d.p("Four sizes available: `xs`, `sm`, `base` (default), `lg`."),
         ComponentExample(h, {
-          code: demoCode("InputSizesDemo"),
+          code: effectDemoCode("InputSizesDemo"),
           children: [InputSizesDemo(h)],
         }),
         d.h3("Disabled"),
         ComponentExample(h, {
-          code: demoCode("InputDisabledDemo"),
+          code: effectDemoCode("InputDisabledDemo"),
           children: [InputDisabledDemo(h)],
         }),
         d.h3("Optional Field"),
@@ -144,7 +150,7 @@ export default function Example() {
           "Set `required={false}` to show “(optional)” text after the label.",
         ),
         ComponentExample(h, {
-          code: demoCode("InputOptionalFieldDemo"),
+          code: effectDemoCode("InputOptionalFieldDemo"),
           children: [InputOptionalFieldDemo(h)],
         }),
         d.h3("With Label Tooltip"),
@@ -152,13 +158,13 @@ export default function Example() {
           "Use `labelTooltip` to add an info icon with additional context on hover.",
         ),
         ComponentExample(h, {
-          code: demoCode("InputLabelTooltipDemo"),
+          code: effectDemoCode("InputLabelTooltipDemo"),
           children: [InputLabelTooltipDemo(h)],
         }),
         d.h3("ReactNode Label"),
         d.p("The `label` prop accepts ReactNode for rich formatting."),
         ComponentExample(h, {
-          code: demoCode("InputReactNodeLabelDemo"),
+          code: effectDemoCode("InputReactNodeLabelDemo"),
           children: [InputReactNodeLabelDemo(h)],
         }),
         d.h3("Controlled with onChange"),
@@ -166,7 +172,7 @@ export default function Example() {
           "The standard React `onChange` handler receives the full event object. Use\n`e.target.value` to get the value.",
         ),
         ComponentExample(h, {
-          code: demoCode("InputControlledOnChangeDemo"),
+          code: effectDemoCode("InputControlledOnChangeDemo"),
           children: [InputControlledOnChangeDemo(h)],
         }),
         d.h3("Controlled with onValueChange"),
@@ -174,7 +180,7 @@ export default function Example() {
           "`onValueChange` is a convenience handler from Base UI that gives you the\nstring value directly — no event unwrapping needed. This is the same pattern\nused by `Select`, `Combobox`, and `Radio.Group`.",
         ),
         ComponentExample(h, {
-          code: demoCode("InputControlledOnValueChangeDemo"),
+          code: effectDemoCode("InputControlledOnValueChangeDemo"),
           children: [InputControlledOnValueChangeDemo(h)],
         }),
         d.h3("Bare Input (No Label)"),
@@ -182,7 +188,7 @@ export default function Example() {
           "Input without `label` renders as a bare input. Must provide `aria-label` for\naccessibility.",
         ),
         ComponentExample(h, {
-          code: demoCode("InputBareDemo"),
+          code: effectDemoCode("InputBareDemo"),
           children: [InputBareDemo(h)],
         }),
         d.h3("Error Without Label"),
@@ -190,7 +196,7 @@ export default function Example() {
           "Error messages and descriptions render even without a visible `label` — use\n`aria-label` to keep the input accessible.",
         ),
         ComponentExample(h, {
-          code: demoCode("InputErrorWithoutLabelDemo"),
+          code: effectDemoCode("InputErrorWithoutLabelDemo"),
           children: [InputErrorWithoutLabelDemo(h)],
         }),
         d.h3("Input Types"),
@@ -198,7 +204,7 @@ export default function Example() {
           "Supports all HTML input types: `text`, `email`, `password`, `number`, `tel`,\n`url`, etc.",
         ),
         ComponentExample(h, {
-          code: demoCode("InputTypesDemo"),
+          code: effectDemoCode("InputTypesDemo"),
           children: [InputTypesDemo(h)],
         }),
         d.h3("Password Manager Overlays"),
@@ -206,7 +212,7 @@ export default function Example() {
           "Set `passwordManagerIgnore` on non-credential inputs that password managers\nmight incorrectly classify as login fields.",
         ),
         ComponentExample(h, {
-          code: demoCode("InputPasswordManagerIgnoreDemo"),
+          code: effectDemoCode("InputPasswordManagerIgnoreDemo"),
           children: [InputPasswordManagerIgnoreDemo(h)],
         }),
       ]),
@@ -216,7 +222,7 @@ export default function Example() {
         d.p(
           "Input accepts all standard HTML input attributes plus the following:",
         ),
-        PropsTable(h, { component: "Input" }),
+        PropsTable(h, { component: "Input", effect: effectProps("Input") }),
         d.h3("Validation Error Types"),
         ...d.jsxP(
           "When using `error` as an object, the `match` property corresponds to HTML5 ValidityState values:",

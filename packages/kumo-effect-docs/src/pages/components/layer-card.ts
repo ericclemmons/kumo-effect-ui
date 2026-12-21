@@ -12,7 +12,8 @@ import {
   LayerCardTestIdDemo,
 } from "../../demos/LayerCardDemo.ts";
 import { LayerCardFilterSubrequestsDemo } from "../../demos/LayerCardFilterMockupDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -26,7 +27,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("LayerCardDemo"),
+          code: effectDemoCode("LayerCardDemo"),
           children: [LayerCardDemo(h)],
         }),
       ]),
@@ -34,13 +35,18 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         d.code(
-          highlight("tsx", `import { LayerCard } from "@cloudflare/kumo";`),
+          effectCode(
+            highlight("ts", `import { LayerCard } from "@kumo-effect/kumo";`),
+          ),
         ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { LayerCard } from "@cloudflare/kumo/components/layer-card";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { LayerCard } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -90,7 +96,7 @@ export default function Example() {
         d.h2("Examples"),
         d.h3("Basic Card"),
         ComponentExample(h, {
-          code: demoCode("LayerCardBasicDemo"),
+          code: effectDemoCode("LayerCardBasicDemo"),
           children: [LayerCardBasicDemo(h)],
         }),
         d.h3("Surface-style Card"),
@@ -104,12 +110,12 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("LayerCardSurfaceDemo"),
+          code: effectDemoCode("LayerCardSurfaceDemo"),
           children: [LayerCardSurfaceDemo(h)],
         }),
         d.h3("Multiple Cards"),
         ComponentExample(h, {
-          code: demoCode("LayerCardMultipleDemo"),
+          code: effectDemoCode("LayerCardMultipleDemo"),
           children: [LayerCardMultipleDemo(h)],
         }),
         d.h3("Filter Toolbar with Small Tabs"),
@@ -125,7 +131,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("LayerCardFilterSubrequestsDemo"),
+          code: effectDemoCode("LayerCardFilterSubrequestsDemo"),
           children: [LayerCardFilterSubrequestsDemo(h)],
         }),
         d.h3("Test IDs"),
@@ -140,13 +146,16 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("LayerCardTestIdDemo"),
+          code: effectDemoCode("LayerCardTestIdDemo"),
           children: [LayerCardTestIdDemo(h)],
         }),
       ]),
       ComponentSection(h, [
         d.h2("API Reference"),
-        PropsTable(h, { component: "LayerCard" }),
+        PropsTable(h, {
+          component: "LayerCard",
+          effect: effectProps("LayerCard"),
+        }),
       ]),
     ];
   },
