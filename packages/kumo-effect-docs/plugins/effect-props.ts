@@ -13,7 +13,7 @@
  * `keyof typeof X.size` becomes the keys' union; the default comes from
  * `@default`, else from the file's `KUMO_*_DEFAULT_VARIANTS`.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import ts from "typescript";
 
@@ -52,6 +52,23 @@ export const readFiles = () => [...files.keys()];
 
 const kebab = (name: string) =>
   name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+
+/** `components/<kebab>/<kebab>.ts`, else the component file that exports `name`. */
+const componentFile = (name: string): string | undefined => {
+  const guess = resolve(componentsDir, kebab(name), `${kebab(name)}.ts`);
+  const exported = new RegExp(`^export (const|function) ${name}\\b`, "m");
+  if (existsSync(guess) && exported.test(readFileSync(guess, "utf8")))
+    return guess;
+  for (const dir of readdirSync(componentsDir, { withFileTypes: true })) {
+    if (!dir.isDirectory()) continue;
+    for (const file of readdirSync(resolve(componentsDir, dir.name))) {
+      const path = resolve(componentsDir, dir.name, file);
+      if (file.endsWith(".ts") && exported.test(readFileSync(path, "utf8")))
+        return path;
+    }
+  }
+  return undefined;
+};
 
 type Declaration =
   | ts.InterfaceDeclaration
@@ -225,6 +242,26 @@ const members = (
     return;
   }
   if (!ts.isTypeReferenceNode(type) || !ts.isIdentifier(type.typeName)) return;
+  // `Omit<T, "a" | "b">` / `Pick<T, "a">`.
+  const [target, keys] = type.typeArguments ?? [];
+  if (
+    (type.typeName.text === "Omit" || type.typeName.text === "Pick") &&
+    target &&
+    keys
+  ) {
+    const listed = new Set(literalValues(keys) ?? []);
+    if (ts.isLiteralTypeNode(keys) && ts.isStringLiteral(keys.literal))
+      listed.add(keys.literal.text);
+    const inner = new Map<
+      string,
+      { file: ts.SourceFile; member: ts.PropertySignature }
+    >();
+    members(file, target, inner);
+    const pick = type.typeName.text === "Pick";
+    for (const [name, value] of inner)
+      if (listed.has(name) === pick && !out.has(name)) out.set(name, value);
+    return;
+  }
   const found = find(file, type.typeName.text);
   if (!found) return;
   if (ts.isTypeAliasDeclaration(found.node)) {
@@ -258,6 +295,15 @@ const viewFunction = (
     return undefined;
   const init = unwrap(found.node.initializer);
   if (ts.isArrowFunction(init) || ts.isFunctionExpression(init)) return init;
+  // `export const Button: { … } = renderButton as never`.
+  if (ts.isIdentifier(init)) return viewFunction(found.file, init.text);
+  // `{ Root, Trigger, … }`: the root view.
+  if (ts.isObjectLiteralExpression(init)) {
+    const root = objectProperty(found.file, init, "Root");
+    return root && ts.isIdentifier(root.node)
+      ? viewFunction(root.file, root.node.text)
+      : undefined;
+  }
   // `Object.assign(Root, { Part, … })`: the root view.
   if (ts.isCallExpression(init) && init.arguments[0]) {
     const [first] = init.arguments;
@@ -275,7 +321,11 @@ const partFunction = (file: ts.SourceFile, component: string, part: string) => {
       ? unwrap(found.node.initializer)
       : undefined;
   const parts =
-    init && ts.isCallExpression(init) ? init.arguments[1] : undefined;
+    init && ts.isCallExpression(init)
+      ? init.arguments[1]
+      : init && ts.isObjectLiteralExpression(init)
+        ? init
+        : undefined;
   const property = parts && objectProperty(file, parts, part);
   return property && ts.isIdentifier(property.node)
     ? viewFunction(property.file, property.node.text)
@@ -289,9 +339,11 @@ export const extractEffectProps = (
   // Parsed afresh each call, so edits to the component show on reload.
   files.clear();
   const [name = "", part] = component.split(".");
-  const path = resolve(componentsDir, kebab(name), `${kebab(name)}.ts`);
-  if (!existsSync(path))
-    throw new Error(`effectProps("${component}"): no ${path}`);
+  const path = componentFile(name);
+  if (!path)
+    throw new Error(
+      `effectProps("${component}"): no export in ${componentsDir}`,
+    );
   const file = parse(path);
   const fn = part ? partFunction(file, name, part) : viewFunction(file, name);
   if (!fn) throw new Error(`effectProps("${component}"): no view function`);

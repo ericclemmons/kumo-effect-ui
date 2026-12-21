@@ -23,7 +23,10 @@ import { join, resolve } from "node:path";
 import ts from "typescript";
 import type { Plugin } from "vite";
 import { extractDemoSnippet } from "../../kumo-docs-astro/src/lib/extract-demo-snippet.ts";
-import { extractEffectDemoSnippet } from "./effect-demo-snippet.ts";
+import {
+  extractEffectDemoSnippet,
+  publishedIn,
+} from "./effect-demo-snippet.ts";
 import { extractEffectProps, readFiles } from "./effect-props.ts";
 
 type Tree = string | [string, Record<string, string>, ...Tree[]];
@@ -162,7 +165,15 @@ export const highlightPlugin = (): Plugin => ({
         const [first, second] = node.arguments;
         if (name === "highlight" && node.arguments.length === 2) {
           const lang = literalText(first);
-          const code = literalText(second);
+          const literal = literalText(second);
+          // Inside `effectCode(…)`, the workspace package shows as its npm name.
+          const code =
+            literal !== undefined &&
+            ts.isCallExpression(node.parent) &&
+            ts.isIdentifier(node.parent.expression) &&
+            node.parent.expression.text === "effectCode"
+              ? publishedIn(literal)
+              : literal;
           if (lang !== undefined && code !== undefined) {
             edits.push({
               at: second!.end,

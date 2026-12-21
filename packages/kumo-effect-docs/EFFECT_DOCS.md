@@ -2,10 +2,12 @@
 
 Samples name the port by its npm name, `@ericclemmons/kumo-effect-ui`
 (published from github.com/ericclemmons/kumo-effect-ui; not published yet).
-The workspace package stays `@kumo-effect/kumo`: demos import that, and
-`effectDemoCode` shows it as the npm name (`PUBLISHED_PACKAGE` in
-`plugins/effect-demo-snippet.ts`). Hand-written snippets write the npm name
-themselves, for example `import { Autocomplete } from "@ericclemmons/kumo-effect-ui";`.
+The workspace package stays `@kumo-effect/kumo`: demos import that, and the
+sample loader shows it as the npm name, in one place (`published` /
+`publishedIn` and `PUBLISHED_PACKAGE` in `plugins/effect-demo-snippet.ts`):
+`effectDemoCode` rewrites the demo's import specifiers, and
+`effectCode(highlight(…))` rewrites any quoted `@kumo-effect/kumo` specifier.
+So a hand-written snippet may use either name.
 Install commands use it too: `pnpm add @ericclemmons/kumo-effect-ui effect`,
 `npm install @ericclemmons/kumo-effect-ui effect`,
 `yarn add @ericclemmons/kumo-effect-ui effect` (`effect` because samples

@@ -16,8 +16,13 @@ import ts from "typescript";
 /** The npm name the docs show for `@kumo-effect/kumo` (not published yet). */
 export const PUBLISHED_PACKAGE = "@ericclemmons/kumo-effect-ui";
 
-const published = (from: string) =>
+/** `@kumo-effect/kumo` (and subpaths) → `PUBLISHED_PACKAGE`, in a specifier. */
+export const published = (from: string) =>
   from.replace(/^@kumo-effect\/kumo(?=\/|$)/, PUBLISHED_PACKAGE);
+
+/** The same, for every quoted `@kumo-effect/kumo` specifier in a snippet. */
+export const publishedIn = (code: string) =>
+  code.replace(/(["'])@kumo-effect\/kumo(?=[/"'])/g, `$1${PUBLISHED_PACKAGE}`);
 
 const isData = (node: ts.Expression | undefined): boolean => {
   if (!node) return true;
