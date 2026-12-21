@@ -1,4 +1,5 @@
-// Port of kumo-docs-astro/src/pages/components/autocomplete.mdx.
+// Port of kumo-docs-astro/src/pages/components/autocomplete.mdx, with its
+// code, props and API prose rewritten for Effect UI (EFFECT_DOCS.md).
 import {
   ComponentExample,
   ComponentSection,
@@ -13,7 +14,13 @@ import {
   AutocompleteSizesDemo,
   AutocompleteWithFieldDemo,
 } from "../../demos/AutocompleteDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage, inline } from "../../lib/page.ts";
 
 export default definePage({
@@ -28,7 +35,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("AutocompleteDemo"),
+          code: effectDemoCode("AutocompleteDemo"),
           children: [AutocompleteDemo(h)],
         }),
       ]),
@@ -37,16 +44,22 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { Autocomplete } from "@cloudflare/kumo";`,
+          code: effectCode(
+            highlight(
+              "ts",
+              `import { Autocomplete } from "@kumo-effect/kumo";`,
+            ),
           ),
         }),
         d.h3("Granular"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { Autocomplete } from "@cloudflare/kumo/components/autocomplete";`,
+          code: effectCode(
+            highlight(
+              "ts",
+              `// @kumo-effect/kumo has one entry point. Import the parts type with it
+// to type a helper that draws parts of an autocomplete.
+import { Autocomplete, type AutocompleteParts } from "@kumo-effect/kumo";`,
+            ),
           ),
         }),
       ]),
@@ -60,9 +73,11 @@ export default definePage({
 
       ComponentSection(h, [
         d.h2("Controlled"),
-        ...d.jsxP("Pass `value` and `onValueChange` for controlled usage."),
+        ...d.effectJsxP(
+          "Keep the value in your component's model and pass it as `value`. `onValueChange` returns a message, and `update` stores the new value.",
+        ),
         ComponentExample(h, {
-          code: demoCode("AutocompleteControlledDemo"),
+          code: effectDemoCode("AutocompleteControlledDemo"),
           children: [AutocompleteControlledDemo(h)],
         }),
       ]),
@@ -73,7 +88,7 @@ export default definePage({
           "Add `label`, `description`, and `required` to enable the built-in Field wrapper.",
         ),
         ComponentExample(h, {
-          code: demoCode("AutocompleteWithFieldDemo"),
+          code: effectDemoCode("AutocompleteWithFieldDemo"),
           children: [AutocompleteWithFieldDemo(h)],
         }),
       ]),
@@ -82,18 +97,18 @@ export default definePage({
         d.h2("Error State"),
         ...d.jsxP("Display validation errors with the `error` prop."),
         ComponentExample(h, {
-          code: demoCode("AutocompleteErrorDemo"),
+          code: effectDemoCode("AutocompleteErrorDemo"),
           children: [AutocompleteErrorDemo(h)],
         }),
       ]),
 
       ComponentSection(h, [
         d.h2("Grouped"),
-        ...d.jsxP(
-          "Group items into categories using `Autocomplete.Group` and `Autocomplete.GroupLabel`.",
+        ...d.effectJsxP(
+          "Pass groups `{ value, items }` as `items`. `Autocomplete.List` calls its function with each group: draw `Autocomplete.Group`, `Autocomplete.GroupLabel`, and `Autocomplete.Collection` for the group's items.",
         ),
         ComponentExample(h, {
-          code: demoCode("AutocompleteGroupedDemo"),
+          code: effectDemoCode("AutocompleteGroupedDemo"),
           children: [AutocompleteGroupedDemo(h)],
         }),
       ]),
@@ -104,7 +119,7 @@ export default definePage({
           "The `size` prop on `Autocomplete.InputGroup` supports four variants matching the\nInput component: `xs`, `sm`, `base` (default), and `lg`.",
         ),
         ComponentExample(h, {
-          code: demoCode("AutocompleteSizesDemo"),
+          code: effectDemoCode("AutocompleteSizesDemo"),
           children: [AutocompleteSizesDemo(h)],
         }),
       ]),
@@ -114,37 +129,47 @@ export default definePage({
         ...d.jsxP(
           "Filtering is case- and accent-insensitive by default, powered by\n`Intl.Collator` under the hood. For string items, no custom `filter` is\nneeded.",
         ),
-        ...d.jsxP(
-          "When filtering on a property of object items, use\n`Autocomplete.useFilter()` to preserve the built-in accent-insensitive\nmatching:",
+        ...d.effectJsxP(
+          "Object items match on their `label` (or `value` when there's no label). Keep any other fields: `Autocomplete.List` hands your function the original item.",
         ),
         d.code(
-          highlight(
-            "tsx",
-            `function LanguagePicker() {
-  const { contains } = Autocomplete.useFilter();
+          effectCode(
+            highlight(
+              "ts",
+              `type Language = { value: string; label: string; emoji: string };
 
-  const filter = useCallback(
-    (item: Language, query: string) => contains(item.label, query),
-    [contains],
-  );
-
-  return (
-    <Autocomplete items={languages} filter={filter}>
-      {/* ... */}
-    </Autocomplete>
-  );
-}`,
+Autocomplete(h, {
+  items: languages,
+  children: (autocomplete) => [
+    Autocomplete.InputGroup(h, autocomplete, { placeholder: "Search a language…" }),
+    Autocomplete.Content(h, autocomplete, {
+      children: Autocomplete.List(h, autocomplete, {
+        children: (item: Language) =>
+          Autocomplete.Item(h, autocomplete, {
+            value: item,
+            children: \`\${item.emoji} \${item.label}\`,
+          }),
+      }),
+    }),
+  ],
+});`,
+            ),
           ),
         ),
-        ...d.jsxP(
-          "To disable filtering entirely (e.g. when results come from a server), pass\n`filter={null}`:",
+        ...d.effectJsxP(
+          "Custom `filter` functions, `Autocomplete.useFilter()` and `filter={null}` aren't ported. For results from a server, keep the query and the results in your model; the results are matched against the query again.",
         ),
         d.code(
-          highlight(
-            "tsx",
-            `<Autocomplete items={results} filter={null}>
-  ...
-</Autocomplete>`,
+          effectCode(
+            highlight(
+              "ts",
+              `Autocomplete(h, {
+  items: model.results,
+  value: model.query,
+  onValueChange: (query) => Message.Searched({ query }),
+  children: (autocomplete) => [/* ... */],
+});`,
+            ),
           ),
         ),
       ]),
@@ -152,31 +177,50 @@ export default definePage({
       ComponentSection(h, [
         d.h2("API Reference"),
         d.h3("Autocomplete"),
-        d.p("Root component. Wraps all sub-components and manages state."),
-        PropsTable(h, { component: "Autocomplete" }),
-        d.h3("Autocomplete.InputGroup"),
-        ...d.jsxP(
-          "Self-contained input wrapper that renders the text input, clear button, and\ndropdown trigger together.",
+        d.effectP(
+          "Root view, `Autocomplete(h, props)`. `children` is a function of the autocomplete's parts; every sub-component takes them as its second argument.",
         ),
-        PropsTable(h, { component: "Autocomplete.InputGroup" }),
+        PropsTable(h, {
+          component: "Autocomplete",
+          effect: effectProps("Autocomplete"),
+        }),
+        d.h3("Autocomplete.InputGroup"),
+        ...d.effectJsxP("The text input, with the Input component's sizes."),
+        PropsTable(h, {
+          component: "Autocomplete.InputGroup",
+          effect: effectProps("Autocomplete.InputGroup"),
+        }),
         d.h3("Autocomplete.Content"),
-        d.p("Dropdown popup container. Wraps Portal, Positioner, and Popup."),
-        PropsTable(h, { component: "Autocomplete.Content" }),
+        d.effectP(
+          "Dropdown popup, drawn in the top layer and placed with `side`, `align`, and the offsets.",
+        ),
+        PropsTable(h, {
+          component: "Autocomplete.Content",
+          effect: effectProps("Autocomplete.Content"),
+        }),
         d.h3("Autocomplete.Item"),
-        d.p("Individual suggestion item in the list."),
-        PropsTable(h, { component: "Autocomplete.Item" }),
+        d.effectP(
+          "One suggestion. `value` is the item it stands for, as `Autocomplete.List` passed it.",
+        ),
+        PropsTable(h, {
+          component: "Autocomplete.Item",
+          effect: effectProps("Autocomplete.Item"),
+        }),
         d.h3("Additional Sub-components"),
-        h.ul
-          .class("list-disc list-inside space-y-1")
-          .children(
-            ...[
-              "`Autocomplete.List` — scrollable list container with render prop",
-              "`Autocomplete.Group` — groups items under a heading",
-              "`Autocomplete.GroupLabel` — heading label for a group",
-              "`Autocomplete.Collection` — item container within a group",
-              "`Autocomplete.Separator` — horizontal divider between items",
-            ].map((item) => h.li.children(...inline(h, item))),
-          ),
+        effectOnly(
+          h.ul
+            .class("list-disc list-inside space-y-1")
+            .children(
+              ...[
+                "`Autocomplete.List(h, autocomplete, { children: (item) => … })` — scrollable list; its function draws one item or group",
+                "`Autocomplete.Group(h, autocomplete, { children })` — a group, drawn from `List`'s function",
+                "`Autocomplete.GroupLabel(h, autocomplete, { children })` — heading label for a group",
+                "`Autocomplete.Collection(h, autocomplete, { children: (item) => … })` — the group's matching items",
+                "`Autocomplete.Separator(h, autocomplete)` — horizontal divider between items",
+                "`Autocomplete.Empty(h, autocomplete, { children })` — drawn while no item matches",
+              ].map((item) => h.li.children(...inline(h, item))),
+            ),
+        ),
       ]),
     ];
   },

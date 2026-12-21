@@ -68,3 +68,19 @@ export const formatDefault = (prop: PropSchema): string => {
   if (prop.type === "enum" || prop.type === "string") return `"${value}"`;
   return value;
 };
+
+const missingProps = (component: string): never => {
+  throw new Error(
+    `kumo-effect-docs: effectProps("${component}") wasn't read at build time. Pass a string literal so plugins/highlight.ts can rewrite the call.`,
+  );
+};
+
+/**
+ * The props of an `@kumo-effect/kumo` component (`"Autocomplete"`) or part
+ * (`"Autocomplete.Item"`), read from its source at build time by
+ * `plugins/effect-props.ts`. Pass it to `PropsTable`'s `effect`.
+ */
+export const effectProps = (
+  component: string,
+  rows?: Readonly<Record<string, PropSchema>>,
+): Readonly<Record<string, PropSchema>> => rows ?? missingProps(component);

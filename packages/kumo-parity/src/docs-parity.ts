@@ -11,6 +11,7 @@ import type { Page } from "playwright";
 import { PNG } from "pngjs";
 import type { BrowserCommand } from "vite-plus/test/node";
 import {
+  blankEffectOnlyPages,
   canonicalBody,
   diffLines,
   open,
@@ -212,6 +213,8 @@ export interface DocsPageResult {
    * in ms since navigation. Failing pages only, in the docs JSON.
    */
   observers?: [string[], string[]];
+  /** Effect-only elements with no counterpart on kumo-ui.com (left as they are). */
+  effectOnlyUnmatched?: number;
   /** Base64 PNGs, only when the pixels differ: astro, effect, diff. */
   images?: [string, string, string];
 }
@@ -356,6 +359,10 @@ const docsPage: BrowserCommand<
     );
     if (scrolled.some((list) => list.length))
       result.scrolled = scrolled as [string[], string[]];
+    // Effect UI code samples, props tables and prose (`data-parity-skip`)
+    // differ from kumo-ui.com on purpose: emptied on both sides.
+    const unmatched = await blankEffectOnlyPages(a, b);
+    if (unmatched.length > 0) result.effectOnlyUnmatched = unmatched.length;
     if (theme === "light" && width === 1440) {
       const [domA, domB] = await Promise.all([
         a.evaluate(canonicalBody),

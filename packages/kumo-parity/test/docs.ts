@@ -45,6 +45,8 @@ interface DocsRow {
   /** The whole canonical-DOM line diff (light 1440 only, as page-parity does). */
   domDiff?: string[];
   images?: { astro: string; effect: string; diff: string };
+  /** Effect-only elements (`data-parity-skip`) with no kumo-ui.com counterpart, compared unblanked. */
+  effectOnlyUnmatched?: number;
   message?: string;
 }
 
@@ -83,6 +85,8 @@ export function docsTests(shard: number, shards: number) {
         row.diffPixels = result.diffPixels;
         row.heights = result.heights;
         if (result.domDiff?.length) row.domDiff = result.domDiff;
+        if (result.effectOnlyUnmatched)
+          row.effectOnlyUnmatched = result.effectOnlyUnmatched;
         row.status =
           result.diffPixels ||
           row.domDiff ||

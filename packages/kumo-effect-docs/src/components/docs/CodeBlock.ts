@@ -1,5 +1,9 @@
 import type { Html } from "effect/ui/html";
-import { type Highlighted, renderTree } from "../../lib/highlight.ts";
+import {
+  effectOnly,
+  type Highlighted,
+  renderTree,
+} from "../../lib/highlight.ts";
 
 const CHECK_PATH =
   "M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z";
@@ -48,11 +52,16 @@ export interface CodeBlockProps {
   readonly markdown?: boolean | undefined;
 }
 
-/** Port of `CodeBlock.astro`. Pass `highlight("tsx", `…`)` as `code`. */
+/**
+ * Port of `CodeBlock.astro`. Pass `highlight("tsx", `…`)` as `code`. Effect
+ * UI code (`effectDemoCode`, `effectCode`) is marked `effectOnly`.
+ */
 export const CodeBlock = <M>(
   h: Html.H<M>,
   { code, markdown = false }: CodeBlockProps,
-) =>
-  h.div
+) => {
+  const block = h.div
     .class(markdown ? "code-block relative" : "not-prose code-block relative")
     .children(renderTree(h, code.tree), CodeBlockCopyButton(h));
+  return code.effect ? effectOnly(block) : block;
+};

@@ -103,7 +103,8 @@ literals**: the plugin rewrites the call. A computed argument throws at
 runtime with a message saying so.
 
 `demoCode` extracts the snippet from the `.tsx` demo in kumo-docs-astro, the
-same way kumo-ui.com does, so the code shown is the React source.
+same way kumo-ui.com does, so the code shown is the React source. To show the
+Effect UI source and props instead, see [EFFECT_DOCS.md](./EFFECT_DOCS.md).
 
 ## 4. The home tile
 

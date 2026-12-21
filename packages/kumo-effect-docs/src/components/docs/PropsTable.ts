@@ -1,4 +1,5 @@
 import type { Html } from "effect/ui/html";
+import { effectOnly } from "../../lib/highlight.ts";
 import {
   formatDefault,
   formatPropType,
@@ -7,11 +8,21 @@ import {
 } from "../../lib/component-registry.ts";
 
 export type PropsTableProps = (
-  | { readonly component: string; readonly documentedProps?: never }
+  | {
+      readonly component: string;
+      readonly documentedProps?: never;
+      /**
+       * `effectProps("<component>")`: the Effect UI component's props, read
+       * from its source. Rows without a doc comment take the React prop's
+       * description from the registry. The table is marked `effectOnly`.
+       */
+      readonly effect?: Readonly<Record<string, PropSchema>> | undefined;
+    }
   // Local rows when the registry doesn't capture this part of the API.
   | {
       readonly component?: never;
       readonly documentedProps: Readonly<Record<string, PropSchema>>;
+      readonly effect?: never;
     }
 ) & {
   /** Hide the description column. @default false */
@@ -27,12 +38,22 @@ export const PropsTable = <M>(h: Html.H<M>, options: PropsTableProps) => {
   const {
     component,
     documentedProps,
+    effect,
     hideDescription = false,
     hiddenProps = [],
   } = options;
-  const propSchema = component
+  const registryProps = component
     ? getComponentData(component)?.props
-    : documentedProps;
+    : undefined;
+  const propSchema = effect
+    ? Object.fromEntries(
+        Object.entries(effect).map(([name, prop]) => {
+          const description =
+            prop.description ?? registryProps?.[name]?.description;
+          return [name, description ? { ...prop, description } : prop];
+        }),
+      )
+    : (registryProps ?? documentedProps);
 
   if (!propSchema) {
     return h.div
@@ -48,7 +69,8 @@ export const PropsTable = <M>(h: Html.H<M>, options: PropsTableProps) => {
       );
   }
 
-  const hidden = new Set(["ref", "key", ...hiddenProps]);
+  // An Effect UI view's `key` is a real prop: it names the instance.
+  const hidden = new Set([...(effect ? [] : ["ref", "key"]), ...hiddenProps]);
   const props = Object.entries(propSchema).filter(
     ([name]) => !hidden.has(name),
   );
@@ -59,7 +81,7 @@ export const PropsTable = <M>(h: Html.H<M>, options: PropsTableProps) => {
         prop.description || (prop.type === "enum" && prop.descriptions),
     );
 
-  return h.div.class("not-prose overflow-x-auto").children(
+  const table = h.div.class("not-prose overflow-x-auto").children(
     h.table.class("w-full text-sm").children(
       h.thead.children(
         h.tr
@@ -115,4 +137,5 @@ export const PropsTable = <M>(h: Html.H<M>, options: PropsTableProps) => {
           "No component-specific props. Accepts standard HTML attributes.",
         ),
   );
+  return effect ? effectOnly(table) : table;
 };

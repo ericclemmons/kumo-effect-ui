@@ -10,7 +10,12 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import pixelmatch from "pixelmatch";
 import { chromium, type Page } from "playwright";
-import { canonicalBody, diffLines, open } from "./page-parity-lib.ts";
+import {
+  blankEffectOnlyPages,
+  canonicalBody,
+  diffLines,
+  open,
+} from "./page-parity-lib.ts";
 import { PNG } from "pngjs";
 
 const args = process.argv.slice(2);
@@ -47,6 +52,12 @@ for (const route of routes) {
       );
       const [a, b] = pages as [Page, Page];
       const name = `${slug}-${theme}-${width}`;
+      // Effect UI code samples, props tables and prose differ on purpose.
+      const unmatched = await blankEffectOnlyPages(a, b);
+      if (unmatched.length > 0)
+        summary.push(
+          `${route} ${theme} ${width}: no kumo-ui.com match for Effect-only ${unmatched.map((u) => `${u.signature} #${u.nth} after #${u.heading}`).join(", ")}`,
+        );
       if (theme === "light" && width === 1440) {
         const [domA, domB] = await Promise.all([
           a.evaluate(canonicalBody),

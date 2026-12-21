@@ -174,6 +174,92 @@ export const canonicalBody = () => {
   return lines.join("\n");
 };
 
+/**
+ * Where an Effect-only element (`data-parity-skip`, see `effectOnly` in
+ * src/lib/highlight.ts) sits: the id of the nearest heading before it, its
+ * tag and class, and how many elements with that tag and class come between
+ * the heading and it. Runs in the Effect page.
+ */
+export interface EffectOnlyAnchor {
+  readonly heading: string | null;
+  readonly signature: string;
+  readonly nth: number;
+}
+
+export const effectOnlyAnchors = (): EffectOnlyAnchor[] => {
+  const signature = (el: Element) =>
+    `${el.tagName} ${(el.getAttribute("class") ?? "").trim().replace(/\s+/g, " ")}`;
+  const all = [...document.querySelectorAll("*")];
+  return [...document.querySelectorAll("[data-parity-skip]")].map((el) => {
+    const at = all.indexOf(el);
+    let start = 0;
+    let heading: string | null = null;
+    for (let i = at - 1; i >= 0; i--) {
+      const candidate = all[i]!;
+      if (/^H[1-6]$/.test(candidate.tagName) && candidate.id) {
+        heading = candidate.id;
+        start = i + 1;
+        break;
+      }
+    }
+    const sig = signature(el);
+    let nth = 0;
+    for (let i = start; i < at; i++) if (signature(all[i]!) === sig) nth++;
+    return { heading, signature: sig, nth };
+  });
+};
+
+/**
+ * Empties the elements at `anchors` (from the Effect page's
+ * `effectOnlyAnchors`), on both sites, so content written for Effect UI on
+ * purpose (code samples, props tables, prose) isn't counted as a difference.
+ * Each element stays, empty, so the layout around it still compares. Returns
+ * the anchors it couldn't find.
+ */
+export const blankEffectOnly = (
+  anchors: ReadonlyArray<EffectOnlyAnchor>,
+): EffectOnlyAnchor[] => {
+  const signature = (el: Element) =>
+    `${el.tagName} ${(el.getAttribute("class") ?? "").trim().replace(/\s+/g, " ")}`;
+  const all = [...document.querySelectorAll("*")];
+  const missing: EffectOnlyAnchor[] = [];
+  const found = anchors.flatMap((anchor) => {
+    let i = 0;
+    if (anchor.heading !== null) {
+      i = all.findIndex(
+        (el) => /^H[1-6]$/.test(el.tagName) && el.id === anchor.heading,
+      );
+      if (i < 0) {
+        missing.push(anchor);
+        return [];
+      }
+      i++;
+    }
+    let nth = anchor.nth;
+    for (; i < all.length; i++)
+      if (signature(all[i]!) === anchor.signature && nth-- === 0)
+        return [all[i]!];
+    missing.push(anchor);
+    return [];
+  });
+  for (const el of found) {
+    el.replaceChildren();
+    el.removeAttribute("data-parity-skip");
+  }
+  return missing;
+};
+
+/** `blankEffectOnly` on both pages, with the anchors of the Effect page `effect`. */
+export const blankEffectOnlyPages = async (astro: Page, effect: Page) => {
+  const anchors = await effect.evaluate(effectOnlyAnchors);
+  if (anchors.length === 0) return [];
+  const [missing] = await Promise.all([
+    astro.evaluate(blankEffectOnly, anchors),
+    effect.evaluate(blankEffectOnly, anchors),
+  ]);
+  return missing;
+};
+
 export const settle = async (page: Page) => {
   await page.evaluate(() => document.fonts.ready);
   // Hydrated: the theme toggle has left its "Select theme" placeholder.

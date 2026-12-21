@@ -4,7 +4,7 @@ import type { Html } from "effect/ui/html";
 import { CodeBlock } from "../components/docs/CodeBlock.ts";
 import { Heading } from "../components/docs/Heading.ts";
 import type { TocHeading } from "../components/docs/TableOfContents.ts";
-import type { Highlighted } from "./highlight.ts";
+import { effectOnly, type Highlighted } from "./highlight.ts";
 
 /**
  * What an `.mdx` page under kumo-docs-astro's `src/pages/components` becomes:
@@ -121,6 +121,12 @@ export interface Doc<M> {
   readonly jsxP: (text: string) => Array<any>;
   /** A fenced Markdown code block. */
   readonly code: (code: Highlighted) => any;
+  /**
+   * `p` / `jsxP` for prose rewritten for Effect UI: its text differs from
+   * kumo-ui.com on purpose, so the parity check blanks it (`effectOnly`).
+   */
+  readonly effectP: (text: string) => any;
+  readonly effectJsxP: (text: string) => Array<any>;
   /** Lists a heading in the table of contents without rendering one. */
   readonly toc: (heading: TocHeading) => void;
 }
@@ -177,6 +183,8 @@ export const makeDoc = <M>(
       h4: heading(4),
       p,
       jsxP: (text) => [h.p, p(text), h.p],
+      effectP: (text) => effectOnly(p(text)),
+      effectJsxP: (text) => [h.p, effectOnly(p(text)), h.p],
       code: (code) => CodeBlock(h, { code, markdown: true }),
       toc: (heading) => {
         headings.push(heading);
