@@ -61,18 +61,35 @@ import { Switch } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Switch } from "@cloudflare/kumo";
-import { useState } from "react";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Switch } from "@kumo-effect/kumo";
+import { Schema } from "effect";
+import { UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 
-export default function Example() {
-  const [checked, setChecked] = useState(false);
+const Message = UiSchema.TaggedEnum({
+  Changed: { checked: Schema.Boolean },
+});
 
-  return (
-    <Switch checked={checked} onCheckedChange={(val) => setChecked(val)} />
-  );
-}`,
+export const Example = Html.component({
+  name: "Example",
+  model: Schema.Struct({ checked: Schema.Boolean }),
+  message: Message,
+}).make({
+  init: () => ({ checked: false }),
+  update: ($, message) =>
+    Message.match(message, {
+      Changed: ({ checked }) => $.evolve({ checked }),
+    }),
+  view: (h, { checked }) =>
+    Switch(h, {
+      checked,
+      onCheckedChange: (checked) => Message.Changed({ checked }),
+    }),
+});`,
+            ),
           ),
         ),
       ]),
@@ -129,8 +146,8 @@ export default function Example() {
         }),
 
         d.h3("Custom ID"),
-        ...d.jsxP(
-          "When a custom `id` is provided, clicking the label still toggles the switch.\nThe `id` is forwarded to Base UI so the label’s `htmlFor` stays in sync.",
+        ...d.effectJsxP(
+          "When a custom `id` is provided, clicking the label still toggles the switch.\nThe label’s `for` attribute points at the `id` you pass.",
         ),
         ComponentExample(h, {
           code: effectDemoCode("SwitchCustomIdDemo"),

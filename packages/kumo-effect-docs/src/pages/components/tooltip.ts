@@ -12,7 +12,12 @@ import {
   TooltipOverflowDemo,
 } from "../../demos/TooltipDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -56,17 +61,18 @@ import { Tooltip, TooltipProvider } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Tooltip, Button } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Button, Tooltip } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return (
-    <Tooltip content="Tooltip text" render={<Button />}>
-      Hover me
-    </Tooltip>
-  );
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  Tooltip(h, {
+    content: "Tooltip text",
+    render: Button(h, { children: "Hover me" }),
+  });`,
+            ),
           ),
         ),
         h.p.children(
@@ -89,10 +95,16 @@ export default function Example() {
         }),
         d.h3("Long Content / Overflow"),
         h.p,
-        h.p.children(
-          "Tooltips with long content automatically constrain their width to the available\nviewport space using ",
-          h.code("--available-width"),
-          " from Base UI’s Positioner. Hover over\nthe edge buttons to see the tooltip wrap instead of overflowing the viewport.",
+        effectOnly(
+          h.p.children(
+            "Tooltips with long content automatically constrain their width to the available\nviewport space using ",
+            h.code("--available-width"),
+            " from the positioner of the headless ",
+            h.code("Tooltip"),
+            " in ",
+            h.code("effect/ui/kit"),
+            ". Hover over\nthe edge buttons to see the tooltip wrap instead of overflowing the viewport.",
+          ),
         ),
         h.p,
         ComponentExample(h, {
@@ -117,23 +129,43 @@ export default function Example() {
       ComponentSection(h, [
         d.h2("TooltipProvider"),
         h.p,
-        h.p.children(
-          h.code("TooltipProvider"),
-          " groups multiple tooltips so that after the first tooltip has\nbeen shown, switching to another skips the open delay. Place it once at your\napp root or layout — not around each individual ",
-          h.code("Tooltip"),
-          ".",
+        effectOnly(
+          h.p.children(
+            h.code("TooltipProvider"),
+            " groups the tooltips drawn by its ",
+            h.code("view"),
+            " function, so that after the first tooltip has\nbeen shown, switching to another skips the open delay. Every tooltip in it\nre-renders when the group changes, so wrap a toolbar or a row of buttons, not\na whole page or table. A ",
+            h.code("Tooltip"),
+            " outside a provider works on its own.",
+          ),
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `// Wrap your app or layout once
-<TooltipProvider>
-  <App />
-</TooltipProvider>
-
-// Then use Tooltip anywhere inside
-<Tooltip content="Add" render={<Button shape="square" icon={PlusIcon} />} />`,
+          effectCode(
+            highlight(
+              "ts",
+              `// Wrap a toolbar or a row of buttons
+TooltipProvider(h, {
+  view: () =>
+    h.div.class("flex gap-2").children(
+      // Then use Tooltip anywhere inside
+      Tooltip(h, {
+        key: "add",
+        content: "Add",
+        render: Button(h, { shape: "square", icon: PlusIcon, "aria-label": "Add" }),
+      }),
+      Tooltip(h, {
+        key: "language",
+        content: "Change language",
+        render: Button(h, {
+          shape: "square",
+          icon: TranslateIcon,
+          "aria-label": "Change language",
+        }),
+      }),
+    ),
+});`,
+            ),
           ),
         ),
       ]),
@@ -142,7 +174,25 @@ export default function Example() {
         d.h3("Tooltip"),
         PropsTable(h, { component: "Tooltip", effect: effectProps("Tooltip") }),
         d.h3("TooltipProvider"),
-        PropsTable(h, { component: "Tooltip.Provider" }),
+        effectOnly(
+          PropsTable(h, {
+            documentedProps: {
+              view: {
+                type: "() => View",
+                required: true,
+                description:
+                  "Draws the content of the group. The tooltips it draws share the open delay.",
+              },
+              timeout: {
+                type: "number",
+                optional: true,
+                default: 400,
+                description:
+                  "Milliseconds after the last tooltip in the group closes during which hovering another opens it at once.",
+              },
+            },
+          }),
+        ),
       ]),
     ];
   },

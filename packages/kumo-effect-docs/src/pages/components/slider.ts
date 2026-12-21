@@ -14,7 +14,12 @@ import {
   SliderStepDemo,
 } from "../../demos/SliderDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage, inline } from "../../lib/page.ts";
 
 export default definePage({
@@ -56,24 +61,26 @@ import { Slider } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Slider } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Slider } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return <Slider label="Volume" defaultValue={40} />;
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  Slider(h, { label: "Volume", defaultValue: 40 });`,
+            ),
           ),
         ),
-        h.p.children(
-          h.code("Slider"),
-          " is built on ",
-          h.a
-            .attr("href", "https://base-ui.com/react/components/slider")
-            .children("Base UI’s Slider"),
-          ...inline(
-            h,
-            ". Props such as `value`, `defaultValue`, `min`, `max`, `step`, `format`, and `onValueChange` are passed through to it.",
+        effectOnly(
+          h.p.children(
+            h.code("Slider"),
+            " is built on the headless ",
+            h.code("Slider"),
+            ...inline(
+              h,
+              " from `effect/ui/kit`, which handles the keys, pointer drag and range inputs. `onValueChange` and `onValueCommitted` return a message instead of setting state.",
+            ),
           ),
         ),
       ]),
@@ -123,7 +130,9 @@ export default function Example() {
         }),
 
         d.h3("Controlled"),
-        d.p("Pass `value` and `onValueChange` to control the slider."),
+        d.effectP(
+          "Keep the value in your model and pass it as `value`. `onValueChange` returns a message, and `update` stores the new value.",
+        ),
         ComponentExample(h, {
           code: effectDemoCode("SliderControlledDemo"),
           children: [SliderControlledDemo(h)],

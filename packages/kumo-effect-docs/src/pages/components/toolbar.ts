@@ -17,7 +17,12 @@ import {
   ToolbarSizesDemo,
 } from "../../demos/ToolbarDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -55,40 +60,50 @@ import { Toolbar } from "@kumo-effect/kumo";`,
       ]),
       ComponentSection(h, [
         d.h2("Usage"),
-        h.p.children(
-          "Use ",
-          h.code("Toolbar"),
-          " when multiple controls should read as one compact toolbar or\nfilter card. Use ",
-          h.code("Toolbar.Button"),
-          ", ",
-          h.code("Toolbar.Link"),
-          ", ",
-          h.code("Toolbar.Input"),
-          ", and\n",
-          h.code("Toolbar.InputGroup"),
-          " directly. Compose Select and Combobox triggers with those\ntoolbar controls through their ",
-          h.code("render"),
-          " props.",
+        effectOnly(
+          h.p.children(
+            "Use ",
+            h.code("Toolbar"),
+            " when multiple controls should read as one compact toolbar or\nfilter card. Pass ",
+            h.code("Toolbar.Button"),
+            ", ",
+            h.code("Toolbar.Link"),
+            ", ",
+            h.code("Toolbar.Input"),
+            ", and\n",
+            h.code("Toolbar.InputGroup"),
+            " directly as its children. Compose a Select trigger or a Combobox input with\nthose toolbar controls through their ",
+            h.code("render"),
+            " props, such as ",
+            h.code("render: Toolbar.Button(h, {})"),
+            ".",
+          ),
         ),
         d.code(
-          highlight(
-            "tsx",
-            `import { InputGroup, Toolbar } from "@cloudflare/kumo";
-import { FunnelSimpleIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Icon, InputGroup, Toolbar } from "@kumo-effect/kumo";
+import {
+  FunnelSimpleIcon,
+  MagnifyingGlassIcon,
+} from "@kumo-effect/kumo/icons";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return (
-    <Toolbar>
-      <Toolbar.InputGroup aria-label="Search DNS records">
-        <InputGroup.Addon>
-          <MagnifyingGlassIcon />
-        </InputGroup.Addon>
-        <InputGroup.Input placeholder="Search DNS records" />
-      </Toolbar.InputGroup>
-      <Toolbar.Button icon={FunnelSimpleIcon} aria-label="Filter" />
-    </Toolbar>
-  );
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  Toolbar(h, {
+    children: [
+      Toolbar.InputGroup(h, {
+        "aria-label": "Search DNS records",
+        children: [
+          InputGroup.Addon(h, { children: Icon(h, MagnifyingGlassIcon) }),
+          InputGroup.Input(h, { placeholder: "Search DNS records" }),
+        ],
+      }),
+      Toolbar.Button(h, { icon: FunnelSimpleIcon, "aria-label": "Filter" }),
+    ],
+  });`,
+            ),
           ),
         ),
       ]),
@@ -97,62 +112,63 @@ export default function Example() {
         h.p.children(
           "Toolbar item components intentionally own grouped control presentation:",
         ),
-        h.ul.children(
-          h.li.children(
-            "Every ",
-            h.code("Toolbar.*"),
-            " control uses the ",
-            h.code("base"),
-            " size by default.",
-          ),
-          h.li.children(
-            "The Toolbar ",
-            h.code("size"),
-            " prop remains available for compatibility but is deprecated; omit it for the base size.",
-          ),
-          h.li.children(
-            h.code("Toolbar.Button"),
-            " always renders with quiet toolbar button styling.",
-          ),
-          h.li.children(
-            h.code("Toolbar.Link"),
-            " renders a ",
-            h.code("LinkButton"),
-            " with quiet toolbar styling and\nparticipates in arrow-key navigation.",
-          ),
-          h.li.children(
-            h.code("Toolbar.InputGroup"),
-            " passes props directly to ",
-            h.code("InputGroup"),
-            " with the resolved toolbar size.",
-          ),
-          h.li.children(
-            "Give Select ",
-            h.code("render={<Toolbar.Button />}"),
-            " to compose its trigger into the toolbar.",
-          ),
-          h.li.children(
-            "Give ",
-            h.code("Combobox.TriggerInput"),
-            " ",
-            h.code("render={<Toolbar.Input />}"),
-            " for an editable toolbar combobox.",
-          ),
-          h.li.children(
-            "Give ",
-            h.code("Combobox.TriggerValue"),
-            " ",
-            h.code("render={<Toolbar.Button />}"),
-            " for a button-style toolbar combobox.",
-          ),
-          h.li.children(
-            "Select and Combobox retain their value behavior, popup portals, filtering, and form inputs while joining toolbar arrow-key navigation.",
-          ),
-          h.li.children(
-            "Adjacent toolbar items share borders and only the Toolbar’s outer corners are rounded.",
-          ),
-          h.li.children(
-            "A Select or Combobox without a rendered Toolbar control keeps its standalone presentation and does not join the toolbar’s roving focus order.",
+        effectOnly(
+          h.ul.children(
+            h.li.children(
+              "Every ",
+              h.code("Toolbar.*"),
+              " control uses the ",
+              h.code("base"),
+              " size by default.",
+            ),
+            h.li.children(
+              "The Toolbar ",
+              h.code("size"),
+              " prop remains available for compatibility but is deprecated; omit it for the base size.",
+            ),
+            h.li.children(
+              h.code("Toolbar.Button"),
+              " always renders with quiet toolbar button styling.",
+            ),
+            h.li.children(
+              h.code("Toolbar.Link"),
+              " renders a ",
+              h.code("LinkButton"),
+              " with quiet toolbar styling and\nparticipates in arrow-key navigation.",
+            ),
+            h.li.children(
+              h.code("Toolbar.InputGroup"),
+              " passes props directly to ",
+              h.code("InputGroup"),
+              " with the resolved toolbar size.",
+            ),
+            h.li.children(
+              "Give Select ",
+              h.code("render: Toolbar.Button(h, {})"),
+              " to compose its trigger into the toolbar.",
+            ),
+            h.li.children(
+              "Give ",
+              h.code("Combobox.TriggerInput"),
+              " ",
+              h.code("render: Toolbar.Input(h, {})"),
+              " for an editable toolbar combobox. The Combobox must then be a direct child of the Toolbar.",
+            ),
+            h.li.children(
+              h.code("Combobox.TriggerValue"),
+              " takes no ",
+              h.code("render"),
+              ", so a button-style toolbar combobox isn’t ported.",
+            ),
+            h.li.children(
+              "Select and Combobox retain their value behavior, popups, filtering, and form inputs while joining toolbar arrow-key navigation.",
+            ),
+            h.li.children(
+              "Adjacent toolbar items share borders and only the Toolbar’s outer corners are rounded.",
+            ),
+            h.li.children(
+              "A Select or Combobox without a rendered Toolbar control keeps its standalone presentation and does not join the toolbar’s roving focus order.",
+            ),
           ),
         ),
       ]),
@@ -173,16 +189,18 @@ export default function Example() {
           children: [ToolbarSelectDemo(h)],
         }),
         d.h3("Combobox"),
-        h.p.children(
-          "Compose an editable Combobox trigger with ",
-          h.code("Toolbar.Input"),
-          ". For a non-editable\nvalue trigger, render ",
-          h.code("Toolbar.Button"),
-          " from ",
-          h.code("Combobox.TriggerValue"),
-          ". Continue to\ncompose the popup from regular ",
-          h.code("Combobox.*"),
-          " components. In a horizontal toolbar,\nplace an editable trigger last so left and right arrows can continue to serve\nboth text-cursor and toolbar navigation predictably.",
+        effectOnly(
+          h.p.children(
+            "Compose an editable Combobox trigger with ",
+            h.code("Toolbar.Input"),
+            ". A non-editable\nvalue trigger isn’t ported: ",
+            h.code("Combobox.TriggerValue"),
+            " takes no ",
+            h.code("render"),
+            ". Continue to\ncompose the popup from regular ",
+            h.code("Combobox.*"),
+            " parts. In a horizontal toolbar,\nplace an editable trigger last so left and right arrows can continue to serve\nboth text-cursor and toolbar navigation predictably.",
+          ),
         ),
         ComponentExample(h, {
           code: effectDemoCode("ToolbarComboboxDemo"),
@@ -273,44 +291,55 @@ export default function Example() {
           " is deprecated. Omit it to use the default base size.",
         ),
         d.h3("Select composition"),
-        h.p.children(
-          "Pass ",
-          h.code("render={<Toolbar.Button />}"),
-          " to Select. Configure disabled-focus behavior\non the rendered toolbar control:",
+        effectOnly(
+          h.p.children(
+            "Pass ",
+            h.code("render: Toolbar.Button(h, {})"),
+            " to Select. Configure disabled-focus behavior\non the rendered toolbar control:",
+          ),
         ),
         d.code(
-          highlight(
-            "tsx",
-            `<Select
-  aria-label="Sort records"
-  disabled
-  items={{ name: "Name" }}
-  render={<Toolbar.Button focusableWhenDisabled={false} />}
-/>`,
+          effectCode(
+            highlight(
+              "ts",
+              `Select(h, {
+  "aria-label": "Sort records",
+  disabled: true,
+  items: { name: "Name" },
+  render: Toolbar.Button(h, { focusableWhenDisabled: false }),
+});`,
+            ),
           ),
         ),
         d.h3("Combobox composition"),
-        h.p.children(
-          "Pass ",
-          h.code("render={<Toolbar.Input />}"),
-          " to ",
-          h.code("Combobox.TriggerInput"),
-          ", or render\n",
-          h.code("Toolbar.Button"),
-          " from ",
-          h.code("Combobox.TriggerValue"),
-          ":",
+        effectOnly(
+          h.p.children(
+            "Pass ",
+            h.code("render: Toolbar.Input(h, {})"),
+            " to ",
+            h.code("Combobox.TriggerInput"),
+            ". Rendering\n",
+            h.code("Toolbar.Button"),
+            " from ",
+            h.code("Combobox.TriggerValue"),
+            " isn’t ported:",
+          ),
         ),
         d.code(
-          highlight(
-            "tsx",
-            `<Combobox items={items}>
-  <Combobox.TriggerInput
-    aria-label="Filter records"
-    render={<Toolbar.Input />}
-  />
-  <Combobox.Content>...</Combobox.Content>
-</Combobox>`,
+          effectCode(
+            highlight(
+              "ts",
+              `Combobox(h, {
+  items,
+  children: (combobox) => [
+    Combobox.TriggerInput(h, combobox, {
+      "aria-label": "Filter records",
+      render: Toolbar.Input(h, {}),
+    }),
+    Combobox.Content(h, combobox, { children: [/* ... */] }),
+  ],
+});`,
+            ),
           ),
         ),
         h.p.children(

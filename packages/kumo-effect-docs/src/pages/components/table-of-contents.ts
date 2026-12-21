@@ -91,84 +91,110 @@ import { TableOfContents } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { TableOfContents } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { TableOfContents } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return (
-    <TableOfContents>
-      <TableOfContents.Title>On this page</TableOfContents.Title>
-      <TableOfContents.List>
-        <TableOfContents.Item href="#intro" active>
-          Introduction
-        </TableOfContents.Item>
-        <TableOfContents.Item href="#api">API Reference</TableOfContents.Item>
-      </TableOfContents.List>
-    </TableOfContents>
-  );
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  TableOfContents(h, {
+    children: [
+      TableOfContents.Title(h, { children: "On this page" }),
+      TableOfContents.List(h, {
+        children: [
+          TableOfContents.Item(h, {
+            href: "#intro",
+            active: true,
+            children: "Introduction",
+          }),
+          TableOfContents.Item(h, { href: "#api", children: "API Reference" }),
+        ],
+      }),
+    ],
+  });`,
+            ),
           ),
         ),
-        ...d.jsxP(
-          "This component is purely presentational — you control `active` on each item.\nFor automatic scroll tracking, pair it with the `useTableOfContentsActiveId`\nhook below.",
+        ...d.effectJsxP(
+          "This component is purely presentational — you control `active` on each item.\nThe `useTableOfContentsActiveId` hook isn’t ported: for automatic scroll\ntracking, keep the active id in your model, as below.",
         ),
       ]),
 
       ComponentSection(h, [
         d.h2("Scroll tracking"),
-        ...d.jsxP(
-          "`useTableOfContentsActiveId` derives the active section from scroll position:\npass the section ids in document order and it returns the id of the topmost\nsection in view, plus a `selectSection` action that pins a clicked section\nuntil the smooth scroll settles (so short sections stay highlighted after a\njump). Hash deep-links (`#usage`) are handled automatically. The hook is\nSSR-safe — all DOM access happens in effects.",
+        ...d.effectJsxP(
+          "`useTableOfContentsActiveId` isn’t ported. Keep the active section id in your\nmodel, and update it from a `Mount` that watches the sections (for example with\nan `IntersectionObserver`) and reports the topmost one in view. To keep short\nsections highlighted after a jump, the Mount can pin a clicked section until\nthe smooth scroll settles, as the demo below does.",
         ),
         d.code(
-          highlight(
-            "tsx",
-            `import { TableOfContents, useTableOfContentsActiveId } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { TableOfContents } from "@kumo-effect/kumo";
+import { Schema } from "effect";
+import { Mount, UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 
-export default function Example({ headings }) {
-  const { activeId, selectSection } = useTableOfContentsActiveId({
-    ids: headings.map((h) => h.slug),
-    offset: 64, // fixed header height in px
-  });
+const Message = UiSchema.TaggedEnum({
+  ChangedActiveSection: { id: Schema.String },
+});
 
-  return (
-    <TableOfContents>
-      <TableOfContents.Title>On this page</TableOfContents.Title>
-      <TableOfContents.List>
-        {headings.map((h) => (
-          <TableOfContents.Item
-            key={h.slug}
-            href={\`#\${h.slug}\`}
-            active={activeId === h.slug}
-            onClick={() => selectSection(h.slug)}
-          >
-            {h.text}
-          </TableOfContents.Item>
-        ))}
-      </TableOfContents.List>
-    </TableOfContents>
-  );
-}`,
+export const Example = Html.component({
+  name: "Example",
+  model: Schema.Struct({ activeId: Schema.NullOr(Schema.String) }),
+  message: Message,
+}).make({
+  init: () => ({ activeId: null }),
+  update: {
+    ChangedActiveSection: ($, { id }) => $.evolve({ activeId: id }),
+  },
+  view: (h, { activeId }) =>
+    h.div
+      // TrackSections: your Mount.makeStream that emits the id of the
+      // topmost section in view (see the demo below).
+      .onMount(
+        TrackSections({ ids: headings.map((heading) => heading.slug) }).pipe(
+          Mount.map((id) => Message.ChangedActiveSection({ id })),
+        ),
+      )
+      .children(
+        TableOfContents(h, {
+          children: [
+            TableOfContents.Title(h, { children: "On this page" }),
+            TableOfContents.List(h, {
+              children: headings.map((heading) =>
+                TableOfContents.Item(h, {
+                  href: \`#\${heading.slug}\`,
+                  active: activeId === heading.slug,
+                  children: heading.text,
+                }).key(heading.slug),
+              ),
+            }),
+          ],
+        }),
+      ),
+});`,
+            ),
           ),
         ),
-        ...d.jsxP(
-          "Pass a `root` element to track a custom scroll container instead of the\nviewport (and `trackHash: false` when hash navigation doesn’t apply):",
+        ...d.effectJsxP(
+          "To track a custom scroll container instead of the viewport, observe the\nsections inside it. The demo’s Mount does that, and ignores `location.hash`:",
         ),
         ComponentExample(h, {
           code: effectDemoCode("TableOfContentsScrollspyDemo"),
           children: [TableOfContentsScrollspyDemo(h)],
         }),
         d.h3("Options"),
-        ...d.jsxP(
-          "`ids` — section anchor ids, in document order (required). `offset` — px from\nthe top of the viewport/root to the activation line, typically your fixed\nheader height (default `0`). `root` — custom scroll container (default:\nviewport). `trackHash` — select the section from `location.hash` on load and\n`hashchange` (default `true`).",
+        ...d.effectJsxP(
+          "There are no options, as the hook isn’t ported. Your Mount decides which ids it\nwatches, where the activation line is (such as your fixed header height), which\nscroll container it observes, and whether it reads `location.hash`.",
         ),
       ]),
 
       ComponentSection(h, [
         d.h2("Examples"),
         d.h3("Interactive"),
-        ...d.jsxP(
-          "Click an item to set it as active. The consumer controls state via `active`\nand `onClick`.",
+        ...d.effectJsxP(
+          "Click an item to set it as active. Keep the active item in your model: `active`\nreads it, and `onClick` sends a message that updates it.",
         ),
         ComponentExample(h, {
           code: effectDemoCode("TableOfContentsInteractiveDemo"),
@@ -199,8 +225,8 @@ export default function Example({ headings }) {
           children: [TableOfContentsWithoutTitleDemo(h)],
         }),
         d.h3("Custom element"),
-        ...d.jsxP(
-          "Use the `render` prop to swap the default anchor for a button, router link, or\nany element.",
+        ...d.effectJsxP(
+          'Use the `render` prop to draw the item with another `<a>` or `<button>` builder,\nsuch as `h.button.attr("type", "button")`.',
         ),
         ComponentExample(h, {
           code: effectDemoCode("TableOfContentsRenderPropDemo"),
@@ -208,31 +234,44 @@ export default function Example({ headings }) {
         }),
         d.h4("React Router"),
         d.code(
-          highlight(
-            "tsx",
-            `<TableOfContents.Item render={<Link to="/intro" />} active>
-  Introduction
-</TableOfContents.Item>`,
+          effectCode(
+            highlight(
+              "ts",
+              `// React Router's <Link> doesn't apply to Effect UI. Render an anchor,
+// and let your router handle the navigation.
+TableOfContents.Item(h, {
+  render: h.a.attr("href", "/intro"),
+  active: true,
+  children: "Introduction",
+});`,
+            ),
           ),
         ),
         d.h4("Next.js"),
         d.code(
-          highlight(
-            "tsx",
-            `import Link from "next/link";
-
-<TableOfContents.Item render={<Link href="/intro" />} active>
-  Introduction
-</TableOfContents.Item>;`,
+          effectCode(
+            highlight(
+              "ts",
+              `// next/link doesn't apply to Effect UI. Render a plain anchor.
+TableOfContents.Item(h, {
+  render: h.a.attr("href", "/intro"),
+  active: true,
+  children: "Introduction",
+});`,
+            ),
           ),
         ),
         d.h4("Button (no navigation)"),
         d.code(
-          highlight(
-            "tsx",
-            `<TableOfContents.Item render={<button type="button" />} onClick={handleClick}>
-  Introduction
-</TableOfContents.Item>`,
+          effectCode(
+            highlight(
+              "ts",
+              `TableOfContents.Item(h, {
+  render: h.button.attr("type", "button"),
+  onClick: Message.ClickedItem({ text: "Introduction" }),
+  children: "Introduction",
+});`,
+            ),
           ),
         ),
       ]),
@@ -262,8 +301,8 @@ export default function Example({ headings }) {
           effect: effectProps("TableOfContents.List"),
         }),
         codeH3(d, h, "TableOfContents.Item"),
-        ...d.jsxP(
-          "Individual navigation link. Set `active` for the current section. Use the\n`render` prop to swap the anchor for a router link or button.",
+        ...d.effectJsxP(
+          "Individual navigation link. Set `active` for the current section. Use the\n`render` prop to draw it with another `<a>` or `<button>` builder.",
         ),
         PropsTable(h, {
           component: "TableOfContents.Item",

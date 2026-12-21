@@ -15,7 +15,12 @@ import {
   TabsUnderlineDemo,
 } from "../../demos/TabsDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -55,21 +60,21 @@ import { Tabs } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Tabs } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Tabs } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return (
-    <Tabs
-      tabs={[
-        { value: "overview", label: "Overview" },
-        { value: "settings", label: "Settings" },
-      ]}
-      selectedValue="overview"
-    />
-  );
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  Tabs(h, {
+    tabs: [
+      { value: "overview", label: "Overview" },
+      { value: "settings", label: "Settings" },
+    ],
+    selectedValue: "overview",
+  });`,
+            ),
           ),
         ),
       ]),
@@ -111,12 +116,16 @@ export default function Example() {
           children: [TabsSmDemo(h)],
         }),
         d.h3("Controlled"),
-        h.p.children(
-          "Use the ",
-          h.code("value"),
-          " and ",
-          h.code("onValueChange"),
-          " props for controlled state.",
+        effectOnly(
+          h.p.children(
+            "Keep the active tab in your model and pass it as ",
+            h.code("value"),
+            ". ",
+            h.code("onValueChange"),
+            " returns a message, and ",
+            h.code("update"),
+            " stores the new value.",
+          ),
         ),
         ComponentExample(h, {
           code: effectDemoCode("TabsControlledDemo"),
@@ -157,111 +166,100 @@ export default function Example() {
         d.h2("API Reference"),
         PropsTable(h, { component: "Tabs", effect: effectProps("Tabs") }),
         d.h3("TabsItem"),
-        h.div
-          .attrs({ class: "overflow-x-auto" })
-          .children(
-            h.table
-              .attrs({ class: "w-full text-sm" })
-              .children(
-                h.thead.children(
-                  h.tr
-                    .attrs({ class: "border-b border-kumo-hairline" })
-                    .children(
-                      h.th
-                        .attrs({ class: "px-4 py-3 text-left font-semibold" })
-                        .children("Property"),
-                      h.th
-                        .attrs({ class: "px-4 py-3 text-left font-semibold" })
-                        .children("Type"),
-                      h.th
-                        .attrs({ class: "px-4 py-3 text-left font-semibold" })
-                        .children("Required"),
-                    ),
-                ),
-                h.tbody
-                  .attrs({ class: "text-kumo-subtle" })
-                  .children(
+        effectOnly(
+          h.div
+            .attrs({ class: "overflow-x-auto" })
+            .children(
+              h.table
+                .attrs({ class: "w-full text-sm" })
+                .children(
+                  h.thead.children(
                     h.tr
                       .attrs({ class: "border-b border-kumo-hairline" })
                       .children(
-                        h.td
-                          .attrs({ class: "px-4 py-3 font-mono text-xs" })
-                          .children("value"),
-                        h.td
-                          .attrs({ class: "px-4 py-3 font-mono text-xs" })
-                          .children("string"),
-                        h.td
-                          .attrs({ class: "px-4 py-3 font-mono text-xs" })
-                          .children("Yes"),
-                      ),
-                    h.tr
-                      .attrs({ class: "border-b border-kumo-hairline" })
-                      .children(
-                        h.td
-                          .attrs({ class: "px-4 py-3 font-mono text-xs" })
-                          .children("label"),
-                        h.td
-                          .attrs({ class: "px-4 py-3 font-mono text-xs" })
-                          .children("ReactNode"),
-                        h.td
-                          .attrs({ class: "px-4 py-3 font-mono text-xs" })
-                          .children("Yes"),
-                      ),
-                    h.tr
-                      .attrs({ class: "border-b border-kumo-hairline" })
-                      .children(
-                        h.td
-                          .attrs({ class: "px-4 py-3 font-mono text-xs" })
-                          .children("className"),
-                        h.td
-                          .attrs({ class: "px-4 py-3 font-mono text-xs" })
-                          .children("string"),
-                        h.td
-                          .attrs({ class: "px-4 py-3 font-mono text-xs" })
-                          .children("No"),
-                      ),
-                    h.tr
-                      .attrs({ class: "border-b border-kumo-hairline" })
-                      .children(
-                        h.td
-                          .attrs({ class: "px-4 py-3 font-mono text-xs" })
-                          .children("render"),
-                        h.td
-                          .attrs({ class: "px-4 py-3 font-mono text-xs" })
-                          .children("TabsTab.Props[“render”]"),
-                        h.td
-                          .attrs({ class: "px-4 py-3 font-mono text-xs" })
-                          .children("No"),
-                      ),
-                    h.tr
-                      .attrs({ class: "border-b border-kumo-hairline" })
-                      .children(
-                        h.td
-                          .attrs({ class: "px-4 py-3 font-mono text-xs" })
-                          .children("nativeButton"),
-                        h.td
-                          .attrs({ class: "px-4 py-3 font-mono text-xs" })
-                          .children("boolean"),
-                        h.td
-                          .attrs({ class: "px-4 py-3 font-mono text-xs" })
-                          .children("No"),
-                      ),
-                    h.tr
-                      .attrs({ class: "border-b border-kumo-hairline" })
-                      .children(
-                        h.td
-                          .attrs({ class: "px-4 py-3 font-mono text-xs" })
-                          .children("disabled"),
-                        h.td
-                          .attrs({ class: "px-4 py-3 font-mono text-xs" })
-                          .children("boolean"),
-                        h.td
-                          .attrs({ class: "px-4 py-3 font-mono text-xs" })
-                          .children("No"),
+                        h.th
+                          .attrs({ class: "px-4 py-3 text-left font-semibold" })
+                          .children("Property"),
+                        h.th
+                          .attrs({ class: "px-4 py-3 text-left font-semibold" })
+                          .children("Type"),
+                        h.th
+                          .attrs({ class: "px-4 py-3 text-left font-semibold" })
+                          .children("Required"),
                       ),
                   ),
-              ),
-          ),
+                  h.tbody
+                    .attrs({ class: "text-kumo-subtle" })
+                    .children(
+                      h.tr
+                        .attrs({ class: "border-b border-kumo-hairline" })
+                        .children(
+                          h.td
+                            .attrs({ class: "px-4 py-3 font-mono text-xs" })
+                            .children("value"),
+                          h.td
+                            .attrs({ class: "px-4 py-3 font-mono text-xs" })
+                            .children("string"),
+                          h.td
+                            .attrs({ class: "px-4 py-3 font-mono text-xs" })
+                            .children("Yes"),
+                        ),
+                      h.tr
+                        .attrs({ class: "border-b border-kumo-hairline" })
+                        .children(
+                          h.td
+                            .attrs({ class: "px-4 py-3 font-mono text-xs" })
+                            .children("label"),
+                          h.td
+                            .attrs({ class: "px-4 py-3 font-mono text-xs" })
+                            .children("Children<M>"),
+                          h.td
+                            .attrs({ class: "px-4 py-3 font-mono text-xs" })
+                            .children("Yes"),
+                        ),
+                      h.tr
+                        .attrs({ class: "border-b border-kumo-hairline" })
+                        .children(
+                          h.td
+                            .attrs({ class: "px-4 py-3 font-mono text-xs" })
+                            .children("className"),
+                          h.td
+                            .attrs({ class: "px-4 py-3 font-mono text-xs" })
+                            .children("string"),
+                          h.td
+                            .attrs({ class: "px-4 py-3 font-mono text-xs" })
+                            .children("No"),
+                        ),
+                      h.tr
+                        .attrs({ class: "border-b border-kumo-hairline" })
+                        .children(
+                          h.td
+                            .attrs({ class: "px-4 py-3 font-mono text-xs" })
+                            .children("render"),
+                          h.td
+                            .attrs({ class: "px-4 py-3 font-mono text-xs" })
+                            .children("View.PartTarget<“a” | “button”>"),
+                          h.td
+                            .attrs({ class: "px-4 py-3 font-mono text-xs" })
+                            .children("No"),
+                        ),
+                      h.tr
+                        .attrs({ class: "border-b border-kumo-hairline" })
+                        .children(
+                          h.td
+                            .attrs({ class: "px-4 py-3 font-mono text-xs" })
+                            .children("disabled"),
+                          h.td
+                            .attrs({ class: "px-4 py-3 font-mono text-xs" })
+                            .children("boolean"),
+                          h.td
+                            .attrs({ class: "px-4 py-3 font-mono text-xs" })
+                            .children("No"),
+                        ),
+                    ),
+                ),
+            ),
+        ),
       ]),
     ];
   },

@@ -23,7 +23,7 @@ import {
   SidebarTransitionCompleteDemo,
 } from "../../demos/SidebarDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectCode, highlight } from "../../lib/highlight.ts";
+import { effectCode, effectOnly, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 /**
@@ -68,21 +68,30 @@ export default definePage({
       ComponentSection(h, [
         ComponentExample(h, {
           key: "SidebarFullDemo-hero",
-          code: highlight(
-            "tsx",
-            `<Sidebar.Provider defaultOpen>
-  <Sidebar>
-    <Sidebar.Content>
-      <Sidebar.Group>
-        <Sidebar.GroupLabel>Overview</Sidebar.GroupLabel>
-        <Sidebar.Menu>
-          <Sidebar.MenuButton icon={HouseIcon} active>Home</Sidebar.MenuButton>
-          <Sidebar.MenuButton icon={GlobeIcon}>Domains</Sidebar.MenuButton>
-        </Sidebar.Menu>
-      </Sidebar.Group>
-    </Sidebar.Content>
-  </Sidebar>
-</Sidebar.Provider>`,
+          code: effectCode(
+            highlight(
+              "ts",
+              `Sidebar.Provider(h, {
+  defaultOpen: true,
+  children: (sidebar) => [
+    Sidebar(h, sidebar, {
+      children: Sidebar.Content(h, {
+        children: Sidebar.Group(h, {
+          children: [
+            Sidebar.GroupLabel(h, { children: "Overview" }),
+            Sidebar.Menu(h, {
+              children: [
+                Sidebar.MenuButton(h, sidebar, { icon: HouseIcon, active: true, children: "Home" }),
+                Sidebar.MenuButton(h, sidebar, { icon: GlobeIcon, children: "Domains" }),
+              ],
+            }),
+          ],
+        }),
+      }),
+    }),
+  ],
+});`,
+            ),
           ),
           children: [SidebarFullDemo(h)],
         }),
@@ -115,48 +124,59 @@ import { Sidebar } from "@kumo-effect/kumo";`,
           "At minimum you need `Provider`,`Sidebar`,`Content` (scrollable area),`Menu`, and`MenuButton`. Add `Header` /`Footer` to pin content above or below the scroll area. Use `Group` +`GroupLabel` to organize sections.",
         ),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { Sidebar } from "@cloudflare/kumo";
-import { HouseIcon, CodeIcon, GearIcon } from "@phosphor-icons/react";
+          code: effectCode(
+            highlight(
+              "ts",
+              `import { Sidebar } from "@kumo-effect/kumo";
+import { CodeIcon, HouseIcon } from "@kumo-effect/kumo/icons";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
-function AppLayout({ children }) {
-  return (
-    <Sidebar.Provider defaultOpen>
-      <Sidebar>
-        <Sidebar.Content>
-          <Sidebar.Group>
-            <Sidebar.GroupLabel>Navigation</Sidebar.GroupLabel>
-            <Sidebar.Menu>
-              <Sidebar.MenuButton icon={HouseIcon} active>Home</Sidebar.MenuButton>
-              {/* MenuItem only needed to wrap Collapsible */}
-              <Sidebar.MenuItem>
-                <Sidebar.Collapsible>
-                  <Sidebar.CollapsibleTrigger
-                    render={
-                      <Sidebar.MenuButton icon={CodeIcon}>
-                        Compute <Sidebar.MenuChevron />
-                      </Sidebar.MenuButton>
-                    }
-                  />
-                  <Sidebar.CollapsibleContent>
-                    <Sidebar.MenuSub>
-                      <Sidebar.MenuSubButton>Workers</Sidebar.MenuSubButton>
-                    </Sidebar.MenuSub>
-                  </Sidebar.CollapsibleContent>
-                </Sidebar.Collapsible>
-              </Sidebar.MenuItem>
-            </Sidebar.Menu>
-          </Sidebar.Group>
-        </Sidebar.Content>
-        <Sidebar.Footer>
-          <Sidebar.Trigger />
-        </Sidebar.Footer>
-      </Sidebar>
-      <div className="flex-1">{children}</div>
-    </Sidebar.Provider>
-  );
-}`,
+export const AppLayout = <M>(h: Html.H<M>, children: View.Children<M>) =>
+  Sidebar.Provider(h, {
+    defaultOpen: true,
+    // The Provider hands its parts to this function, like React's useSidebar().
+    children: (sidebar) => [
+      Sidebar(h, sidebar, {
+        children: [
+          Sidebar.Content(h, {
+            children: Sidebar.Group(h, {
+              children: [
+                Sidebar.GroupLabel(h, { children: "Navigation" }),
+                Sidebar.Menu(h, {
+                  children: [
+                    Sidebar.MenuButton(h, sidebar, { icon: HouseIcon, active: true, children: "Home" }),
+                    // MenuItem only needed to wrap Collapsible
+                    Sidebar.MenuItem(h, {
+                      children: Sidebar.Collapsible(h, sidebar, {
+                        key: "compute",
+                        children: (compute) => [
+                          Sidebar.CollapsibleTrigger(h, compute, {
+                            render: Sidebar.MenuButton(h, sidebar, {
+                              icon: CodeIcon,
+                              children: ["Compute", Sidebar.MenuChevron(h, compute)],
+                            }),
+                          }),
+                          Sidebar.CollapsibleContent(h, compute, {
+                            children: Sidebar.MenuSub(h, {
+                              children: Sidebar.MenuSubButton(h, { children: "Workers" }),
+                            }),
+                          }),
+                        ],
+                      }),
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          }),
+          Sidebar.Footer(h, { children: Sidebar.Trigger(h, sidebar) }),
+        ],
+      }),
+      h.div.class("flex-1").children(children),
+    ],
+  });`,
+            ),
           ),
         }),
       ]),
@@ -172,21 +192,30 @@ function AppLayout({ children }) {
             ),
             ComponentExample(h, {
               key: "SidebarBasicDemo",
-              code: highlight(
-                "tsx",
-                `<Sidebar.Provider defaultOpen>
-  <Sidebar>
-    <Sidebar.Content>
-      <Sidebar.Group>
-        <Sidebar.GroupLabel>Overview</Sidebar.GroupLabel>
-        <Sidebar.Menu>
-          <Sidebar.MenuButton icon={HouseIcon} active>Home</Sidebar.MenuButton>
-          <Sidebar.MenuButton icon={ChartBarIcon}>Analytics</Sidebar.MenuButton>
-        </Sidebar.Menu>
-      </Sidebar.Group>
-    </Sidebar.Content>
-  </Sidebar>
-</Sidebar.Provider>`,
+              code: effectCode(
+                highlight(
+                  "ts",
+                  `Sidebar.Provider(h, {
+  defaultOpen: true,
+  children: (sidebar) => [
+    Sidebar(h, sidebar, {
+      children: Sidebar.Content(h, {
+        children: Sidebar.Group(h, {
+          children: [
+            Sidebar.GroupLabel(h, { children: "Overview" }),
+            Sidebar.Menu(h, {
+              children: [
+                Sidebar.MenuButton(h, sidebar, { icon: HouseIcon, active: true, children: "Home" }),
+                Sidebar.MenuButton(h, sidebar, { icon: ChartBarIcon, children: "Analytics" }),
+              ],
+            }),
+          ],
+        }),
+      }),
+    }),
+  ],
+});`,
+                ),
               ),
               children: [SidebarBasicDemo(h)],
             }),
@@ -198,24 +227,31 @@ function AppLayout({ children }) {
               undefined,
               "toggle-collapsed-state",
             ),
-            prose(
-              h,
-              "Use `Sidebar.Trigger` in the footer or `useSidebar().toggleSidebar` programmatically. Pass `tooltip` to show labels on hover when collapsed.",
+            effectOnly(
+              prose(
+                h,
+                "Use `Sidebar.Trigger` in the footer, or the Provider's `sidebar.toggle` part on your own button. For full control, pass `open` and `onOpenChange`. Pass `tooltip` to show labels on hover when collapsed.",
+              ),
             ),
             ComponentExample(h, {
               key: "SidebarToggleDemo",
-              code: highlight(
-                "tsx",
-                `<Sidebar.MenuButton icon={HouseIcon} tooltip="Home" active>
-  Home
-</Sidebar.MenuButton>
+              code: effectCode(
+                highlight(
+                  "ts",
+                  `Sidebar.MenuButton(h, sidebar, {
+  icon: HouseIcon,
+  tooltip: "Home",
+  active: true,
+  children: "Home",
+});
 
-<Sidebar.Footer>
-  <Sidebar.Trigger />
-</Sidebar.Footer>
+Sidebar.Footer(h, { children: Sidebar.Trigger(h, sidebar) });
 
-// Or programmatically:
-const { toggleSidebar } = useSidebar();`,
+// Or on your own button, inside the Provider's children function:
+sidebar
+  .toggle(h.button.attr("type", "button"))
+  .children(sidebar.state === "expanded" ? "Collapse" : "Expand");`,
+                ),
               ),
               children: [SidebarToggleDemo(h)],
             }),
@@ -229,17 +265,17 @@ const { toggleSidebar } = useSidebar();`,
             ),
             ComponentExample(h, {
               key: "SidebarLoadingDemo",
-              code: highlight(
-                "tsx",
-                `<Sidebar>
-  <Sidebar.Header>…</Sidebar.Header>
-  {isLoading ? (
-    <Sidebar.Loading />
-  ) : (
-    <Sidebar.Content>…</Sidebar.Content>
-  )}
-  <Sidebar.Footer>…</Sidebar.Footer>
-</Sidebar>`,
+              code: effectCode(
+                highlight(
+                  "ts",
+                  `Sidebar(h, sidebar, {
+  children: [
+    Sidebar.Header(h, { children: "…" }),
+    model.loading ? Sidebar.Loading(h) : Sidebar.Content(h, { children: "…" }),
+    Sidebar.Footer(h, { children: "…" }),
+  ],
+});`,
+                ),
               ),
               children: [SidebarLoadingDemo(h)],
             }),
@@ -253,14 +289,25 @@ const { toggleSidebar } = useSidebar();`,
             ),
             ComponentExample(h, {
               key: "SidebarResizableDemo",
-              code: highlight(
-                "tsx",
-                `<Sidebar.Provider defaultOpen resizable defaultWidth={240} minWidth={180} maxWidth={400}>
-  <Sidebar>
-    <Sidebar.Content>...</Sidebar.Content>
-    <Sidebar.ResizeHandle />
-  </Sidebar>
-</Sidebar.Provider>`,
+              code: effectCode(
+                highlight(
+                  "ts",
+                  `Sidebar.Provider(h, {
+  defaultOpen: true,
+  resizable: true,
+  defaultWidth: 240,
+  minWidth: 180,
+  maxWidth: 400,
+  children: (sidebar) => [
+    Sidebar(h, sidebar, {
+      children: [
+        Sidebar.Content(h, { children: "..." }),
+        Sidebar.ResizeHandle(h, sidebar),
+      ],
+    }),
+  ],
+});`,
+                ),
               ),
               children: [SidebarResizableDemo(h)],
             }),
@@ -274,22 +321,32 @@ const { toggleSidebar } = useSidebar();`,
             ),
             ComponentExample(h, {
               key: "SidebarRightDemo",
-              code: highlight(
-                "tsx",
-                `<Sidebar.Provider defaultOpen side="right">
-  <main className="flex-1">...</main>
-  <Sidebar>
-    <Sidebar.Content>
-      <Sidebar.Group>
-        <Sidebar.GroupLabel>Details</Sidebar.GroupLabel>
-        <Sidebar.Menu>
-          <Sidebar.MenuButton icon={GearIcon} active>Properties</Sidebar.MenuButton>
-          <Sidebar.MenuButton icon={ChartBarIcon}>Metrics</Sidebar.MenuButton>
-        </Sidebar.Menu>
-      </Sidebar.Group>
-    </Sidebar.Content>
-  </Sidebar>
-</Sidebar.Provider>`,
+              code: effectCode(
+                highlight(
+                  "ts",
+                  `Sidebar.Provider(h, {
+  defaultOpen: true,
+  side: "right",
+  children: (sidebar) => [
+    h.main.class("flex-1").children("..."),
+    Sidebar(h, sidebar, {
+      children: Sidebar.Content(h, {
+        children: Sidebar.Group(h, {
+          children: [
+            Sidebar.GroupLabel(h, { children: "Details" }),
+            Sidebar.Menu(h, {
+              children: [
+                Sidebar.MenuButton(h, sidebar, { icon: GearIcon, active: true, children: "Properties" }),
+                Sidebar.MenuButton(h, sidebar, { icon: ChartBarIcon, children: "Metrics" }),
+              ],
+            }),
+          ],
+        }),
+      }),
+    }),
+  ],
+});`,
+                ),
               ),
               children: [SidebarRightDemo(h)],
             }),
@@ -303,20 +360,25 @@ const { toggleSidebar } = useSidebar();`,
             ),
             ComponentExample(h, {
               key: "SidebarPeekingDemo",
-              code: highlight(
-                "tsx",
-                `<Sidebar.Provider defaultOpen peekable>
-  <Sidebar>
-    <Sidebar.Content>...</Sidebar.Content>
-    <Sidebar.Footer>
-      <Sidebar.Trigger />
-    </Sidebar.Footer>
-  </Sidebar>
-</Sidebar.Provider>
-
-// Read peeking state:
-const { state, isPeeking } = useSidebar();
-// state: "expanded" | "collapsed" | "peeking"`,
+              code: effectCode(
+                highlight(
+                  "ts",
+                  `Sidebar.Provider(h, {
+  defaultOpen: true,
+  peekable: true,
+  children: (sidebar) => [
+    Sidebar(h, sidebar, {
+      children: [
+        Sidebar.Content(h, { children: "..." }),
+        Sidebar.Footer(h, { children: Sidebar.Trigger(h, sidebar) }),
+      ],
+    }),
+    // Read peeking state from the parts:
+    // sidebar.state: "expanded" | "collapsed" | "peeking"
+    h.main.children("State: ", sidebar.state, sidebar.isPeeking ? " (peeking)" : ""),
+  ],
+});`,
+                ),
               ),
               children: [SidebarPeekingDemo(h)],
             }),
@@ -330,20 +392,25 @@ const { state, isPeeking } = useSidebar();
             ),
             ComponentExample(h, {
               key: "SidebarAutoScrollDemo",
-              code: highlight(
-                "tsx",
-                `<Sidebar.Collapsible autoScrollOnOpen>
-  <Sidebar.CollapsibleTrigger
-    render={
-      <Sidebar.MenuButton icon={CodeIcon}>
-        Workers <Sidebar.MenuChevron />
-      </Sidebar.MenuButton>
-    }
-  />
-  <Sidebar.CollapsibleContent>
-    <Sidebar.MenuSub>...</Sidebar.MenuSub>
-  </Sidebar.CollapsibleContent>
-</Sidebar.Collapsible>`,
+              code: effectCode(
+                highlight(
+                  "ts",
+                  `Sidebar.Collapsible(h, sidebar, {
+  key: "workers",
+  autoScrollOnOpen: true,
+  children: (workers) => [
+    Sidebar.CollapsibleTrigger(h, workers, {
+      render: Sidebar.MenuButton(h, sidebar, {
+        icon: CodeIcon,
+        children: ["Workers", Sidebar.MenuChevron(h, workers)],
+      }),
+    }),
+    Sidebar.CollapsibleContent(h, workers, {
+      children: Sidebar.MenuSub(h, { children: "..." }),
+    }),
+  ],
+});`,
+                ),
               ),
               children: [SidebarAutoScrollDemo(h)],
             }),
@@ -351,42 +418,54 @@ const { state, isPeeking } = useSidebar();
 
           h.div.children(
             d.h3("Transition Completion"),
-            prose(
-              h,
-              "Use `onOpenChangeComplete` when work must wait for a sidebar or collapsible transition to settle, such as measuring layout or scrolling newly revealed content. The callback receives the completed open state and also runs when reduced motion disables the transition. A `Sidebar.Collapsible` also completes when the sidebar or mobile drawer shows or hides an open section, so the callback always matches what the user sees.",
+            effectOnly(
+              prose(
+                h,
+                "Use `onOpenChangeComplete` when work must wait for a sidebar or collapsible transition to settle, such as measuring layout or scrolling newly revealed content. It receives the completed open state and returns a message, also when reduced motion disables the transition. A `Sidebar.Collapsible` also completes when the sidebar or mobile drawer shows or hides an open section, so the message always matches what the user sees.",
+              ),
             ),
             ComponentExample(h, {
               key: "SidebarTransitionCompleteDemo",
-              code: highlight(
-                "tsx",
-                `const [completion, setCompletion] = useState("");
+              code: effectCode(
+                highlight(
+                  "ts",
+                  `const Message = UiSchema.TaggedEnum({
+  Completed: { completion: Schema.String },
+});
 
-<Sidebar.Provider
-  defaultOpen
-  onOpenChangeComplete={(open) => {
-    setCompletion("Sidebar " + (open ? "opened." : "collapsed."));
-  }}
->
-  <Sidebar>
-    <Sidebar.Content>
-      <Sidebar.Menu>
-        <Sidebar.MenuItem>
-          <Sidebar.Collapsible
-            onOpenChangeComplete={(open) => {
-              setCompletion(
-                "Compute section " + (open ? "opened." : "collapsed."),
-              );
-            }}
-          >
-            <Sidebar.CollapsibleTrigger render={<Sidebar.MenuButton>Compute</Sidebar.MenuButton>} />
-            <Sidebar.CollapsibleContent>...</Sidebar.CollapsibleContent>
-          </Sidebar.Collapsible>
-        </Sidebar.MenuItem>
-      </Sidebar.Menu>
-    </Sidebar.Content>
-    <Sidebar.Footer><Sidebar.Trigger /></Sidebar.Footer>
-  </Sidebar>
-</Sidebar.Provider>`,
+// In the component's view, with model.completion shown in the main area:
+Sidebar.Provider(h, {
+  defaultOpen: true,
+  onOpenChangeComplete: (open) =>
+    Message.Completed({ completion: "Sidebar " + (open ? "opened." : "collapsed.") }),
+  children: (sidebar) => [
+    Sidebar(h, sidebar, {
+      children: [
+        Sidebar.Content(h, {
+          children: Sidebar.Menu(h, {
+            children: Sidebar.MenuItem(h, {
+              children: Sidebar.Collapsible(h, sidebar, {
+                key: "compute",
+                onOpenChangeComplete: (open) =>
+                  Message.Completed({
+                    completion: "Compute section " + (open ? "opened." : "collapsed."),
+                  }),
+                children: (compute) => [
+                  Sidebar.CollapsibleTrigger(h, compute, {
+                    render: Sidebar.MenuButton(h, sidebar, { children: "Compute" }),
+                  }),
+                  Sidebar.CollapsibleContent(h, compute, { children: "..." }),
+                ],
+              }),
+            }),
+          }),
+        }),
+        Sidebar.Footer(h, { children: Sidebar.Trigger(h, sidebar) }),
+      ],
+    }),
+  ],
+});`,
+                ),
               ),
               children: [SidebarTransitionCompleteDemo(h)],
             }),
@@ -394,9 +473,11 @@ const { state, isPeeking } = useSidebar();
 
           h.div.children(
             d.h3("Scroll to Item"),
-            prose(
-              h,
-              'Tag nav items with `itemId`, then call `useSidebar().scrollToItem(id, options)` to bring one into view. Use `scrollItemIntoView(id, options)` to preserve the current position when the item is already fully visible.`align` is `"start"`, `"center"`, `"end"`, or `"auto"` (default — no-op if visible). `behavior` defaults to `"auto"` (instant) so cross-app landings don\'t animate on entry; pass `"smooth"` for in-app "jump to section" flows. Honors `prefers-reduced-motion`. Works correctly with `Sidebar.SlidingViews` — items are resolved from a per-provider registry, not a DOM query.',
+            effectOnly(
+              prose(
+                h,
+                'Tag nav items with `itemId`, then call `scrollSidebarToItem(root, id, options)` from a `Command` to bring one into view. `root` is the document or any element around the sidebar. Use `scrollSidebarItemIntoView(root, id, options)` to preserve the current position when the item is already fully visible.`align` is `"start"`, `"center"`, `"end"`, or `"auto"` (default — no-op if visible). `behavior` defaults to `"auto"` (instant) so cross-app landings don\'t animate on entry; pass `"smooth"` for in-app "jump to section" flows. Honors `prefers-reduced-motion`. Works with `Sidebar.SlidingViews`: the item is found by its `data-sidebar-item-id` under `root`, and only mounted items can be scrolled to.',
+              ),
             ),
             prose(
               h,
@@ -404,15 +485,26 @@ const { state, isPeeking } = useSidebar();
             ),
             ComponentExample(h, {
               key: "SidebarScrollToItemDemo",
-              code: highlight(
-                "tsx",
-                `<Sidebar.MenuButton itemId="zero-trust" href="/zt">
-  Zero Trust
-</Sidebar.MenuButton>
+              code: effectCode(
+                highlight(
+                  "ts",
+                  `Sidebar.MenuButton(h, sidebar, {
+  itemId: "zero-trust",
+  href: "/zt",
+  children: "Zero Trust",
+});
 
-// elsewhere:
-const { scrollToItem } = useSidebar();
-scrollToItem("zero-trust", { align: "center", behavior: "smooth" });`,
+// elsewhere: a Command your update runs
+const ScrollToItem = Command.make(
+  "ScrollToItem",
+  { args: { id: Schema.String } },
+  ({ id }) =>
+    Effect.sync(() =>
+      scrollSidebarToItem(document, id, { align: "center", behavior: "smooth" }),
+    ),
+);
+// update: $.run(ScrollToItem.make({ id: "zero-trust" }).pipe(Command.asNoop))`,
+                ),
               ),
               children: [SidebarScrollToItemDemo(h)],
             }),
@@ -426,18 +518,26 @@ scrollToItem("zero-trust", { align: "center", behavior: "smooth" });`,
             ),
             ComponentExample(h, {
               key: "SidebarSlidingViewsDemo",
-              code: highlight(
-                "tsx",
-                `const [surface, setSurface] = useState("account");
+              code: effectCode(
+                highlight(
+                  "ts",
+                  `// model.surface: "account" | "zone", changed by a message
 
-<Sidebar.SlidingViews activeKey={surface} direction="left">
-  <Sidebar.SlidingView value="account">
-    <Sidebar.Content>...account nav...</Sidebar.Content>
-  </Sidebar.SlidingView>
-  <Sidebar.SlidingView value="zone">
-    <Sidebar.Content>...zone nav...</Sidebar.Content>
-  </Sidebar.SlidingView>
-</Sidebar.SlidingViews>`,
+Sidebar.SlidingViews(h, {
+  activeKey: model.surface,
+  direction: "left",
+  children: [
+    Sidebar.SlidingView(h, {
+      value: "account",
+      children: Sidebar.Content(h, { children: "...account nav..." }),
+    }),
+    Sidebar.SlidingView(h, {
+      value: "zone",
+      children: Sidebar.Content(h, { children: "...zone nav..." }),
+    }),
+  ],
+});`,
+                ),
               ),
               children: [SidebarSlidingViewsDemo(h)],
             }),
@@ -451,46 +551,53 @@ scrollToItem("zero-trust", { align: "center", behavior: "smooth" });`,
             ),
             ComponentExample(h, {
               key: "SidebarFullDemo",
-              code: highlight(
-                "tsx",
-                `<Sidebar>
-  <Sidebar.Header>
-    <AccountSwitcher />
-  </Sidebar.Header>
-  <Sidebar.Content>
-    <Sidebar.Group>
-      <Sidebar.Menu>
-        <Sidebar.MenuButton icon={HouseIcon} active>Home</Sidebar.MenuButton>
-      </Sidebar.Menu>
-    </Sidebar.Group>
-    <Sidebar.Group>
-      <Sidebar.GroupLabel>Build</Sidebar.GroupLabel>
-      <Sidebar.Menu>
-        <Sidebar.MenuItem>
-          <Sidebar.Collapsible defaultOpen>
-            <Sidebar.CollapsibleTrigger
-              render={
-                <Sidebar.MenuButton icon={CodeIcon}>
-                  Compute <Sidebar.MenuChevron />
-                </Sidebar.MenuButton>
-              }
-            />
-            <Sidebar.CollapsibleContent>
-              <Sidebar.MenuSub>
-                <Sidebar.MenuSubButton>
-                  Containers <Sidebar.MenuBadge>Beta</Sidebar.MenuBadge>
-                </Sidebar.MenuSubButton>
-              </Sidebar.MenuSub>
-            </Sidebar.CollapsibleContent>
-          </Sidebar.Collapsible>
-        </Sidebar.MenuItem>
-      </Sidebar.Menu>
-    </Sidebar.Group>
-  </Sidebar.Content>
-  <Sidebar.Footer>
-    <Sidebar.Trigger />
-  </Sidebar.Footer>
-</Sidebar>`,
+              code: effectCode(
+                highlight(
+                  "ts",
+                  `Sidebar(h, sidebar, {
+  children: [
+    Sidebar.Header(h, { children: AccountSwitcher(h, {}) }),
+    Sidebar.Content(h, {
+      children: [
+        Sidebar.Group(h, {
+          children: Sidebar.Menu(h, {
+            children: Sidebar.MenuButton(h, sidebar, { icon: HouseIcon, active: true, children: "Home" }),
+          }),
+        }),
+        Sidebar.Group(h, {
+          children: [
+            Sidebar.GroupLabel(h, { children: "Build" }),
+            Sidebar.Menu(h, {
+              children: Sidebar.MenuItem(h, {
+                children: Sidebar.Collapsible(h, sidebar, {
+                  key: "compute",
+                  defaultOpen: true,
+                  children: (compute) => [
+                    Sidebar.CollapsibleTrigger(h, compute, {
+                      render: Sidebar.MenuButton(h, sidebar, {
+                        icon: CodeIcon,
+                        children: ["Compute", Sidebar.MenuChevron(h, compute)],
+                      }),
+                    }),
+                    Sidebar.CollapsibleContent(h, compute, {
+                      children: Sidebar.MenuSub(h, {
+                        children: Sidebar.MenuSubButton(h, {
+                          children: ["Containers", Sidebar.MenuBadge(h, { children: "Beta" })],
+                        }),
+                      }),
+                    }),
+                  ],
+                }),
+              }),
+            }),
+          ],
+        }),
+      ],
+    }),
+    Sidebar.Footer(h, { children: Sidebar.Trigger(h, sidebar) }),
+  ],
+});`,
+                ),
               ),
               children: [SidebarFullDemo(h)],
             }),
@@ -504,13 +611,18 @@ scrollToItem("zero-trust", { align: "center", behavior: "smooth" });`,
             ),
             ComponentExample(h, {
               key: "SidebarMobileDemo",
-              code: highlight(
-                "tsx",
-                `<Sidebar.Provider mobileBreakpoint={9999}>
-  <Sidebar>
-    <Sidebar.Content>...</Sidebar.Content>
-  </Sidebar>
-</Sidebar.Provider>`,
+              code: effectCode(
+                highlight(
+                  "ts",
+                  `Sidebar.Provider(h, {
+  mobileBreakpoint: 9999,
+  children: (sidebar) => [
+    Sidebar(h, sidebar, {
+      children: Sidebar.Content(h, { children: "..." }),
+    }),
+  ],
+});`,
+                ),
               ),
               children: [SidebarMobileDemo(h)],
             }),
@@ -524,25 +636,34 @@ scrollToItem("zero-trust", { align: "center", behavior: "smooth" });`,
             ),
             ComponentExample(h, {
               key: "SidebarFullScreenMobileDemo",
-              code: highlight(
-                "tsx",
-                `<Sidebar.Provider mobileBreakpoint={9999}>
-  <Sidebar fullScreenOnMobile>
-    <Sidebar.Header>
-      <Sidebar.Close />
-    </Sidebar.Header>
-    <Sidebar.Content>...</Sidebar.Content>
-  </Sidebar>
+              code: effectCode(
+                highlight(
+                  "ts",
+                  `Sidebar.Provider(h, {
+  mobileBreakpoint: 9999,
+  children: (sidebar) => [
+    Sidebar(h, sidebar, {
+      fullScreenOnMobile: true,
+      children: [
+        Sidebar.Header(h, { children: Sidebar.Close(h, sidebar) }),
+        Sidebar.Content(h, { children: "..." }),
+      ],
+    }),
 
-  <header>
-    <Sidebar.Trigger />
-    <Breadcrumbs size="sm">
-      <Breadcrumbs.Link href="/">Company</Breadcrumbs.Link>
-      <Breadcrumbs.Separator />
-      <Breadcrumbs.Current>Analytics</Breadcrumbs.Current>
-    </Breadcrumbs>
-  </header>
-</Sidebar.Provider>`,
+    h.header.children(
+      Sidebar.Trigger(h, sidebar),
+      Breadcrumbs(h, {
+        size: "sm",
+        children: [
+          Breadcrumbs.Link(h, { href: "/", children: "Company" }),
+          Breadcrumbs.Separator(h),
+          Breadcrumbs.Current(h, { children: "Analytics" }),
+        ],
+      }),
+    ),
+  ],
+});`,
+                ),
               ),
               children: [SidebarFullScreenMobileDemo(h)],
             }),
@@ -552,61 +673,61 @@ scrollToItem("zero-trust", { align: "center", behavior: "smooth" });`,
 
       ComponentSection(h, [
         d.h2("API Reference").attr("class", `${levelClass.h2} mb-6`),
-        h.div
-          .class("space-y-8")
-          .children(
-            h.div.children(
-              apiHeading(h, "Sidebar"),
-              prose(
-                h,
-                "The main sidebar container. Renders as `<aside>` on desktop and a navigation drawer on mobile.",
-              ),
-              PropsTable(h, {
-                component: "Sidebar",
-                effect: effectProps("Sidebar"),
-              }),
+        h.div.class("space-y-8").children(
+          h.div.children(
+            apiHeading(h, "Sidebar"),
+            prose(
+              h,
+              "The main sidebar container. Renders as `<aside>` on desktop and a navigation drawer on mobile.",
             ),
-            h.div.children(
-              apiHeading(h, "Sidebar.Provider"),
+            PropsTable(h, {
+              component: "Sidebar",
+              effect: effectProps("Sidebar"),
+            }),
+          ),
+          h.div.children(
+            apiHeading(h, "Sidebar.Provider"),
+            effectOnly(
               prose(
                 h,
-                "Context provider managing expand/collapse state and mobile detection.",
-              ),
-              PropsTable(h, {
-                component: "Sidebar.Provider",
-                effect: effectProps("Sidebar.Provider"),
-              }),
-            ),
-            h.div.children(
-              apiHeading(h, "Sidebar.Content"),
-              prose(
-                h,
-                "Scrollable middle section (`flex-1 overflow-y-auto`). Use `Header` / `Footer` to pin content above or below this scroll area.",
+                "Component holding the expand/collapse, mobile, peek and resize state. `children` is a function of the sidebar's parts, which `Sidebar`, `MenuButton`, `Trigger`, `Close`, `Rail`, `ResizeHandle` and `Collapsible` take as their second argument.",
               ),
             ),
-            h.div.children(
-              apiHeading(h, "Sidebar.MenuButton"),
-              prose(
-                h,
-                "Primary interactive element. Supports icons, active state, links, and auto-tooltip when collapsed. Auto-wraps in `<li>` — no `MenuItem` wrapper needed unless wrapping a `Collapsible`.",
-              ),
-              PropsTable(h, {
-                component: "Sidebar.MenuButton",
-                effect: effectProps("Sidebar.MenuButton"),
-              }),
-            ),
-            h.div.children(
-              apiHeading(h, "Sidebar.MenuSubButton"),
-              prose(
-                h,
-                "Button inside a sub-menu for nested navigation. Auto-wraps in `<li>` — no `MenuSubItem` wrapper needed.",
-              ),
-              PropsTable(h, {
-                component: "Sidebar.MenuSubButton",
-                effect: effectProps("Sidebar.MenuSubButton"),
-              }),
+            PropsTable(h, {
+              component: "Sidebar.Provider",
+              effect: effectProps("Sidebar.Provider"),
+            }),
+          ),
+          h.div.children(
+            apiHeading(h, "Sidebar.Content"),
+            prose(
+              h,
+              "Scrollable middle section (`flex-1 overflow-y-auto`). Use `Header` / `Footer` to pin content above or below this scroll area.",
             ),
           ),
+          h.div.children(
+            apiHeading(h, "Sidebar.MenuButton"),
+            prose(
+              h,
+              "Primary interactive element. Supports icons, active state, links, and auto-tooltip when collapsed. Auto-wraps in `<li>` — no `MenuItem` wrapper needed unless wrapping a `Collapsible`.",
+            ),
+            PropsTable(h, {
+              component: "Sidebar.MenuButton",
+              effect: effectProps("Sidebar.MenuButton"),
+            }),
+          ),
+          h.div.children(
+            apiHeading(h, "Sidebar.MenuSubButton"),
+            prose(
+              h,
+              "Button inside a sub-menu for nested navigation. Auto-wraps in `<li>` — no `MenuSubItem` wrapper needed.",
+            ),
+            PropsTable(h, {
+              component: "Sidebar.MenuSubButton",
+              effect: effectProps("Sidebar.MenuSubButton"),
+            }),
+          ),
+        ),
       ]),
     ];
   },

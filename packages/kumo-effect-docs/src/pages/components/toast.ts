@@ -20,7 +20,12 @@ import {
   ToastWarningDemo,
 } from "../../demos/ToastDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -63,44 +68,58 @@ import { Toasty, useKumoToastManager } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         h.p,
-        h.p.children(
-          "The toast system consists of two parts: the ",
-          h.code("Toasty"),
-          " provider component and the ",
-          h.code("useKumoToastManager()"),
-          " hook for triggering toasts.",
+        effectOnly(
+          h.p.children(
+            "The toast system consists of two parts: the ",
+            h.code("Toasty"),
+            " provider view and the ",
+            h.code("kumoToast"),
+            " messages that a component below it sends to the kit’s ",
+            h.code("ToastProvider"),
+            " to trigger toasts.",
+          ),
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `import { Toasty, useKumoToastManager, Button } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Button, kumoToast, Toasty } from "@kumo-effect/kumo";
+import { Schema } from "effect";
+import { UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
+import { ToastProvider } from "effect/ui/kit";
 
-function ToastTrigger() {
-  const toastManager = useKumoToastManager();
+const Message = UiSchema.TaggedEnum({ ClickedSave: {} });
 
-  return (
-    <Button
-      onClick={() =>
-        toastManager.add({
+const ToastTrigger = Html.component({
+  name: "ToastTrigger",
+  model: Schema.Null,
+  message: Message,
+}).make({
+  init: () => null,
+  update: {
+    ClickedSave: ($) =>
+      $.send(
+        ToastProvider,
+        kumoToast.add({
           title: "Success!",
           description: "Your changes have been saved.",
-        })
-      }
-    >
-      Save changes
-    </Button>
-  );
-}
+        }),
+      ),
+  },
+  view: (h) =>
+    Button(h, { onClick: Message.ClickedSave(), children: "Save changes" }),
+});
 
-export default function App() {
-  return (
-    <Toasty>
-      <ToastTrigger />
-      {/* Rest of your app */}
-    </Toasty>
-  );
-}`,
+export const App = <M>(h: Html.H<M>) =>
+  Toasty(h, {
+    children: [
+      ToastTrigger(h, {}),
+      // Rest of your app
+    ],
+  });`,
+            ),
           ),
         ),
       ]),
@@ -114,14 +133,17 @@ export default function App() {
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `// In your app root or layout
-import { Toasty } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `// In your app root or layout
+import { Toasty } from "@kumo-effect/kumo";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
-export function Layout({ children }) {
-  return <Toasty>{children}</Toasty>;
-}`,
+export const Layout = <M>(h: Html.H<M>, children: View.Children<M>) =>
+  Toasty(h, { children });`,
+            ),
           ),
         ),
       ]),
@@ -180,8 +202,12 @@ export function Layout({ children }) {
         }),
         d.h3("Functional Updates"),
         h.p,
-        h.p.children(
-          "Update a toast in place from its current state. This example changes the\ndeployment toast to success after it is created.",
+        effectOnly(
+          h.p.children(
+            "Update a toast in place with ",
+            h.code("kumoToast.update(id, options)"),
+            ". This example changes the\ndeployment toast to success after it is created. Updating from the toast’s\ncurrent state isn’t ported: the kit’s toast data holds strings only.",
+          ),
         ),
         h.p,
         ComponentExample(h, {
@@ -211,8 +237,12 @@ export function Layout({ children }) {
           children: [ToastInfoDemo(h)],
         }),
         d.h3("Custom Content"),
-        h.p.children(
-          "Use the content prop to render completely custom toast content.",
+        effectOnly(
+          h.p.children(
+            "Custom toast content isn’t ported: the kit’s toast data holds strings only, so there’s no ",
+            h.code("content"),
+            " option.",
+          ),
         ),
         ComponentExample(h, {
           code: effectDemoCode("ToastCustomContentDemo"),
@@ -220,8 +250,12 @@ export function Layout({ children }) {
         }),
         d.h3("Action Buttons"),
         h.p,
-        h.p.children(
-          "Add action buttons to toasts for user interaction. Primary and secondary\nactions pick up the toast variant’s accent color\nautomatically.",
+        effectOnly(
+          h.p.children(
+            "Action buttons aren’t ported: the kit’s toast data holds strings only, so there’s\nno ",
+            h.code("actions"),
+            " option. These buttons add the same toasts without their actions.",
+          ),
         ),
         h.p,
         ComponentExample(h, {
@@ -230,8 +264,14 @@ export function Layout({ children }) {
         }),
         d.h3("Promise"),
         h.p,
-        h.p.children(
-          "Use the promise method to show loading, success, and error states\nautomatically.",
+        effectOnly(
+          h.p.children(
+            "There’s no promise method. Add a loading toast with an ",
+            h.code("id"),
+            ", run the work as a\n",
+            h.code("Command"),
+            ", and update the toast with its success or error result.",
+          ),
         ),
         h.p,
         ComponentExample(h, {
@@ -247,150 +287,118 @@ export function Layout({ children }) {
         ),
         PropsTable(h, { component: "Toasty", effect: effectProps("Toasty") }),
         d.h3("useKumoToastManager()"),
-        h.p.children(
-          "A hook that returns the toast manager for creating toasts.",
+        effectOnly(
+          h.p.children(
+            "Not ported as a hook. In ",
+            h.code("update"),
+            ", send ",
+            h.code("kumoToast"),
+            "’s messages to the kit’s ",
+            h.code("ToastProvider"),
+            ".",
+          ),
         ),
         d.code(
-          highlight(
-            "tsx",
-            `const toastManager = useKumoToastManager();
+          effectCode(
+            highlight(
+              "ts",
+              `import { kumoToast } from "@kumo-effect/kumo";
+import { ToastProvider } from "effect/ui/kit";
 
 // Add a toast
-toastManager.add(options);
+$.send(ToastProvider, kumoToast.add(options));
 
-// Update from the current toast state
-toastManager.update(toastId, (toast) => ({
-  description: \`Updated after \${toast.timeout ?? 5000}ms\`,
-}));
+// Update a toast by its id
+$.send(ToastProvider, kumoToast.update(toastId, options));
 
-// Promise-based toast
-toastManager.promise(asyncFn(), {
-  loading: options,
-  success: (data) => options,
-  error: (err) => options,
-});`,
+// Close a toast
+$.send(ToastProvider, kumoToast.close(toastId));`,
+            ),
           ),
         ),
         d.h3("Toast Options"),
-        h.p.children(
-          "Options passed to ",
-          h.code("toastManager.add()"),
-          " and promise handlers.",
+        effectOnly(
+          h.p.children(
+            "Options passed to ",
+            h.code("kumoToast.add()"),
+            " and ",
+            h.code("kumoToast.update()"),
+            ".",
+          ),
         ),
-        h.div.attrs({ class: "overflow-x-auto" }).children(
-          h.table.attrs({ class: "w-full text-left text-sm" }).children(
-            h.thead.children(
-              h.tr
-                .attrs({ class: "border-b border-kumo-hairline" })
-                .children(
-                  h.th
-                    .attrs({ class: "py-3 pr-4 font-semibold" })
-                    .children("Prop"),
-                  h.th
-                    .attrs({ class: "py-3 pr-4 font-semibold" })
-                    .children("Type"),
-                  h.th
-                    .attrs({ class: "py-3 pr-4 font-semibold" })
-                    .children("Default"),
-                  h.th
-                    .attrs({ class: "py-3 font-semibold" })
-                    .children("Description"),
+        effectOnly(
+          h.div.attrs({ class: "overflow-x-auto" }).children(
+            h.table.attrs({ class: "w-full text-left text-sm" }).children(
+              h.thead.children(
+                h.tr
+                  .attrs({ class: "border-b border-kumo-hairline" })
+                  .children(
+                    ...["Prop", "Type", "Default"].map((label) =>
+                      h.th
+                        .attrs({ class: "py-3 pr-4 font-semibold" })
+                        .children(label),
+                    ),
+                    h.th
+                      .attrs({ class: "py-3 font-semibold" })
+                      .children("Description"),
+                  ),
+              ),
+              h.tbody.attrs({ class: "text-kumo-subtle" }).children(
+                ...[
+                  [
+                    "id",
+                    "string",
+                    "—",
+                    "Picked for you when left out; pass one to update or close the toast later. Adding a toast with the same id bumps it instead of stacking a copy.",
+                  ],
+                  [
+                    "title",
+                    "string",
+                    "—",
+                    "The toast title displayed prominently.",
+                  ],
+                  [
+                    "description",
+                    "string",
+                    "—",
+                    "Secondary text displayed below the title.",
+                  ],
+                  [
+                    "variant",
+                    '"default" | "success" | "error" | "warning" | "info"',
+                    '"default"',
+                    "Visual style of the toast.",
+                  ],
+                  [
+                    "timeout",
+                    "number",
+                    "5000",
+                    "Time in milliseconds before the toast auto-dismisses. 0 keeps it.",
+                  ],
+                  [
+                    "priority",
+                    '"low" | "high"',
+                    '"low"',
+                    '"high" announces the toast at once, in an assertive live region. "low" waits for the screen reader to be idle.',
+                  ],
+                ].map(([prop, type, defaultValue, description]) =>
+                  h.tr
+                    .attrs({ class: "border-b border-kumo-hairline" })
+                    .children(
+                      h.td
+                        .attrs({
+                          class: "py-3 pr-4 font-mono text-kumo-default",
+                        })
+                        .children(prop),
+                      h.td
+                        .attrs({ class: "py-3 pr-4 font-mono" })
+                        .children(type),
+                      h.td
+                        .attrs({ class: "py-3 pr-4 font-mono" })
+                        .children(defaultValue),
+                      h.td.attrs({ class: "py-3" }).children(description),
+                    ),
                 ),
-            ),
-            h.tbody.attrs({ class: "text-kumo-subtle" }).children(
-              h.tr.attrs({ class: "border-b border-kumo-hairline" }).children(
-                h.td
-                  .attrs({
-                    class: "py-3 pr-4 font-mono text-kumo-default",
-                  })
-                  .children("title"),
-                h.td.attrs({ class: "py-3 pr-4 font-mono" }).children("string"),
-                h.td.attrs({ class: "py-3 pr-4" }).children("—"),
-                h.td
-                  .attrs({ class: "py-3" })
-                  .children("The toast title displayed prominently."),
-              ),
-              h.tr.attrs({ class: "border-b border-kumo-hairline" }).children(
-                h.td
-                  .attrs({
-                    class: "py-3 pr-4 font-mono text-kumo-default",
-                  })
-                  .children("description"),
-                h.td.attrs({ class: "py-3 pr-4 font-mono" }).children("string"),
-                h.td.attrs({ class: "py-3 pr-4" }).children("—"),
-                h.td
-                  .attrs({ class: "py-3" })
-                  .children("Secondary text displayed below the title."),
-              ),
-              h.tr.attrs({ class: "border-b border-kumo-hairline" }).children(
-                h.td
-                  .attrs({
-                    class: "py-3 pr-4 font-mono text-kumo-default",
-                  })
-                  .children("variant"),
-                h.td
-                  .attrs({ class: "py-3 pr-4 font-mono" })
-                  .children(
-                    h.p.children(
-                      '“default” | “success” | “error” | “warning” | “info"',
-                    ),
-                  ),
-                h.td
-                  .attrs({ class: "py-3 pr-4 font-mono" })
-                  .children('"default”'),
-                h.td
-                  .attrs({ class: "py-3" })
-                  .children("Visual style of the toast."),
-              ),
-              h.tr.attrs({ class: "border-b border-kumo-hairline" }).children(
-                h.td
-                  .attrs({
-                    class: "py-3 pr-4 font-mono text-kumo-default",
-                  })
-                  .children("content"),
-                h.td
-                  .attrs({ class: "py-3 pr-4 font-mono" })
-                  .children("ReactNode"),
-                h.td.attrs({ class: "py-3 pr-4" }).children("—"),
-                h.td
-                  .attrs({ class: "py-3" })
-                  .children(
-                    h.p.children(
-                      "Custom content to render inside the toast. Overrides title and\ndescription.",
-                    ),
-                  ),
-              ),
-              h.tr.attrs({ class: "border-b border-kumo-hairline" }).children(
-                h.td
-                  .attrs({
-                    class: "py-3 pr-4 font-mono text-kumo-default",
-                  })
-                  .children("actions"),
-                h.td
-                  .attrs({ class: "py-3 pr-4 font-mono" })
-                  .children("ButtonProps[]"),
-                h.td.attrs({ class: "py-3 pr-4" }).children("—"),
-                h.td
-                  .attrs({ class: "py-3" })
-                  .children(
-                    "Array of button props to render as action buttons.",
-                  ),
-              ),
-              h.tr.attrs({ class: "border-b border-kumo-hairline" }).children(
-                h.td
-                  .attrs({
-                    class: "py-3 pr-4 font-mono text-kumo-default",
-                  })
-                  .children("timeout"),
-                h.td.attrs({ class: "py-3 pr-4 font-mono" }).children("number"),
-                h.td.attrs({ class: "py-3 pr-4 font-mono" }).children("5000"),
-                h.td
-                  .attrs({ class: "py-3" })
-                  .children(
-                    h.p.children(
-                      "Time in milliseconds before the toast auto-dismisses.",
-                    ),
-                  ),
               ),
             ),
           ),
