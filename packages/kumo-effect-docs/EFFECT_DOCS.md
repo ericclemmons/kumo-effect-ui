@@ -5,8 +5,12 @@ Samples name the port by its npm name, `@ericclemmons/kumo-effect-ui`
 The workspace package stays `@kumo-effect/kumo`: demos import that, and
 `effectDemoCode` shows it as the npm name (`PUBLISHED_PACKAGE` in
 `plugins/effect-demo-snippet.ts`). Hand-written snippets write the npm name
-themselves, for example `import { Autocomplete } from "@ericclemmons/kumo-effect-ui";`
-and `pnpm add @ericclemmons/kumo-effect-ui effect`.
+themselves, for example `import { Autocomplete } from "@ericclemmons/kumo-effect-ui";`.
+Install commands use it too: `pnpm add @ericclemmons/kumo-effect-ui effect`,
+`npm install @ericclemmons/kumo-effect-ui effect`,
+`yarn add @ericclemmons/kumo-effect-ui effect` (`effect` because samples
+import it directly). Don't rename the workspace package or add an alias: the
+code shown is the code that runs, except for the package name.
 
 A ported page draws Effect UI demos, but by default its code is still
 kumo-ui.com's React code: `demoCode("…")` shows the `.tsx` demo, `PropsTable`
