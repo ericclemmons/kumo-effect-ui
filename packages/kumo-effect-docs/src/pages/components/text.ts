@@ -6,7 +6,8 @@ import {
 } from "../../components/docs/ComponentExample.ts";
 import { PropsTable } from "../../components/docs/PropsTable.ts";
 import { TextTruncateDemo, TextVariantsDemo } from "../../demos/TextDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -19,19 +20,26 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("TextVariantsDemo"),
+          code: effectDemoCode("TextVariantsDemo"),
           children: [TextVariantsDemo(h)],
         }),
       ]),
       ComponentSection(h, [
         d.h2("Installation"),
         d.h3("Barrel"),
-        d.code(highlight("tsx", `import { Text } from "@cloudflare/kumo";`)),
+        d.code(
+          effectCode(
+            highlight("ts", `import { Text } from "@kumo-effect/kumo";`),
+          ),
+        ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Text } from "@cloudflare/kumo/components/text";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Text } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -252,7 +260,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("TextTruncateDemo"),
+          code: effectDemoCode("TextTruncateDemo"),
           children: [TextTruncateDemo(h)],
         }),
         d.code(
@@ -264,7 +272,7 @@ export default function Example() {
       ]),
       ComponentSection(h, [
         d.h2("API Reference"),
-        PropsTable(h, { component: "Text" }),
+        PropsTable(h, { component: "Text", effect: effectProps("Text") }),
       ]),
     ];
   },

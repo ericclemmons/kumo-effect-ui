@@ -16,7 +16,8 @@ import {
   ToolbarSelectDemo,
   ToolbarSizesDemo,
 } from "../../demos/ToolbarDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -29,7 +30,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("ToolbarDemo"),
+          code: effectDemoCode("ToolbarDemo"),
           children: [ToolbarDemo(h)],
         }),
       ]),
@@ -37,13 +38,18 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         CodeBlock(h, {
-          code: highlight("tsx", `import { Toolbar } from "@cloudflare/kumo";`),
+          code: effectCode(
+            highlight("ts", `import { Toolbar } from "@kumo-effect/kumo";`),
+          ),
         }),
         d.h3("Granular"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { Toolbar } from "@cloudflare/kumo/components/toolbar";`,
+          code: effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Toolbar } from "@kumo-effect/kumo";`,
+            ),
           ),
         }),
       ]),
@@ -163,7 +169,7 @@ export default function Example() {
           " makes that trigger a toolbar\nitem without replacing the Select root.",
         ),
         ComponentExample(h, {
-          code: demoCode("ToolbarSelectDemo"),
+          code: effectDemoCode("ToolbarSelectDemo"),
           children: [ToolbarSelectDemo(h)],
         }),
         d.h3("Combobox"),
@@ -179,7 +185,7 @@ export default function Example() {
           " components. In a horizontal toolbar,\nplace an editable trigger last so left and right arrows can continue to serve\nboth text-cursor and toolbar navigation predictably.",
         ),
         ComponentExample(h, {
-          code: demoCode("ToolbarComboboxDemo"),
+          code: effectDemoCode("ToolbarComboboxDemo"),
           children: [ToolbarComboboxDemo(h)],
         }),
         d.h3("Input Shorthand"),
@@ -189,7 +195,7 @@ export default function Example() {
           " for simple text inputs that do not need addons.",
         ),
         ComponentExample(h, {
-          code: demoCode("ToolbarMixedControlsDemo"),
+          code: effectDemoCode("ToolbarMixedControlsDemo"),
           children: [ToolbarMixedControlsDemo(h)],
         }),
         d.h3("Input Group"),
@@ -199,7 +205,7 @@ export default function Example() {
           " when one toolbar item needs its own\ninline addon or suffix.",
         ),
         ComponentExample(h, {
-          code: demoCode("ToolbarInputGroupDemo"),
+          code: effectDemoCode("ToolbarInputGroupDemo"),
           children: [ToolbarInputGroupDemo(h)],
         }),
         d.h3("Deprecated sizing"),
@@ -219,7 +225,7 @@ export default function Example() {
           " size.",
         ),
         ComponentExample(h, {
-          code: demoCode("ToolbarSizesDemo"),
+          code: effectDemoCode("ToolbarSizesDemo"),
           children: [ToolbarSizesDemo(h)],
         }),
         d.h3("Button Actions"),
@@ -227,7 +233,7 @@ export default function Example() {
           "Toolbar buttons use quiet styling so grouped actions remain\nvisually quiet and consistent.",
         ),
         ComponentExample(h, {
-          code: demoCode("ToolbarActionsDemo"),
+          code: effectDemoCode("ToolbarActionsDemo"),
           children: [ToolbarActionsDemo(h)],
         }),
         d.h3("Links"),
@@ -243,7 +249,7 @@ export default function Example() {
           ", which are controlled by the Toolbar.",
         ),
         ComponentExample(h, {
-          code: demoCode("ToolbarLinksDemo"),
+          code: effectDemoCode("ToolbarLinksDemo"),
           children: [ToolbarLinksDemo(h)],
         }),
         d.h3("Accessible Labels"),
@@ -255,13 +261,13 @@ export default function Example() {
           " for compact controls without visible\nlabels. A Select trigger and each Combobox trigger still need an accessible\nname. For editable inputs, toolbar focus moves only when the caret is already at\nthe relevant text boundary; while a popup is open, arrow keys navigate its\noptions instead.",
         ),
         ComponentExample(h, {
-          code: demoCode("ToolbarLabelsDemo"),
+          code: effectDemoCode("ToolbarLabelsDemo"),
           children: [ToolbarLabelsDemo(h)],
         }),
       ]),
       ComponentSection(h, [
         d.h2("API Reference"),
-        PropsTable(h, { component: "Toolbar" }),
+        PropsTable(h, { component: "Toolbar", effect: effectProps("Toolbar") }),
         h.p.children(
           h.code("size"),
           " is deprecated. Omit it to use the default base size.",

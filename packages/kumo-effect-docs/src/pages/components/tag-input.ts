@@ -13,7 +13,8 @@ import {
   TagInputReadOnlyDemo,
   TagInputUnrestrictedDemo,
 } from "../../demos/TagInputDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -27,7 +28,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("TagInputDemo"),
+          code: effectDemoCode("TagInputDemo"),
           children: [TagInputDemo(h)],
         }),
       ]),
@@ -35,9 +36,8 @@ export default definePage({
       ComponentSection(h, [
         d.h2("Installation"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { TagInput } from "@cloudflare/kumo";`,
+          code: effectCode(
+            highlight("ts", `import { TagInput } from "@kumo-effect/kumo";`),
           ),
         }),
         d.h2("Usage"),
@@ -63,13 +63,13 @@ export default definePage({
         d.h2("Examples"),
         d.h3("Unrestricted values"),
         ComponentExample(h, {
-          code: demoCode("TagInputUnrestrictedDemo"),
+          code: effectDemoCode("TagInputUnrestrictedDemo"),
           children: [TagInputUnrestrictedDemo(h)],
         }),
 
         d.h3("Maximum values"),
         ComponentExample(h, {
-          code: demoCode("TagInputLimitedDemo"),
+          code: effectDemoCode("TagInputLimitedDemo"),
           children: [TagInputLimitedDemo(h)],
         }),
 
@@ -78,7 +78,7 @@ export default definePage({
           "Set `name` to submit each tag as a separate form value, so `FormData.getAll(name)` returns the tags. Text still in the input becomes a tag when focus leaves it, so clicking a submit button includes it. `required` passes once there’s at least one tag.",
         ),
         ComponentExample(h, {
-          code: demoCode("TagInputFormDemo"),
+          code: effectDemoCode("TagInputFormDemo"),
           children: [TagInputFormDemo(h)],
         }),
 
@@ -87,13 +87,13 @@ export default definePage({
           "`readOnly` shows the tags and keeps the input focusable, but tags can’t be added or removed. Like a native read-only input, it’s skipped by form validation, even when `required` is set.",
         ),
         ComponentExample(h, {
-          code: demoCode("TagInputReadOnlyDemo"),
+          code: effectDemoCode("TagInputReadOnlyDemo"),
           children: [TagInputReadOnlyDemo(h)],
         }),
 
         d.h3("Localization"),
         ComponentExample(h, {
-          code: demoCode("TagInputLocalizationDemo"),
+          code: effectDemoCode("TagInputLocalizationDemo"),
           children: [TagInputLocalizationDemo(h)],
         }),
       ]),
@@ -122,7 +122,10 @@ export default definePage({
           ),
         ),
         d.h2("API Reference"),
-        PropsTable(h, { component: "TagInput" }),
+        PropsTable(h, {
+          component: "TagInput",
+          effect: effectProps("TagInput"),
+        }),
       ]),
     ];
   },

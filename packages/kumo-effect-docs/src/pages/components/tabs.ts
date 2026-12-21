@@ -14,7 +14,8 @@ import {
   TabsSmDemo,
   TabsUnderlineDemo,
 } from "../../demos/TabsDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -28,19 +29,26 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("TabsDefaultDemo"),
+          code: effectDemoCode("TabsDefaultDemo"),
           children: [TabsDefaultDemo(h)],
         }),
       ]),
       ComponentSection(h, [
         d.h2("Installation"),
         d.h3("Barrel"),
-        d.code(highlight("tsx", `import { Tabs } from "@cloudflare/kumo";`)),
+        d.code(
+          effectCode(
+            highlight("ts", `import { Tabs } from "@kumo-effect/kumo";`),
+          ),
+        ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Tabs } from "@cloudflare/kumo/components/tabs";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Tabs } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -73,7 +81,7 @@ export default function Example() {
           "A pill-shaped indicator slides between tabs on a subtle background.",
         ),
         ComponentExample(h, {
-          code: demoCode("TabsSegmentedDemo"),
+          code: effectDemoCode("TabsSegmentedDemo"),
           children: [TabsSegmentedDemo(h)],
         }),
         d.h4("Underline"),
@@ -83,7 +91,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("TabsUnderlineDemo"),
+          code: effectDemoCode("TabsUnderlineDemo"),
           children: [TabsUnderlineDemo(h)],
         }),
         d.h3("Small Size"),
@@ -99,7 +107,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("TabsSmDemo"),
+          code: effectDemoCode("TabsSmDemo"),
           children: [TabsSmDemo(h)],
         }),
         d.h3("Controlled"),
@@ -111,7 +119,7 @@ export default function Example() {
           " props for controlled state.",
         ),
         ComponentExample(h, {
-          code: demoCode("TabsControlledDemo"),
+          code: effectDemoCode("TabsControlledDemo"),
           children: [TabsControlledDemo(h, {})],
         }),
         d.h3("Many Tabs"),
@@ -119,7 +127,7 @@ export default function Example() {
           "Tabs automatically scroll horizontally when there are many items.",
         ),
         ComponentExample(h, {
-          code: demoCode("TabsManyDemo"),
+          code: effectDemoCode("TabsManyDemo"),
           children: [TabsManyDemo(h)],
         }),
         d.h3("Horizontal Overflow"),
@@ -131,7 +139,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("TabsOverflowDemo"),
+          code: effectDemoCode("TabsOverflowDemo"),
           children: [TabsOverflowDemo(h)],
         }),
         d.h3("Dynamic Tab Count"),
@@ -141,13 +149,13 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("TabsDynamicCountDemo"),
+          code: effectDemoCode("TabsDynamicCountDemo"),
           children: [TabsDynamicCountDemo(h, {})],
         }),
       ]),
       ComponentSection(h, [
         d.h2("API Reference"),
-        PropsTable(h, { component: "Tabs" }),
+        PropsTable(h, { component: "Tabs", effect: effectProps("Tabs") }),
         d.h3("TabsItem"),
         h.div
           .attrs({ class: "overflow-x-auto" })

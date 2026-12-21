@@ -19,7 +19,8 @@ import {
   ToastTitleOnlyDemo,
   ToastWarningDemo,
 } from "../../demos/ToastDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -33,7 +34,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("ToastBasicDemo"),
+          code: effectDemoCode("ToastBasicDemo"),
           children: [ToastBasicDemo(h)],
         }),
       ]),
@@ -41,16 +42,21 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Toasty, useKumoToastManager } from "@cloudflare/kumo";`,
+          effectCode(
+            highlight(
+              "ts",
+              `import { Toasty, useKumoToastManager } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Toasty, useKumoToastManager } from "@cloudflare/kumo/components/toast";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Toasty, useKumoToastManager } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -124,14 +130,14 @@ export function Layout({ children }) {
         d.h3("Title and Description"),
         h.p.children("A complete toast with both title and description."),
         ComponentExample(h, {
-          code: demoCode("ToastBasicDemo"),
+          code: effectDemoCode("ToastBasicDemo"),
           key: "ToastBasicDemo-2",
           children: [ToastBasicDemo(h)],
         }),
         d.h3("Title Only"),
         h.p.children("A simple toast with just a title for brief messages."),
         ComponentExample(h, {
-          code: demoCode("ToastTitleOnlyDemo"),
+          code: effectDemoCode("ToastTitleOnlyDemo"),
           children: [ToastTitleOnlyDemo(h)],
         }),
         d.h3("Description Only"),
@@ -139,7 +145,7 @@ export function Layout({ children }) {
           "A toast with only a description for more detailed messages.",
         ),
         ComponentExample(h, {
-          code: demoCode("ToastDescriptionOnlyDemo"),
+          code: effectDemoCode("ToastDescriptionOnlyDemo"),
           children: [ToastDescriptionOnlyDemo(h)],
         }),
         d.h3("Success Variant"),
@@ -147,7 +153,7 @@ export function Layout({ children }) {
           "Use the success variant for confirmations and positive outcomes.",
         ),
         ComponentExample(h, {
-          code: demoCode("ToastSuccessDemo"),
+          code: effectDemoCode("ToastSuccessDemo"),
           children: [ToastSuccessDemo(h)],
         }),
         d.h3("Multiple Toasts"),
@@ -157,7 +163,7 @@ export function Layout({ children }) {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("ToastMultipleDemo"),
+          code: effectDemoCode("ToastMultipleDemo"),
           children: [ToastMultipleDemo(h)],
         }),
         d.h3("Deduplicated Toast"),
@@ -169,7 +175,7 @@ export function Layout({ children }) {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("ToastDeduplicatedDemo"),
+          code: effectDemoCode("ToastDeduplicatedDemo"),
           children: [ToastDeduplicatedDemo(h)],
         }),
         d.h3("Functional Updates"),
@@ -179,7 +185,7 @@ export function Layout({ children }) {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("ToastFunctionalUpdateDemo"),
+          code: effectDemoCode("ToastFunctionalUpdateDemo"),
           children: [ToastFunctionalUpdateDemo(h)],
         }),
         d.h3("Error Variant"),
@@ -187,13 +193,13 @@ export function Layout({ children }) {
           "Use the error variant for critical issues that need attention.",
         ),
         ComponentExample(h, {
-          code: demoCode("ToastErrorDemo"),
+          code: effectDemoCode("ToastErrorDemo"),
           children: [ToastErrorDemo(h)],
         }),
         d.h3("Warning Variant"),
         h.p.children("Use the warning variant for cautionary messages."),
         ComponentExample(h, {
-          code: demoCode("ToastWarningDemo"),
+          code: effectDemoCode("ToastWarningDemo"),
           children: [ToastWarningDemo(h)],
         }),
         d.h3("Info Variant"),
@@ -201,7 +207,7 @@ export function Layout({ children }) {
           "Use the info variant for neutral informational messages.",
         ),
         ComponentExample(h, {
-          code: demoCode("ToastInfoDemo"),
+          code: effectDemoCode("ToastInfoDemo"),
           children: [ToastInfoDemo(h)],
         }),
         d.h3("Custom Content"),
@@ -209,7 +215,7 @@ export function Layout({ children }) {
           "Use the content prop to render completely custom toast content.",
         ),
         ComponentExample(h, {
-          code: demoCode("ToastCustomContentDemo"),
+          code: effectDemoCode("ToastCustomContentDemo"),
           children: [ToastCustomContentDemo(h)],
         }),
         d.h3("Action Buttons"),
@@ -219,7 +225,7 @@ export function Layout({ children }) {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("ToastActionsDemo"),
+          code: effectDemoCode("ToastActionsDemo"),
           children: [ToastActionsDemo(h)],
         }),
         d.h3("Promise"),
@@ -229,7 +235,7 @@ export function Layout({ children }) {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("ToastPromiseDemo"),
+          code: effectDemoCode("ToastPromiseDemo"),
           children: [ToastPromiseDemo(h)],
         }),
       ]),
@@ -239,7 +245,7 @@ export function Layout({ children }) {
         h.p.children(
           "The provider component that wraps your app and manages the toast system.",
         ),
-        PropsTable(h, { component: "Toasty" }),
+        PropsTable(h, { component: "Toasty", effect: effectProps("Toasty") }),
         d.h3("useKumoToastManager()"),
         h.p.children(
           "A hook that returns the toast manager for creating toasts.",

@@ -11,7 +11,8 @@ import {
   TooltipMultipleDemo,
   TooltipOverflowDemo,
 } from "../../demos/TooltipDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -26,7 +27,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("TooltipHeroDemo"),
+          code: effectDemoCode("TooltipHeroDemo"),
           children: [TooltipHeroDemo(h)],
         }),
       ]),
@@ -34,16 +35,21 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Tooltip, TooltipProvider } from "@cloudflare/kumo";`,
+          effectCode(
+            highlight(
+              "ts",
+              `import { Tooltip, TooltipProvider } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Tooltip, TooltipProvider } from "@cloudflare/kumo/components/tooltip";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Tooltip, TooltipProvider } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -73,12 +79,12 @@ export default function Example() {
         d.h2("Examples"),
         d.h3("Basic Tooltip"),
         ComponentExample(h, {
-          code: demoCode("TooltipBasicDemo"),
+          code: effectDemoCode("TooltipBasicDemo"),
           children: [TooltipBasicDemo(h)],
         }),
         d.h3("Multiple Tooltips"),
         ComponentExample(h, {
-          code: demoCode("TooltipMultipleDemo"),
+          code: effectDemoCode("TooltipMultipleDemo"),
           children: [TooltipMultipleDemo(h)],
         }),
         d.h3("Long Content / Overflow"),
@@ -90,7 +96,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("TooltipOverflowDemo"),
+          code: effectDemoCode("TooltipOverflowDemo"),
           children: [TooltipOverflowDemo(h)],
         }),
         d.h3("Delay Control"),
@@ -104,7 +110,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("TooltipDelayDemo"),
+          code: effectDemoCode("TooltipDelayDemo"),
           children: [TooltipDelayDemo(h)],
         }),
       ]),
@@ -134,7 +140,7 @@ export default function Example() {
       ComponentSection(h, [
         d.h2("API Reference"),
         d.h3("Tooltip"),
-        PropsTable(h, { component: "Tooltip" }),
+        PropsTable(h, { component: "Tooltip", effect: effectProps("Tooltip") }),
         d.h3("TooltipProvider"),
         PropsTable(h, { component: "Tooltip.Provider" }),
       ]),
