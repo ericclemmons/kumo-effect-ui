@@ -218,15 +218,21 @@ export interface AutocompleteProps<M> {
   readonly key?: string | undefined;
   readonly items: ReadonlyArray<unknown>;
   readonly value?: string | undefined;
+  /** The initial input value when `value` isn't set. */
   readonly defaultValue?: string | undefined;
+  /** The message to send when the text changes, typed or picked. */
   readonly onValueChange?: ((value: string) => M | undefined) | undefined;
   readonly open?: boolean | undefined;
+  /** Whether the popup starts open when `open` isn't set. */
   readonly defaultOpen?: boolean | undefined;
+  /** The message to send when the popup opens or closes. */
   readonly onOpenChange?: ((open: boolean) => M | undefined) | undefined;
   readonly disabled?: boolean | undefined;
   readonly readOnly?: boolean | undefined;
+  /** The hidden input's name, for form submission. */
   readonly name?: string | undefined;
   readonly form?: string | undefined;
+  /** The input's id. */
   readonly id?: string | undefined;
   /** `Autocomplete.InputGroup` and `Autocomplete.Content`, drawn with the autocomplete's parts. Must be pure. */
   readonly children: (autocomplete: AutocompleteParts) => PartsChildren<M>;
