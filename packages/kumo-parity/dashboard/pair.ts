@@ -16,6 +16,7 @@ const viewportSelect = $<HTMLSelectElement>("viewport");
 const fitToggle = $<HTMLInputElement>("fit");
 const label = $<HTMLSpanElement>("diff-label");
 const diffCanvas = $<HTMLCanvasElement>("diff");
+const identical = $<HTMLParagraphElement>("identical");
 const frames = [
   $<HTMLIFrameElement>("reference"),
   $<HTMLIFrameElement>("candidate"),
@@ -96,12 +97,15 @@ async function rediff() {
       c.getContext("2d")!.getImageData(0, 0, width, height),
     ) as [ImageData, ImageData];
     const diff = new ImageData(width, height);
+    // diffMask: matching pixels stay transparent, so only differences show (red).
     const px = pixelmatch(a.data, b.data, diff.data, width, height, {
       threshold: 0,
-      alpha: 0.2,
+      diffMask: true,
     });
     Object.assign(diffCanvas, { width, height });
     diffCanvas.getContext("2d")!.putImageData(diff, 0, 0);
+    diffCanvas.hidden = px === 0;
+    identical.hidden = px !== 0;
     label.textContent = `diff: ${px} px`;
   } catch (error) {
     label.textContent = `Re-diff failed: ${(error as Error).message}`;

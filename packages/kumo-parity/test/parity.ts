@@ -637,7 +637,8 @@ export function parityTests(shard: number, shards: number) {
           diff.data,
           a.data.width,
           a.data.height,
-          { threshold: 0 },
+          // diffMask: matching pixels stay transparent, so only differences show.
+          { threshold: 0, diffMask: true },
         );
         // Vitest UI shows the diff on every test; the "open live" link shows both sides.
         lap("pixelmatch");
