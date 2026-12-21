@@ -25,7 +25,8 @@ import {
   RadioSegmentedLongLabelsDemo,
   RadioTypedValueDemo,
 } from "../../demos/RadioDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -40,7 +41,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("RadioBasicDemo"),
+          code: effectDemoCode("RadioBasicDemo"),
           children: [RadioBasicDemo(h)],
         }),
       ]),
@@ -48,12 +49,19 @@ export default definePage({
       ComponentSection(h, [
         d.h2("Installation"),
         d.h3("Barrel"),
-        d.code(highlight("tsx", `import { Radio } from "@cloudflare/kumo";`)),
+        d.code(
+          effectCode(
+            highlight("ts", `import { Radio } from "@kumo-effect/kumo";`),
+          ),
+        ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Radio } from "@cloudflare/kumo/components/radio";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Radio } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -85,7 +93,7 @@ export default function Example() {
           "Radio groups display vertically by default. Each radio has a label displayed\nto its right.",
         ),
         ComponentExample(h, {
-          code: demoCode("RadioDefaultDemo"),
+          code: effectDemoCode("RadioDefaultDemo"),
           children: [RadioDefaultDemo(h)],
         }),
 
@@ -94,7 +102,7 @@ export default function Example() {
           'Use `orientation="horizontal"` for inline layouts. Items wrap when there isn’t\nenough space.',
         ),
         ComponentExample(h, {
-          code: demoCode("RadioHorizontalDemo"),
+          code: effectDemoCode("RadioHorizontalDemo"),
           children: [RadioHorizontalDemo(h)],
         }),
 
@@ -103,7 +111,7 @@ export default function Example() {
           'Use `appearance="segmented"` for inline, compact options. Items do not wrap,\nso architect accordingly.',
         ),
         ComponentExample(h, {
-          code: demoCode("RadioSegmentedDemo"),
+          code: effectDemoCode("RadioSegmentedDemo"),
           vrSection: "radio-segmented",
           vrTitle: "Radio segmented",
           children: [RadioSegmentedDemo(h)],
@@ -123,7 +131,7 @@ export default function Example() {
           "The appearance changes presentation only. Both examples represent the same\nmutually exclusive values.",
         ),
         ComponentExample(h, {
-          code: demoCode("RadioAppearanceComparisonDemo"),
+          code: effectDemoCode("RadioAppearanceComparisonDemo"),
           vrSection: "radio-appearance-comparison",
           vrTitle: "Radio default and segmented",
           children: [RadioAppearanceComparisonDemo(h)],
@@ -134,7 +142,7 @@ export default function Example() {
           "Segmented groups support disabling the whole group or an individual option.",
         ),
         ComponentExample(h, {
-          code: demoCode("RadioSegmentedDisabledDemo"),
+          code: effectDemoCode("RadioSegmentedDisabledDemo"),
           vrSection: "radio-segmented-disabled",
           vrTitle: "Radio segmented disabled",
           children: [RadioSegmentedDisabledDemo(h)],
@@ -145,7 +153,7 @@ export default function Example() {
           "`Radio.Legend` remains outside the segmented surface and provides the group’s\naccessible name.",
         ),
         ComponentExample(h, {
-          code: demoCode("RadioSegmentedLegendDemo"),
+          code: effectDemoCode("RadioSegmentedLegendDemo"),
           vrSection: "radio-segmented-legend",
           vrTitle: "Radio segmented custom legend",
           children: [RadioSegmentedLegendDemo(h)],
@@ -156,7 +164,7 @@ export default function Example() {
           "Segmented controls keep their intrinsic width and do not wrap, shrink, or\ntruncate their items. Choose the default appearance when translated labels or\na narrow container prevent the group from fitting on one line.",
         ),
         ComponentExample(h, {
-          code: demoCode("RadioSegmentedLongLabelsDemo"),
+          code: effectDemoCode("RadioSegmentedLongLabelsDemo"),
           vrSection: "radio-segmented-long-labels",
           vrTitle: "Radio segmented long labels",
           children: [RadioSegmentedLongLabelsDemo(h)],
@@ -167,7 +175,7 @@ export default function Example() {
           "Add helper text below the radio items using the `description` prop.",
         ),
         ComponentExample(h, {
-          code: demoCode("RadioDescriptionDemo"),
+          code: effectDemoCode("RadioDescriptionDemo"),
           children: [RadioDescriptionDemo(h)],
         }),
 
@@ -176,7 +184,7 @@ export default function Example() {
           'Use `controlPosition="end"` to place labels before radio buttons.',
         ),
         ComponentExample(h, {
-          code: demoCode("RadioControlPositionDemo"),
+          code: effectDemoCode("RadioControlPositionDemo"),
           children: [RadioControlPositionDemo(h)],
         }),
 
@@ -185,7 +193,7 @@ export default function Example() {
           'Use `appearance="card"` on the group to display each option as a selectable\nrow of a single card, separated by dividers. Combine with the `description`\nprop on each item for richer content.',
         ),
         ComponentExample(h, {
-          code: demoCode("RadioCardDemo"),
+          code: effectDemoCode("RadioCardDemo"),
           children: [RadioCardDemo(h)],
         }),
 
@@ -194,7 +202,7 @@ export default function Example() {
           'Use `controlPosition="start"` on a card radio group to place the radio control\non the left of the label and description.',
         ),
         ComponentExample(h, {
-          code: demoCode("RadioCardControlStartDemo"),
+          code: effectDemoCode("RadioCardControlStartDemo"),
           children: [RadioCardControlStartDemo(h)],
         }),
 
@@ -203,7 +211,7 @@ export default function Example() {
           "The `label` prop on `Radio.Item` accepts React nodes, so you can embed icons,\nbadges, or other markup alongside the text.",
         ),
         ComponentExample(h, {
-          code: demoCode("RadioRichLabelDemo"),
+          code: effectDemoCode("RadioRichLabelDemo"),
           children: [RadioRichLabelDemo(h)],
         }),
 
@@ -212,7 +220,7 @@ export default function Example() {
           'Combine `appearance="card"` with `orientation="horizontal"` to lay the options\nout in two columns within the same card.',
         ),
         ComponentExample(h, {
-          code: demoCode("RadioCardHorizontalDemo"),
+          code: effectDemoCode("RadioCardHorizontalDemo"),
           children: [RadioCardHorizontalDemo(h)],
         }),
 
@@ -221,14 +229,14 @@ export default function Example() {
           "Show validation errors at the group level using the `error` prop.",
         ),
         ComponentExample(h, {
-          code: demoCode("RadioErrorDemo"),
+          code: effectDemoCode("RadioErrorDemo"),
           children: [RadioErrorDemo(h)],
         }),
 
         d.h3("Disabled"),
         d.p("Disable the entire group or individual items."),
         ComponentExample(h, {
-          code: demoCode("RadioDisabledDemo"),
+          code: effectDemoCode("RadioDisabledDemo"),
           children: [RadioDisabledDemo(h)],
         }),
 
@@ -237,7 +245,7 @@ export default function Example() {
           'Use `Radio.Legend` with `className="sr-only"` to keep the legend accessible to\nscreen readers while hiding it visually. This is useful when the radio group\nis already labeled by a parent `Field` or heading, and showing the legend\nwould create a redundant label.',
         ),
         ComponentExample(h, {
-          code: demoCode("RadioLegendSrOnlyDemo"),
+          code: effectDemoCode("RadioLegendSrOnlyDemo"),
           children: [RadioLegendSrOnlyDemo(h)],
         }),
 
@@ -246,7 +254,7 @@ export default function Example() {
           "`Radio.Legend` accepts `className` for full control over legend presentation.\nUse it instead of the `legend` string prop when you need custom typography,\ncolors, or layout.",
         ),
         ComponentExample(h, {
-          code: demoCode("RadioLegendCustomDemo"),
+          code: effectDemoCode("RadioLegendCustomDemo"),
           children: [RadioLegendCustomDemo(h)],
         }),
 
@@ -302,17 +310,26 @@ export function RadioTypedValueDemo() {
         d.p(
           "Container for radio buttons with legend, description, and error support.",
         ),
-        PropsTable(h, { component: "Radio.Group" }),
+        PropsTable(h, {
+          component: "Radio.Group",
+          effect: effectProps("Radio.Group"),
+        }),
 
         d.h3("Radio.Legend"),
         ...d.jsxP(
           'Composable legend sub-component for Radio.Group. Accepts `className` for full\nstyling control (e.g. `className="sr-only"` to visually hide). Use instead of\nthe `legend` string prop when you need custom legend styling.',
         ),
-        PropsTable(h, { component: "Radio.Legend" }),
+        PropsTable(h, {
+          component: "Radio.Legend",
+          effect: effectProps("Radio.Legend"),
+        }),
 
         d.h3("Radio.Item"),
         d.p("Individual radio button within Radio.Group."),
-        PropsTable(h, { component: "Radio.Item" }),
+        PropsTable(h, {
+          component: "Radio.Item",
+          effect: effectProps("Radio.Item"),
+        }),
       ]),
 
       ComponentSection(h, [

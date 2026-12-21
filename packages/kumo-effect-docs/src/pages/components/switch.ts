@@ -18,7 +18,8 @@ import {
   SwitchSizesDemo,
   SwitchVariantsDemo,
 } from "../../demos/SwitchDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -32,7 +33,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("SwitchBasicDemo"),
+          code: effectDemoCode("SwitchBasicDemo"),
           children: [SwitchBasicDemo(h)],
         }),
       ]),
@@ -40,12 +41,19 @@ export default definePage({
       ComponentSection(h, [
         d.h2("Installation"),
         d.h3("Barrel"),
-        d.code(highlight("tsx", `import { Switch } from "@cloudflare/kumo";`)),
+        d.code(
+          effectCode(
+            highlight("ts", `import { Switch } from "@kumo-effect/kumo";`),
+          ),
+        ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Switch } from "@cloudflare/kumo/components/switch";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Switch } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -73,19 +81,19 @@ export default function Example() {
         d.h2("Examples"),
         d.h3("Off State"),
         ComponentExample(h, {
-          code: demoCode("SwitchOffDemo"),
+          code: effectDemoCode("SwitchOffDemo"),
           children: [SwitchOffDemo(h)],
         }),
 
         d.h3("On State"),
         ComponentExample(h, {
-          code: demoCode("SwitchOnDemo"),
+          code: effectDemoCode("SwitchOnDemo"),
           children: [SwitchOnDemo(h)],
         }),
 
         d.h3("Disabled"),
         ComponentExample(h, {
-          code: demoCode("SwitchDisabledDemo"),
+          code: effectDemoCode("SwitchDisabledDemo"),
           children: [SwitchDisabledDemo(h)],
         }),
 
@@ -94,7 +102,7 @@ export default function Example() {
           "The Switch supports two variants: `default` (blue when on) and `neutral`\n(monochrome). Both use a squircle shape.",
         ),
         ComponentExample(h, {
-          code: demoCode("SwitchVariantsDemo"),
+          code: effectDemoCode("SwitchVariantsDemo"),
           children: [SwitchVariantsDemo(h)],
         }),
 
@@ -103,20 +111,20 @@ export default function Example() {
           "The neutral variant uses monochrome colors and a squircle shape, ideal for\nsubtle, less prominent toggles.",
         ),
         ComponentExample(h, {
-          code: demoCode("SwitchNeutralDemo"),
+          code: effectDemoCode("SwitchNeutralDemo"),
           children: [SwitchNeutralDemo(h)],
         }),
 
         d.h3("Neutral States"),
         ComponentExample(h, {
-          code: demoCode("SwitchNeutralStatesDemo"),
+          code: effectDemoCode("SwitchNeutralStatesDemo"),
           children: [SwitchNeutralStatesDemo(h)],
         }),
 
         d.h3("Sizes"),
         d.p("Three sizes available: `sm`, `base` (default), and `lg`."),
         ComponentExample(h, {
-          code: demoCode("SwitchSizesDemo"),
+          code: effectDemoCode("SwitchSizesDemo"),
           children: [SwitchSizesDemo(h)],
         }),
 
@@ -125,7 +133,7 @@ export default function Example() {
           "When a custom `id` is provided, clicking the label still toggles the switch.\nThe `id` is forwarded to Base UI so the label’s `htmlFor` stays in sync.",
         ),
         ComponentExample(h, {
-          code: demoCode("SwitchCustomIdDemo"),
+          code: effectDemoCode("SwitchCustomIdDemo"),
           children: [SwitchCustomIdDemo(h)],
         }),
 
@@ -134,7 +142,7 @@ export default function Example() {
           "Group related switches with `Switch.Group`. Provides a shared legend,\ndescription, and error message for the group.",
         ),
         ComponentExample(h, {
-          code: demoCode("SwitchGroupDemo"),
+          code: effectDemoCode("SwitchGroupDemo"),
           children: [SwitchGroupDemo(h)],
         }),
 
@@ -143,7 +151,7 @@ export default function Example() {
           'Use `Switch.Legend` with `className="sr-only"` to keep the legend accessible\nto screen readers while hiding it visually. This is useful when the group is\nalready labeled by a parent `Field` or heading, and showing the legend would\ncreate a redundant label.',
         ),
         ComponentExample(h, {
-          code: demoCode("SwitchLegendSrOnlyDemo"),
+          code: effectDemoCode("SwitchLegendSrOnlyDemo"),
           children: [SwitchLegendSrOnlyDemo(h)],
         }),
 
@@ -152,7 +160,7 @@ export default function Example() {
           "`Switch.Legend` accepts `className` for full control over legend presentation.\nUse it instead of the `legend` string prop when you need custom typography,\ncolors, or layout.",
         ),
         ComponentExample(h, {
-          code: demoCode("SwitchLegendCustomDemo"),
+          code: effectDemoCode("SwitchLegendCustomDemo"),
           children: [SwitchLegendCustomDemo(h)],
         }),
       ]),
@@ -161,23 +169,32 @@ export default function Example() {
         d.h2("API Reference"),
         d.h3("Switch"),
         d.p("Individual switch toggle with built-in label."),
-        PropsTable(h, { component: "Switch" }),
+        PropsTable(h, { component: "Switch", effect: effectProps("Switch") }),
 
         d.h3("Switch.Group"),
         ...d.jsxP(
           "Container for multiple switches with legend, description, and error support.",
         ),
-        PropsTable(h, { component: "Switch.Group" }),
+        PropsTable(h, {
+          component: "Switch.Group",
+          effect: effectProps("Switch.Group"),
+        }),
 
         d.h3("Switch.Legend"),
         ...d.jsxP(
           'Composable legend sub-component for Switch.Group. Accepts `className` for full\nstyling control (e.g. `className="sr-only"` to visually hide). Use instead of\nthe `legend` string prop when you need custom legend styling.',
         ),
-        PropsTable(h, { component: "Switch.Legend" }),
+        PropsTable(h, {
+          component: "Switch.Legend",
+          effect: effectProps("Switch.Legend"),
+        }),
 
         d.h3("Switch.Item"),
         d.p("Individual switch within Switch.Group."),
-        PropsTable(h, { component: "Switch.Item" }),
+        PropsTable(h, {
+          component: "Switch.Item",
+          effect: effectProps("Switch.Item"),
+        }),
       ]),
     ];
   },

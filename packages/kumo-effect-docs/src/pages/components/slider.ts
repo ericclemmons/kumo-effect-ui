@@ -13,7 +13,8 @@ import {
   SliderSizesDemo,
   SliderStepDemo,
 } from "../../demos/SliderDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage, inline } from "../../lib/page.ts";
 
 export default definePage({
@@ -27,7 +28,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("SliderRangeDemo"),
+          code: effectDemoCode("SliderRangeDemo"),
           children: [SliderRangeDemo(h, "hero")],
         }),
       ]),
@@ -35,12 +36,19 @@ export default definePage({
       ComponentSection(h, [
         d.h2("Installation"),
         d.h3("Barrel"),
-        d.code(highlight("tsx", `import { Slider } from "@cloudflare/kumo";`)),
+        d.code(
+          effectCode(
+            highlight("ts", `import { Slider } from "@kumo-effect/kumo";`),
+          ),
+        ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Slider } from "@cloudflare/kumo/components/slider";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Slider } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -77,7 +85,7 @@ export default function Example() {
           "A single thumb, with the value in a badge below it and the minimum and maximum at either end.",
         ),
         ComponentExample(h, {
-          code: demoCode("SliderBasicDemo"),
+          code: effectDemoCode("SliderBasicDemo"),
           children: [SliderBasicDemo(h)],
         }),
 
@@ -86,7 +94,7 @@ export default function Example() {
           "Pass an array to `value` or `defaultValue` to render one thumb per value. Use `getAriaLabel` to give each thumb its own accessible name.",
         ),
         ComponentExample(h, {
-          code: demoCode("SliderRangeDemo"),
+          code: effectDemoCode("SliderRangeDemo"),
           key: "SliderRangeDemo-2",
           children: [SliderRangeDemo(h)],
         }),
@@ -94,7 +102,7 @@ export default function Example() {
         d.h3("Custom Range and Step"),
         d.p("Set `min`, `max`, and `step` to constrain the values."),
         ComponentExample(h, {
-          code: demoCode("SliderStepDemo"),
+          code: effectDemoCode("SliderStepDemo"),
           children: [SliderStepDemo(h)],
         }),
 
@@ -103,27 +111,27 @@ export default function Example() {
           "`format` takes `Intl.NumberFormat` options and applies to the badges, the range labels, and the value announced to assistive technology.",
         ),
         ComponentExample(h, {
-          code: demoCode("SliderFormatDemo"),
+          code: effectDemoCode("SliderFormatDemo"),
           children: [SliderFormatDemo(h)],
         }),
 
         d.h3("Sizes"),
         d.p('Use `size="sm"` for dense layouts.'),
         ComponentExample(h, {
-          code: demoCode("SliderSizesDemo"),
+          code: effectDemoCode("SliderSizesDemo"),
           children: [SliderSizesDemo(h)],
         }),
 
         d.h3("Controlled"),
         d.p("Pass `value` and `onValueChange` to control the slider."),
         ComponentExample(h, {
-          code: demoCode("SliderControlledDemo"),
+          code: effectDemoCode("SliderControlledDemo"),
           children: [SliderControlledDemo(h)],
         }),
 
         d.h3("Disabled"),
         ComponentExample(h, {
-          code: demoCode("SliderDisabledDemo"),
+          code: effectDemoCode("SliderDisabledDemo"),
           children: [SliderDisabledDemo(h)],
         }),
       ]),
@@ -156,7 +164,7 @@ export default function Example() {
 
       ComponentSection(h, [
         d.h2("API Reference"),
-        PropsTable(h, { component: "Slider" }),
+        PropsTable(h, { component: "Slider", effect: effectProps("Slider") }),
       ]),
     ];
   },

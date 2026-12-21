@@ -14,7 +14,8 @@ import {
   TableWithCheckboxDemo,
   TableWithCompactHeaderDemo,
 } from "../../demos/TableDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -28,7 +29,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("TableBasicDemo"),
+          code: effectDemoCode("TableBasicDemo"),
           children: [TableBasicDemo(h)],
         }),
       ]),
@@ -36,12 +37,19 @@ export default definePage({
       ComponentSection(h, [
         d.h2("Installation"),
         d.h3("Barrel"),
-        d.code(highlight("tsx", `import { Table } from "@cloudflare/kumo";`)),
+        d.code(
+          effectCode(
+            highlight("ts", `import { Table } from "@kumo-effect/kumo";`),
+          ),
+        ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Table } from "@cloudflare/kumo/components/table";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Table } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -107,7 +115,7 @@ export default function Example() {
           ),
         ),
         ComponentExample(h, {
-          code: demoCode("TableWithCheckboxDemo"),
+          code: effectDemoCode("TableWithCheckboxDemo"),
           children: [TableWithCheckboxDemo(h)],
         }),
 
@@ -116,7 +124,7 @@ export default function Example() {
           'Use `variant="compact"` on `Table.Header` for a more condensed header style.',
         ),
         ComponentExample(h, {
-          code: demoCode("TableWithCompactHeaderDemo"),
+          code: effectDemoCode("TableWithCompactHeaderDemo"),
           children: [TableWithCompactHeaderDemo(h)],
         }),
 
@@ -125,7 +133,7 @@ export default function Example() {
           'Use `variant="selected"` on `Table.Row` to highlight selected rows.',
         ),
         ComponentExample(h, {
-          code: demoCode("TableSelectedRowDemo"),
+          code: effectDemoCode("TableSelectedRowDemo"),
           children: [TableSelectedRowDemo(h)],
         }),
 
@@ -134,7 +142,7 @@ export default function Example() {
           'For precise control over column widths, set `layout="fixed"` and use\n`colgroup` with `col` elements.',
         ),
         ComponentExample(h, {
-          code: demoCode("TableFixedLayoutDemo"),
+          code: effectDemoCode("TableFixedLayoutDemo"),
           children: [TableFixedLayoutDemo(h)],
         }),
 
@@ -143,7 +151,7 @@ export default function Example() {
           'Pin a column to the left or right edge of the scroll container with\n`sticky="left"` or `sticky="right"` on `Table.Head` and `Table.Cell`. The\ncomponent automatically adds an opaque background and gradient fade. Wrap the\ntable in an `overflow-x-auto` container.',
         ),
         ComponentExample(h, {
-          code: demoCode("TableStickyColumnDemo"),
+          code: effectDemoCode("TableStickyColumnDemo"),
           children: [TableStickyColumnDemo(h)],
         }),
 
@@ -152,7 +160,7 @@ export default function Example() {
           'Combining `variant="compact"` on `Table.Header` with `sticky` columns.',
         ),
         ComponentExample(h, {
-          code: demoCode("TableCompactStickyDemo"),
+          code: effectDemoCode("TableCompactStickyDemo"),
           children: [TableCompactStickyDemo(h)],
         }),
 
@@ -161,7 +169,7 @@ export default function Example() {
           "Complete table with checkboxes, badges, action buttons, and fixed column\nwidths.",
         ),
         ComponentExample(h, {
-          code: demoCode("TableFullDemo"),
+          code: effectDemoCode("TableFullDemo"),
           children: [TableFullDemo(h)],
         }),
       ]),
@@ -170,7 +178,7 @@ export default function Example() {
         d.h2("API Reference"),
         d.h3("Table"),
         d.p("Root table component. Renders a semantic `<table>` element."),
-        PropsTable(h, { component: "Table" }),
+        PropsTable(h, { component: "Table", effect: effectProps("Table") }),
 
         d.h3("Table.Header"),
         d.p(
@@ -182,7 +190,10 @@ export default function Example() {
 
         d.h3("Table.Row"),
         d.p('Table row. Supports `variant="selected"` for highlighting.'),
-        PropsTable(h, { component: "Table.Row" }),
+        PropsTable(h, {
+          component: "Table.Row",
+          effect: effectProps("Table.Row"),
+        }),
 
         d.h3("Table.Head"),
         d.p(
@@ -196,11 +207,17 @@ export default function Example() {
 
         d.h3("Table.CheckHead"),
         d.p("Header cell with checkbox for “select all” functionality."),
-        PropsTable(h, { component: "Table.CheckHead" }),
+        PropsTable(h, {
+          component: "Table.CheckHead",
+          effect: effectProps("Table.CheckHead"),
+        }),
 
         d.h3("Table.CheckCell"),
         d.p("Body cell with checkbox for row selection."),
-        PropsTable(h, { component: "Table.CheckCell" }),
+        PropsTable(h, {
+          component: "Table.CheckCell",
+          effect: effectProps("Table.CheckCell"),
+        }),
 
         d.h3("Table.ResizeHandle"),
         ...d.jsxP(

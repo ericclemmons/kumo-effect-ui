@@ -17,7 +17,8 @@ import {
   TableOfContentsScrollspyDemo,
   TableOfContentsWithoutTitleDemo,
 } from "../../demos/TableOfContentsDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage, type Doc } from "../../lib/page.ts";
 
 /**
@@ -59,7 +60,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("TableOfContentsBasicDemo"),
+          code: effectDemoCode("TableOfContentsBasicDemo"),
           children: [TableOfContentsBasicDemo(h)],
         }),
       ]),
@@ -68,16 +69,21 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         d.code(
-          highlight(
-            "tsx",
-            `import { TableOfContents } from "@cloudflare/kumo";`,
+          effectCode(
+            highlight(
+              "ts",
+              `import { TableOfContents } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { TableOfContents } from "@cloudflare/kumo/components/table-of-contents";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { TableOfContents } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -149,7 +155,7 @@ export default function Example({ headings }) {
           "Pass a `root` element to track a custom scroll container instead of the\nviewport (and `trackHash: false` when hash navigation doesn’t apply):",
         ),
         ComponentExample(h, {
-          code: demoCode("TableOfContentsScrollspyDemo"),
+          code: effectDemoCode("TableOfContentsScrollspyDemo"),
           children: [TableOfContentsScrollspyDemo(h)],
         }),
         d.h3("Options"),
@@ -165,7 +171,7 @@ export default function Example({ headings }) {
           "Click an item to set it as active. The consumer controls state via `active`\nand `onClick`.",
         ),
         ComponentExample(h, {
-          code: demoCode("TableOfContentsInteractiveDemo"),
+          code: effectDemoCode("TableOfContentsInteractiveDemo"),
           children: [TableOfContentsInteractiveDemo(h)],
         }),
         d.h3("No active item"),
@@ -173,7 +179,7 @@ export default function Example({ headings }) {
           "When no item has `active` set, all items show the default subtle text style\nwith a hover indicator.",
         ),
         ComponentExample(h, {
-          code: demoCode("TableOfContentsNoActiveDemo"),
+          code: effectDemoCode("TableOfContentsNoActiveDemo"),
           children: [TableOfContentsNoActiveDemo(h)],
         }),
         d.h3("Groups"),
@@ -181,7 +187,7 @@ export default function Example({ headings }) {
           "Use `TableOfContents.Group` to organize items into labeled sections with\nindented children. Groups support two modes: pass an `href` to make the group\nlabel a clickable link (like “Examples” and “API” below), or omit it for a\nplain non-interactive title (like “Getting Started”).",
         ),
         ComponentExample(h, {
-          code: demoCode("TableOfContentsGroupDemo"),
+          code: effectDemoCode("TableOfContentsGroupDemo"),
           children: [TableOfContentsGroupDemo(h)],
         }),
         d.h3("Without title"),
@@ -189,7 +195,7 @@ export default function Example({ headings }) {
           "The title sub-component is optional — use `TableOfContents.List` directly if\nyou don’t need a heading.",
         ),
         ComponentExample(h, {
-          code: demoCode("TableOfContentsWithoutTitleDemo"),
+          code: effectDemoCode("TableOfContentsWithoutTitleDemo"),
           children: [TableOfContentsWithoutTitleDemo(h)],
         }),
         d.h3("Custom element"),
@@ -197,7 +203,7 @@ export default function Example({ headings }) {
           "Use the `render` prop to swap the default anchor for a button, router link, or\nany element.",
         ),
         ComponentExample(h, {
-          code: demoCode("TableOfContentsRenderPropDemo"),
+          code: effectDemoCode("TableOfContentsRenderPropDemo"),
           children: [TableOfContentsRenderPropDemo(h)],
         }),
         d.h4("React Router"),
@@ -237,25 +243,40 @@ export default function Example({ headings }) {
         d.p(
           "Root nav container with a default `aria-label` of “Table of contents”.",
         ),
-        PropsTable(h, { component: "TableOfContents" }),
+        PropsTable(h, {
+          component: "TableOfContents",
+          effect: effectProps("TableOfContents"),
+        }),
         codeH3(d, h, "TableOfContents.Title"),
         d.p(
           "Optional uppercase heading displayed above the list (renders a `<p>`).",
         ),
-        PropsTable(h, { component: "TableOfContents.Title" }),
+        PropsTable(h, {
+          component: "TableOfContents.Title",
+          effect: effectProps("TableOfContents.Title"),
+        }),
         codeH3(d, h, "TableOfContents.List"),
         d.p("List container with a left border rail."),
-        PropsTable(h, { component: "TableOfContents.List" }),
+        PropsTable(h, {
+          component: "TableOfContents.List",
+          effect: effectProps("TableOfContents.List"),
+        }),
         codeH3(d, h, "TableOfContents.Item"),
         ...d.jsxP(
           "Individual navigation link. Set `active` for the current section. Use the\n`render` prop to swap the anchor for a router link or button.",
         ),
-        PropsTable(h, { component: "TableOfContents.Item" }),
+        PropsTable(h, {
+          component: "TableOfContents.Item",
+          effect: effectProps("TableOfContents.Item"),
+        }),
         codeH3(d, h, "TableOfContents.Group"),
         d.p(
           "Groups items under a labeled section with indented children. Pass `href` to make the label a clickable link, or omit for a plain title.",
         ),
-        PropsTable(h, { component: "TableOfContents.Group" }),
+        PropsTable(h, {
+          component: "TableOfContents.Group",
+          effect: effectProps("TableOfContents.Group"),
+        }),
       ]),
     ];
   },

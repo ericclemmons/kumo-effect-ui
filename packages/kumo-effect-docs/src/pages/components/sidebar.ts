@@ -22,7 +22,8 @@ import {
   SidebarToggleDemo,
   SidebarTransitionCompleteDemo,
 } from "../../demos/SidebarDemo.ts";
-import { highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 /**
@@ -91,13 +92,18 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel").attr("class", `${levelClass.h3} mb-2 text-lg`),
         CodeBlock(h, {
-          code: highlight("tsx", `import { Sidebar } from "@cloudflare/kumo";`),
+          code: effectCode(
+            highlight("ts", `import { Sidebar } from "@kumo-effect/kumo";`),
+          ),
         }),
         h.h3.class("mt-4 mb-2 text-lg font-semibold").children("Granular"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { Sidebar } from "@cloudflare/kumo/components/sidebar";`,
+          code: effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Sidebar } from "@kumo-effect/kumo";`,
+            ),
           ),
         }),
       ]),
@@ -555,7 +561,10 @@ scrollToItem("zero-trust", { align: "center", behavior: "smooth" });`,
                 h,
                 "The main sidebar container. Renders as `<aside>` on desktop and a navigation drawer on mobile.",
               ),
-              PropsTable(h, { component: "Sidebar" }),
+              PropsTable(h, {
+                component: "Sidebar",
+                effect: effectProps("Sidebar"),
+              }),
             ),
             h.div.children(
               apiHeading(h, "Sidebar.Provider"),
@@ -563,7 +572,10 @@ scrollToItem("zero-trust", { align: "center", behavior: "smooth" });`,
                 h,
                 "Context provider managing expand/collapse state and mobile detection.",
               ),
-              PropsTable(h, { component: "Sidebar.Provider" }),
+              PropsTable(h, {
+                component: "Sidebar.Provider",
+                effect: effectProps("Sidebar.Provider"),
+              }),
             ),
             h.div.children(
               apiHeading(h, "Sidebar.Content"),
@@ -578,7 +590,10 @@ scrollToItem("zero-trust", { align: "center", behavior: "smooth" });`,
                 h,
                 "Primary interactive element. Supports icons, active state, links, and auto-tooltip when collapsed. Auto-wraps in `<li>` — no `MenuItem` wrapper needed unless wrapping a `Collapsible`.",
               ),
-              PropsTable(h, { component: "Sidebar.MenuButton" }),
+              PropsTable(h, {
+                component: "Sidebar.MenuButton",
+                effect: effectProps("Sidebar.MenuButton"),
+              }),
             ),
             h.div.children(
               apiHeading(h, "Sidebar.MenuSubButton"),
@@ -586,7 +601,10 @@ scrollToItem("zero-trust", { align: "center", behavior: "smooth" });`,
                 h,
                 "Button inside a sub-menu for nested navigation. Auto-wraps in `<li>` — no `MenuSubItem` wrapper needed.",
               ),
-              PropsTable(h, { component: "Sidebar.MenuSubButton" }),
+              PropsTable(h, {
+                component: "Sidebar.MenuSubButton",
+                effect: effectProps("Sidebar.MenuSubButton"),
+              }),
             ),
           ),
       ]),

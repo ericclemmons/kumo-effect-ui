@@ -26,7 +26,8 @@ import {
   SelectWithoutLabelDemo,
   SelectWithTooltipDemo,
 } from "../../demos/SelectDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -41,7 +42,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("SelectBasicDemo"),
+          code: effectDemoCode("SelectBasicDemo"),
           children: [SelectBasicDemo(h, "select-hero")],
         }),
       ]),
@@ -50,13 +51,18 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         CodeBlock(h, {
-          code: highlight("tsx", `import { Select } from "@cloudflare/kumo";`),
+          code: effectCode(
+            highlight("ts", `import { Select } from "@kumo-effect/kumo";`),
+          ),
         }),
         d.h3("Granular"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { Select } from "@cloudflare/kumo/components/select";`,
+          code: effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Select } from "@kumo-effect/kumo";`,
+            ),
           ),
         }),
       ]),
@@ -91,7 +97,7 @@ export default function Example() {
           "A select with a visible label. When you provide the `label` prop, the select\nautomatically renders inside a Field wrapper with the label displayed above\nit.",
         ),
         ComponentExample(h, {
-          code: demoCode("SelectBasicDemo"),
+          code: effectDemoCode("SelectBasicDemo"),
           key: "SelectBasicDemo-2",
           children: [SelectBasicDemo(h)],
         }),
@@ -101,7 +107,7 @@ export default function Example() {
         d.h3("Sizes"),
         d.p("Use the `size` prop to match Input sizing (xs, sm, base, lg)."),
         ComponentExample(h, {
-          code: demoCode("SelectSizesDemo"),
+          code: effectDemoCode("SelectSizesDemo"),
           children: [SelectSizesDemo(h)],
         }),
       ]),
@@ -112,7 +118,7 @@ export default function Example() {
           'The popup prefers `side="bottom"` and flips automatically when that side runs\nout of room. Use `side`, `align`, `sideOffset` and `alignOffset` to pin it\nexplicitly — collision handling still applies.',
         ),
         ComponentExample(h, {
-          code: demoCode("SelectPlacementDemo"),
+          code: effectDemoCode("SelectPlacementDemo"),
           children: [SelectPlacementDemo(h)],
         }),
       ]),
@@ -123,7 +129,7 @@ export default function Example() {
           "Set `alignItemWithTrigger` to overlay the popup on the trigger so the selected\noption sits directly on top of it, the way a native `select` behaves. Options\nbefore the selection render above the trigger and the rest below, so the popup\ncan extend in both directions. Both selects below have `Mars` selected\nmid-list — open them to compare. This mode disables itself and falls back to\nnormal anchored placement when there is not enough room.",
         ),
         ComponentExample(h, {
-          code: demoCode("SelectDynamicPlacementDemo"),
+          code: effectDemoCode("SelectDynamicPlacementDemo"),
           children: [SelectDynamicPlacementDemo(h)],
         }),
       ]),
@@ -134,7 +140,7 @@ export default function Example() {
           "When a visible label isn’t needed (e.g., in compact UIs or when context is\nclear), use `aria-label` for accessibility.",
         ),
         ComponentExample(h, {
-          code: demoCode("SelectWithoutLabelDemo"),
+          code: effectDemoCode("SelectWithoutLabelDemo"),
           children: [SelectWithoutLabelDemo(h)],
         }),
       ]),
@@ -145,7 +151,7 @@ export default function Example() {
           "Select integrates with the Field wrapper to show description text below the\ninput.",
         ),
         ComponentExample(h, {
-          code: demoCode("SelectWithDescriptionDemo"),
+          code: effectDemoCode("SelectWithDescriptionDemo"),
           children: [SelectWithDescriptionDemo(h)],
         }),
       ]),
@@ -156,7 +162,7 @@ export default function Example() {
           "Pass the `error` prop to display a validation error. When an error is present,\nit replaces the description in the UI.",
         ),
         ComponentExample(h, {
-          code: demoCode("SelectWithErrorDemo"),
+          code: effectDemoCode("SelectWithErrorDemo"),
           children: [SelectWithErrorDemo(h)],
         }),
       ]),
@@ -177,7 +183,7 @@ export default function Example() {
           ),
         ),
         ComponentExample(h, {
-          code: demoCode("SelectPlaceholderDemo"),
+          code: effectDemoCode("SelectPlaceholderDemo"),
           children: [SelectPlaceholderDemo(h)],
         }),
       ]),
@@ -188,7 +194,7 @@ export default function Example() {
           "Add a tooltip icon next to the label for additional context using\n`labelTooltip`.",
         ),
         ComponentExample(h, {
-          code: demoCode("SelectWithTooltipDemo"),
+          code: effectDemoCode("SelectWithTooltipDemo"),
           children: [SelectWithTooltipDemo(h)],
         }),
       ]),
@@ -199,7 +205,7 @@ export default function Example() {
           "Use `renderValue` to customize how the selected value appears in the trigger\nbutton. This is useful when working with complex object data structures\ninstead of simple string values.",
         ),
         ComponentExample(h, {
-          code: demoCode("SelectCustomRenderingDemo"),
+          code: effectDemoCode("SelectCustomRenderingDemo"),
           children: [SelectCustomRenderingDemo(h)],
         }),
         ...d.jsxP(
@@ -240,7 +246,7 @@ export default function Example() {
           "A select component with loading state. The loading state is passed to the\ncomponent via the `loading` prop.",
         ),
         ComponentExample(h, {
-          code: demoCode("SelectLoadingDemo"),
+          code: effectDemoCode("SelectLoadingDemo"),
           children: [
             h.div
               .class("flex flex-col gap-4")
@@ -277,7 +283,7 @@ export default function Example() {
           ),
         ),
         ComponentExample(h, {
-          code: demoCode("SelectMultipleDemo"),
+          code: effectDemoCode("SelectMultipleDemo"),
           children: [SelectMultipleDemo(h)],
         }),
       ]),
@@ -285,7 +291,7 @@ export default function Example() {
       ComponentSection(h, [
         d.h3("More Example"),
         ComponentExample(h, {
-          code: demoCode("SelectComplexDemo"),
+          code: effectDemoCode("SelectComplexDemo"),
           children: [SelectComplexDemo(h)],
         }),
       ]),
@@ -296,7 +302,7 @@ export default function Example() {
           "Options can be disabled with the `disabled` prop. Disabled options are greyed\nout and cannot be selected.",
         ),
         ComponentExample(h, {
-          code: demoCode("SelectDisabledOptionsDemo"),
+          code: effectDemoCode("SelectDisabledOptionsDemo"),
           children: [SelectDisabledOptionsDemo(h)],
         }),
       ]),
@@ -307,7 +313,7 @@ export default function Example() {
           "The `items` object-map prop accepts descriptor objects with `disabled`\nalongside plain string values.",
         ),
         ComponentExample(h, {
-          code: demoCode("SelectDisabledItemsDemo"),
+          code: effectDemoCode("SelectDisabledItemsDemo"),
           children: [SelectDisabledItemsDemo(h)],
         }),
       ]),
@@ -318,7 +324,7 @@ export default function Example() {
           "Use `Select.Group`, `Select.GroupLabel`, and `Select.Separator` to organize\noptions under labeled headers with visual dividers.",
         ),
         ComponentExample(h, {
-          code: demoCode("SelectGroupedDemo"),
+          code: effectDemoCode("SelectGroupedDemo"),
           children: [SelectGroupedDemo(h)],
         }),
       ]),
@@ -329,7 +335,7 @@ export default function Example() {
           "Combine groups, separators, and disabled options with info tooltips to clearly\nseparate available and unavailable choices.",
         ),
         ComponentExample(h, {
-          code: demoCode("SelectGroupedWithDisabledDemo"),
+          code: effectDemoCode("SelectGroupedWithDisabledDemo"),
           children: [SelectGroupedWithDisabledDemo(h)],
         }),
       ]),
@@ -340,7 +346,7 @@ export default function Example() {
           "A select component with many options to test popup scrolling behavior. The\npopup should scroll smoothly without bounce/overscroll issues.",
         ),
         ComponentExample(h, {
-          code: demoCode("SelectLongListDemo"),
+          code: effectDemoCode("SelectLongListDemo"),
           children: [SelectLongListDemo(h)],
         }),
       ]),
@@ -348,9 +354,12 @@ export default function Example() {
       ComponentSection(h, [
         d.h2("API Reference"),
         d.h3("Select"),
-        PropsTable(h, { component: "Select" }),
+        PropsTable(h, { component: "Select", effect: effectProps("Select") }),
         d.h3("Select.Option"),
-        PropsTable(h, { component: "Select.Option" }),
+        PropsTable(h, {
+          component: "Select.Option",
+          effect: effectProps("Select.Option"),
+        }),
         d.h3("Select.Group"),
         ...d.jsxP(
           'Groups related options together with an accessible `role="group"`. Use with\n`Select.GroupLabel` to provide a visible heading.',

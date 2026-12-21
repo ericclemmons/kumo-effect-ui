@@ -10,7 +10,8 @@ import {
   SensitiveInputSizesDemo,
   SensitiveInputStatesDemo,
 } from "../../demos/SensitiveInputDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -24,7 +25,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("SensitiveInputDemo"),
+          code: effectDemoCode("SensitiveInputDemo"),
           children: [SensitiveInputDemo(h)],
         }),
       ]),
@@ -33,16 +34,21 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         d.code(
-          highlight(
-            "tsx",
-            `import { SensitiveInput } from "@cloudflare/kumo";`,
+          effectCode(
+            highlight(
+              "ts",
+              `import { SensitiveInput } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { SensitiveInput } from "@cloudflare/kumo/components/sensitive-input";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { SensitiveInput } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -67,7 +73,7 @@ export default function Example() {
           "SensitiveInput supports multiple sizes to fit different contexts.",
         ),
         ComponentExample(h, {
-          code: demoCode("SensitiveInputSizesDemo"),
+          code: effectDemoCode("SensitiveInputSizesDemo"),
           children: [SensitiveInputSizesDemo(h)],
         }),
       ]),
@@ -76,7 +82,7 @@ export default function Example() {
         d.h2("Controlled"),
         d.p("Use controlled mode for full control over the input value."),
         ComponentExample(h, {
-          code: demoCode("SensitiveInputControlledDemo"),
+          code: effectDemoCode("SensitiveInputControlledDemo"),
           children: [SensitiveInputControlledDemo(h)],
         }),
       ]),
@@ -87,14 +93,17 @@ export default function Example() {
           "Various input states including error, disabled, read-only, and with\ndescription.",
         ),
         ComponentExample(h, {
-          code: demoCode("SensitiveInputStatesDemo"),
+          code: effectDemoCode("SensitiveInputStatesDemo"),
           children: [SensitiveInputStatesDemo(h)],
         }),
       ]),
 
       ComponentSection(h, [
         d.h2("API Reference"),
-        PropsTable(h, { component: "SensitiveInput" }),
+        PropsTable(h, {
+          component: "SensitiveInput",
+          effect: effectProps("SensitiveInput"),
+        }),
       ]),
     ];
   },

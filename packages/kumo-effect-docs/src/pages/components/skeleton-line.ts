@@ -13,7 +13,7 @@ import {
   SkeletonLineSketchDemo,
   SkeletonLineWidthDemo,
 } from "../../demos/SkeletonLineDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -26,14 +26,19 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("SkeletonLineDemo"),
+          code: effectDemoCode("SkeletonLineDemo"),
           children: [SkeletonLineDemo(h)],
         }),
       ]),
       ComponentSection(h, [
         d.h2("Installation"),
         d.code(
-          highlight("tsx", `import { SkeletonLine } from "@cloudflare/kumo";`),
+          effectCode(
+            highlight(
+              "ts",
+              `import { SkeletonLine } from "@kumo-effect/kumo";`,
+            ),
+          ),
         ),
       ]),
       ComponentSection(h, [
@@ -44,7 +49,7 @@ export default definePage({
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("SkeletonLineWidthDemo"),
+          code: effectDemoCode("SkeletonLineWidthDemo"),
           children: [SkeletonLineWidthDemo(h)],
         }),
       ]),
@@ -62,7 +67,7 @@ export default definePage({
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("SkeletonLineHeightDemo"),
+          code: effectDemoCode("SkeletonLineHeightDemo"),
           children: [SkeletonLineHeightDemo(h)],
         }),
       ]),
@@ -78,7 +83,7 @@ export default definePage({
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("SkeletonLineBlockHeightDemo"),
+          code: effectDemoCode("SkeletonLineBlockHeightDemo"),
           children: [SkeletonLineBlockHeightDemo(h)],
         }),
       ]),
@@ -94,7 +99,7 @@ export default definePage({
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("SkeletonLineSketchDemo"),
+          code: effectDemoCode("SkeletonLineSketchDemo"),
           children: [SkeletonLineSketchDemo(h)],
         }),
         h.p.attrs({ class: "mt-6 mb-4" }),
@@ -105,7 +110,7 @@ export default definePage({
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("SkeletonLineSketchCardDemo"),
+          code: effectDemoCode("SkeletonLineSketchCardDemo"),
           children: [SkeletonLineSketchCardDemo(h)],
         }),
       ]),
@@ -117,7 +122,7 @@ export default definePage({
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("SkeletonLineCardDemo"),
+          code: effectDemoCode("SkeletonLineCardDemo"),
           children: [SkeletonLineCardDemo(h)],
         }),
       ]),

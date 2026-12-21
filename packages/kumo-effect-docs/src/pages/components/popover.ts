@@ -16,7 +16,8 @@ import {
   PopoverVirtualAnchorDemo,
   PopoverWithCloseDemo,
 } from "../../demos/PopoverDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -31,19 +32,26 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("PopoverHeroDemo"),
+          code: effectDemoCode("PopoverHeroDemo"),
           children: [PopoverHeroDemo(h)],
         }),
       ]),
       ComponentSection(h, [
         d.h2("Installation"),
         d.h3("Barrel"),
-        d.code(highlight("tsx", `import { Popover } from "@cloudflare/kumo";`)),
+        d.code(
+          effectCode(
+            highlight("ts", `import { Popover } from "@kumo-effect/kumo";`),
+          ),
+        ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Popover } from "@cloudflare/kumo/components/popover";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Popover } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -187,7 +195,7 @@ export default function Example() {
         d.h2("Examples"),
         d.h3("Basic Popover"),
         ComponentExample(h, {
-          code: demoCode("PopoverBasicDemo"),
+          code: effectDemoCode("PopoverBasicDemo"),
           children: [PopoverBasicDemo(h)],
         }),
         d.h3("Deprecated Content compatibility"),
@@ -206,7 +214,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("PopoverLegacyContentDemo"),
+          code: effectDemoCode("PopoverLegacyContentDemo"),
           children: [PopoverLegacyContentDemo(h)],
         }),
         d.h3("Scrollable content"),
@@ -218,7 +226,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("PopoverOverflowDemo"),
+          code: effectDemoCode("PopoverOverflowDemo"),
           children: [PopoverOverflowDemo(h)],
         }),
         d.h3("CSS variables"),
@@ -230,12 +238,12 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("PopoverCssVariablesDemo"),
+          code: effectDemoCode("PopoverCssVariablesDemo"),
           children: [PopoverCssVariablesDemo(h)],
         }),
         d.h3("With Close Button"),
         ComponentExample(h, {
-          code: demoCode("PopoverWithCloseDemo"),
+          code: effectDemoCode("PopoverWithCloseDemo"),
           children: [PopoverWithCloseDemo(h)],
         }),
         d.h3("Positioning"),
@@ -249,7 +257,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("PopoverPositionDemo"),
+          code: effectDemoCode("PopoverPositionDemo"),
           children: [PopoverPositionDemo(h)],
         }),
         d.h3("Custom Content"),
@@ -259,7 +267,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("PopoverCustomContentDemo"),
+          code: effectDemoCode("PopoverCustomContentDemo"),
           children: [PopoverCustomContentDemo(h)],
         }),
         d.h3("Open on Hover"),
@@ -273,7 +281,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("PopoverOpenOnHoverDemo"),
+          code: effectDemoCode("PopoverOpenOnHoverDemo"),
           children: [PopoverOpenOnHoverDemo(h)],
         }),
         d.h3("Virtual Anchor"),
@@ -291,7 +299,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("PopoverVirtualAnchorDemo"),
+          code: effectDemoCode("PopoverVirtualAnchorDemo"),
           children: [PopoverVirtualAnchorDemo(h)],
         }),
       ]),
@@ -301,7 +309,7 @@ export default function Example() {
         h.p.children(
           "The root component that manages the popover’s open state.",
         ),
-        PropsTable(h, { component: "Popover" }),
+        PropsTable(h, { component: "Popover", effect: effectProps("Popover") }),
         d.h3("Popover.Trigger"),
         h.p,
         h.p.children(
@@ -310,7 +318,10 @@ export default function Example() {
           " to render your own\nelement.",
         ),
         h.p,
-        PropsTable(h, { component: "Popover.Trigger" }),
+        PropsTable(h, {
+          component: "Popover.Trigger",
+          effect: effectProps("Popover.Trigger"),
+        }),
         d.h3("Popover.Portal"),
         h.p,
         h.p.children(
@@ -321,10 +332,16 @@ export default function Example() {
           " prop\nto override it.",
         ),
         h.p,
-        PropsTable(h, { component: "Popover.Portal" }),
+        PropsTable(h, {
+          component: "Popover.Portal",
+          effect: effectProps("Popover.Portal"),
+        }),
         d.h3("Popover.Backdrop"),
         h.p.children("An optional backdrop rendered behind the popover."),
-        PropsTable(h, { component: "Popover.Backdrop" }),
+        PropsTable(h, {
+          component: "Popover.Backdrop",
+          effect: effectProps("Popover.Backdrop"),
+        }),
         d.h3("Popover.Positioner"),
         h.p,
         h.p.children(
@@ -337,7 +354,10 @@ export default function Example() {
           ", and their offset props to control placement.",
         ),
         h.p,
-        PropsTable(h, { component: "Popover.Positioner" }),
+        PropsTable(h, {
+          component: "Popover.Positioner",
+          effect: effectProps("Popover.Positioner"),
+        }),
         d.h3("Popover.Popup"),
         h.p,
         h.p.children(
@@ -346,19 +366,28 @@ export default function Example() {
           " and the popover content\ndirectly inside it.",
         ),
         h.p,
-        PropsTable(h, { component: "Popover.Popup" }),
+        PropsTable(h, {
+          component: "Popover.Popup",
+          effect: effectProps("Popover.Popup"),
+        }),
         d.h3("Popover.Arrow"),
         h.p.children(
           "An optional arrow that points toward the popover’s anchor.",
         ),
-        PropsTable(h, { component: "Popover.Arrow" }),
+        PropsTable(h, {
+          component: "Popover.Arrow",
+          effect: effectProps("Popover.Arrow"),
+        }),
         d.h3("Popover.Viewport"),
         h.p,
         h.p.children(
           "A viewport for animating content changes when one popup is shared by multiple\ntriggers. It is not required for ordinary popovers or scrolling content.",
         ),
         h.p,
-        PropsTable(h, { component: "Popover.Viewport" }),
+        PropsTable(h, {
+          component: "Popover.Viewport",
+          effect: effectProps("Popover.Viewport"),
+        }),
         d.h3("Popover.Content"),
         h.p,
         h.p.children(
@@ -373,15 +402,24 @@ export default function Example() {
           ". Existing usages remain supported, but new code should\ncompose the individual parts shown above.",
         ),
         h.p,
-        PropsTable(h, { component: "Popover.Content" }),
+        PropsTable(h, {
+          component: "Popover.Content",
+          effect: effectProps("Popover.Content"),
+        }),
         d.h3("Popover.Title"),
         h.p.children("A heading that labels the popover for accessibility."),
-        PropsTable(h, { component: "Popover.Title" }),
+        PropsTable(h, {
+          component: "Popover.Title",
+          effect: effectProps("Popover.Title"),
+        }),
         d.h3("Popover.Description"),
         h.p.children(
           "A paragraph providing additional context about the popover content.",
         ),
-        PropsTable(h, { component: "Popover.Description" }),
+        PropsTable(h, {
+          component: "Popover.Description",
+          effect: effectProps("Popover.Description"),
+        }),
         d.h3("Popover.Close"),
         h.p,
         h.p.children(
@@ -390,7 +428,10 @@ export default function Example() {
           " to render your own\nelement.",
         ),
         h.p,
-        PropsTable(h, { component: "Popover.Close" }),
+        PropsTable(h, {
+          component: "Popover.Close",
+          effect: effectProps("Popover.Close"),
+        }),
       ]),
     ];
   },
