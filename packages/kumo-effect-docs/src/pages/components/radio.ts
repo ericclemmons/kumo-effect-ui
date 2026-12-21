@@ -69,18 +69,22 @@ import { Radio } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Radio } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Radio } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return (
-    <Radio.Group legend="Choose an option" defaultValue="a">
-      <Radio.Item label="Option A" value="a" />
-      <Radio.Item label="Option B" value="b" />
-    </Radio.Group>
-  );
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  Radio.Group(h, {
+    legend: "Choose an option",
+    defaultValue: "a",
+    children: [
+      Radio.Item(h, { label: "Option A", value: "a" }),
+      Radio.Item(h, { label: "Option B", value: "b" }),
+    ],
+  });`,
+            ),
           ),
         ),
       ]),
@@ -98,8 +102,8 @@ export default function Example() {
         }),
 
         d.h3("Horizontal"),
-        ...d.jsxP(
-          'Use `orientation="horizontal"` for inline layouts. Items wrap when there isn’t\nenough space.',
+        ...d.effectJsxP(
+          'Use `orientation: "horizontal"` for inline layouts. Items wrap when there isn’t\nenough space.',
         ),
         ComponentExample(h, {
           code: effectDemoCode("RadioHorizontalDemo"),
@@ -107,8 +111,8 @@ export default function Example() {
         }),
 
         d.h3("Segmented"),
-        ...d.jsxP(
-          'Use `appearance="segmented"` for inline, compact options. Items do not wrap,\nso architect accordingly.',
+        ...d.effectJsxP(
+          'Use `appearance: "segmented"` for inline, compact options. Items do not wrap,\nso architect accordingly.',
         ),
         ComponentExample(h, {
           code: effectDemoCode("RadioSegmentedDemo"),
@@ -180,8 +184,8 @@ export default function Example() {
         }),
 
         d.h3("Control Position"),
-        d.p(
-          'Use `controlPosition="end"` to place labels before radio buttons.',
+        d.effectP(
+          'Use `controlPosition: "end"` to place labels before radio buttons.',
         ),
         ComponentExample(h, {
           code: effectDemoCode("RadioControlPositionDemo"),
@@ -189,8 +193,8 @@ export default function Example() {
         }),
 
         d.h3("Radio Card"),
-        ...d.jsxP(
-          'Use `appearance="card"` on the group to display each option as a selectable\nrow of a single card, separated by dividers. Combine with the `description`\nprop on each item for richer content.',
+        ...d.effectJsxP(
+          'Use `appearance: "card"` on the group to display each option as a selectable\nrow of a single card, separated by dividers. Combine with the `description`\nprop on each item for richer content.',
         ),
         ComponentExample(h, {
           code: effectDemoCode("RadioCardDemo"),
@@ -198,8 +202,8 @@ export default function Example() {
         }),
 
         d.h3("Radio Card (Control on the Left)"),
-        ...d.jsxP(
-          'Use `controlPosition="start"` on a card radio group to place the radio control\non the left of the label and description.',
+        ...d.effectJsxP(
+          'Use `controlPosition: "start"` on a card radio group to place the radio control\non the left of the label and description.',
         ),
         ComponentExample(h, {
           code: effectDemoCode("RadioCardControlStartDemo"),
@@ -207,8 +211,8 @@ export default function Example() {
         }),
 
         d.h3("Rich Label Content"),
-        ...d.jsxP(
-          "The `label` prop on `Radio.Item` accepts React nodes, so you can embed icons,\nbadges, or other markup alongside the text.",
+        ...d.effectJsxP(
+          "The `label` prop on `Radio.Item` accepts views, so you can embed icons,\nbadges, or other markup alongside the text.",
         ),
         ComponentExample(h, {
           code: effectDemoCode("RadioRichLabelDemo"),
@@ -216,8 +220,8 @@ export default function Example() {
         }),
 
         d.h3("Radio Card (Horizontal)"),
-        ...d.jsxP(
-          'Combine `appearance="card"` with `orientation="horizontal"` to lay the options\nout in two columns within the same card.',
+        ...d.effectJsxP(
+          'Combine `appearance: "card"` with `orientation: "horizontal"` to lay the options\nout in two columns within the same card.',
         ),
         ComponentExample(h, {
           code: effectDemoCode("RadioCardHorizontalDemo"),
@@ -241,8 +245,8 @@ export default function Example() {
         }),
 
         d.h3("Visually Hidden Legend"),
-        ...d.jsxP(
-          'Use `Radio.Legend` with `className="sr-only"` to keep the legend accessible to\nscreen readers while hiding it visually. This is useful when the radio group\nis already labeled by a parent `Field` or heading, and showing the legend\nwould create a redundant label.',
+        ...d.effectJsxP(
+          'Use `Radio.Legend` with `className: "sr-only"` to keep the legend accessible to\nscreen readers while hiding it visually. This is useful when the radio group\nis already labeled by a parent `Field` or heading, and showing the legend\nwould create a redundant label.',
         ),
         ComponentExample(h, {
           code: effectDemoCode("RadioLegendSrOnlyDemo"),
@@ -259,47 +263,13 @@ export default function Example() {
         }),
 
         d.h3("Typed Values"),
-        ...d.jsxP(
-          "`Radio.Group` and `Radio.Item` support generic types. Pass a type parameter\n(e.g. `<number>` or an enum) to constrain the type of `value` on both sub-components,\nand `defaultValue` and `onValueChange` on `Radio.Group`. Defaults to `string`\nwhen omitted.",
+        ...d.effectJsxP(
+          "Radio values are strings: the generic type parameter isn't ported. Write numbers\nand enum members as their string values, and convert the string `onValueChange`\nreceives in `update` (for example with `Number(value)`).",
         ),
         ComponentExample(h, {
           vrSection: "radio-typed-value",
           vrTitle: "Radio Typed Value",
-          code: highlight(
-            "tsx",
-            `enum ThemeType {
-  dark = "dark",
-  light = "light",
-  system = "system",
-}
-
-export function RadioTypedValueDemo() {
-  const [pageSize, setPageSize] = useState<number>(10);
-  const [theme, setTheme] = useState<ThemeType>(ThemeType.system);
-  return (
-    <div className="grid grid-cols-2 gap-6">
-      <Radio.Group<number>
-        legend="Items per page"
-        value={pageSize}
-        onValueChange={setPageSize}
-      >
-        <Radio.Item<number> label="10" value={10} />
-        <Radio.Item<number> label="25" value={25} />
-        <Radio.Item<number> label="50" value={50} />
-      </Radio.Group>
-      <Radio.Group<ThemeType>
-        legend="Theme"
-        value={theme}
-        onValueChange={setTheme}
-      >
-        <Radio.Item<ThemeType> label="Light" value={ThemeType.light} />
-        <Radio.Item<ThemeType> label="Dark" value={ThemeType.dark} />
-        <Radio.Item<ThemeType> label="System" value={ThemeType.system} />
-      </Radio.Group>
-    </div>
-  );
-}`,
-          ),
+          code: effectDemoCode("RadioTypedValueDemo"),
           children: [RadioTypedValueDemo(h)],
         }),
       ]),
@@ -316,8 +286,8 @@ export function RadioTypedValueDemo() {
         }),
 
         d.h3("Radio.Legend"),
-        ...d.jsxP(
-          'Composable legend sub-component for Radio.Group. Accepts `className` for full\nstyling control (e.g. `className="sr-only"` to visually hide). Use instead of\nthe `legend` string prop when you need custom legend styling.',
+        ...d.effectJsxP(
+          'Composable legend sub-component for Radio.Group. Accepts `className` for full\nstyling control (e.g. `className: "sr-only"` to visually hide). Use instead of\nthe `legend` string prop when you need custom legend styling.',
         ),
         PropsTable(h, {
           component: "Radio.Legend",

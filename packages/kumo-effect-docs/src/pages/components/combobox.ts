@@ -21,7 +21,12 @@ import {
   ComboboxWithFieldDemo,
 } from "../../demos/ComboboxDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage, inline } from "../../lib/page.ts";
 
 export default definePage({
@@ -64,32 +69,51 @@ import { Combobox } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { useState } from "react";
-import { Combobox } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Combobox } from "@kumo-effect/kumo";
+import { Schema } from "effect";
+import { UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 
 const fruits = ["Apple", "Banana", "Cherry", "Date", "Elderberry"];
 
-export default function Example() {
-  const [value, setValue] = useState<string | null>(null);
+const Message = UiSchema.TaggedEnum({
+  Changed: { value: Schema.NullOr(Schema.String) },
+});
 
-  return (
-    <Combobox value={value} onValueChange={setValue} items={fruits}>
-      <Combobox.TriggerInput placeholder="Select a fruit" />
-      <Combobox.Content>
-        <Combobox.Empty />
-        <Combobox.List>
-          {(item) => (
-            <Combobox.Item key={item} value={item}>
-              {item}
-            </Combobox.Item>
-          )}
-        </Combobox.List>
-      </Combobox.Content>
-    </Combobox>
-  );
-}`,
+export const Example = Html.component({
+  name: "Example",
+  props: Schema.Struct({}),
+  model: Schema.Struct({ value: Schema.NullOr(Schema.String) }),
+  message: Message,
+}).make({
+  init: () => ({ value: null }),
+  update: ($, message) =>
+    Message.match(message, {
+      Changed: ({ value }) => $.set({ value }),
+    }),
+  view: (h, { value }) =>
+    Combobox(h, {
+      items: fruits,
+      value,
+      onValueChange: (value) => Message.Changed({ value }),
+      children: (combobox) => [
+        Combobox.TriggerInput(h, combobox, { placeholder: "Select a fruit" }),
+        Combobox.Content(h, combobox, {
+          children: [
+            Combobox.Empty(h, combobox),
+            Combobox.List(h, combobox, {
+              children: (item: string) =>
+                Combobox.Item(h, combobox, { value: item, children: item }),
+            }),
+          ],
+        }),
+      ],
+    }),
+});`,
+            ),
           ),
         ),
       ]),
@@ -137,8 +161,8 @@ export default function Example() {
 
       ComponentSection(h, [
         d.h3("Object Item Collections"),
-        ...d.jsxP(
-          "Derive stable values and labels from application objects with\n`Combobox.createItems()`.",
+        ...d.effectJsxP(
+          "Pass objects with a `value` and a `label` as `items`. `Combobox.createItems()` isn't ported.",
         ),
         ComponentExample(h, {
           code: effectDemoCode("ComboboxCreateItemsDemo"),
@@ -148,8 +172,8 @@ export default function Example() {
 
       ComponentSection(h, [
         d.h3("Custom Trigger"),
-        ...d.jsxP(
-          "Use `Combobox.Trigger` with a `render` prop to replace\nthe default input-like trigger with your own element. Pair with\n`Combobox.Value` to display the selected value. Useful for account\nswitchers, sidebar navigation, or anywhere the default chrome doesn’t fit.",
+        ...d.effectJsxP(
+          "Pass a view such as `Button(h, { … })` as `Combobox.Trigger`'s `render` to replace\nthe default input-like trigger. Put `Combobox.Value` in its children to display the\nselected value; its `children` function draws the selected item. Useful for account\nswitchers, sidebar navigation, or anywhere the default chrome doesn’t fit.",
         ),
         ComponentExample(h, {
           code: effectDemoCode("ComboboxCustomTriggerDemo"),
@@ -222,87 +246,88 @@ export default function Example() {
         ...d.jsxP(
           "Filtering is case- and accent-insensitive by default, powered by\n`Intl.Collator` under the hood. For string items, no custom `filter` is\nneeded.",
         ),
-        ...d.jsxP(
-          "When filtering on a property of object items, use `Combobox.useFilter()` to\npreserve the built-in accent-insensitive matching:",
+        ...d.effectJsxP(
+          "Object items match on their `label` (or `value` when there's no label). Keep any other fields: `Combobox.List` hands your function the original item.",
         ),
         d.code(
-          highlight(
-            "tsx",
-            `function LanguagePicker() {
-  const { contains } = Combobox.useFilter();
+          effectCode(
+            highlight(
+              "ts",
+              `type Language = { value: string; label: string; emoji: string };
 
-  const filter = useCallback(
-    (item: Language, query: string) => contains(item.label, query),
-    [contains],
-  );
-
-  return (
-    <Combobox items={languages} filter={filter}>
-      {/* ... */}
-    </Combobox>
-  );
-}`,
+Combobox(h, {
+  items: languages,
+  children: (combobox) => [
+    Combobox.TriggerInput(h, combobox, { placeholder: "Select a language" }),
+    Combobox.Content(h, combobox, {
+      children: Combobox.List(h, combobox, {
+        children: (item: Language) =>
+          Combobox.Item(h, combobox, {
+            value: item,
+            children: \`\${item.emoji} \${item.label}\`,
+          }),
+      }),
+    }),
+  ],
+});`,
+            ),
           ),
         ),
-        ...d.jsxP(
-          "To disable filtering entirely (e.g. when results come from a server), pass\n`filter={null}`:",
+        ...d.effectJsxP(
+          "Custom `filter` functions, `Combobox.useFilter()` and `filter={null}` aren't ported. For results from a server, keep the query and the results in your model; the results are matched against the query again.",
         ),
         d.code(
-          highlight(
-            "tsx",
-            `<Combobox items={results} filter={null}>
-  ...
-</Combobox>`,
+          effectCode(
+            highlight(
+              "ts",
+              `Combobox(h, {
+  items: model.results,
+  onInputValueChange: (query) => Message.Searched({ query }),
+  children: (combobox) => [/* ... */],
+});`,
+            ),
           ),
         ),
       ]),
 
       ComponentSection(h, [
         d.h2("Object Item Collections"),
-        ...d.jsxP(
-          "Use `Combobox.createItems()` when items are application objects rather than\nprimitive values. It derives stable selection values and labels while keeping\nthe source object available to the list renderer.",
+        ...d.effectJsxP(
+          "`Combobox.createItems()` isn't ported. Give object items a `value` and a `label`\ninstead: the combobox selects by `value`, shows `label`, and hands the source\nobject to the list's function and to `onValueChange`.",
         ),
         d.code(
-          highlight(
-            "tsx",
-            `import { useState } from "react";
-import { Combobox } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Combobox } from "@kumo-effect/kumo";
 
-type Fruit = { id: string; label: string };
+type Fruit = { value: string; label: string };
 
-const fruits = Combobox.createItems<Fruit>(
-  [
-    { id: "apple", label: "Apple" },
-    { id: "banana", label: "Banana" },
+const fruits: Fruit[] = [
+  { value: "apple", label: "Apple" },
+  { value: "banana", label: "Banana" },
+];
+
+// In a component's view, with \`value: Fruit | null\` in its model:
+Combobox(h, {
+  items: fruits,
+  value: model.value,
+  onValueChange: (value: Fruit | null) => Message.Changed({ value }),
+  children: (combobox) => [
+    Combobox.TriggerInput(h, combobox, { placeholder: "Select a fruit" }),
+    Combobox.Content(h, combobox, {
+      children: Combobox.List(h, combobox, {
+        children: (fruit: Fruit) =>
+          Combobox.Item(h, combobox, { value: fruit, children: fruit.label }),
+      }),
+    }),
   ],
-  {
-    getValue: (fruit) => fruit.id,
-    getLabel: (fruit) => fruit.label,
-  },
-);
-
-function FruitPicker() {
-  const [value, setValue] = useState<Fruit | null>(null);
-
-  return (
-    <Combobox items={fruits} value={value} onValueChange={setValue}>
-      <Combobox.TriggerInput placeholder="Select a fruit" />
-      <Combobox.Content>
-        <Combobox.List>
-          {(fruit) => (
-            <Combobox.Item key={fruit.id} value={fruit}>
-              {fruit.label}
-            </Combobox.Item>
-          )}
-        </Combobox.List>
-      </Combobox.Content>
-    </Combobox>
-  );
-}`,
+});`,
+            ),
           ),
         ),
-        ...d.jsxP(
-          "Create static collections at module scope. For data that changes at runtime,\nmemoize `Combobox.createItems()` with the source data as its dependency.",
+        ...d.effectJsxP(
+          "Keep static item lists at module scope. Items that change at runtime belong\nin your model; pass them as `items` on each view.",
         ),
       ]),
 
@@ -315,17 +340,19 @@ function FruitPicker() {
           "To customize the max height, pass a className to `Combobox.Content`:",
         ),
         d.code(
-          highlight(
-            "tsx",
-            `// Shorter dropdown (200px)
-<Combobox.Content className="max-h-[200px]">
+          effectCode(
+            highlight(
+              "ts",
+              `// Shorter dropdown (200px)
+Combobox.Content(h, combobox, { className: "max-h-[200px]", children })
 
 // Taller dropdown (500px)
-<Combobox.Content className="max-h-[500px]">
+Combobox.Content(h, combobox, { className: "max-h-[500px]", children })
 
 // Use Tailwind presets
-<Combobox.Content className="max-h-64">  // 256px
-<Combobox.Content className="max-h-96">  // 384px (same as default)`,
+Combobox.Content(h, combobox, { className: "max-h-64", children }) // 256px
+Combobox.Content(h, combobox, { className: "max-h-96", children }) // 384px (same as default)`,
+            ),
           ),
         ),
       ]),
@@ -333,7 +360,9 @@ function FruitPicker() {
       ComponentSection(h, [
         d.h2("API Reference"),
         d.h3("Combobox"),
-        d.p("Root component for the searchable select."),
+        d.effectP(
+          "Root view, `Combobox(h, props)`. `children` is a function of the combobox's parts; every sub-component takes them as its second argument.",
+        ),
         PropsTable(h, {
           component: "Combobox",
           effect: effectProps("Combobox"),
@@ -351,23 +380,25 @@ function FruitPicker() {
           effect: effectProps("Combobox.Item"),
         }),
         d.h3("Additional Sub-components"),
-        h.ul
-          .class("list-disc list-inside space-y-1")
-          .children(
-            ...[
-              "`Combobox.TriggerInput` - Single-select input trigger",
-              "`Combobox.TriggerValue` - Button trigger showing selected value",
-              "`Combobox.TriggerMultipleWithInput` - Multi-select with chips",
-              "`Combobox.Input` - Search input inside dropdown",
-              "`Combobox.List` - List container with render prop",
-              "`Combobox.Group` - Group container for categorized items",
-              "`Combobox.GroupLabel` - Header label for a group",
-              "`Combobox.Collection` - Items container within a group",
-              "`Combobox.Chip` - Selected item chip",
-              "`Combobox.Empty` - Empty state message",
-              "`Combobox.createItems` - Collection helper for object items",
-            ].map((item) => h.li.children(...inline(h, item))),
-          ),
+        effectOnly(
+          h.ul
+            .class("list-disc list-inside space-y-1")
+            .children(
+              ...[
+                "`Combobox.TriggerInput(h, combobox, props)` - Single-select input trigger",
+                "`Combobox.TriggerValue(h, combobox, props)` - Button trigger showing selected value",
+                "`Combobox.TriggerMultipleWithInput(h, combobox, { renderItem })` - Multi-select with chips",
+                "`Combobox.Trigger(h, combobox, { render })` - Custom trigger, with `Combobox.Value`",
+                "`Combobox.Input(h, combobox, props)` - Search input inside dropdown",
+                "`Combobox.List(h, combobox, { children: (item) => … })` - List; its function draws one item or group",
+                "`Combobox.Group(h, combobox, { children })` - Group container for categorized items",
+                "`Combobox.GroupLabel(h, combobox, { children })` - Header label for a group",
+                "`Combobox.Collection(h, combobox, { children: (item) => … })` - The group's matching items",
+                "`Combobox.Chip(h, combobox, { children })` - Selected item chip",
+                "`Combobox.Empty(h, combobox, { children })` - Empty state message",
+              ].map((item) => h.li.children(...inline(h, item))),
+            ),
+        ),
       ]),
     ];
   },

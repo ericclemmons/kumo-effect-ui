@@ -41,20 +41,37 @@ export default definePage({
           ),
         }),
         d.h2("Usage"),
-        d.p(
-          "Use `value` with `onValueChange` to control the tags. Use `defaultValue` for uncontrolled usage.",
+        d.effectP(
+          "Keep the tags in your model and pass them as `value`; `onValueChange` returns a message, and `update` stores the new tags. Use `defaultValue` for uncontrolled usage.",
         ),
         d.code(
-          highlight(
-            "tsx",
-            `const [tags, setTags] = useState<string[]>([]);
+          effectCode(
+            highlight(
+              "ts",
+              `const Message = UiSchema.TaggedEnum({
+  Changed: { tags: Schema.Array(Schema.String) },
+});
 
-<TagInput
-  label="Labels"
-  value={tags}
-  onValueChange={setTags}
-  placeholder="Add a label"
-/>`,
+const Labels = Html.component({
+  name: "Labels",
+  props: Schema.Struct({}),
+  model: Schema.Struct({ tags: Schema.Array(Schema.String) }),
+  message: Message,
+}).make({
+  init: () => ({ tags: [] }),
+  update: ($, message) =>
+    Message.match(message, {
+      Changed: ({ tags }) => $.set({ tags }),
+    }),
+  view: (h, { tags }) =>
+    TagInput(h, {
+      label: "Labels",
+      value: tags,
+      onValueChange: (tags) => Message.Changed({ tags }),
+      placeholder: "Add a label",
+    }),
+});`,
+            ),
           ),
         ),
       ]),
@@ -108,17 +125,19 @@ export default definePage({
           "Use `labels` to translate all TagInput-generated text: the fallback input name, tag removal action, invalid-value feedback, and maximum-value feedback.",
         ),
         d.code(
-          highlight(
-            "tsx",
-            `<TagInput
-  label="Etiquetas"
-  labels={{
+          effectCode(
+            highlight(
+              "ts",
+              `TagInput(h, {
+  label: "Etiquetas",
+  labels: {
     input: "Agregar etiqueta",
     removeValue: (value) => \`Eliminar \${value}\`,
     invalidValue: (value) => \`\${value} no es valido.\`,
     maxValuesReached: (maxValues) => \`Maximo de \${maxValues} etiquetas.\`,
-  }}
-/>`,
+  },
+});`,
+            ),
           ),
         ),
         d.h2("API Reference"),

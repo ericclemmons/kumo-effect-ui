@@ -18,7 +18,12 @@ import {
   DialogWithSelectDemo,
 } from "../../demos/DialogDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -67,30 +72,30 @@ import { Dialog } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Dialog, Button } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Button, Dialog } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return (
-    <Dialog.Root>
-      <Dialog.Trigger render={(p) => <Button {...p}>Open</Button>} />
-      <Dialog>
-        <Dialog.Title>Dialog Title</Dialog.Title>
-        <Dialog.Description>Dialog content goes here.</Dialog.Description>
-        <div className="flex justify-end gap-2 mt-4">
-          <Dialog.Close
-            render={(p) => (
-              <Button variant="secondary" {...p}>
-                Cancel
-              </Button>
-            )}
-          />
-        </div>
-      </Dialog>
-    </Dialog.Root>
-  );
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  Dialog.Root(h, {
+    children: (dialog) => [
+      Dialog.Trigger(h, dialog, { render: Button(h, { children: "Open" }) }),
+      Dialog.Content(h, dialog, {
+        children: [
+          Dialog.Title(h, dialog, { children: "Dialog Title" }),
+          Dialog.Description(h, dialog, { children: "Dialog content goes here." }),
+          h.div.class("flex justify-end gap-2 mt-4").children(
+            Dialog.Close(h, dialog, {
+              render: Button(h, { variant: "secondary", children: "Cancel" }),
+            }),
+          ),
+        ],
+      }),
+    ],
+  });`,
+            ),
           ),
         ),
       ]),
@@ -190,16 +195,18 @@ export default function Example() {
         }),
         d.h3('Alert Dialog (`role="alertdialog"`)'),
         h.p,
-        h.p.children(
-          "For destructive or confirmation dialogs, use ",
-          h.code('role="alertdialog"'),
-          " on\n",
-          h.code("Dialog.Root"),
-          ". This provides proper accessibility semantics by rendering the\ndialog with ",
-          h.code('role="alertdialog"'),
-          " instead of ",
-          h.code('role="dialog"'),
-          ".",
+        effectOnly(
+          h.p.children(
+            "For destructive or confirmation dialogs, pass ",
+            h.code('role: "alertdialog"'),
+            " to\n",
+            h.code("Dialog.Root"),
+            ". This provides proper accessibility semantics by rendering the\ndialog with ",
+            h.code('role="alertdialog"'),
+            " instead of ",
+            h.code('role="dialog"'),
+            ".",
+          ),
         ),
         h.p,
         h.div
@@ -228,14 +235,16 @@ export default function Example() {
         }),
         d.h3("Confirmation Dialog (with `disablePointerDismissal`)"),
         h.p,
-        h.p.children(
-          "For confirmation dialogs that should not be dismissed by clicking outside, use\n",
-          h.code("disablePointerDismissal"),
-          " on ",
-          h.code("Dialog.Root"),
-          ". This can be combined with\n",
-          h.code('role="alertdialog"'),
-          " for proper accessibility.",
+        effectOnly(
+          h.p.children(
+            "For confirmation dialogs that should not be dismissed by clicking outside, pass\n",
+            h.code("disablePointerDismissal: true"),
+            " to ",
+            h.code("Dialog.Root"),
+            ". This can be combined with\n",
+            h.code('role: "alertdialog"'),
+            " for proper accessibility.",
+          ),
         ),
         h.p,
         ComponentExample(h, {
@@ -292,91 +301,105 @@ export default function Example() {
           h.code("Dialog"),
           ". It has a fixed layout: a sticky title, a scrollable body, and a footer that adds its own Close or Cancel button. You no longer build the footer yourself.",
         ),
-        h.table.children(
-          h.thead.children(
-            h.tr.children(
-              h.th.children("Dialog"),
-              h.th.children("LayerDialog"),
-            ),
-          ),
-          h.tbody.children(
-            h.tr.children(
-              h.td.children(h.code("Dialog.Root")),
-              h.td.children(h.code("LayerDialog.Root")),
-            ),
-            h.tr.children(
-              h.td.children(h.code('Dialog.Root role="alertdialog"')),
-              h.td.children(h.code("LayerDialog.Alert")),
-            ),
-            h.tr.children(
-              h.td.children(h.code("Dialog.Trigger")),
-              h.td.children(h.code("LayerDialog.Trigger")),
-            ),
-            h.tr.children(
-              h.td.children(h.code("Dialog"), " (the popup)"),
-              h.td.children(h.code("LayerDialog.Content")),
-            ),
-            h.tr.children(
-              h.td.children(h.code("Dialog.Title")),
-              h.td.children(h.code("LayerDialog.Title")),
-            ),
-            h.tr.children(
-              h.td.children(h.code("Dialog.Description")),
-              h.td.children(h.code("LayerDialog.Description")),
-            ),
-            h.tr.children(
-              h.td.children("Content placed between header/footer"),
-              h.td.children(h.code("LayerDialog.Body")),
-            ),
-            h.tr.children(
-              h.td.children(h.code("Dialog.Close"), " + action buttons"),
-              h.td.children(
-                h.code("LayerDialog.Actions"),
-                " with one ",
-                h.code("LayerDialog.Action"),
+        effectOnly(
+          h.table.children(
+            h.thead.children(
+              h.tr.children(
+                h.th.children("Dialog"),
+                h.th.children("LayerDialog"),
               ),
             ),
-            h.tr.children(
-              h.td.children(h.code("size")),
-              h.td.children(
-                h.code("size"),
-                " on ",
-                h.code("LayerDialog.Content"),
+            h.tbody.children(
+              h.tr.children(
+                h.td.children(h.code("Dialog.Root")),
+                h.td.children(h.code("LayerDialog.Root")),
+              ),
+              h.tr.children(
+                h.td.children(
+                  h.code('Dialog.Root(h, { role: "alertdialog" })'),
+                ),
+                h.td.children(h.code("LayerDialog.Alert")),
+              ),
+              h.tr.children(
+                h.td.children(h.code("Dialog.Trigger")),
+                h.td.children(h.code("LayerDialog.Trigger")),
+              ),
+              h.tr.children(
+                h.td.children(h.code("Dialog.Content"), " (the popup)"),
+                h.td.children(h.code("LayerDialog.Content")),
+              ),
+              h.tr.children(
+                h.td.children(h.code("Dialog.Title")),
+                h.td.children(h.code("LayerDialog.Title")),
+              ),
+              h.tr.children(
+                h.td.children(h.code("Dialog.Description")),
+                h.td.children(h.code("LayerDialog.Description")),
+              ),
+              h.tr.children(
+                h.td.children("Content placed between header/footer"),
+                h.td.children(h.code("LayerDialog.Body")),
+              ),
+              h.tr.children(
+                h.td.children(h.code("Dialog.Close"), " + action buttons"),
+                h.td.children(
+                  h.code("LayerDialog.Actions"),
+                  " with one ",
+                  h.code("LayerDialog.Action"),
+                ),
+              ),
+              h.tr.children(
+                h.td.children(h.code("size")),
+                h.td.children(
+                  h.code("size"),
+                  " on ",
+                  h.code("LayerDialog.Content"),
+                ),
               ),
             ),
           ),
         ),
         d.code(
-          highlight(
-            "tsx",
-            `// Before (deprecated)
-<Dialog.Root>
-  <Dialog.Trigger render={(p) => <Button {...p}>Edit</Button>} />
-  <Dialog>
-    <Dialog.Title>Edit profile</Dialog.Title>
-    <Dialog.Description>Update your name.</Dialog.Description>
-    <Input label="Name" />
-    <div className="mt-4 flex justify-end gap-2">
-      <Dialog.Close render={(p) => <Button variant="secondary" {...p}>Cancel</Button>} />
-      <Button variant="primary" onClick={save}>Save</Button>
-    </div>
-  </Dialog>
-</Dialog.Root>
+          effectCode(
+            highlight(
+              "ts",
+              `// Before (deprecated)
+Dialog.Root(h, {
+  children: (dialog) => [
+    Dialog.Trigger(h, dialog, { render: Button(h, { children: "Edit" }) }),
+    Dialog.Content(h, dialog, {
+      children: [
+        Dialog.Title(h, dialog, { children: "Edit profile" }),
+        Dialog.Description(h, dialog, { children: "Update your name." }),
+        Input(h, { label: "Name" }),
+        h.div.class("mt-4 flex justify-end gap-2").children(
+          Dialog.Close(h, dialog, {
+            render: Button(h, { variant: "secondary", children: "Cancel" }),
+          }),
+          Button(h, { variant: "primary", onClick: save, children: "Save" }),
+        ),
+      ],
+    }),
+  ],
+});
 
 // After
-<LayerDialog.Root>
-  <LayerDialog.Trigger render={(p) => <Button {...p}>Edit</Button>} />
-  <LayerDialog.Content>
-    <LayerDialog.Title>Edit profile</LayerDialog.Title>
-    <LayerDialog.Description>Update your name.</LayerDialog.Description>
-    <LayerDialog.Body>
-      <Input label="Name" />
-    </LayerDialog.Body>
-    <LayerDialog.Actions>
-      <LayerDialog.Action onClick={save}>Save</LayerDialog.Action>
-    </LayerDialog.Actions>
-  </LayerDialog.Content>
-</LayerDialog.Root>`,
+LayerDialog.Root(h, {
+  children: (dialog) => [
+    LayerDialog.Trigger(h, dialog, { render: Button(h, { children: "Edit" }) }),
+    LayerDialog.Content(h, dialog, {
+      children: [
+        LayerDialog.Title(h, dialog, { children: "Edit profile" }),
+        LayerDialog.Description(h, dialog, { children: "Update your name." }),
+        LayerDialog.Body(h, dialog, { children: Input(h, { label: "Name" }) }),
+        LayerDialog.Actions(h, dialog, {
+          children: LayerDialog.Action(h, dialog, { onClick: save, children: "Save" }),
+        }),
+      ],
+    }),
+  ],
+});`,
+            ),
           ),
         ),
         h.p.children(
@@ -390,10 +413,17 @@ export default function Example() {
       ComponentSection(h, [
         d.h2("API Reference"),
         d.h3("Dialog"),
-        h.p.children(
-          "The main dialog container that renders the modal overlay and popup.",
+        effectOnly(
+          h.p.children(
+            "The main dialog container that renders the modal overlay and popup: ",
+            h.code("Dialog.Content(h, dialog, props)"),
+            " in Effect UI.",
+          ),
         ),
-        PropsTable(h, { component: "Dialog", effect: effectProps("Dialog") }),
+        PropsTable(h, {
+          component: "Dialog",
+          effect: effectProps("Dialog.Content"),
+        }),
         d.h3("Dialog.Root"),
         h.p,
         h.p.children(

@@ -21,7 +21,12 @@ import {
   LayerDialogTopAlignDemo,
 } from "../../demos/LayerDialogDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -62,31 +67,36 @@ import { LayerDialog } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Button, LayerDialog } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Button, LayerDialog } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return (
-    <LayerDialog.Root>
-      <LayerDialog.Trigger
-        render={(props) => <Button {...props}>Open settings</Button>}
-      />
-      <LayerDialog.Content>
-        <LayerDialog.Title>Configure custom hostname</LayerDialog.Title>
-        <LayerDialog.Description>
-          Route requests for this hostname to your Worker.
-        </LayerDialog.Description>
-        <LayerDialog.Body>{/* form fields */}</LayerDialog.Body>
-        <LayerDialog.Actions>
-          <LayerDialog.Action onClick={save}>
-            Save hostname
-          </LayerDialog.Action>
-        </LayerDialog.Actions>
-      </LayerDialog.Content>
-    </LayerDialog.Root>
-  );
-}`,
+export const Example = <M>(h: Html.H<M>, save: M) =>
+  LayerDialog.Root(h, {
+    children: (dialog) => [
+      LayerDialog.Trigger(h, dialog, {
+        render: Button(h, { children: "Open settings" }),
+      }),
+      LayerDialog.Content(h, dialog, {
+        children: [
+          LayerDialog.Title(h, dialog, { children: "Configure custom hostname" }),
+          LayerDialog.Description(h, dialog, {
+            children: "Route requests for this hostname to your Worker.",
+          }),
+          LayerDialog.Body(h, dialog, { children: [/* form fields */] }),
+          LayerDialog.Actions(h, dialog, {
+            children: LayerDialog.Action(h, dialog, {
+              onClick: save,
+              children: "Save hostname",
+            }),
+          }),
+        ],
+      }),
+    ],
+  });`,
+            ),
           ),
         ),
       ]),
@@ -151,16 +161,18 @@ export default function Example() {
       ]),
       ComponentSection(h, [
         d.h2("Standard action"),
-        h.p.children(
-          "Adding ",
-          h.code("Actions"),
-          " selects exactly one Kumo primary action and an automatic ",
-          h.strong.children("Close"),
-          " button. On mobile, the actions stay visible beneath the scrolling body behind a hairline divider; on desktop, they occupy the fixed footer. Consumers cannot add unrelated footer controls or extra CTAs. The primary action accepts ",
-          h.code('variant="primary"'),
-          " (default) or ",
-          h.code('variant="destructive"'),
-          ".",
+        effectOnly(
+          h.p.children(
+            "Adding ",
+            h.code("Actions"),
+            " selects exactly one Kumo primary action and an automatic ",
+            h.strong.children("Close"),
+            " button. On mobile, the actions stay visible beneath the scrolling body behind a hairline divider; on desktop, they occupy the fixed footer. Consumers cannot add unrelated footer controls or extra CTAs. The primary action accepts ",
+            h.code('variant: "primary"'),
+            " (default) or ",
+            h.code('variant: "destructive"'),
+            ".",
+          ),
         ),
         ComponentExample(h, {
           code: effectDemoCode("LayerDialogActionDemo"),
@@ -170,19 +182,21 @@ export default function Example() {
       ]),
       ComponentSection(h, [
         d.h2("Native forms"),
-        h.p.children(
-          h.code("Body"),
-          " and ",
-          h.code("Actions"),
-          " are separate slots, so the native ",
-          h.code("<form>"),
-          " belongs inside ",
-          h.code("Body"),
-          " while its submit button belongs in ",
-          h.code("Actions"),
-          ". Give the form an ID, then associate the primary action using its HTML ",
-          h.code("form"),
-          " attribute. This preserves built-in validation and supports uncontrolled form fields without React state.",
+        effectOnly(
+          h.p.children(
+            h.code("Body"),
+            " and ",
+            h.code("Actions"),
+            " are separate slots, so the native ",
+            h.code("<form>"),
+            " belongs inside ",
+            h.code("Body"),
+            " while its submit button belongs in ",
+            h.code("Actions"),
+            ". Give the form an ID, then associate the primary action using its HTML ",
+            h.code("form"),
+            " attribute. This preserves built-in validation and supports uncontrolled form fields without keeping their values in your model.",
+          ),
         ),
         ComponentExample(h, {
           code: effectDemoCode("LayerDialogFormDemo"),
@@ -205,46 +219,44 @@ export default function Example() {
       ]),
       ComponentSection(h, [
         d.h2("Focus"),
-        h.p.children(
-          "When the dialog opens, focus moves to the popup itself, so screen readers start at the title and a mobile sheet does not open the on-screen keyboard. When a dialog exists to collect one value, pass ",
-          h.code("initialFocus"),
-          " to ",
-          h.code("Content"),
-          " to focus that field instead. When the dialog closes, focus returns to the trigger; use ",
-          h.code("finalFocus"),
-          " to send it somewhere else.",
-        ),
-        d.code(
-          highlight(
-            "tsx",
-            `const nameRef = useRef<HTMLInputElement>(null);
-
-<LayerDialog.Root>
-  <LayerDialog.Trigger render={<Button>Rename</Button>} />
-  <LayerDialog.Content initialFocus={nameRef}>
-    <LayerDialog.Title>Rename project</LayerDialog.Title>
-    <LayerDialog.Body>
-      <Input ref={nameRef} label="Name" />
-    </LayerDialog.Body>
-    <LayerDialog.Actions>
-      <LayerDialog.Action>Rename</LayerDialog.Action>
-    </LayerDialog.Actions>
-  </LayerDialog.Content>
-</LayerDialog.Root>;`,
+        effectOnly(
+          h.p.children(
+            "When the dialog opens, focus moves to the popup itself, so screen readers start at the title and a mobile sheet does not open the on-screen keyboard. When the dialog closes, focus returns to the trigger. ",
+            h.code("Content"),
+            "’s ",
+            h.code("initialFocus"),
+            " and ",
+            h.code("finalFocus"),
+            " aren’t ported: a dialog that collects one value still opens with focus on the popup.",
           ),
         ),
-        h.p.children(
-          "Both props accept the same values as Base UI’s ",
-          h.code("Drawer.Popup"),
-          ": a ref, a boolean, or a function that receives the interaction type (",
-          h.code("mouse"),
-          ", ",
-          h.code("touch"),
-          ", ",
-          h.code("pen"),
-          ", or ",
-          h.code("keyboard"),
-          ") and returns the element to focus.",
+        d.code(
+          effectCode(
+            highlight(
+              "ts",
+              `LayerDialog.Root(h, {
+  children: (dialog) => [
+    LayerDialog.Trigger(h, dialog, { render: Button(h, { children: "Rename" }) }),
+    LayerDialog.Content(h, dialog, {
+      children: [
+        LayerDialog.Title(h, dialog, { children: "Rename project" }),
+        LayerDialog.Body(h, dialog, { children: Input(h, { label: "Name" }) }),
+        LayerDialog.Actions(h, dialog, {
+          children: LayerDialog.Action(h, dialog, { children: "Rename" }),
+        }),
+      ],
+    }),
+  ],
+});`,
+            ),
+          ),
+        ),
+        effectOnly(
+          h.p.children(
+            "Base UI’s ",
+            h.code("Drawer.Popup"),
+            " focus props (a ref, a boolean, or a function of the interaction type) have no Effect UI equivalent yet. Tab from the popup moves to the first field.",
+          ),
         ),
       ]),
       ComponentSection(h, [
@@ -263,16 +275,22 @@ export default function Example() {
       ]),
       ComponentSection(h, [
         d.h2("Multiple primary actions"),
-        h.p.children(
-          "Pass related actions through ",
-          h.code("LayerDialog.Action"),
-          "’s ",
-          h.code("menu"),
-          " prop. It renders a standardized split-button caret beside the action. Keep the automatic dismiss button separate. For example, ",
-          h.strong.children("Save and deploy"),
-          " can expose ",
-          h.strong.children("Save as draft"),
-          " without turning the footer into three peer actions.",
+        effectOnly(
+          h.p.children(
+            "Pass related actions through ",
+            h.code("LayerDialog.Action"),
+            "’s ",
+            h.code("menu"),
+            " prop, a function of the menu’s parts that returns ",
+            h.code("DropdownMenu.Item(h, menu, { … })"),
+            " views. It renders a standardized split-button caret beside the action; name it with ",
+            h.code("menuLabel"),
+            ". Keep the automatic dismiss button separate. For example, ",
+            h.strong.children("Save and deploy"),
+            " can expose ",
+            h.strong.children("Save as draft"),
+            " without turning the footer into three peer actions.",
+          ),
         ),
         h.p.children(
           "If the action is disabled and every item in ",
@@ -305,15 +323,17 @@ export default function Example() {
       ]),
       ComponentSection(h, [
         d.h2("Confirmation and destructive actions"),
-        h.p.children(
-          h.code("LayerDialog.Alert"),
-          " follows Base UI’s alert dialog: it supplies ",
-          h.code('role="alertdialog"'),
-          ", an automatic ",
-          h.strong.children("Cancel"),
-          ", no X, is always modal, and blocks backdrop and swipe dismissal. Escape still cancels, matching the ARIA alert dialog pattern.\nPass ",
-          h.code('variant="destructive"'),
-          " to the primary action when the confirmation is irreversible. Alerts that confirm a non-destructive but critical step keep the default primary styling.",
+        effectOnly(
+          h.p.children(
+            h.code("LayerDialog.Alert"),
+            " follows Base UI’s alert dialog: it supplies ",
+            h.code('role="alertdialog"'),
+            ", an automatic ",
+            h.strong.children("Cancel"),
+            ", no X, is always modal, and blocks backdrop and swipe dismissal. Escape still cancels, matching the ARIA alert dialog pattern.\nPass ",
+            h.code('variant: "destructive"'),
+            " to the primary action when the confirmation is irreversible. Alerts that confirm a non-destructive but critical step keep the default primary styling.",
+          ),
         ),
         ComponentExample(h, {
           code: effectDemoCode("LayerDialogAlertDemo"),
@@ -336,13 +356,15 @@ export default function Example() {
       ]),
       ComponentSection(h, [
         d.h2("Pending work"),
-        h.p.children(
-          h.code("dismissDisabled"),
-          " blocks every user-initiated dismissal together while asynchronous work is in flight. Programmatic closes, through ",
-          h.code("actionsRef.current.close()"),
-          " or a controlled ",
-          h.code("open"),
-          " prop, still work so a successful action can dismiss the dialog. The single primary action owns its separate loading or disabled state.",
+        effectOnly(
+          h.p.children(
+            h.code("dismissDisabled"),
+            " blocks every user-initiated dismissal together while asynchronous work is in flight. A controlled ",
+            h.code("open"),
+            " prop still closes the dialog, so a successful action can dismiss it (",
+            h.code("actionsRef"),
+            " isn’t ported). The single primary action owns its separate loading or disabled state.",
+          ),
         ),
         ComponentExample(h, {
           code: effectDemoCode("LayerDialogPendingDemo"),
@@ -351,10 +373,14 @@ export default function Example() {
       ]),
       ComponentSection(h, [
         d.h2("Cleanup"),
-        h.p.children(
-          "Put cleanup in ",
-          h.code("onOpenChange"),
-          ", rather than in a dismissal click handler, so it runs for X, Close, Escape, backdrop, and swipe.",
+        effectOnly(
+          h.p.children(
+            "Put cleanup in ",
+            h.code("update"),
+            ", for the message ",
+            h.code("onOpenChange"),
+            " returns, rather than in a dismissal click handler, so it runs for X, Close, Escape, backdrop, and swipe.",
+          ),
         ),
         ComponentExample(h, {
           code: effectDemoCode("LayerDialogCleanupDemo"),
@@ -363,57 +389,67 @@ export default function Example() {
       ]),
       ComponentSection(h, [
         d.h2("Localization"),
-        h.p.children(
-          "The dialog renders two strings of its own. Configure their application-wide defaults with ",
-          h.code("KumoLocaleProvider"),
-          ":",
-        ),
-        h.ul.children(
-          h.li.children(
-            h.code("layerDialog.close"),
-            " is used for the automatic X button and the default footer dismiss button. Default: “Close”.",
+        effectOnly(
+          h.p.children(
+            "The dialog renders two strings of its own. ",
+            h.code("KumoLocaleProvider"),
+            " isn’t ported, so set them on each dialog that needs other copy:",
           ),
-          h.li.children(
-            h.code("layerDialog.cancel"),
-            " is used for the default footer dismiss button inside an ",
-            h.code("Alert"),
-            ".",
+        ),
+        effectOnly(
+          h.ul.children(
+            h.li.children(
+              h.code("closeLabel"),
+              " on ",
+              h.code("Content"),
+              " names the automatic X button. Default: “Close”.",
+            ),
+            h.li.children(
+              h.code("dismissLabel"),
+              " on ",
+              h.code("Actions"),
+              " labels the footer dismiss button. Default: “Close”, or “Cancel” inside an ",
+              h.code("Alert"),
+              ".",
+            ),
           ),
         ),
         d.code(
-          highlight(
-            "tsx",
-            `<KumoLocaleProvider
-  translations={{
-    layerDialog: { close: "Schließen", cancel: "Abbrechen" },
-  }}
->
-  <App />
-</KumoLocaleProvider>`,
+          effectCode(
+            highlight(
+              "ts",
+              `LayerDialog.Content(h, dialog, {
+  closeLabel: "Schließen",
+  children: [
+    LayerDialog.Title(h, dialog, { children: "Einstellungen" }),
+    LayerDialog.Body(h, dialog, { children: [/* … */] }),
+    LayerDialog.Actions(h, dialog, {
+      dismissLabel: "Abbrechen",
+      children: LayerDialog.Action(h, dialog, { children: "Speichern" }),
+    }),
+  ],
+});`,
+            ),
           ),
         ),
-        h.p.children(
-          "Use ",
-          h.code("closeLabel"),
-          " on ",
-          h.code("Content"),
-          " or ",
-          h.code("dismissLabel"),
-          " on ",
-          h.code("Actions"),
-          " when one dialog needs custom copy; explicit props override provider defaults.",
+        effectOnly(
+          h.p.children(
+            "Wrap these views in a helper of your own to share translated copy across dialogs.",
+          ),
         ),
         d.h2("Desktop width"),
-        h.p.children(
-          "Desktop dialogs use ",
-          h.code('size="base"'),
-          " (576px) by default. Use ",
-          h.code("sm"),
-          " (448px), ",
-          h.code("lg"),
-          " (672px), or ",
-          h.code("xl"),
-          " (768px) when the content needs a different width. Mobile dialogs remain full-width at every size.",
+        effectOnly(
+          h.p.children(
+            "Desktop dialogs use ",
+            h.code('size: "base"'),
+            " (576px) by default. Use ",
+            h.code("sm"),
+            " (448px), ",
+            h.code("lg"),
+            " (672px), or ",
+            h.code("xl"),
+            " (768px) when the content needs a different width. Mobile dialogs remain full-width at every size.",
+          ),
         ),
         ComponentExample(h, {
           code: effectDemoCode("LayerDialogSizeDemo"),
@@ -422,10 +458,12 @@ export default function Example() {
       ]),
       ComponentSection(h, [
         d.h2("Desktop placement"),
-        h.p.children(
-          "Desktop dialogs center by default. Use the narrow ",
-          h.code('verticalAlign="top"'),
-          " override only when its content benefits from top alignment; mobile remains a bottom sheet.",
+        effectOnly(
+          h.p.children(
+            "Desktop dialogs center by default. Use the narrow ",
+            h.code('verticalAlign: "top"'),
+            " override only when its content benefits from top alignment; mobile remains a bottom sheet.",
+          ),
         ),
         ComponentExample(h, {
           code: effectDemoCode("LayerDialogTopAlignDemo"),
@@ -446,18 +484,22 @@ export default function Example() {
         d.h2("API Reference"),
         d.h3("LayerDialog.Root"),
         h.p,
-        h.p.children(
-          "Controls the open state. Accepts every Base UI Drawer root prop, including\n",
-          h.code("open"),
-          ", ",
-          h.code("defaultOpen"),
-          ", ",
-          h.code("onOpenChange"),
-          ", ",
-          h.code("modal"),
-          ", and ",
-          h.code("actionsRef"),
-          ". Doesn’t\nrender its own HTML element.",
+        effectOnly(
+          h.p.children(
+            "Controls the open state, with\n",
+            h.code("open"),
+            ", ",
+            h.code("defaultOpen"),
+            ", ",
+            h.code("onOpenChange"),
+            " (returns a message), ",
+            h.code("modal"),
+            ", and ",
+            h.code("disablePointerDismissal"),
+            ". ",
+            h.code("children"),
+            " is a function of the dialog’s parts, which every part takes as its second argument. Doesn’t\nrender its own HTML element.",
+          ),
         ),
         h.p,
         h.div
@@ -581,18 +623,24 @@ export default function Example() {
         }),
         d.h3("LayerDialog.Action"),
         h.p,
-        h.p.children(
-          "The primary action. Renders a Kumo ",
-          h.code("Button"),
-          " and accepts standard button\nattributes such as ",
-          h.code("onClick"),
-          ", ",
-          h.code("disabled"),
-          ", and ",
-          h.code("type"),
-          ". Pass menu items through\n",
-          h.code("menu"),
-          " to render a matching split-button menu.",
+        effectOnly(
+          h.p.children(
+            "The primary action. Renders a Kumo ",
+            h.code("Button"),
+            " and takes ",
+            h.code("onClick"),
+            " (a message), ",
+            h.code("disabled"),
+            ", ",
+            h.code("loading"),
+            ", ",
+            h.code("type"),
+            ", and ",
+            h.code("form"),
+            ". Pass a function of the menu’s parts as\n",
+            h.code("menu"),
+            " to render a matching split-button menu.",
+          ),
         ),
         h.p,
         PropsTable(h, {

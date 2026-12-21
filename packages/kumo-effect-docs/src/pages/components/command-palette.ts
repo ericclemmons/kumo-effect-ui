@@ -12,7 +12,12 @@ import {
   CommandPaletteResultItemDemo,
   CommandPaletteSimpleDemo,
 } from "../../demos/CommandPaletteDemo.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -55,15 +60,20 @@ import { CommandPalette } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         h.p,
-        h.p.children(
-          "CommandPalette is a compound component built on Base UI’s Autocomplete\nprimitive. It provides accessible keyboard navigation and customizable\nstyling for command palette interfaces.",
+        effectOnly(
+          h.p.children(
+            "CommandPalette is a compound component built on the kit’s Dialog and an inline\nAutocomplete. Its parts are functions of the palette’s parts. It provides accessible\nkeyboard navigation and customizable styling for command palette interfaces.",
+          ),
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `import { useState } from "react";
-import { CommandPalette } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Button, CommandPalette } from "@kumo-effect/kumo";
+import { Schema } from "effect";
+import { UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 
 interface Item {
   id: string;
@@ -75,41 +85,53 @@ const items: Item[] = [
   { id: "2", title: "Open Settings" },
 ];
 
-export default function Example() {
-  const [open, setOpen] = useState(false);
-  const [search, setSearch] = useState("");
+const Message = UiSchema.TaggedEnum({
+  ChangedOpen: { open: Schema.Boolean },
+  ChangedSearch: { search: Schema.String },
+});
 
-  return (
-    <>
-      <button onClick={() => setOpen(true)}>Open</button>
-      <CommandPalette.Root
-        open={open}
-        onOpenChange={setOpen}
-        items={items}
-        value={search}
-        onValueChange={setSearch}
-        itemToStringValue={(item) => item.title}
-        getSelectableItems={(items) => items}
-      >
-        <CommandPalette.Input placeholder="Search..." />
-        <CommandPalette.List>
-          <CommandPalette.Results>
-            {(item) => (
-              <CommandPalette.Item
-                key={item.id}
-                value={item}
-                onClick={() => setOpen(false)}
-              >
-                {item.title}
-              </CommandPalette.Item>
-            )}
-          </CommandPalette.Results>
-          <CommandPalette.Empty>No results</CommandPalette.Empty>
-        </CommandPalette.List>
-      </CommandPalette.Root>
-    </>
-  );
-}`,
+export const Example = Html.component({
+  name: "Example",
+  props: Schema.Struct({}),
+  model: Schema.Struct({ open: Schema.Boolean, search: Schema.String }),
+  message: Message,
+}).make({
+  init: () => ({ open: false, search: "" }),
+  update: {
+    ChangedOpen: ($, { open }) => $.evolve({ open }),
+    ChangedSearch: ($, { search }) => $.evolve({ search }),
+  },
+  view: (h, { open, search }) =>
+    h.div.children(
+      Button(h, { onClick: Message.ChangedOpen({ open: true }), children: "Open" }),
+      CommandPalette.Root(h, {
+        open,
+        onOpenChange: (open) => Message.ChangedOpen({ open }),
+        items,
+        value: search,
+        onValueChange: (search) => Message.ChangedSearch({ search }),
+        itemToStringValue: (item) => item.title,
+        getSelectableItems: (items) => items,
+        children: (palette) => [
+          CommandPalette.Input(h, palette, { placeholder: "Search..." }),
+          CommandPalette.List(h, {
+            children: [
+              CommandPalette.Results<any, Item>(h, palette, {
+                children: (item) =>
+                  CommandPalette.Item(h, palette, {
+                    value: item,
+                    onClick: Message.ChangedOpen({ open: false }),
+                    children: item.title,
+                  }),
+              }),
+              CommandPalette.Empty(h, palette, { children: "No results" }),
+            ],
+          }),
+        ],
+      }),
+    ),
+});`,
+            ),
           ),
         ),
       ]),
@@ -207,13 +229,19 @@ export default function Example() {
         d.h3("CommandPalette.List"),
         h.p.children("Scrollable container for results."),
         d.h3("CommandPalette.Results"),
-        h.p.children("Render prop iterator for items/groups."),
+        effectOnly(
+          h.p.children(
+            "Calls its function with each filtered group (or item, for a flat list).",
+          ),
+        ),
         d.h3("CommandPalette.Group"),
         h.p.children("Category grouping container."),
         d.h3("CommandPalette.GroupLabel"),
         h.p.children("Section header text within a group."),
         d.h3("CommandPalette.Items"),
-        h.p.children("Render prop iterator for items within a group."),
+        effectOnly(
+          h.p.children("Calls its function with each item within a group."),
+        ),
         d.h3("CommandPalette.Item"),
         h.p.children("Basic selectable item."),
         d.h3("CommandPalette.ResultItem"),
@@ -236,77 +264,92 @@ export default function Example() {
       ComponentSection(h, [
         d.h2("API Reference"),
         d.h3("CommandPalette.Root Props"),
-        PropsTable(h, {
-          documentedProps: {
-            open: {
-              type: "boolean",
-              description: "Whether the dialog is open.",
-              required: true,
+        effectOnly(
+          PropsTable(h, {
+            documentedProps: {
+              open: {
+                type: "boolean",
+                description: "Whether the dialog is open.",
+                required: true,
+              },
+              onOpenChange: {
+                type: "(open: boolean) => M | undefined",
+                description:
+                  "Returns the message to send when the dialog requests a change to its open state.",
+                required: true,
+              },
+              onBackdropClick: {
+                type: "View.Handler<M, Html.PointerPayload>",
+                description:
+                  "Message sent when the backdrop is clicked. Without it, a backdrop click closes the dialog.",
+              },
+              items: {
+                type: "ReadonlyArray<TGroup>",
+                description:
+                  "Items or groups (with an `items` array) to search.",
+                required: true,
+              },
+              value: {
+                type: "string",
+                description: "Controlled search query.",
+              },
+              onValueChange: {
+                type: "(value: string) => M | undefined",
+                description:
+                  "Returns the message to send when the search query changes.",
+              },
+              itemToStringValue: {
+                type: "(item: TGroup) => string",
+                description: "Returns the string representation of an item.",
+              },
+              filter: {
+                type: "(item: TItem, query: string) => boolean",
+                description:
+                  "Returns whether an item matches the query. Defaults to showing every item.",
+              },
+              onItemHighlighted: {
+                type: "(item: TItem | undefined, details: { reason: string; index: number }) => M | undefined",
+                description:
+                  "Returns the message to send when the highlighted item changes.",
+              },
+              onSelect: {
+                type: "(item: TItem, options: { newTab: boolean }) => M | undefined",
+                description:
+                  "Returns the message to send when an item is selected with Cmd/Ctrl+Enter. Requires `getSelectableItems`.",
+              },
+              getSelectableItems: {
+                type: "(items: ReadonlyArray<TGroup>) => ReadonlyArray<TItem>",
+                description:
+                  "Returns selectable items from the search results.",
+              },
+              children: {
+                type: "(palette: CommandPaletteParts) => ReadonlyArray<View.Input<M, any>>",
+                description:
+                  "Command palette content, drawn with the palette’s parts.",
+                required: true,
+              },
             },
-            onOpenChange: {
-              type: "(open: boolean) => void",
-              description:
-                "Called when the dialog requests a change to its open state.",
-              required: true,
-            },
-            onBackdropClick: {
-              type: "(e: React.MouseEvent) => void",
-              description: "Called when the backdrop is clicked.",
-            },
-            items: {
-              type: "TGroup[]",
-              description: "Items or groups to search.",
-              required: true,
-            },
-            value: { type: "string", description: "Controlled search query." },
-            onValueChange: {
-              type: "(value: string) => void",
-              description: "Called when the search query changes.",
-            },
-            itemToStringValue: {
-              type: "(item: TGroup) => string",
-              description: "Returns the string representation of an item.",
-            },
-            filter: {
-              type: "(item: TGroup, query: string) => boolean",
-              description: "Returns whether an item matches the query.",
-            },
-            onItemHighlighted: {
-              type: 'CommandPaletteRootProps<TGroup, TItem>["onItemHighlighted"]',
-              description: "Called when the highlighted item changes.",
-            },
-            onSelect: {
-              type: "(item: TItem, options: { newTab: boolean }) => void",
-              description: "Called when an item is selected.",
-            },
-            getSelectableItems: {
-              type: "(items: TGroup[]) => TItem[]",
-              description: "Returns selectable items from the search results.",
-            },
-            children: {
-              type: "ReactNode",
-              description: "Command palette content.",
-              required: true,
-            },
-          },
-        }),
+          }),
+        ),
         d.h3("CommandPalette.ResultItem Props"),
         d.code(
-          highlight(
-            "tsx",
-            `interface CommandPaletteResultItemProps<T> {
+          effectCode(
+            highlight(
+              "ts",
+              `interface CommandPaletteResultItemProps<M, T> {
   value: T;
   title: string;
-  breadcrumbs?: string[];
-  titleHighlights?: [number, number][];
-  breadcrumbHighlights?: [number, number][][];
+  breadcrumbs?: ReadonlyArray<string>;
+  titleHighlights?: ReadonlyArray<[number, number]>;
+  breadcrumbHighlights?: ReadonlyArray<ReadonlyArray<[number, number]>>;
   description?: string;
-  icon?: React.ReactNode;
-  onClick: (e: React.MouseEvent) => void;
+  icon?: Children<M>;
+  onClick?: View.Handler<M, Html.PointerPayload>; // a message
   showArrow?: boolean; // default: true
   external?: boolean; // shows external link icon
   nonInteractive?: boolean;
 }`,
+            ),
           ),
         ),
       ]),

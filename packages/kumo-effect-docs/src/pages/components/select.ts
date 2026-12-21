@@ -70,22 +70,38 @@ import { Select } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Select } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Select } from "@kumo-effect/kumo";
+import { Schema } from "effect";
+import { UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 
-export default function Example() {
-  const [value, setValue] = useState("apple");
+const Message = UiSchema.TaggedEnum({
+  Changed: { value: Schema.String },
+});
 
-  return (
-    <Select
-      label="Favorite Fruit"
-      value={value}
-      onValueChange={(v) => setValue(v ?? "apple")}
-      items={{ apple: "Apple", banana: "Banana", cherry: "Cherry" }}
-    />
-  );
-}`,
+export const Example = Html.component({
+  name: "Example",
+  props: Schema.Struct({}),
+  model: Schema.Struct({ value: Schema.String }),
+  message: Message,
+}).make({
+  init: () => ({ value: "apple" }),
+  update: ($, message) =>
+    Message.match(message, {
+      Changed: ({ value }) => $.set({ value }),
+    }),
+  view: (h, { value }) =>
+    Select(h, {
+      label: "Favorite Fruit",
+      value,
+      onValueChange: (v: string | null) => Message.Changed({ value: v ?? "apple" }),
+      items: { apple: "Apple", banana: "Banana", cherry: "Cherry" },
+    }),
+});`,
+            ),
           ),
         ),
       ]),
@@ -173,13 +189,18 @@ export default function Example() {
           "Use the `placeholder` prop to show text when no value is selected. When using\n`renderValue` to customize the display of selected values, the placeholder is\nshown instead of calling `renderValue` when the value is `null`.",
         ),
         d.code(
-          highlight(
-            "tsx",
-            `<Select
-  placeholder="Select a user..."
-  value={user}
-  renderValue={(user) => user.name} // Only called when user is not null
-/>`,
+          effectCode(
+            highlight(
+              "ts",
+              `Select(h, {
+  placeholder: "Select a user...",
+  value: model.userId,
+  // Only called when a user is selected
+  renderValue: (id: string) => users.find((user) => user.id === id)?.name,
+  children: (select) =>
+    users.map((user) => Select.Option(h, select, { value: user.id, children: user.name })),
+});`,
+            ),
           ),
         ),
         ComponentExample(h, {
@@ -201,8 +222,8 @@ export default function Example() {
 
       ComponentSection(h, [
         d.h3("Custom Rendering"),
-        ...d.jsxP(
-          "Use `renderValue` to customize how the selected value appears in the trigger\nbutton. This is useful when working with complex object data structures\ninstead of simple string values.",
+        ...d.effectJsxP(
+          "Use `renderValue` to customize how the selected value appears in the trigger\nbutton. Values are strings, so for object data select the object's key and look\nthe object up in `renderValue`.",
         ),
         ComponentExample(h, {
           code: effectDemoCode("SelectCustomRenderingDemo"),
@@ -211,31 +232,31 @@ export default function Example() {
         ...d.jsxP(
           "The `renderValue` function is only called when a value is selected. Use\n`placeholder` to define what to show when no value is selected.",
         ),
-        ...d.jsxP(
-          "Select compares value with items to find which one is selected. For object\nitems, it will compare if the object is the same reference not by value by\ndefault. If you want to compare object items by value, you can use\n`isItemEqualToValue` prop.",
+        ...d.effectJsxP(
+          "Select finds the selected option by comparing string values, so object values\nand `isItemEqualToValue` aren't ported. Use each object's key as the option's\n`value`.",
         ),
         d.code(
-          highlight(
-            "tsx",
-            `<Select
-  className="w-[200px]"
-  placeholder="Select a language..."
-  renderValue={(v) => (
-    <span>
-      {v.emoji} {v.label}
-    </span>
-  )}
-  value={value}
-  onValueChange={(v) => setValue(v)}
-  // Provides custom comparison logic
-  isItemEqualToValue={(item, value) => item.value === value.value}
->
-  {languages.map((language) => (
-    <Select.Option key={language.value} value={language}>
-      {language.emoji} {language.label}
-    </Select.Option>
-  ))}
-</Select>`,
+          effectCode(
+            highlight(
+              "ts",
+              `Select(h, {
+  className: "w-[200px]",
+  placeholder: "Select a language...",
+  renderValue: (code: string) => {
+    const language = languages.find((l) => l.value === code);
+    return h.span.children(\`\${language?.emoji} \${language?.label}\`);
+  },
+  value: model.language,
+  onValueChange: (code: string) => Message.Changed({ language: code }),
+  children: (select) =>
+    languages.map((language) =>
+      Select.Option(h, select, {
+        value: language.value,
+        children: \`\${language.emoji} \${language.label}\`,
+      }),
+    ),
+});`,
+            ),
           ),
         ),
       ]),
@@ -268,18 +289,21 @@ export default function Example() {
           "Enable multiple selection with the `multiple` prop. The value becomes an array\nof selected items. Use `placeholder` for the empty state and `renderValue` to\ncustomize how selections are displayed.",
         ),
         d.code(
-          highlight(
-            "tsx",
-            `<Select
-  multiple
-  placeholder="Select columns..."
-  value={selectedColumns}
-  renderValue={(columns) => columns.join(", ")}
-  onValueChange={setSelectedColumns}
->
-  <Select.Option value="name">Name</Select.Option>
-  <Select.Option value="email">Email</Select.Option>
-</Select>`,
+          effectCode(
+            highlight(
+              "ts",
+              `Select(h, {
+  multiple: true,
+  placeholder: "Select columns...",
+  value: model.selectedColumns,
+  renderValue: (columns: ReadonlyArray<string>) => columns.join(", "),
+  onValueChange: (columns: ReadonlyArray<string>) => Message.ColumnsChanged({ columns }),
+  children: (select) => [
+    Select.Option(h, select, { value: "name", children: "Name" }),
+    Select.Option(h, select, { value: "email", children: "Email" }),
+  ],
+});`,
+            ),
           ),
         ),
         ComponentExample(h, {

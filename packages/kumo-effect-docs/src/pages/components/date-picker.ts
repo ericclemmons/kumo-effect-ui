@@ -15,7 +15,12 @@ import {
   DatePickerRangeWithPresetsDemo,
   DatePickerSingleDemo,
 } from "../../demos/DatePickerDemo.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -47,12 +52,12 @@ export default definePage({
         ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import {
-  DatePicker,
-  type DateRange,
-} from "@cloudflare/kumo/components/date-picker";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { DatePicker, type DateRange } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -63,16 +68,35 @@ export default definePage({
           "DatePicker supports three selection modes: `single`, `multiple`, and `range`.",
         ),
         d.code(
-          highlight(
-            "tsx",
-            `import { useState } from "react";
-import { DatePicker } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { DatePicker } from "@kumo-effect/kumo";
+import { Schema } from "effect";
+import { UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 
-export default function Example() {
-  const [date, setDate] = useState<Date>();
+const Message = UiSchema.TaggedEnum({ Picked: { time: Schema.Number } });
 
-  return <DatePicker mode="single" selected={date} onChange={setDate} />;
-}`,
+export const Example = Html.component({
+  name: "Example",
+  props: Schema.Struct({}),
+  model: Schema.Struct({ date: Schema.NullOr(Schema.Number) }),
+  message: Message,
+}).make({
+  init: () => ({ date: null }),
+  update: ($, message) =>
+    Message.match(message, {
+      Picked: ({ time }) => $.set({ date: time }),
+    }),
+  view: (h, { date }) =>
+    DatePicker(h, {
+      mode: "single",
+      selected: date === null ? undefined : new Date(date),
+      onChange: (d) => (d ? Message.Picked({ time: d.getTime() }) : undefined),
+    }),
+});`,
+            ),
           ),
         ),
       ]),
@@ -97,8 +121,8 @@ export default function Example() {
         }),
 
         d.h3("Date Range Selection"),
-        ...d.jsxP(
-          "Select a continuous range of dates. Works well with `numberOfMonths={2}` for a\nside-by-side view. Multi-month views hide dates outside each month so dates are\nnot duplicated between panels. Set `showOutsideDays` to display them.",
+        ...d.effectJsxP(
+          "Select a continuous range of dates. Works well with `numberOfMonths: 2` for a\nside-by-side view. Multi-month views hide dates outside each month so dates are\nnot duplicated between panels. Set `showOutsideDays` to display them.",
         ),
         ComponentExample(h, {
           code: effectDemoCode("DatePickerRangeDemo"),
@@ -115,8 +139,8 @@ export default function Example() {
         }),
 
         d.h3("Month and Year Dropdowns"),
-        ...d.jsxP(
-          'Set `captionLayout="dropdown"` to jump straight to a month and year. Use\n`startMonth` and `endMonth` to bound the years.',
+        ...d.effectJsxP(
+          'Set `captionLayout: "dropdown"` to jump straight to a month and year. Use\n`startMonth` and `endMonth` to bound the years.',
         ),
         ComponentExample(h, {
           code: effectDemoCode("DatePickerDropdownCaptionDemo"),
@@ -166,32 +190,52 @@ export default function Example() {
           "Here’s a complete example showing how to compose DatePicker with Popover:",
         ),
         d.code(
-          highlight(
-            "tsx",
-            `import { useState } from "react";
-import { DatePicker, Popover, Button } from "@cloudflare/kumo";
-import { CalendarDotsIcon } from "@phosphor-icons/react";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Button, DatePicker, Popover } from "@kumo-effect/kumo";
+import { CalendarDotsIcon } from "@kumo-effect/kumo/icons/CalendarDots";
+import { Schema } from "effect";
+import { UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 
-export function DatePickerDropdown() {
-  const [date, setDate] = useState<Date>();
+const Message = UiSchema.TaggedEnum({ Picked: { time: Schema.Number } });
 
-  return (
-    <Popover>
-      <Popover.Trigger
-        render={<Button variant="outline" icon={CalendarDotsIcon} />}
-      >
-        {date ? date.toLocaleDateString() : "Pick a date"}
-      </Popover.Trigger>
-      <Popover.Content className="p-3">
-        <DatePicker
-          mode="single"
-          selected={date}
-          onChange={(d) => setDate(d)}
-        />
-      </Popover.Content>
-    </Popover>
-  );
-}`,
+export const DatePickerDropdown = Html.component({
+  name: "DatePickerDropdown",
+  props: Schema.Struct({}),
+  model: Schema.Struct({ date: Schema.NullOr(Schema.Number) }),
+  message: Message,
+}).make({
+  init: () => ({ date: null }),
+  update: ($, message) =>
+    Message.match(message, {
+      Picked: ({ time }) => $.set({ date: time }),
+    }),
+  view: (h, model) => {
+    const date = model.date === null ? undefined : new Date(model.date);
+    return Popover.Root(h, {
+      children: (popover) => [
+        Popover.Trigger(h, popover, {
+          render: Button(h, {
+            variant: "outline",
+            icon: CalendarDotsIcon,
+            children: date ? date.toLocaleDateString() : "Pick a date",
+          }),
+        }),
+        Popover.Content(h, popover, {
+          className: "p-3",
+          children: DatePicker(h, {
+            mode: "single",
+            selected: date,
+            onChange: (d) => (d ? Message.Picked({ time: d.getTime() }) : undefined),
+          }),
+        }),
+      ],
+    });
+  },
+});`,
+            ),
           ),
         ),
       ]),
@@ -199,7 +243,11 @@ export function DatePickerDropdown() {
       ComponentSection(h, [
         d.h2("API Reference"),
         h.p,
-        h.p.children("DatePicker forwards all props to"),
+        effectOnly(
+          h.p.children(
+            "DatePicker redraws the calendar of react-day-picker 9 and takes most of the props of",
+          ),
+        ),
         h.a
           .attrs({
             href: "https://daypicker.dev/api/interfaces/PropsBase",
@@ -207,56 +255,64 @@ export function DatePickerDropdown() {
             rel: "noopener noreferrer",
           })
           .children(h.p.children("react-day-picker")),
-        h.p.children(". Key props include:"),
+        effectOnly(
+          h.p.children(
+            ", with callbacks that return messages. Key props include:",
+          ),
+        ),
         h.p,
-        PropsTable(h, {
-          documentedProps: {
-            mode: {
-              type: '"single" | "multiple" | "range"',
-              description: "Selection mode.",
-              required: true,
+        effectOnly(
+          PropsTable(h, {
+            documentedProps: {
+              mode: {
+                type: '"single" | "multiple" | "range"',
+                description: "Selection mode.",
+                required: true,
+              },
+              selected: {
+                type: "Date | ReadonlyArray<Date> | DateRange",
+                description:
+                  "Selected date or dates, depending on mode. Controlled when `onChange` is set; otherwise the initial selection.",
+              },
+              onChange: {
+                type: "(value) => M | undefined",
+                description:
+                  "Returns the message to send when the selection changes. The value's type depends on mode.",
+              },
+              numberOfMonths: {
+                type: "number",
+                default: "1",
+                description: "Number of months to display.",
+              },
+              disabled: {
+                type: "Matcher | ReadonlyArray<Matcher>",
+                description: "Dates that cannot be selected.",
+              },
+              min: {
+                type: "number",
+                description:
+                  "Minimum selection size in multiple or range mode.",
+              },
+              max: {
+                type: "number",
+                description:
+                  "Maximum selection size in multiple or range mode.",
+              },
+              footer: {
+                type: "Children<M>",
+                description: "Content rendered below the calendar.",
+              },
+              captionLayout: {
+                type: '"label" | "dropdown" | "dropdown-months" | "dropdown-years"',
+                description: "Month and year dropdowns in the caption.",
+              },
+              className: {
+                type: "string",
+                description: "Additional CSS classes.",
+              },
             },
-            selected: {
-              type: "Date | Date[] | DateRange",
-              description:
-                "Currently selected date or dates, depending on mode.",
-            },
-            onChange: {
-              type: 'DatePickerProps["onChange"]',
-              description:
-                "Called when the selection changes. The callback type depends on mode.",
-            },
-            numberOfMonths: {
-              type: "number",
-              default: "1",
-              description: "Number of months to display.",
-            },
-            disabled: {
-              type: "Matcher | Matcher[]",
-              description: "Dates that cannot be selected.",
-            },
-            min: {
-              type: "number",
-              description: "Minimum selection size in multiple or range mode.",
-            },
-            max: {
-              type: "number",
-              description: "Maximum selection size in multiple or range mode.",
-            },
-            footer: {
-              type: "ReactNode",
-              description: "Content rendered below the calendar.",
-            },
-            locale: {
-              type: "Locale",
-              description: "date-fns locale for internationalization.",
-            },
-            className: {
-              type: "string",
-              description: "Additional CSS classes.",
-            },
-          },
-        }),
+          }),
+        ),
         h.p.class("mt-4 text-kumo-subtle text-sm"),
         h.p.children("See the"),
         h.a
@@ -266,11 +322,15 @@ export function DatePickerDropdown() {
             rel: "noopener noreferrer",
           })
           .children(h.p.children("react-day-picker documentation")),
-        h.p.children("for the full API."),
+        effectOnly(
+          h.p.children(
+            "for what each prop does. Not ported: locales (labels are en-US), week numbers, custom components and formatters, time zones and RTL.",
+          ),
+        ),
         h.p,
         d.h3("Differences from react-day-picker"),
-        ...d.jsxP(
-          "For consistency with other Kumo form components, DatePicker uses `onChange` instead of react-day-picker’s `onSelect`.\nFull type inference is preserved — TypeScript will correctly narrow the callback signature based on the `mode` prop.",
+        ...d.effectJsxP(
+          "For consistency with other Kumo form components, DatePicker uses `onChange` instead of react-day-picker’s `onSelect`, and it returns the message to send.\nTypeScript narrows the value `onChange` receives based on the `mode` prop. Days are local dates.",
         ),
       ]),
     ];

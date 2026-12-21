@@ -17,7 +17,12 @@ import {
   PopoverWithCloseDemo,
 } from "../../demos/PopoverDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -58,26 +63,32 @@ import { Popover } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Popover, Button } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Button, Popover } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return (
-    <Popover.Root>
-      <Popover.Trigger render={<Button />}>Open</Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Positioner>
-          <Popover.Popup>
-            <Popover.Arrow />
-            <Popover.Title>Popover Title</Popover.Title>
-            <Popover.Description>Popover content goes here.</Popover.Description>
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
-  );
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  Popover.Root(h, {
+    children: (popover) => [
+      Popover.Trigger(h, popover, { render: Button(h, { children: "Open" }) }),
+      Popover.Portal(h, popover, {
+        children: Popover.Positioner(h, popover, {
+          children: Popover.Popup(h, popover, {
+            children: [
+              Popover.Arrow(h, popover),
+              Popover.Title(h, popover, { children: "Popover Title" }),
+              Popover.Description(h, popover, {
+                children: "Popover content goes here.",
+              }),
+            ],
+          }),
+        }),
+      }),
+    ],
+  });`,
+            ),
           ),
         ),
       ]),
@@ -248,12 +259,14 @@ export default function Example() {
         }),
         d.h3("Positioning"),
         h.p,
-        h.p.children(
-          "Use the ",
-          h.code("side"),
-          " prop on ",
-          h.code("Popover.Positioner"),
-          " to control where the popover\nappears relative to the trigger.",
+        effectOnly(
+          h.p.children(
+            "Use the ",
+            h.code("side"),
+            " prop on ",
+            h.code("Popover.Root"),
+            " to control where the popover\nappears relative to the trigger.",
+          ),
         ),
         h.p,
         ComponentExample(h, {
@@ -286,16 +299,20 @@ export default function Example() {
         }),
         d.h3("Virtual Anchor"),
         h.p,
-        h.p.children(
-          "Use the ",
-          h.code("anchor"),
-          " prop on ",
-          h.code("Popover.Positioner"),
-          " to position the popover against\nan element other than the trigger, or against a virtual point (e.g., a\n",
-          h.code("DOMRect"),
-          " from ",
-          h.code("getBoundingClientRect()"),
-          "). This is useful when the trigger and\nthe desired anchor are in different component trees.",
+        effectOnly(
+          h.p.children(
+            "Use the ",
+            h.code("anchor"),
+            " prop on ",
+            h.code("Popover.Root"),
+            " to position the popover against\nan element other than the trigger (pass its ",
+            h.code("id"),
+            "), or against a virtual point (a rectangle\n",
+            h.code("{ x, y, width, height }"),
+            " in viewport pixels, such as a ",
+            h.code("getBoundingClientRect()"),
+            " kept in your model). This is useful when the trigger and\nthe desired anchor are in different views.",
+          ),
         ),
         h.p,
         ComponentExample(h, {
@@ -306,8 +323,18 @@ export default function Example() {
       ComponentSection(h, [
         d.h2("API Reference"),
         d.h3("Popover.Root"),
-        h.p.children(
-          "The root component that manages the popover’s open state.",
+        effectOnly(
+          h.p.children(
+            "The root view that manages the popover’s open state and its placement (",
+            h.code("side"),
+            ", ",
+            h.code("align"),
+            ", offsets, ",
+            h.code("anchor"),
+            "). ",
+            h.code("children"),
+            " is a function of the popover’s parts.",
+          ),
         ),
         PropsTable(h, { component: "Popover", effect: effectProps("Popover") }),
         d.h3("Popover.Trigger"),
@@ -324,12 +351,14 @@ export default function Example() {
         }),
         d.h3("Popover.Portal"),
         h.p,
-        h.p.children(
-          "Renders the popover outside the application DOM hierarchy. It uses the\ncontainer from ",
-          h.code("KumoPortalProvider"),
-          " by default and accepts a ",
-          h.code("container"),
-          " prop\nto override it.",
+        effectOnly(
+          h.p.children(
+            "Draws the popover in the top layer, in place, while it’s open. ",
+            h.code("KumoPortalProvider"),
+            " and the ",
+            h.code("container"),
+            " prop\naren’t ported.",
+          ),
         ),
         h.p,
         PropsTable(h, {
@@ -344,14 +373,18 @@ export default function Example() {
         }),
         d.h3("Popover.Positioner"),
         h.p,
-        h.p.children(
-          "Positions the popup relative to its trigger or an ",
-          h.code("anchor"),
-          ". Use ",
-          h.code("side"),
-          ",\n",
-          h.code("align"),
-          ", and their offset props to control placement.",
+        effectOnly(
+          h.p.children(
+            "Positions the popup relative to its trigger or an ",
+            h.code("anchor"),
+            ". Pass ",
+            h.code("side"),
+            ",\n",
+            h.code("align"),
+            ", and their offset props to ",
+            h.code("Popover.Root"),
+            ", which owns placement.",
+          ),
         ),
         h.p,
         PropsTable(h, {

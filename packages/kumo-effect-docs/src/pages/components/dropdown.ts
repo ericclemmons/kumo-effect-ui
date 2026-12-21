@@ -15,7 +15,12 @@ import {
   DropdownOnClickDemo,
 } from "../../demos/DropdownDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -59,32 +64,42 @@ import { DropdownMenu } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { DropdownMenu, Button } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Button, DropdownMenu } from "@kumo-effect/kumo";
+import { UiSchema } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return (
-    <DropdownMenu>
-      <DropdownMenu.Trigger render={<Button>Menu</Button>} />
-      <DropdownMenu.Content>
-        <DropdownMenu.Item onClick={() => console.log("edit")}>
-          Edit
-        </DropdownMenu.Item>
-        <DropdownMenu.Item onClick={() => console.log("duplicate")}>
-          Duplicate
-        </DropdownMenu.Item>
-        <DropdownMenu.Separator />
-        <DropdownMenu.Item
-          variant="danger"
-          onClick={() => console.log("delete")}
-        >
-          Delete
-        </DropdownMenu.Item>
-      </DropdownMenu.Content>
-    </DropdownMenu>
-  );
-}`,
+const Message = UiSchema.TaggedEnum({
+  ClickedEdit: {},
+  ClickedDuplicate: {},
+  ClickedDelete: {},
+});
+type Message = typeof Message.Type;
+
+export const Example = (h: Html.H<Message>) =>
+  DropdownMenu.Root(h, {
+    children: (menu) => [
+      DropdownMenu.Trigger(h, menu, { render: Button(h, { children: "Menu" }) }),
+      DropdownMenu.Content(h, menu, {
+        children: [
+          DropdownMenu.Item(h, menu, { onClick: Message.ClickedEdit(), children: "Edit" }),
+          DropdownMenu.Item(h, menu, {
+            onClick: Message.ClickedDuplicate(),
+            children: "Duplicate",
+          }),
+          DropdownMenu.Separator(h, menu),
+          DropdownMenu.Item(h, menu, {
+            variant: "danger",
+            onClick: Message.ClickedDelete(),
+            children: "Delete",
+          }),
+        ],
+      }),
+    ],
+  });`,
+            ),
           ),
         ),
       ]),
@@ -98,12 +113,16 @@ export default function Example() {
         }),
         d.h3("Inset Items"),
         h.p,
-        h.p.children(
-          "When any item in a menu has an icon, items without one (including labels)\nare inset automatically so their text lines up. Use ",
-          h.code("inset"),
-          " to force the\ninset when automatic detection can’t see the icon, for example when an item\nrenders its own content through ",
-          h.code("render"),
-          ".",
+        effectOnly(
+          h.p.children(
+            "When any item in a menu has an ",
+            h.code("icon"),
+            ", items without one (including labels)\nare inset automatically so their text lines up. Use ",
+            h.code("inset"),
+            " to force the\ninset when automatic detection can’t see the icon, for example when an item\ndraws its icon inside ",
+            h.code("children"),
+            ".",
+          ),
         ),
         h.p,
         ComponentExample(h, {
@@ -112,12 +131,16 @@ export default function Example() {
         }),
         d.h3("Handling Item Clicks"),
         h.p,
-        h.p.children(
-          "Use ",
-          h.code("onClick"),
-          " on ",
-          h.code("DropdownMenu.Item"),
-          " to handle actions. Each item receives a standard React mouse event handler.",
+        effectOnly(
+          h.p.children(
+            "Use ",
+            h.code("onClick"),
+            " on ",
+            h.code("DropdownMenu.Item"),
+            " to handle actions. It’s the message to send when the item is picked (or a function that returns one); handle it in ",
+            h.code("update"),
+            ".",
+          ),
         ),
         h.p,
         ComponentExample(h, {
@@ -158,10 +181,14 @@ export default function Example() {
         }),
         d.h3("Custom Trigger with Avatar"),
         h.p,
-        h.p.children(
-          "Use the ",
-          h.code("render"),
-          " prop to customize the trigger element while passing children\nto render inside it. This is useful when you need a non-button trigger (like\nan avatar) wrapped in an accessible button element.",
+        effectOnly(
+          h.p.children(
+            "Pass a view as the ",
+            h.code("render"),
+            " prop to customize the trigger element, with its content inside it,\nsuch as ",
+            h.code("h.button.children(Avatar)"),
+            ". This is useful when you need a non-button trigger (like\nan avatar) wrapped in an accessible button element.",
+          ),
         ),
         h.p,
         ComponentExample(h, {
@@ -200,7 +227,15 @@ export default function Example() {
       ComponentSection(h, [
         d.h2("API Reference"),
         d.h3("DropdownMenu"),
-        h.p.children("Root component that manages the dropdown state."),
+        effectOnly(
+          h.p.children(
+            "Root view, ",
+            h.code("DropdownMenu.Root(h, props)"),
+            ", that manages the dropdown state. ",
+            h.code("children"),
+            " is a function of the menu’s parts; every part takes them as its second argument.",
+          ),
+        ),
         PropsTable(h, {
           component: "DropdownMenu",
           effect: effectProps("DropdownMenu"),
@@ -213,28 +248,24 @@ export default function Example() {
         }),
         d.h3("DropdownMenu.Content"),
         h.p,
-        h.p.children(
-          "The menu popup. Combines ",
-          h.code("Portal"),
-          ", ",
-          h.code("Positioner"),
-          " and ",
-          h.code("Popup"),
-          ": positioning\nprops such as ",
-          h.code("side"),
-          ", ",
-          h.code("align"),
-          ", ",
-          h.code("sideOffset"),
-          " and ",
-          h.code("alignOffset"),
-          " go to the\nPositioner, and ",
-          h.code("className"),
-          " goes to the Popup. The menu aligns with the\ntrigger’s end edge by default; pass ",
-          h.code('align="start"'),
-          " or ",
-          h.code('align="center"'),
-          " to\noverride.",
+        effectOnly(
+          h.p.children(
+            "The menu popup, drawn in the top layer. Positioning\nprops such as ",
+            h.code("side"),
+            ", ",
+            h.code("align"),
+            ", ",
+            h.code("sideOffset"),
+            " and ",
+            h.code("alignOffset"),
+            " place it, and ",
+            h.code("className"),
+            " goes to the popup surface. The menu aligns with the\ntrigger’s end edge by default; pass ",
+            h.code('align: "start"'),
+            " or ",
+            h.code('align: "center"'),
+            " to\noverride.",
+          ),
         ),
         h.p,
         PropsTable(h, {
@@ -243,41 +274,48 @@ export default function Example() {
         }),
         d.h3("DropdownMenu.Portal, Positioner and Popup"),
         h.p,
-        h.p.children(
-          "The parts ",
-          h.code("Content"),
-          " is built from. Compose them directly when you need to\nstyle or configure the Positioner and Popup separately. ",
-          h.code("Portal"),
-          " respects\n",
-          h.code("KumoPortalProvider"),
-          ", and ",
-          h.code("Popup"),
-          " carries the menu surface styles and\nopen/close animation.",
-        ),
-        h.p,
-        d.code(
-          highlight(
-            "tsx",
-            `<DropdownMenu.Portal>
-  <DropdownMenu.Positioner side="top" align="end">
-    <DropdownMenu.Popup className="min-w-56">
-      <DropdownMenu.Item>Edit</DropdownMenu.Item>
-    </DropdownMenu.Popup>
-  </DropdownMenu.Positioner>
-</DropdownMenu.Portal>`,
+        effectOnly(
+          h.p.children(
+            "Not ported: Effect UI has no separate ",
+            h.code("Portal"),
+            ", ",
+            h.code("Positioner"),
+            " and ",
+            h.code("Popup"),
+            " parts. ",
+            h.code("Content"),
+            " takes the placement props and the popup’s ",
+            h.code("className"),
+            " directly.",
           ),
         ),
         h.p,
-        h.p.children(
-          "Both accept the same props as Base UI’s ",
-          h.code("Menu.Positioner"),
-          " and ",
-          h.code("Menu.Popup"),
-          ".\nSee the ",
-          h.a
-            .attr("href", "https://base-ui.com/react/components/menu")
-            .children("Base UI Menu docs"),
-          " for\nthe full list.",
+        d.code(
+          effectCode(
+            highlight(
+              "ts",
+              `DropdownMenu.Content(h, menu, {
+  side: "top",
+  align: "end",
+  className: "min-w-56",
+  children: [DropdownMenu.Item(h, menu, { children: "Edit" })],
+});`,
+            ),
+          ),
+        ),
+        h.p,
+        effectOnly(
+          h.p.children(
+            "Base UI’s other ",
+            h.code("Menu.Positioner"),
+            " and ",
+            h.code("Menu.Popup"),
+            " props (collision handling, anchors, render) aren’t ported.\nSee the ",
+            h.a
+              .attr("href", "https://base-ui.com/react/components/menu")
+              .children("Base UI Menu docs"),
+            " for\nhow the menu behaves.",
+          ),
         ),
         h.p,
         d.h3("DropdownMenu.Item"),
@@ -312,8 +350,12 @@ export default function Example() {
         }),
         d.h3("DropdownMenu.Sub"),
         h.p,
-        h.p.children(
-          "Root component for a nested submenu. Wrap SubTrigger and SubContent inside\nthis.",
+        effectOnly(
+          h.p.children(
+            "Root view for a nested submenu. Its ",
+            h.code("children"),
+            " function receives the submenu’s parts and returns the SubTrigger and SubContent.",
+          ),
         ),
         h.p,
         PropsTable(h, {
@@ -322,12 +364,18 @@ export default function Example() {
         }),
         d.h3("DropdownMenu.SubTrigger"),
         h.p,
-        h.p.children(
-          "Menu item that opens a nested submenu when hovered or clicked. Displays a\ncaret icon automatically and stays highlighted while its submenu is open.\nLike ",
-          h.code("Item"),
-          ", its ",
-          h.code("icon"),
-          " prop accepts a Phosphor icon component or a rendered\nelement.",
+        effectOnly(
+          h.p.children(
+            "Menu item that opens a nested submenu when hovered or clicked. Displays a\ncaret icon automatically and stays highlighted while its submenu is open.\nLike ",
+            h.code("Item"),
+            ", its ",
+            h.code("icon"),
+            " prop accepts an icon such as ",
+            h.code("GlobeIcon"),
+            " or a view such as ",
+            h.code('Icon(h, ClockIcon, { weight: "duotone" })'),
+            ".",
+          ),
         ),
         h.p,
         PropsTable(h, {
@@ -336,14 +384,20 @@ export default function Example() {
         }),
         d.h3("DropdownMenu.SubContent"),
         h.p,
-        h.p.children(
-          "Container for submenu items. Positioned relative to the SubTrigger. When the\nsubmenu sits beside its trigger, it cancels the popup padding so the first\nitem lines up with the trigger and overlaps the parent menu slightly. If\nthere isn’t room and it moves above or below the trigger, it uses the same\nspacing as a top-level menu. Pass ",
-          h.code("sideOffset"),
-          " or ",
-          h.code("alignOffset"),
-          " (a number or\na function of the resolved ",
-          h.code("side"),
-          ") to override.",
+        effectOnly(
+          h.p.children(
+            "Container for submenu items. Positioned relative to the SubTrigger. When the\nsubmenu sits beside its trigger, it cancels the popup padding so the first\nitem lines up with the trigger and overlaps the parent menu slightly. Pass ",
+            h.code("side"),
+            ", ",
+            h.code("align"),
+            ", ",
+            h.code("sideOffset"),
+            " or ",
+            h.code("alignOffset"),
+            " (numbers) to ",
+            h.code("DropdownMenu.Sub"),
+            " to override.",
+          ),
         ),
         h.p,
         PropsTable(h, {
