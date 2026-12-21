@@ -12,6 +12,7 @@ import {
   ArtifactsRouterLinkDemo,
   ArtifactsStateDemo,
 } from "../../demos/ArtifactsDemo.ts";
+import { effectProps } from "../../lib/component-registry.ts";
 import { highlight } from "../../lib/highlight.ts";
 import { definePage, inline } from "../../lib/page.ts";
 import type { View } from "effect/ui";
@@ -1235,7 +1236,10 @@ async function repos(
       ]),
       ComponentSection(h, [
         d.h2("API Reference"),
-        PropsTable(h, { component: "Artifacts" }),
+        PropsTable(h, {
+          component: "Artifacts",
+          effect: effectProps("Artifacts"),
+        }),
       ]),
     ];
   },

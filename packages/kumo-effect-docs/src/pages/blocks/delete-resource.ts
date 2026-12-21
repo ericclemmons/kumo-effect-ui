@@ -10,7 +10,8 @@ import {
   DeleteResourceErrorDemo,
   DeleteResourceWorkerDemo,
 } from "../../demos/DeleteResourceDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -24,7 +25,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("DeleteResourceBasicDemo"),
+          code: effectDemoCode("DeleteResourceBasicDemo"),
           children: [DeleteResourceBasicDemo(h)],
         }),
       ]),
@@ -113,20 +114,23 @@ export default function Example() {
           "Works with any resource type - just change the resourceType and resourceName\nprops.",
         ),
         ComponentExample(h, {
-          code: demoCode("DeleteResourceWorkerDemo"),
+          code: effectDemoCode("DeleteResourceWorkerDemo"),
           children: [DeleteResourceWorkerDemo(h)],
         }),
         d.h3("Error State"),
         ...d.jsxP("Use the errorMessage prop to show an error message."),
         ComponentExample(h, {
-          code: demoCode("DeleteResourceErrorDemo"),
+          code: effectDemoCode("DeleteResourceErrorDemo"),
           children: [DeleteResourceErrorDemo(h)],
         }),
       ]),
 
       ComponentSection(h, [
         d.h2("API Reference"),
-        PropsTable(h, { component: "DeleteResource" }),
+        PropsTable(h, {
+          component: "DeleteResource",
+          effect: effectProps("DeleteResource"),
+        }),
       ]),
     ];
   },

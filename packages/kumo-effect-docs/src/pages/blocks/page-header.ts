@@ -14,7 +14,8 @@ import {
   PageHeaderWithTitleDemo,
   PageHeaderWithTitleDescriptionDemo,
 } from "../../demos/PageHeaderDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 const CELL = "px-4 py-3";
@@ -37,7 +38,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("PageHeaderHeroDemo"),
+          code: effectDemoCode("PageHeaderHeroDemo"),
           children: [PageHeaderHeroDemo(h)],
         }),
       ]),
@@ -105,45 +106,48 @@ export default function Example() {
         d.h2("Examples"),
         d.h3("Basic"),
         ComponentExample(h, {
-          code: demoCode("PageHeaderBasicDemo"),
+          code: effectDemoCode("PageHeaderBasicDemo"),
           children: [PageHeaderBasicDemo(h)],
         }),
         d.h3("With Icons"),
         ComponentExample(h, {
-          code: demoCode("PageHeaderWithIconsDemo"),
+          code: effectDemoCode("PageHeaderWithIconsDemo"),
           children: [PageHeaderWithIconsDemo(h)],
         }),
         d.h3("With Tabs"),
         ComponentExample(h, {
-          code: demoCode("PageHeaderWithTabsDemo"),
+          code: effectDemoCode("PageHeaderWithTabsDemo"),
           children: [PageHeaderWithTabsDemo(h)],
         }),
         d.h3("With Actions"),
         ComponentExample(h, {
-          code: demoCode("PageHeaderWithActionsDemo"),
+          code: effectDemoCode("PageHeaderWithActionsDemo"),
           children: [PageHeaderWithActionsDemo(h)],
         }),
         d.h3("With Title"),
         ComponentExample(h, {
-          code: demoCode("PageHeaderWithTitleDemo"),
+          code: effectDemoCode("PageHeaderWithTitleDemo"),
           children: [PageHeaderWithTitleDemo(h)],
         }),
         d.h3("With Title and Description"),
         ComponentExample(h, {
-          code: demoCode("PageHeaderWithTitleDescriptionDemo"),
+          code: effectDemoCode("PageHeaderWithTitleDescriptionDemo"),
           children: [PageHeaderWithTitleDescriptionDemo(h)],
         }),
         d.h3("Complete Example"),
         d.p("Combining breadcrumbs, title, description, tabs, and actions."),
         ComponentExample(h, {
-          code: demoCode("PageHeaderCompleteDemo"),
+          code: effectDemoCode("PageHeaderCompleteDemo"),
           children: [PageHeaderCompleteDemo(h)],
         }),
       ]),
 
       ComponentSection(h, [
         d.h2("API Reference"),
-        PropsTable(h, { component: "PageHeader" }),
+        PropsTable(h, {
+          component: "PageHeader",
+          effect: effectProps("PageHeader"),
+        }),
         d.h3("TabsItem"),
         h.div
           .class("overflow-x-auto")

@@ -7,7 +7,7 @@ import {
   CustomTooltipChartDemo,
   PieChartDemo,
 } from "../../demos/Chart/ChartDemo.ts";
-import { demoCode } from "../../lib/highlight.ts";
+import { effectDemoCode } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -21,7 +21,7 @@ export default definePage({
       ComponentSection(h, [
         d.h2("Custom Chart"),
         ComponentExample(h, {
-          code: demoCode("PieChartDemo"),
+          code: effectDemoCode("PieChartDemo"),
           children: [PieChartDemo(h)],
         }),
       ]),
@@ -34,7 +34,7 @@ export default definePage({
           "When using `dangerousHtmlFormatter`, it is **strongly recommended** to sanitize any user-provided content using `echarts.format.encodeHTML` to prevent XSS vulnerabilities.",
         ),
         ComponentExample(h, {
-          code: demoCode("CustomTooltipChartDemo"),
+          code: effectDemoCode("CustomTooltipChartDemo"),
           children: [CustomTooltipChartDemo(h)],
         }),
       ]),

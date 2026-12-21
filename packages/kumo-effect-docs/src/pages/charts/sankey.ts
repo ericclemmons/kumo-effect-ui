@@ -14,7 +14,8 @@ import {
   SankeyChartMultiLevelDemo,
   SankeyChartRichTooltipDemo,
 } from "../../demos/Chart/SankeyChartDemo.ts";
-import { highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -55,16 +56,18 @@ export default definePage({
         CodeBlock(h, { code: highlight("bash", `npm install echarts`) }),
         d.h3("Barrel", "mb-2 mt-6 text-lg"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { SankeyChart } from "@cloudflare/kumo";`,
+          code: effectCode(
+            highlight("ts", `import { SankeyChart } from "@kumo-effect/kumo";`),
           ),
         }),
         d.h3("Granular", "mb-2 mt-4 text-lg"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { SankeyChart } from "@cloudflare/kumo/components/chart";`,
+          code: effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { SankeyChart } from "@kumo-effect/kumo";`,
+            ),
           ),
         }),
       ]),
@@ -246,7 +249,10 @@ const handleNodeClick = (node: { name: string }) => {
 
       ComponentSection(h, [
         d.h2("API Reference"),
-        PropsTable(h, { component: "SankeyChart" }),
+        PropsTable(h, {
+          component: "SankeyChart",
+          effect: effectProps("SankeyChart"),
+        }),
       ]),
     ];
   },

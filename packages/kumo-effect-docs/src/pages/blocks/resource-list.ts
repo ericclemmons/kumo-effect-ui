@@ -10,7 +10,8 @@ import {
   ResourceListCompleteDemo,
   ResourceListWithUsageDemo,
 } from "../../demos/ResourceListDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -24,7 +25,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("ResourceListCompleteDemo"),
+          code: effectDemoCode("ResourceListCompleteDemo"),
           children: [ResourceListCompleteDemo(h)],
         }),
       ]),
@@ -92,20 +93,23 @@ export default function DatabasesPage() {
         d.h3("Basic"),
         d.p("A minimal resource list page with title, description, and icon."),
         ComponentExample(h, {
-          code: demoCode("ResourceListBasicDemo"),
+          code: effectDemoCode("ResourceListBasicDemo"),
           children: [ResourceListBasicDemo(h)],
         }),
         d.h3("With Usage Sidebar"),
         d.p("Include a sidebar with usage examples or quick start guides."),
         ComponentExample(h, {
-          code: demoCode("ResourceListWithUsageDemo"),
+          code: effectDemoCode("ResourceListWithUsageDemo"),
           children: [ResourceListWithUsageDemo(h)],
         }),
       ]),
 
       ComponentSection(h, [
         d.h2("API Reference"),
-        PropsTable(h, { component: "ResourceListPage" }),
+        PropsTable(h, {
+          component: "ResourceListPage",
+          effect: effectProps("ResourceListPage"),
+        }),
         d.p(
           "Use `children` for the main content, `usage` for sidebar examples or a quick-start guide,\nand `additionalContent` for other sidebar resources.",
         ),

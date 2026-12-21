@@ -11,7 +11,7 @@ import {
   PieChartPreviewDemo,
   TimeseriesChartPreviewDemo,
 } from "../../demos/Chart/ChartDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -102,12 +102,12 @@ echarts.use([
         h.p,
         d.h3("LargeItem"),
         ComponentExample(h, {
-          code: demoCode("LegendDefaultDemo"),
+          code: effectDemoCode("LegendDefaultDemo"),
           children: [LegendDefaultDemo(h)],
         }),
         d.h3("SmallItem"),
         ComponentExample(h, {
-          code: demoCode("LegendCompactDemo"),
+          code: effectDemoCode("LegendCompactDemo"),
           children: [LegendCompactDemo(h)],
         }),
       ]),

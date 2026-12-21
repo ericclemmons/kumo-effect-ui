@@ -11,7 +11,8 @@ import {
 } from "../../demos/Chart/BubbleMapDemo.ts";
 import { ChoroplethMapBasicDemo } from "../../demos/Chart/ChoroplethMapDemo.ts";
 import { GlobeMapAvailabilityZonesDemo } from "../../demos/Chart/GlobeMapDemo.ts";
-import { highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -75,16 +76,21 @@ export default definePage({
         CodeBlock(h, { code: highlight("bash", `npm install echarts`) }),
         d.h3("Barrel", "mb-2 mt-6 text-lg"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { BubbleMap, ChoroplethMap, GlobeMap } from "@cloudflare/kumo";`,
+          code: effectCode(
+            highlight(
+              "ts",
+              `import { BubbleMap, ChoroplethMap, GlobeMap } from "@kumo-effect/kumo";`,
+            ),
           ),
         }),
         d.h3("Granular", "mb-2 mt-4 text-lg"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { BubbleMap, ChoroplethMap, GlobeMap } from "@cloudflare/kumo/components/chart";`,
+          code: effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { BubbleMap, ChoroplethMap, GlobeMap } from "@kumo-effect/kumo";`,
+            ),
           ),
         }),
       ]),
@@ -243,11 +249,20 @@ export default function Example() {
       ComponentSection(h, [
         d.h2("API Reference"),
         d.h3("BubbleMap", "mb-2 mt-4 text-lg"),
-        PropsTable(h, { component: "BubbleMap" }),
+        PropsTable(h, {
+          component: "BubbleMap",
+          effect: effectProps("BubbleMap"),
+        }),
         d.h3("ChoroplethMap", "mb-2 mt-6 text-lg"),
-        PropsTable(h, { component: "ChoroplethMap" }),
+        PropsTable(h, {
+          component: "ChoroplethMap",
+          effect: effectProps("ChoroplethMap"),
+        }),
         d.h3("GlobeMap", "mb-2 mt-6 text-lg"),
-        PropsTable(h, { component: "GlobeMap" }),
+        PropsTable(h, {
+          component: "GlobeMap",
+          effect: effectProps("GlobeMap"),
+        }),
       ]),
     ];
   },
