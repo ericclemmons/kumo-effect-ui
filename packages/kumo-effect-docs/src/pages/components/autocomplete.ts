@@ -47,7 +47,8 @@ export default definePage({
           code: effectCode(
             highlight(
               "ts",
-              `import { Autocomplete } from "@kumo-effect/kumo";`,
+              `// pnpm add @ericclemmons/kumo-effect-ui effect
+import { Autocomplete } from "@ericclemmons/kumo-effect-ui";`,
             ),
           ),
         }),
@@ -56,9 +57,9 @@ export default definePage({
           code: effectCode(
             highlight(
               "ts",
-              `// @kumo-effect/kumo has one entry point. Import the parts type with it
-// to type a helper that draws parts of an autocomplete.
-import { Autocomplete, type AutocompleteParts } from "@kumo-effect/kumo";`,
+              `// @ericclemmons/kumo-effect-ui has one entry point for components. Import
+// the parts type with it to type a helper that draws parts of an autocomplete.
+import { Autocomplete, type AutocompleteParts } from "@ericclemmons/kumo-effect-ui";`,
             ),
           ),
         }),

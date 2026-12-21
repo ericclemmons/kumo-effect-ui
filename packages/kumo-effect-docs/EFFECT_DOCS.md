@@ -1,5 +1,13 @@
 # Showing Effect UI code on a docs page
 
+Samples name the port by its npm name, `@ericclemmons/kumo-effect-ui`
+(published from github.com/ericclemmons/kumo-effect-ui; not published yet).
+The workspace package stays `@kumo-effect/kumo`: demos import that, and
+`effectDemoCode` shows it as the npm name (`PUBLISHED_PACKAGE` in
+`plugins/effect-demo-snippet.ts`). Hand-written snippets write the npm name
+themselves, for example `import { Autocomplete } from "@ericclemmons/kumo-effect-ui";`
+and `pnpm add @ericclemmons/kumo-effect-ui effect`.
+
 A ported page draws Effect UI demos, but by default its code is still
 kumo-ui.com's React code: `demoCode("…")` shows the `.tsx` demo, `PropsTable`
 reads the React registry, and inline snippets import `@cloudflare/kumo`. This
@@ -57,7 +65,9 @@ name, so add a doc comment when the Effect prop means something else.
 ## 3. Snippets and prose
 
 - Inline code: wrap it, `effectCode(highlight("ts", \`…\`))`, and write Effect
-  UI (`Autocomplete(h, { … })`, messages instead of callbacks, `@kumo-effect/kumo`).
+  UI (`Autocomplete(h, { … })`, messages instead of callbacks,
+  `@ericclemmons/kumo-effect-ui`). They're strings, so nothing type-checks
+  them: copy shapes from the demo or the component source.
 - Prose that names a React API (`useFilter`, render props, `onX` handlers that
   set state): `d.effectP` / `d.effectJsxP` instead of `d.p` / `d.jsxP`.
 - Any other element: `effectOnly(h.ul…)`.

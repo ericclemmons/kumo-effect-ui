@@ -7,8 +7,17 @@
  * and messages it uses (followed transitively), and the imports they need.
  * As in kumo-docs-astro, data (array and object literals) and types are left
  * out, and comments are dropped.
+ *
+ * Imports of the workspace package `@kumo-effect/kumo` are shown as the name
+ * the port is to be published under, so readers copy the npm import.
  */
 import ts from "typescript";
+
+/** The npm name the docs show for `@kumo-effect/kumo` (not published yet). */
+export const PUBLISHED_PACKAGE = "@ericclemmons/kumo-effect-ui";
+
+const published = (from: string) =>
+  from.replace(/^@kumo-effect\/kumo(?=\/|$)/, PUBLISHED_PACKAGE);
 
 const isData = (node: ts.Expression | undefined): boolean => {
   if (!node) return true;
@@ -89,7 +98,9 @@ export const extractEffectDemoSnippet = (
 
   const importLines = imports.flatMap((declaration) => {
     const clause = declaration.importClause;
-    const from = (declaration.moduleSpecifier as ts.StringLiteral).text;
+    const from = published(
+      (declaration.moduleSpecifier as ts.StringLiteral).text,
+    );
     if (!clause) return [];
     const parts: string[] = [];
     if (clause.name && used.has(clause.name.text)) parts.push(clause.name.text);
