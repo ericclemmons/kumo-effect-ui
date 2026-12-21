@@ -11,7 +11,7 @@ import {
   ResourceListWithUsageDemo,
 } from "../../demos/ResourceListDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectDemoCode, highlight } from "../../lib/highlight.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -32,33 +32,40 @@ export default definePage({
 
       ComponentSection(h, [
         d.h2("Installation"),
-        ...d.jsxP(
-          "ResourceListPage is a **block** - a CLI-installed component\nthat you own and can customize. Unlike regular components, blocks are copied\ninto your project so you have full control over the code.",
+        ...d.effectJsxP(
+          "ResourceListPage is a **block**, a page-level layout. In Effect UI it ships\nin the package: there is no `kumo add` CLI, so import it from the\n`blocks/resource-list` entry point.",
         ),
-        h.div.class("space-y-4").children(
-          h.div.children(
-            d.p("**1. Install the block**"),
-            d.code(
-              highlight("bash", `npx @cloudflare/kumo add ResourceListPage`),
+        h.div
+          .class("space-y-4")
+          .children(
+            h.div.children(
+              d.effectP("**1. Install the package**"),
+              d.code(
+                effectCode(
+                  highlight(
+                    "bash",
+                    `npm install @ericclemmons/kumo-effect-ui effect`,
+                  ),
+                ),
+              ),
             ),
-          ),
-          h.div.children(
-            d.p("**2. Import from `src/App.tsx`**"),
-            d.code(
-              highlight(
-                "tsx",
-                `// The path depends on your kumo.json blocksDir setting
-// Default: src/components/kumo/
-import { ResourceListPage } from "./components/kumo/resource-list/resource-list";`,
+            h.div.children(
+              d.effectP("**2. Import it**"),
+              d.code(
+                effectCode(
+                  highlight(
+                    "ts",
+                    `import { ResourceListPage } from "@kumo-effect/kumo/blocks/resource-list";`,
+                  ),
+                ),
               ),
             ),
           ),
-        ),
         Callout(h, {
           type: "info",
           children: [
-            d.p(
-              "**Why blocks?** Blocks give you full ownership of the code,\nallowing you to customize layouts to fit your specific needs. They’re ideal\nfor page-level patterns that often need project-specific modifications.",
+            d.effectP(
+              "**Why blocks?** Blocks are page-level patterns. In Effect UI they ship\nin the package like components. To change the layout, copy\n`resource-list.ts` from the package source into your project and edit it.",
             ),
           ],
         }),
@@ -67,23 +74,25 @@ import { ResourceListPage } from "./components/kumo/resource-list/resource-list"
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { ResourceListPage } from "./components/kumo/resource-list/resource-list";
-import { Surface } from "@cloudflare/kumo";
-import { DatabaseIcon } from "@phosphor-icons/react";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Icon, Surface } from "@kumo-effect/kumo";
+import { ResourceListPage } from "@kumo-effect/kumo/blocks/resource-list";
+import { DatabaseIcon } from "@kumo-effect/kumo/icons/Database";
+import type { Html } from "effect/ui/html";
 
-export default function DatabasesPage() {
-  return (
-    <ResourceListPage
-      title="Databases"
-      description="Manage your database instances and configurations"
-      icon={<DatabaseIcon size={32} className="text-kumo-strong" />}
-    >
-      <Surface className="p-6">{/* Your resource list content */}</Surface>
-    </ResourceListPage>
-  );
-}`,
+export const DatabasesPage = <M>(h: Html.H<M>) =>
+  ResourceListPage(h, {
+    title: "Databases",
+    description: "Manage your database instances and configurations",
+    icon: Icon(h, DatabaseIcon, { size: 32, className: "text-kumo-strong" }),
+    children: Surface(h, {
+      className: "p-6",
+      children: [/* Your resource list content */],
+    }),
+  });`,
+            ),
           ),
         ),
       ]),

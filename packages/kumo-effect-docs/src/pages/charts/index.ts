@@ -11,7 +11,7 @@ import {
   PieChartPreviewDemo,
   TimeseriesChartPreviewDemo,
 } from "../../demos/Chart/ChartDemo.ts";
-import { effectDemoCode, highlight } from "../../lib/highlight.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -35,11 +35,11 @@ export default definePage({
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `import * as echarts from "echarts/core";
+          effectCode(
+            highlight(
+              "ts",
+              `import * as echarts from "echarts/core";
 import { BarChart, LineChart, PieChart } from "echarts/charts";
-import { useEffect, useMemo, useState } from "react";
 import {
   AriaComponent,
   AxisPointerComponent,
@@ -61,7 +61,10 @@ echarts.use([
   TooltipComponent,
   CanvasRenderer,
   AriaComponent,
-]);`,
+]);
+
+// Pass this \`echarts\` to each chart: Chart(h, { echarts, options }).`,
+            ),
           ),
         ),
       ]),

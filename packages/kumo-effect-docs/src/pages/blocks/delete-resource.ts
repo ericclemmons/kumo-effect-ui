@@ -11,7 +11,7 @@ import {
   DeleteResourceWorkerDemo,
 } from "../../demos/DeleteResourceDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectDemoCode, highlight } from "../../lib/highlight.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -32,33 +32,40 @@ export default definePage({
 
       ComponentSection(h, [
         d.h2("Installation"),
-        ...d.jsxP(
-          "Import DeleteResource from `@cloudflare/kumo` to use it as-is.\nTo customize the source, follow the steps below to copy the block into your\nproject.",
+        ...d.effectJsxP(
+          "Import `DeleteResource` from `@ericclemmons/kumo-effect-ui`. There is no\n`kumo add` CLI for Effect UI: the block ships in the package.",
         ),
-        h.div.class("space-y-4").children(
-          h.div.children(
-            d.p("**1. Install the block**"),
-            d.code(
-              highlight("bash", `npx @cloudflare/kumo add DeleteResource`),
+        h.div
+          .class("space-y-4")
+          .children(
+            h.div.children(
+              d.effectP("**1. Install the package**"),
+              d.code(
+                effectCode(
+                  highlight(
+                    "bash",
+                    `npm install @ericclemmons/kumo-effect-ui effect`,
+                  ),
+                ),
+              ),
             ),
-          ),
-          h.div.children(
-            d.p("**2. Import from `src/App.tsx`**"),
-            d.code(
-              highlight(
-                "tsx",
-                `// The path depends on your kumo.json blocksDir setting
-// Default: src/components/kumo/
-import { DeleteResource } from "./components/kumo/delete-resource/delete-resource";`,
+            h.div.children(
+              d.effectP("**2. Import it**"),
+              d.code(
+                effectCode(
+                  highlight(
+                    "ts",
+                    `import { DeleteResource } from "@kumo-effect/kumo";`,
+                  ),
+                ),
               ),
             ),
           ),
-        ),
         Callout(h, {
           type: "info",
           children: [
-            d.p(
-              "**Why blocks?** Blocks give you full ownership of the code,\nallowing you to customize deletion flows to fit your specific needs. They’re\nideal for critical actions that often need project-specific modifications.",
+            d.effectP(
+              "**Why blocks?** In Effect UI, blocks ship in the package like\ncomponents. To change the deletion flow, copy `delete-resource.ts` from the\npackage source into your project and edit it.",
             ),
           ],
         }),
@@ -67,42 +74,59 @@ import { DeleteResource } from "./components/kumo/delete-resource/delete-resourc
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { useState } from "react";
-import { DeleteResource } from "./components/kumo/delete-resource/delete-resource";
-import { Button } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Button, DeleteResource } from "@kumo-effect/kumo";
+import { Effect, Schema } from "effect";
+import { Command, UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 
-export default function Example() {
-  const [open, setOpen] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
+const Message = UiSchema.TaggedEnum({
+  ChangedOpen: { open: Schema.Boolean },
+  ClickedDelete: {},
+  FinishedDelete: {},
+});
 
-  const handleDelete = async () => {
-    setIsDeleting(true);
-    try {
-      await deleteZone("example.com");
-      setOpen(false);
-    } finally {
-      setIsDeleting(false);
-    }
-  };
+const DeleteZone = Command.make(
+  "app/DeleteZone",
+  { args: { name: Schema.String } },
+  ({ name }) =>
+    Effect.promise(() => deleteZone(name)).pipe(
+      Effect.as(Message.FinishedDelete()),
+    ),
+);
 
-  return (
-    <>
-      <Button variant="destructive" onClick={() => setOpen(true)}>
-        Delete Zone
-      </Button>
-      <DeleteResource
-        open={open}
-        onOpenChange={setOpen}
-        resourceType="Zone"
-        resourceName="example.com"
-        onDelete={handleDelete}
-        isDeleting={isDeleting}
-      />
-    </>
-  );
-}`,
+export const Example = Html.component({
+  name: "Example",
+  model: Schema.Struct({ open: Schema.Boolean, isDeleting: Schema.Boolean }),
+  message: Message,
+}).make({
+  init: () => ({ open: false, isDeleting: false }),
+  update: {
+    ChangedOpen: ($, { open }) => $.evolve({ open }),
+    ClickedDelete: ($) =>
+      $.evolve({ isDeleting: true }).run(DeleteZone.make({ name: "example.com" })),
+    FinishedDelete: ($) => $.evolve({ isDeleting: false, open: false }),
+  },
+  view: (h, { open, isDeleting }) =>
+    h.div.children(
+    Button(h, {
+      variant: "destructive",
+      onClick: Message.ChangedOpen({ open: true }),
+      children: "Delete Zone",
+    }),
+    DeleteResource(h, {
+      open,
+      onOpenChange: (open) => Message.ChangedOpen({ open }),
+      resourceType: "Zone",
+      resourceName: "example.com",
+      onDelete: Message.ClickedDelete(),
+      isDeleting,
+    }),
+    ),
+});`,
+            ),
           ),
         ),
       ]),
