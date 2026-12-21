@@ -235,10 +235,15 @@ export const blankEffectOnly = (
       }
       i++;
     }
+    // Only within the anchor's section: a section with fewer such elements
+    // on kumo-ui.com reports the anchor as unmatched instead of taking one
+    // from a later section.
     let nth = anchor.nth;
-    for (; i < all.length; i++)
-      if (signature(all[i]!) === anchor.signature && nth-- === 0)
-        return [all[i]!];
+    for (; i < all.length; i++) {
+      const el = all[i]!;
+      if (/^H[1-6]$/.test(el.tagName) && el.id) break;
+      if (signature(el) === anchor.signature && nth-- === 0) return [el];
+    }
     missing.push(anchor);
     return [];
   });
