@@ -25,7 +25,8 @@
  * in place, there are no focus-guard spans or internal inert backdrop, the
  * kit writes `data-dialog-*` / `data-drawer-*` wiring attributes, and the
  * viewport also gets `data-swipe-ignore` where Base UI's gets
- * `data-base-ui-swipe-ignore`. `LayerDialog.Action`'s `menu` isn't ported.
+ * `data-base-ui-swipe-ignore`. `LayerDialog.Action`'s `menu` draws a
+ * split-button `DropdownMenu`; it's a function of the menu's parts.
  */
 import { Effect, Queue, Schema, Stream } from "effect";
 import { Mount, UiSchema, type View } from "effect/ui";
