@@ -39,30 +39,31 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: highlight(
-            "tsx",
-            `const cloudflareLocations = [
+          code: effectCode(
+            highlight(
+              "ts",
+              `const cloudflareLocations = [
   { city: "San Francisco", iata: "SFO", lat: 37.77, lon: -122.42 },
   { city: "London", iata: "LHR", lat: 51.51, lon: -0.13 },
   { city: "Singapore", iata: "SIN", lat: 1.35, lon: 103.82 },
   // ...more locations
 ];
 
-<BubbleMap
-  echarts={echarts}
-  geoJson={geoJson}
-  data={cloudflareLocations}
-  lng="lon"
-  lat="lat"
-  name="city"
-  value={() => 1}
-  bubbleColor="#F6821F"
-  minRadius={8}
-  maxRadius={8}
-  tooltipFormatter={(row) =>
-    "<strong>" + row.city + "</strong> " + row.iata
-  }
-/>`,
+BubbleMap(h, {
+  echarts,
+  geoJson,
+  data: cloudflareLocations,
+  lng: "lon",
+  lat: "lat",
+  name: "city",
+  value: () => 1,
+  bubbleColor: "#F6821F",
+  minRadius: 8,
+  maxRadius: 8,
+  tooltipFormatter: (row) =>
+    "<strong>" + row.city + "</strong> " + row.iata,
+});`,
+            ),
           ),
           children: [BubbleMapCloudflareLocationsDemo(h)],
         }),
@@ -98,13 +99,15 @@ import { BubbleMap, ChoroplethMap, GlobeMap } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { BubbleMap, ChoroplethMap, type MapGeoJson } from "@cloudflare/kumo";
+          code: effectCode(
+            highlight(
+              "ts",
+              `import { BubbleMap, ChoroplethMap, type MapGeoJson } from "@kumo-effect/kumo";
 import * as echarts from "echarts/core";
 import { MapChart, ScatterChart } from "echarts/charts";
 import { TooltipComponent, VisualMapComponent } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
+import type { Html } from "effect/ui/html";
 
 echarts.use([
   MapChart,
@@ -127,29 +130,26 @@ const countries = [
   { country: "Germany", requests: 3100 },
 ];
 
-export default function Example() {
-  return (
-    <>
-      <BubbleMap
-        echarts={echarts}
-        geoJson={geoJson}
-        data={colos}
-        lng="lon"
-        lat="lat"
-        name="city"
-        value="requests"
-      />
-
-      <ChoroplethMap
-        echarts={echarts}
-        geoJson={geoJson}
-        data={countries}
-        name="country"
-        value="requests"
-      />
-    </>
-  );
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  h.div.children(
+    BubbleMap(h, {
+      echarts,
+      geoJson,
+      data: colos,
+      lng: "lon",
+      lat: "lat",
+      name: "city",
+      value: "requests",
+    }),
+    ChoroplethMap(h, {
+      echarts,
+      geoJson,
+      data: countries,
+      name: "country",
+      value: "requests",
+    }),
+  );`,
+            ),
           ),
         }),
       ]),
@@ -163,18 +163,20 @@ export default function Example() {
               "Plot raw rows by longitude and latitude. The `value` accessor controls proportional bubble size.",
             ),
             ComponentExample(h, {
-              code: highlight(
-                "tsx",
-                `<BubbleMap
-  echarts={echarts}
-  geoJson={geoJson}
-  data={colos}
-  lng="lon"
-  lat="lat"
-  name="city"
-  value="requests"
-  minRadius={8}
-/>`,
+              code: effectCode(
+                highlight(
+                  "ts",
+                  `BubbleMap(h, {
+  echarts,
+  geoJson,
+  data: colos,
+  lng: "lon",
+  lat: "lat",
+  name: "city",
+  value: "requests",
+  minRadius: 8,
+});`,
+                ),
               ),
               children: [BubbleMapBasicDemo(h)],
             }),
@@ -185,15 +187,17 @@ export default function Example() {
               'Shade regions by value. Data rows are joined to GeoJSON features by `name` (matched against the feature\'s `nameProperty`, default `"name"`).',
             ),
             ComponentExample(h, {
-              code: highlight(
-                "tsx",
-                `<ChoroplethMap
-  echarts={echarts}
-  geoJson={geoJson}
-  data={countries}
-  name="country"
-  value="requests"
-/>`,
+              code: effectCode(
+                highlight(
+                  "ts",
+                  `ChoroplethMap(h, {
+  echarts,
+  geoJson,
+  data: countries,
+  name: "country",
+  value: "requests",
+});`,
+                ),
               ),
               children: [ChoroplethMapBasicDemo(h)],
             }),
@@ -204,18 +208,20 @@ export default function Example() {
               "Plot geographic markers without WebGL. Hatched neutral land, a transparent ocean, horizon-faded markers, and dense geographic guides echo the globe styling on Cloudflare’s marketing homepage while keeping the blue locations prominent. These illustrative locations use major network metros and IATA identifiers; drag the globe or focus it and use the arrow keys to reveal points on the hidden hemisphere.",
             ),
             ComponentExample(h, {
-              code: highlight(
-                "tsx",
-                `<GlobeMap
-  markers={cloudflareAvailabilityLocations}
-  landColor="var(--text-color-kumo-inactive)"
-  landHatchSpacing={8}
-  oceanColor="transparent"
-  showGraticule
-  markerColor="var(--color-kumo-brand)"
-  markerRadius={8}
-  autoRotate
-/>`,
+              code: effectCode(
+                highlight(
+                  "ts",
+                  `GlobeMap(h, {
+  markers: cloudflareAvailabilityLocations,
+  landColor: "var(--text-color-kumo-inactive)",
+  landHatchSpacing: 8,
+  oceanColor: "transparent",
+  showGraticule: true,
+  markerColor: "var(--color-kumo-brand)",
+  markerRadius: 8,
+  autoRotate: true,
+});`,
+                ),
               ),
               children: [GlobeMapAvailabilityZonesDemo(h)],
             }),
@@ -226,20 +232,21 @@ export default function Example() {
               "Provide `tooltipFormatter` when the default name/value tooltip is not enough. The formatter returns HTML rendered by ECharts, so escape user-provided values.",
             ),
             CodeBlock(h, {
-              code: highlight(
-                "tsx",
-                `<BubbleMap
-  echarts={echarts}
-  geoJson={geoJson}
-  data={colos}
-  lng="lon"
-  lat="lat"
-  name="city"
-  value="requests"
-  tooltipFormatter={(row) =>
-    "<strong>" + row.city + "</strong><br />" + row.requests.toLocaleString()
-  }
-/>`,
+              code: effectCode(
+                highlight(
+                  "ts",
+                  `BubbleMap(h, {
+  echarts,
+  geoJson,
+  data: colos,
+  lng: "lon",
+  lat: "lat",
+  name: "city",
+  value: "requests",
+  tooltipFormatter: (row) =>
+    "<strong>" + row.city + "</strong><br />" + row.requests.toLocaleString(),
+});`,
+                ),
               ),
             }),
           ),

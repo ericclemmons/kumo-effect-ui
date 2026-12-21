@@ -45,8 +45,8 @@ export default definePage({
       ]),
       ComponentSection(h, [
         d.h2("Discrete Count Data"),
-        ...d.jsxP(
-          "Set `yAxisMinInterval=1` for discrete values such as request\ncounts. This prevents fractional y-axis tick marks while leaving the default\naxis behavior unchanged for rates and other continuous values.",
+        ...d.effectJsxP(
+          "Set `yAxisMinInterval: 1` for discrete values such as request\ncounts. This prevents fractional y-axis tick marks while leaving the default\naxis behavior unchanged for rates and other continuous values.",
         ),
         ComponentExample(h, {
           code: effectDemoCode("IntegerYAxisChartDemo"),
@@ -105,8 +105,8 @@ export default definePage({
       ]),
       ComponentSection(h, [
         d.h2("Time Range Selection"),
-        ...d.jsxP(
-          "Enable time range selection by providing the `onTimeRangeChange`\ncallback. Users can click and drag on the chart to select a time range.",
+        ...d.effectJsxP(
+          "Enable time range selection by providing `onTimeRangeChange`, which\nreturns a message with the selected `from` and `to`. Users can click and drag\non the chart to select a time range.",
         ),
         ComponentExample(h, {
           code: effectDemoCode("TimeRangeSelectionChartDemo"),
@@ -145,8 +145,8 @@ export default definePage({
       ]),
       ComponentSection(h, [
         d.h2("Bar Chart"),
-        ...d.jsxP(
-          "Set `type=“bar”` to render series as stacked bars instead of lines.\nAll other props — axes, tooltips, colors — work identically.",
+        ...d.effectJsxP(
+          "Set `type: “bar”` to render series as stacked bars instead of lines.\nAll other props — axes, tooltips, colors — work identically.",
         ),
         ComponentExample(h, {
           code: effectDemoCode("BarChartDemo"),
@@ -155,8 +155,8 @@ export default definePage({
       ]),
       ComponentSection(h, [
         d.h2("Legend Highlight"),
-        ...d.jsxP(
-          "Hovering a legend item highlights the corresponding series on the chart and\nfades the others. Use `onPointerEnter` and \n`onPointerLeave` on `ChartLegend` items together with \n`dispatchAction` on the chart ref.",
+        ...d.effectJsxP(
+          "Hovering a legend item highlights the corresponding series on the chart and\nfades the others. Use `onPointerEnter` and \n`onPointerLeave` on `ChartLegend` items together with \n`dispatchAction` on the ECharts instance that `onInstance` passes you.",
         ),
         ComponentExample(h, {
           code: effectDemoCode("LegendHighlightDemo"),

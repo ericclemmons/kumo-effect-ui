@@ -15,7 +15,12 @@ import {
   PageHeaderWithTitleDescriptionDemo,
 } from "../../demos/PageHeaderDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 const CELL = "px-4 py-3";
@@ -45,59 +50,82 @@ export default definePage({
 
       ComponentSection(h, [
         d.h2("Installation"),
-        ...d.jsxP(
-          "PageHeader is a **block** - a CLI-installed component that you\nown and can customize. Unlike regular components, blocks are copied into\nyour project so you have full control over the code.",
+        ...d.effectJsxP(
+          "PageHeader is a **block**, a page-level pattern. In Effect UI it ships in\nthe package: there is no `kumo add` CLI, so import it from the\n`blocks/page-header` entry point.",
         ),
-        h.div.class("space-y-4").children(
-          h.div.children(
-            d.p("**1. Install the block**"),
-            d.code(highlight("bash", `npx @cloudflare/kumo add PageHeader`)),
-          ),
-          h.div.children(
-            d.p("**2. Import from `src/App.tsx`**"),
-            d.code(
-              highlight(
-                "tsx",
-                `// The path depends on your kumo.json blocksDir setting
-// Default: src/components/kumo/
-import { PageHeader } from "./components/kumo/page-header/page-header";`,
+        h.div
+          .class("space-y-4")
+          .children(
+            h.div.children(
+              d.effectP("**1. Install the package**"),
+              d.code(
+                effectCode(
+                  highlight(
+                    "bash",
+                    `npm install @ericclemmons/kumo-effect-ui effect`,
+                  ),
+                ),
+              ),
+            ),
+            h.div.children(
+              d.effectP("**2. Import it**"),
+              d.code(
+                effectCode(
+                  highlight(
+                    "ts",
+                    `import { PageHeader } from "@kumo-effect/kumo/blocks/page-header";`,
+                  ),
+                ),
               ),
             ),
           ),
-        ),
       ]),
 
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { PageHeader } from "./components/kumo/page-header/page-header";
-import { Breadcrumbs } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Breadcrumbs } from "@kumo-effect/kumo";
+import { PageHeader } from "@kumo-effect/kumo/blocks/page-header";
+import { Schema } from "effect";
+import { UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 
-export default function Example() {
-  return (
-    <PageHeader
-      breadcrumbs={
-        <Breadcrumbs>
-          <Breadcrumbs.Link href="#">Home</Breadcrumbs.Link>
-          <Breadcrumbs.Separator />
-          <Breadcrumbs.Link href="#">Projects</Breadcrumbs.Link>
-          <Breadcrumbs.Separator />
-          <Breadcrumbs.Current>My Project</Breadcrumbs.Current>
-        </Breadcrumbs>
-      }
-      tabs={[
+const Message = UiSchema.TaggedEnum({
+  ChangedTab: { value: Schema.String },
+});
+
+export const Example = Html.component({
+  name: "Example",
+  model: Schema.Struct({ tab: Schema.String }),
+  message: Message,
+}).make({
+  init: () => ({ tab: "overview" }),
+  update: {
+    ChangedTab: ($, { value }) => $.evolve({ tab: value }),
+  },
+  view: (h, { tab }) =>
+    PageHeader(h, {
+      breadcrumbs: Breadcrumbs(h, {
+        children: [
+          Breadcrumbs.Link(h, { href: "#", children: "Home" }),
+          Breadcrumbs.Separator(h),
+          Breadcrumbs.Link(h, { href: "#", children: "Projects" }),
+          Breadcrumbs.Separator(h),
+          Breadcrumbs.Current(h, { children: "My Project" }),
+        ],
+      }),
+      tabs: [
         { label: "Overview", value: "overview" },
         { label: "Settings", value: "settings" },
-      ]}
-      defaultTab="overview"
-      onValueChange={(value) => {
-        console.log(value);
-      }}
-    />
-  );
-}`,
+      ],
+      defaultTab: tab,
+      onValueChange: (value) => Message.ChangedTab({ value }),
+    }),
+});`,
+            ),
           ),
         ),
       ]),
@@ -149,30 +177,38 @@ export default function Example() {
           effect: effectProps("PageHeader"),
         }),
         d.h3("TabsItem"),
-        h.div
-          .class("overflow-x-auto")
-          .children(
-            h.table
-              .class("w-full text-sm")
-              .children(
-                h.thead.children(
-                  h.tr
-                    .class("border-b border-kumo-hairline")
-                    .children(
-                      h.th
-                        .class(`${CELL} text-left font-semibold`)
-                        .children("Property"),
-                      h.th
-                        .class(`${CELL} text-left font-semibold`)
-                        .children("Type"),
+        effectOnly(
+          h.div
+            .class("overflow-x-auto")
+            .children(
+              h.table
+                .class("w-full text-sm")
+                .children(
+                  h.thead.children(
+                    h.tr
+                      .class("border-b border-kumo-hairline")
+                      .children(
+                        h.th
+                          .class(`${CELL} text-left font-semibold`)
+                          .children("Property"),
+                        h.th
+                          .class(`${CELL} text-left font-semibold`)
+                          .children("Type"),
+                      ),
+                  ),
+                  h.tbody.children(
+                    row("value", "string"),
+                    row("label", "Children<M>"),
+                    row("className", "string | undefined"),
+                    row(
+                      "render",
+                      'View.PartTarget<"a" | "button"> | undefined',
                     ),
+                    row("disabled", "boolean | undefined"),
+                  ),
                 ),
-                h.tbody.children(
-                  row("label", "string"),
-                  row("value", "string"),
-                ),
-              ),
-          ),
+            ),
+        ),
       ]),
     ];
   },

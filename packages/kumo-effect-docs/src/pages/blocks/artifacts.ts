@@ -13,7 +13,7 @@ import {
   ArtifactsStateDemo,
 } from "../../demos/ArtifactsDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { highlight } from "../../lib/highlight.ts";
+import { effectCode, effectOnly, highlight } from "../../lib/highlight.ts";
 import { definePage, inline } from "../../lib/page.ts";
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
@@ -51,37 +51,40 @@ export default definePage({
           children: ArtifactsHeroDemo(h),
         }),
         h.p,
-        d.p(
-          "This interactive demo uses the docs site\u2019s mock API. In your app, connect\nit with `@cloudflare/artifacts` as shown below. Browse files,\ncommits and branch comparisons, or open `locked-repo` and \n`empty-repo`. Two repositories show the extremes: one with the\nlongest name and description the API takes (256 and 1,024 characters), and \n`x` with the shortest name and none.",
+        d.effectP(
+          "This interactive demo uses the docs site\u2019s mock API. In your app, connect\nit with your own loaders as shown below. Browse files,\ncommits and branch comparisons, or open `locked-repo` and \n`empty-repo`. Two repositories show the extremes: one with the\nlongest name and description the API takes (256 and 1,024 characters), and \n`x` with the shortest name and none.",
         ),
         h.p,
       ]),
       ComponentSection(h, [
         d.h2("Installation"),
         h.p,
-        d.p("Pair the Kumo `Artifacts` block with "),
+        d.effectP(
+          "The Effect UI `Artifacts` block takes plain async loaders. The React bindings of ",
+        ),
         h.a
           .attrs({ href: "https://github.com/cloudflare/artifacts-sdk" })
           .children(h.code.children("@cloudflare/artifacts")),
         " ",
-        d.p(
-          "(the Artifacts SDK), which handles data fetching, caching, request\ncancellation, commit diffs and branch comparison out of the box. In a React\napp with [Kumo, Phosphor icons and Tailwind v4](/installation) \nset up, install both from your project root.",
+        d.effectP(
+          "(the Artifacts SDK) aren\u2019t ported, so you write the loaders, usually as\ncalls to your own API. With [Kumo Effect UI and Tailwind v4](/installation)\nset up, install the package from your project root.",
         ),
         h.p,
         d.code(
-          highlight(
-            "bash",
-            `npx @cloudflare/kumo add Artifacts
-npm install @cloudflare/artifacts`,
+          effectCode(
+            highlight(
+              "bash",
+              `npm install @ericclemmons/kumo-effect-ui effect`,
+            ),
           ),
         ),
         h.p,
-        d.p(
-          'The CLI copies the block into `src/components/kumo/artifacts/`.\nIf your `kumo.json` sets `blocksDir`, look for\n` artifacts/` there. You can edit those files.\nThe examples assume `src/App.tsx` and the default directory.\nMake sure Tailwind scans the copied files and add `className="isolate"`\nto your app wrapper so popups stack above its content.',
+        d.effectP(
+          "The block ships in the package, so there is nothing to copy. Import it from\n`@ericclemmons/kumo-effect-ui/blocks/artifacts/artifacts` and its parts from\nthe sibling `artifacts-*` modules. Make sure Tailwind scans the package and\nadd `isolate` to your app wrapper\u2019s classes so popups stack above its content.",
         ),
         h.p,
         h.p,
-        d.p("Connecting to a custom backend without the SDK? See "),
+        d.effectP("Writing the loaders for your own backend? See "),
         h.a
           .attrs({ href: "#manual-data-wiring-without-the-sdk" })
           .children(d.p("Manual data wiring (without the SDK)")),
@@ -92,32 +95,24 @@ npm install @cloudflare/artifacts`,
       ComponentSection(h, [
         d.h2("Quick start"),
         h.p,
-        d.p(
-          "Wrap the block in `ArtifactsProvider` from \n`@cloudflare/artifacts/react` with your API base URL and\nnamespace, then spread `useArtifactsLoaders()` into \n`Artifacts`.",
+        d.effectP(
+          "Spread your loaders into `Artifacts`. `ArtifactsProvider` and\n`useArtifactsLoaders()` from `@cloudflare/artifacts/react` aren\u2019t ported:\neach loader is an async function that gets its arguments and an `AbortSignal`.",
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `// src/App.tsx
-import {
-  ArtifactsProvider,
-  useArtifactsLoaders,
-} from "@cloudflare/artifacts/react";
-import { Artifacts } from "./components/kumo/artifacts/artifacts";
+          effectCode(
+            highlight(
+              "ts",
+              `// src/app.ts
+import { Artifacts } from "@kumo-effect/kumo/blocks/artifacts/artifacts";
+import type { Html } from "effect/ui/html";
+// repos, repo, refs, tree, paths, file, commits, commit: see
+// "Manual data wiring" at the end of this page.
+import { loaders } from "./artifacts-loaders";
 
-function Repositories() {
-  const loaders = useArtifactsLoaders();
-  return <Artifacts {...loaders} />;
-}
-
-export default function App() {
-  return (
-    <ArtifactsProvider baseUrl="/api/artifacts" namespace="acme">
-      <Repositories />
-    </ArtifactsProvider>
-  );
-}`,
+export const Repositories = <M>(h: Html.H<M>) =>
+  Artifacts(h, { ...loaders, namespace: "acme" });`,
+            ),
           ),
         ),
         h.p,
@@ -146,18 +141,18 @@ export function readRepositories(
           ),
         ),
         h.p,
-        d.p(
-          "`ArtifactsProvider` is required around \n`useArtifactsLoaders()` and every React hook from \n`@cloudflare/artifacts/react`. Pass `sessionKey` when\nthe signed-in user can change so the SDK clears cached data between\nsessions. `useArtifactsLoaders()` wires up repositories, refs,\nfolders, files, README previews, file search, commit history, commit diffs\nand Compare automatically.",
+        d.effectP(
+          "If your server can mount `handleArtifacts`, point your loaders at it. Give the\nblock a `key`, and change it when the signed-in user changes, so the block\nstarts over without data from the last session. The loaders feed\nrepositories, refs, folders, files, README previews, file search, commit\nhistory, commit diffs and Compare.",
         ),
         h.p,
         h.p,
-        d.p(
-          "Repository actions (`onCreateRepo`, `onImportRepo`, \n`onForkRepo`, `onDeleteRepo`), Clone (\n`onCreateToken`) and token management (`tokens`, \n`onRevokeToken`) require separate server permissions. Pass only\nthe callbacks the viewer can use alongside `{...loaders}`.",
+        d.effectP(
+          "Repository actions (`onCreateRepo`, `onImportRepo`, \n`onForkRepo`, `onDeleteRepo`), Clone (\n`onCreateToken`) and token management (`tokens`, \n`onRevokeToken`) require separate server permissions. Pass only\nthe callbacks the viewer can use alongside `...loaders`. They return\npromises, not messages.",
         ),
         h.p,
         h.p,
-        d.p(
-          "For a custom UI, `@cloudflare/artifacts/react` also exports\nsingle-object hooks. See the ",
+        d.effectP(
+          "For a custom repository view, pass `repository` and draw the block\u2019s\nexported parts. See the ",
         ),
         h.a
           .attrs({ href: "https://github.com/cloudflare/artifacts-sdk" })
@@ -176,15 +171,16 @@ export function readRepositories(
           children: ArtifactsRepositoryDemo(h),
         }),
         d.code(
-          highlight(
-            "tsx",
-            `import { useArtifactsLoaders } from "@cloudflare/artifacts/react";
-import { Artifacts } from "./components/kumo/artifacts/artifacts";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Artifacts } from "@kumo-effect/kumo/blocks/artifacts/artifacts";
+import type { Html } from "effect/ui/html";
+import { loaders } from "./artifacts-loaders";
 
-export function DocsRepository() {
-  const loaders = useArtifactsLoaders();
-  return <Artifacts {...loaders} defaultLocation={{ repo: "docs" }} />;
-}`,
+export const DocsRepository = <M>(h: Html.H<M>) =>
+  Artifacts(h, { ...loaders, defaultLocation: { repo: "docs" } });`,
+            ),
           ),
         ),
         d.h3("Refreshing and retrying"),
@@ -198,52 +194,53 @@ export function DocsRepository() {
           children: ArtifactsLoadStatesDemo(h),
         }),
         d.code(
-          highlight(
-            "tsx",
-            `import { useArtifactsLoaders } from "@cloudflare/artifacts/react";
-import { Artifacts } from "./components/kumo/artifacts/artifacts";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Artifacts } from "@kumo-effect/kumo/blocks/artifacts/artifacts";
+import type { Html } from "effect/ui/html";
+import { loaders } from "./artifacts-loaders";
 
-export function AutoRefreshingRepositories() {
-  const loaders = useArtifactsLoaders();
-  return <Artifacts {...loaders} refreshInterval={30_000} />;
-}`,
+export const AutoRefreshingRepositories = <M>(h: Html.H<M>) =>
+  Artifacts(h, { ...loaders, refreshInterval: 30_000 });`,
+            ),
           ),
         ),
       ]),
       ComponentSection(h, [
         d.h2("Diffs and compare"),
         h.p,
-        d.p(
-          "`useArtifactsLoaders()` from \n`@cloudflare/artifacts/react` supplies both \n`commitDiff` and `compare`, so commit diffs and the\nCompare tab work out of the box. Commits show changes as diffs, defaulting\nto Split layout (with Unified available), Collapse all and, on wide\nscreens, a file tree of the changed files to jump to. The Compare tab\n(placed between Files and Commits) lets people pick a base and a branch,\ntag or commit to inspect changes since they diverged (\n`base\u2026head`) along with the commits only on the compare side.\nOpen Compare or Commits in \n[the interactive demo above](#try-the-full-browser) to try both.",
+        d.effectP(
+          "Pass the `commitDiff` and `compare` loaders to turn on commit diffs and\nthe Compare tab. Commits show changes as diffs, defaulting\nto Split layout (with Unified available), Collapse all and, on wide\nscreens, a file tree of the changed files to jump to. The Compare tab\n(placed between Files and Commits) lets people pick a base and a branch,\ntag or commit to inspect changes since they diverged (\n`base\u2026head`) along with the commits only on the compare side.\nOpen Compare or Commits in \n[the interactive demo above](#try-the-full-browser) to try both.",
         ),
         h.p,
         h.p,
-        d.p(
-          "To draw diff lines with another library, pass a component as \n`renderDiff`. The block keeps the file headers and passes the\npatch, both texts when known, and the layout.",
+        d.effectP(
+          "To draw diff lines with another library, pass a view function,\n`(h, input) => \u2026`, as `renderDiff`. The block keeps the file headers and\npasses the patch, both texts when known, and the layout.",
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `import { useArtifactsLoaders } from "@cloudflare/artifacts/react";
-import {
+          effectCode(
+            highlight(
+              "ts",
+              `import {
   Artifacts,
   type ArtifactsRenderDiffInput,
-} from "./components/kumo/artifacts/artifacts";
+} from "@kumo-effect/kumo/blocks/artifacts/artifacts";
+import type { Html } from "effect/ui/html";
+import { loaders } from "./artifacts-loaders";
 
-function PlainDiff({ patch }: ArtifactsRenderDiffInput) {
-  return <pre className="overflow-x-auto p-3 font-mono text-xs">{patch}</pre>;
-}
+const PlainDiff = <M>(h: Html.H<M>, { patch }: ArtifactsRenderDiffInput) =>
+  h.pre.class("overflow-x-auto p-3 font-mono text-xs").children(patch ?? "");
 
-export function Repositories() {
-  const loaders = useArtifactsLoaders();
-  return <Artifacts {...loaders} renderDiff={PlainDiff} />;
-}`,
+export const Repositories = <M>(h: Html.H<M>) =>
+  Artifacts(h, { ...loaders, renderDiff: PlainDiff });`,
+            ),
           ),
         ),
         h.p,
-        d.p(
-          "`ArtifactsDiffList` and `ArtifactsDiff` in\n` artifacts-diff.tsx` show diffs anywhere inside the block,\nsuch as in your own layout. `.diff` and `.patch`\nfiles preview with the same viewer.",
+        d.effectP(
+          "`ArtifactsDiffList(h, { files })` and `ArtifactsDiff(h, { \u2026 })` from\n`artifacts-diff` show diffs anywhere, such as in your own layout.\n`.diff` and `.patch` files preview with the same viewer.",
         ),
         h.p,
         h.p,
@@ -255,13 +252,13 @@ export function Repositories() {
       ComponentSection(h, [
         d.h2("Routing and state"),
         h.p,
-        d.p(
-          'The `location` value selects the current view. Use\n` null` for the list, `{ view: "create" }` for\ncreation or `{ repo, tab?, ref?, path?, file?, commit?, base?, head?, compareMode? }`\nfor a repository. Leave it out\nand the block keeps it. Pass `location` and\n` onLocationChange` to keep it in `useState`, a store,\nor the URL. `formatLocation` and `parseLocation` turn\nit into a query string (`repo=site&file=README.md`) and back.',
+        d.effectP(
+          'The `location` value selects the current view. Use\n`null` for the list, `{ view: "create" }` for\ncreation or `{ repo, tab?, ref?, path?, file?, commit?, base?, head?, compareMode? }`\nfor a repository. Leave it out\nand the block keeps it. Pass `location` and\n`onLocationChange` to keep it in your component\u2019s model or the URL:\n`onLocationChange` returns your message. `formatLocation` and `parseLocation` turn\nit into a query string (`repo=site&file=README.md`) and back.',
         ),
         h.p,
         h.p,
-        d.p(
-          "Pass `getHref` and every row, tab and breadcrumb becomes a real\nlink (open in a new tab works). Links render with Kumo\u2019s\n` LinkProvider` component, so your router\u2019s Link does the\nnavigation. Nothing reads `window` on import, so it renders on\nthe server.",
+        d.effectP(
+          "Pass `getHref` and every row, tab and breadcrumb becomes a real\nlink (open in a new tab works). A plain click still goes through\n`onLocationChange`. Kumo\u2019s `LinkProvider` isn\u2019t ported, so the links\nare plain anchors, not your router\u2019s Link. Nothing reads `window` on import.",
         ),
         h.p,
         d.h3("React state"),
@@ -270,27 +267,39 @@ export function Repositories() {
           children: ArtifactsStateDemo(h),
         }),
         d.code(
-          highlight(
-            "tsx",
-            `import { useState } from "react";
-import { useArtifactsLoaders } from "@cloudflare/artifacts/react";
-import {
+          effectCode(
+            highlight(
+              "ts",
+              `import {
   Artifacts,
   type ArtifactsLocation,
-} from "./components/kumo/artifacts/artifacts";
+} from "@kumo-effect/kumo/blocks/artifacts/artifacts";
+import { Schema } from "effect";
+import { UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
+import { loaders } from "./artifacts-loaders";
 
-export function ControlledRepositories() {
-  const loaders = useArtifactsLoaders();
-  const [location, setLocation] = useState<ArtifactsLocation | null>(null);
+const Message = UiSchema.TaggedEnum({
+  ChangedLocation: { location: Schema.Any },
+});
 
-  return (
-    <Artifacts
-      {...loaders}
-      location={location}
-      onLocationChange={setLocation}
-    />
-  );
-}`,
+export const ControlledRepositories = Html.component({
+  name: "ControlledRepositories",
+  model: Schema.Struct({ location: Schema.Any }),
+  message: Message,
+}).make({
+  init: () => ({ location: null }),
+  update: {
+    ChangedLocation: ($, { location }) => $.evolve({ location }),
+  },
+  view: (h, { location }) =>
+    Artifacts(h, {
+      ...loaders,
+      location: location as ArtifactsLocation | null,
+      onLocationChange: (next) => Message.ChangedLocation({ location: next }),
+    }),
+});`,
+            ),
           ),
         ),
         d.h3("URL fragment and fork"),
@@ -304,42 +313,83 @@ export function ControlledRepositories() {
           children: ArtifactsHashDemo(h),
         }),
         d.code(
-          highlight(
-            "tsx",
-            `import { useEffect, useState } from "react";
-import { useArtifactsLoaders } from "@cloudflare/artifacts/react";
-import {
+          effectCode(
+            highlight(
+              "ts",
+              `import {
   Artifacts,
   formatLocation,
   parseLocation,
   type ArtifactsLocation,
-} from "./components/kumo/artifacts/artifacts";
+} from "@kumo-effect/kumo/blocks/artifacts/artifacts";
+import { Effect, Queue, Schema, Stream } from "effect";
+import { Command, Mount, UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
+import { loaders } from "./artifacts-loaders";
 
-export function HashRoutedRepositories() {
-  const loaders = useArtifactsLoaders();
-  const [location, setLocation] = useState<ArtifactsLocation | null>(null);
+const Message = UiSchema.TaggedEnum({
+  ReadHash: { location: Schema.Any },
+  Navigated: { location: Schema.Any, replace: Schema.Boolean },
+  Ignored: {},
+});
 
-  useEffect(() => {
-    const read = () => setLocation(parseLocation(window.location.hash));
-    read();
-    window.addEventListener("hashchange", read);
-    return () => window.removeEventListener("hashchange", read);
-  }, []);
+// The URL fragment, read once mounted and on every \`hashchange\`.
+const WatchHash = Mount.makeStream("WatchHash", {}, () =>
+  Stream.callback<ArtifactsLocation | null>((queue) =>
+    Effect.acquireRelease(
+      Effect.sync(() => {
+        const read = () =>
+          Queue.offerUnsafe(queue, parseLocation(window.location.hash));
+        read();
+        window.addEventListener("hashchange", read);
+        return read;
+      }),
+      (read) => Effect.sync(() => window.removeEventListener("hashchange", read)),
+    ),
+  ),
+);
 
-  return (
-    <Artifacts
-      {...loaders}
-      location={location}
-      getHref={(next) => \`#\${formatLocation(next)}\`}
-      onLocationChange={(next, { replace }) => {
-        const hash = \`#\${formatLocation(next)}\`;
-        if (replace) window.history.replaceState(null, "", hash);
-        else window.history.pushState(null, "", hash);
-        setLocation(next);
-      }}
-    />
-  );
-}`,
+const PushHash = Command.make(
+  "app/PushHash",
+  { args: { hash: Schema.String, replace: Schema.Boolean } },
+  ({ hash, replace }) =>
+    Effect.sync(() => {
+      if (replace) window.history.replaceState(null, "", hash);
+      else window.history.pushState(null, "", hash);
+      return Message.Ignored();
+    }),
+);
+
+export const HashRoutedRepositories = Html.component({
+  name: "HashRoutedRepositories",
+  model: Schema.Struct({ location: Schema.Any }),
+  message: Message,
+}).make({
+  init: () => ({ location: null }),
+  update: {
+    ReadHash: ($, { location }) => $.evolve({ location }),
+    Navigated: ($, { location, replace }) =>
+      $.evolve({ location }).run(
+        PushHash.make({ hash: \`#\${formatLocation(location)}\`, replace }),
+      ),
+    Ignored: ($) => $.set($.model),
+  },
+  view: (h, { location }) =>
+    h.div
+      .onMount(
+        WatchHash().pipe(Mount.map((location) => Message.ReadHash({ location }))),
+      )
+      .children(
+        Artifacts(h, {
+          ...loaders,
+          location: location as ArtifactsLocation | null,
+          getHref: (next) => \`#\${formatLocation(next)}\`,
+          onLocationChange: (next, { replace }) =>
+            Message.Navigated({ location: next, replace }),
+        }),
+      ),
+});`,
+            ),
           ),
         ),
         d.h3("Your router\u2019s Link"),
@@ -349,165 +399,196 @@ export function HashRoutedRepositories() {
         }),
         d.h3("Next.js (App Router)"),
         d.code(
-          highlight(
-            "tsx",
-            `"use client";
-import { forwardRef } from "react";
-import NextLink from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useArtifactsLoaders } from "@cloudflare/artifacts/react";
-import { LinkProvider, type LinkComponentProps } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `// Next.js is a React framework, and Kumo's LinkProvider isn't ported, so
+// there is no Next.js adapter. Let your router own the URL and read
+// \`location\` from it: the block draws links with \`getHref\` and sends
+// clicks through \`onLocationChange\`.
 import {
   Artifacts,
   formatLocation,
   parseLocation,
-  type ArtifactsLocation,
-} from "@/components/kumo/artifacts/artifacts";
+} from "@kumo-effect/kumo/blocks/artifacts/artifacts";
+import { Schema } from "effect";
+import { UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
+import { loaders } from "./artifacts-loaders";
 
-// Kumo's links may have no href; Next's Link needs one.
-const AppLink = forwardRef<HTMLAnchorElement, LinkComponentProps>(
-  ({ href, ...rest }, ref) => <NextLink ref={ref} href={href ?? ""} {...rest} />,
-);
-AppLink.displayName = "AppLink";
+const Message = UiSchema.TaggedEnum({
+  Navigated: { url: Schema.String },
+});
 
-export function RepoBrowser() {
-  const loaders = useArtifactsLoaders();
-  const router = useRouter();
-  const pathname = usePathname();
-  const location = parseLocation(useSearchParams().toString());
-  const href = (next: ArtifactsLocation | null) => {
-    const query = formatLocation(next);
-    return query ? \`\${pathname}?\${query}\` : pathname;
-  };
-
-  return (
-    <LinkProvider component={AppLink}>
-      <Artifacts
-        {...loaders}
-        location={location}
-        getHref={href}
-        onLocationChange={(next, { replace }) =>
-          replace ? router.replace(href(next)) : router.push(href(next))
-        }
-      />
-    </LinkProvider>
-  );
-}`,
+export const RepoBrowser = Html.component({
+  name: "RepoBrowser",
+  model: Schema.Struct({ url: Schema.String }),
+  message: Message,
+}).make({
+  init: () => ({ url: "/repos" }),
+  update: {
+    Navigated: ($, { url }) => $.evolve({ url }),
+  },
+  view: (h, { url }) =>
+    Artifacts(h, {
+      ...loaders,
+      location: parseLocation(url.split("?")[1] ?? ""),
+      getHref: (next) => \`/repos?\${formatLocation(next)}\`,
+      onLocationChange: (next) =>
+        Message.Navigated({ url: \`/repos?\${formatLocation(next)}\` }),
+    }),
+});`,
+            ),
           ),
         ),
         h.p,
-        d.p(
-          "Render `RepoBrowser` inside `ArtifactsProvider`. \n`useSearchParams` needs a `<Suspense>` around\nthe component in a page that is otherwise static.",
+        d.effectP(
+          "`update` stores the new URL. To write it to the browser\u2019s history as\nwell, run a command from `update`, as `PushHash` does in the URL fragment\nexample above.",
         ),
         h.p,
         d.h3("React Router"),
         d.code(
-          highlight(
-            "tsx",
-            `import { forwardRef } from "react";
-import { Link, useSearchParams } from "react-router";
-import { useArtifactsLoaders } from "@cloudflare/artifacts/react";
-import { LinkProvider, type LinkComponentProps } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `// React Router isn't available in Effect UI. Keep the query string in your
+// model and push it with a command, like the URL fragment example.
 import {
   Artifacts,
   formatLocation,
   parseLocation,
-} from "./components/kumo/artifacts/artifacts";
+} from "@kumo-effect/kumo/blocks/artifacts/artifacts";
+import { Effect, Schema } from "effect";
+import { Command, UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
+import { loaders } from "./artifacts-loaders";
 
-// Kumo passes \`href\`; React Router's Link takes \`to\`.
-const AppLink = forwardRef<HTMLAnchorElement, LinkComponentProps>(
-  ({ href, ...rest }, ref) => <Link ref={ref} to={href ?? ""} {...rest} />,
+const Message = UiSchema.TaggedEnum({
+  Navigated: { query: Schema.String, replace: Schema.Boolean },
+  Ignored: {},
+});
+
+const PushQuery = Command.make(
+  "app/PushQuery",
+  { args: { query: Schema.String, replace: Schema.Boolean } },
+  ({ query, replace }) =>
+    Effect.sync(() => {
+      const url = \`?\${query}\`;
+      if (replace) window.history.replaceState(null, "", url);
+      else window.history.pushState(null, "", url);
+      return Message.Ignored();
+    }),
 );
-AppLink.displayName = "AppLink";
 
-export function RepoBrowser() {
-  const loaders = useArtifactsLoaders();
-  const [params, setParams] = useSearchParams();
-  return (
-    <LinkProvider component={AppLink}>
-      <Artifacts
-        {...loaders}
-        location={parseLocation(params.toString())}
-        getHref={(next) => \`?\${formatLocation(next)}\`}
-        onLocationChange={(next, { replace }) =>
-          setParams(new URLSearchParams(formatLocation(next)), { replace })
-        }
-      />
-    </LinkProvider>
-  );
-}`,
+export const RepoBrowser = Html.component({
+  name: "RepoBrowser",
+  model: Schema.Struct({ query: Schema.String }),
+  message: Message,
+}).make({
+  init: () => ({ query: window.location.search.slice(1) }),
+  update: {
+    Navigated: ($, { query, replace }) =>
+      $.evolve({ query }).run(PushQuery.make({ query, replace })),
+    Ignored: ($) => $.set($.model),
+  },
+  view: (h, { query }) =>
+    Artifacts(h, {
+      ...loaders,
+      location: parseLocation(query),
+      getHref: (next) => \`?\${formatLocation(next)}\`,
+      onLocationChange: (next, { replace }) =>
+        Message.Navigated({ query: formatLocation(next), replace }),
+    }),
+});`,
+            ),
           ),
         ),
         d.h3("Vite SPA, no router"),
         h.p,
-        d.p(
-          "Keep the location in React state or the URL fragment. With a store\nsuch as Zustand or Redux, pass the store\u2019s value as `location`\nand its setter as `onLocationChange`.",
+        d.effectP(
+          "Keep the location in your component\u2019s model or the URL fragment. With a\nshared store, pass the store\u2019s value as `location` and return a message\nthat updates it from `onLocationChange`.",
         ),
         h.p,
       ]),
       ComponentSection(h, [
         d.h2("Editing the installed block"),
         h.p,
-        d.p(
-          "Your app owns the files copied by the CLI. Start in\n` artifacts.tsx` for the three routes. To change the repository\nview, edit the JSX in `artifacts-repo-browser.tsx`. The\nrepository list and create form keep their own routes, so Back still works.",
+        d.effectP(
+          "The block ships in the package, so you change it through props and\nparts instead of editing copied files. To change the repository view, pass\n`repository: (h, view) => \u2026` and draw the parts from\n`artifacts-repo-browser`. The repository list and create form keep their\nown routes, so Back still works.",
         ),
         h.p,
         " ",
-        h.table.children(
-          h.thead.children(
-            h.tr.children(h.th.children("To change"), h.th.children("Edit")),
-          ),
-          h.tbody.children(
-            h.tr.children(
-              h.td.children("Header, tabs and path bar"),
-              h.td.children(...inline(h, "`artifacts-repo-browser.tsx`")),
+        effectOnly(
+          h.table.children(
+            h.thead.children(
+              h.tr.children(h.th.children("To change"), h.th.children("Use")),
             ),
-            h.tr.children(
-              h.td.children("Creation, import and the repository list"),
-              h.td.children(...inline(h, "`artifacts-repo-list.tsx`")),
-            ),
-            h.tr.children(
-              h.td.children("Clone, fork and delete controls"),
-              h.td.children(...inline(h, "`artifacts-actions.tsx`")),
-            ),
-            h.tr.children(
-              h.td.children("Clone command formatting"),
-              h.td.children(
-                ...inline(h, "`defaultCloneCommands` in `artifacts-utils.ts`"),
-              ),
-            ),
-            h.tr.children(
-              h.td.children("Copy and translations"),
-              h.td.children(...inline(h, "`artifacts-labels.tsx`")),
-            ),
-            h.tr.children(
-              h.td.children("Author lookup, avatars and agent labels"),
-              h.td.children(
-                ...inline(
-                  h,
-                  "`artifacts-authors.tsx` and `artifacts-commits.tsx`",
+            h.tbody.children(
+              h.tr.children(
+                h.td.children("Header, tabs and path bar"),
+                h.td.children(
+                  ...inline(
+                    h,
+                    "`repository` with the parts in `artifacts-repo-browser`",
+                  ),
                 ),
               ),
-            ),
-            h.tr.children(
-              h.td.children("File previews and syntax highlighting"),
-              h.td.children(
-                ...inline(
-                  h,
-                  "`artifacts-previews.tsx` and `artifacts-code.tsx`",
+              h.tr.children(
+                h.td.children("Creation, import and the repository list"),
+                h.td.children(
+                  ...inline(h, "`onCreateRepo`, `onImportRepo`, `labels`"),
                 ),
               ),
-            ),
-            h.tr.children(
-              h.td.children("File icons"),
-              h.td.children(...inline(h, "`artifacts-file-icon.tsx`")),
-            ),
-            h.tr.children(
-              h.td.children("Diffs and the Compare tab"),
-              h.td.children(
-                ...inline(
-                  h,
-                  "`artifacts-diff.tsx` and `artifacts-compare.tsx`",
+              h.tr.children(
+                h.td.children("Clone, fork and delete controls"),
+                h.td.children(
+                  ...inline(
+                    h,
+                    "`ArtifactsRepoHeader`\u2019s `actions`, with the parts in `artifacts-actions`",
+                  ),
+                ),
+              ),
+              h.tr.children(
+                h.td.children("Clone command formatting"),
+                h.td.children(
+                  ...inline(
+                    h,
+                    "Not configurable: `defaultCloneCommands` in `artifacts-utils`",
+                  ),
+                ),
+              ),
+              h.tr.children(
+                h.td.children("Copy and translations"),
+                h.td.children(
+                  ...inline(h, "`labels` (defaults in `artifacts-labels`)"),
+                ),
+              ),
+              h.tr.children(
+                h.td.children("Author lookup, avatars and agent labels"),
+                h.td.children(...inline(h, "`authors`")),
+              ),
+              h.tr.children(
+                h.td.children("File previews and syntax highlighting"),
+                h.td.children(
+                  ...inline(
+                    h,
+                    "`previews` (built-ins in `artifacts-previews`); `renderCode` on `ArtifactsFileView`",
+                  ),
+                ),
+              ),
+              h.tr.children(
+                h.td.children("File icons"),
+                h.td.children(
+                  ...inline(h, "`renderFileIcon`, or a preview\u2019s `icon`"),
+                ),
+              ),
+              h.tr.children(
+                h.td.children("Diffs and the Compare tab"),
+                h.td.children(
+                  ...inline(
+                    h,
+                    "`renderDiff`, `commitDiff`, `compare`; parts in `artifacts-diff` and `artifacts-compare`",
+                  ),
                 ),
               ),
             ),
@@ -515,8 +596,8 @@ export function RepoBrowser() {
         ),
         d.h3("Your own layout"),
         h.p,
-        d.p(
-          "This example adds a sidebar to the repository view and changes the copy\nto French. Use the back arrow or the list link to see the default list.\nTo change one button, edit its Kumo props where the header renders it.",
+        d.effectP(
+          "This example adds a sidebar to the repository view and changes the copy\nto French. Use the back arrow or the list link to see the default list.\nTo change one button, pass your own to `ArtifactsRepoHeader`\u2019s `actions`.",
         ),
         h.p,
         preview(h, {
@@ -525,8 +606,8 @@ export function RepoBrowser() {
         }),
         d.h3("Scope the browser in code"),
         h.p,
-        d.p(
-          "`ArtifactsProvider` sets the default `namespace` for \n`useArtifactsLoaders()`. You can also pass \n`namespace` on `Artifacts` as a string or a list of\npermitted namespaces. When combining results, return the namespace on each\nrow. The browser keeps it in routes, requests and action targets without\nadding labels or a picker. Use descriptions to distinguish repositories that\nshare a name. Create and import use the namespace on the route, then the\nfirst configured value, then the server default. If a route falls outside\nthe configured scope, the browser stops loading that view. Pass \n`sessionKey` to `ArtifactsProvider` (or change the\nReact `key`) when switching accounts or backends to reset local\nstate.",
+        d.effectP(
+          "Pass `namespace` on `Artifacts` as a string or a list of\npermitted namespaces; leave it out for the server\u2019s default. When combining results, return the namespace on each\nrow. The browser keeps it in routes, requests and action targets without\nadding labels or a picker. Use descriptions to distinguish repositories that\nshare a name. Create and import use the namespace on the route, then the\nfirst configured value, then the server default. If a route falls outside\nthe configured scope, the browser stops loading that view. Change the\nblock\u2019s `key` when switching accounts or backends to reset its state.",
         ),
         h.p,
         d.h3("Find and reveal files"),
@@ -560,24 +641,23 @@ export function RepoBrowser() {
         ),
         h.p,
         h.p,
-        d.p(
-          "Edit the `previews` array in `artifacts-previews.tsx`.\nRemove an entry to disable it, or add a renderer. A filename match wins\nover an extension. Longer extensions win, and a later entry wins a tie.\nEvery text file can open as code with `plain: true` in its location.",
+        d.effectP(
+          "Pass `previews` to `Artifacts`, starting from the `previews` array\nexported by `artifacts-previews`. Remove an entry to disable it, or add a\nrenderer: `render` is a view function, `(h, input) => \u2026`. A filename match wins\nover an extension. Longer extensions win, and a later entry wins a tie.\nEvery text file can open as code with `plain: true` in its location.",
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `// Add this entry to the previews array in artifacts-previews.tsx.
+          effectCode(
+            highlight(
+              "ts",
+              `// Add this entry to the array you pass as \`previews\`.
 {
   id: "todo",
   match: { extensions: ["todo"] },
   label: "Checklist",
-  render: ({ text }) => (
-    <ul>
-      {text.split("\\n").map((line, index) => <li key={index}>{line}</li>)}
-    </ul>
-  ),
+  render: (h, { text }) =>
+    h.ul.children(...text.split("\\n").map((line) => h.li.children(line))),
 }`,
+            ),
           ),
         ),
         " ",
@@ -704,13 +784,13 @@ export function RepoBrowser() {
         ),
         h.p,
         h.p,
-        d.p(
-          "Code uses `@cloudflare/kumo/code` to highlight supported file\nextensions in light and dark mode. Shiki loads the grammar when you open\nthe source. Unknown formats and expanded files over 5,000 lines use plain\ntext with line numbers. To replace this renderer, provide your own\n` CodeView.Provider` from `artifacts-code.tsx`.",
+        d.effectP(
+          "Code uses `@ericclemmons/kumo-effect-ui/code` to highlight supported file\nextensions in light and dark mode. Shiki loads the grammar when you open\nthe source. Unknown formats and expanded files over 5,000 lines use plain\ntext with line numbers. To replace this renderer, pass `renderCode` to\n`ArtifactsFileView` in your own `repository` layout; the default is\n`CodeView` from `artifacts-code`.",
         ),
         h.p,
         h.p,
-        d.p(
-          "This demo also uses React Markdown for Markdown and a custom checklist\nfor `.todo` files.",
+        d.effectP(
+          "This demo also draws Markdown with its own GFM renderer and a custom\nchecklist for `.todo` files.",
         ),
         h.p,
         preview(h, {
@@ -719,42 +799,47 @@ export function RepoBrowser() {
         }),
         d.h3("More preview recipes"),
         h.p,
-        d.p(
-          "Add any of these entries to your local list. Install the parser or renderer\nonly for the formats you use. The preview boundary handles failed imports\nand parse errors, and offers a way back to code.",
+        d.effectP(
+          "Add any of these entries to the list you pass as `previews`. Install the\nparser or renderer only for the formats you use. A preview that throws while\ndrawing, such as on a parse error, shows a note and a way back to code. A\npreview that loads something itself reports its own failures.",
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `import { lazy } from "react";
-import { parse as parseYaml } from "yaml";
+          effectCode(
+            highlight(
+              "ts",
+              `import { parse as parseYaml } from "yaml";
 import { parse as parseToml } from "smol-toml";
-import { useArtifactsLoaders } from "@cloudflare/artifacts/react";
 import {
   Artifacts,
-  type ArtifactsPreviewInput,
   type ArtifactsPreview,
-} from "./components/kumo/artifacts/artifacts";
-import { builtins, FilePreviews, previews } from "./components/kumo/artifacts/artifacts-previews";
+} from "@kumo-effect/kumo/blocks/artifacts/artifacts";
+import {
+  builtins,
+  previews,
+} from "@kumo-effect/kumo/blocks/artifacts/artifacts-previews";
+import type { Html } from "effect/ui/html";
+import { loaders } from "./artifacts-loaders";
+import { MermaidPreview } from "./mermaid-preview";
 import { NotebookPreview } from "./notebook-preview";
 import { FontPreview } from "./font-preview";
 import { AnsiLogPreview } from "./ansi-preview";
 
-const MermaidPreview = lazy(() => import("./mermaid-preview"));
-
 // YAML and TOML: parse, then draw with the built-in JSON tree.
-const asTree = (parse: (text: string) => unknown) => (input: ArtifactsPreviewInput) =>
-  builtins.json.render({
-    ...input,
-    text: JSON.stringify(parse(input.text)),
-  });
+const asTree =
+  (parse: (text: string) => unknown): ArtifactsPreview["render"] =>
+  (h, input) =>
+    builtins.json.render(h, {
+      ...input,
+      text: JSON.stringify(parse(input.text)),
+    });
 
 const recipes: readonly ArtifactsPreview[] = [
   ...previews,
   { id: "mermaid",
     match: { extensions: ["mmd", "mermaid"] },
     label: "Diagram",
-    render: (input) => <MermaidPreview {...input} />,
+    render: (h, { path, text }) =>
+      MermaidPreview(h, { key: \`mermaid:\${path}\`, props: { text } }),
   },
   { id: "yaml", match: { extensions: ["yaml", "yml"] }, render: asTree(parseYaml) },
   { id: "toml", match: { extensions: ["toml"] }, render: asTree(parseToml) },
@@ -762,75 +847,103 @@ const recipes: readonly ArtifactsPreview[] = [
     match: { extensions: ["ipynb"] },
     label: "Notebook",
     maxBytes: 5_000_000,
-    render: (input) => <NotebookPreview {...input} />,
+    render: NotebookPreview,
   },
   { id: "font",
     match: { extensions: ["woff2", "woff", "ttf", "otf"] },
     needs: "url",
-    render: (input) => <FontPreview {...input} />,
+    render: (h, { url }) =>
+      FontPreview(h, { key: \`font:\${url}\`, props: { url: url ?? "" } }),
   },
   { id: "log",
     match: { extensions: ["log"] },
     label: "Colours",
-    render: (input) => <AnsiLogPreview {...input} />,
+    render: AnsiLogPreview,
   },
   { ...builtins.json, id: "har", match: { extensions: ["har"] } },
 ];
 
-export function Demo() {
-  const loaders = useArtifactsLoaders();
-  return (
-    <FilePreviews.Provider value={recipes}>
-      <Artifacts {...loaders} />
-    </FilePreviews.Provider>
-  );
-}`,
+export const Demo = <M>(h: Html.H<M>) =>
+  Artifacts(h, { ...loaders, previews: recipes });`,
+            ),
           ),
         ),
         h.p,
-        d.p(
-          "**Mermaid.** Loaded with `React.lazy`, so the\nlibrary downloads only when a diagram opens. `securityLevel:\n\u201cstrict\u201d` escapes HTML in labels and drops click handlers, and the\nSVG is shown as an `<img>`, where nothing in it can run.\nThe theme follows Kumo\u2019s dark mode. For `mermaid` code\nblocks inside Markdown, override `markdown` with your own renderer (as the\ndemo above does with `react-markdown`) and render those code\nblocks with the same component.",
+        d.effectP(
+          "**Mermaid.** Loaded with a dynamic `import()`, so the\nlibrary downloads only when a diagram opens. `securityLevel:\n\u201cstrict\u201d` escapes HTML in labels and drops click handlers, and the\nSVG is shown as an `<img>`, where nothing in it can run.\nThe theme follows Kumo\u2019s dark mode. For `mermaid` code\nblocks inside Markdown, override `markdown` with your own renderer (as the\ndemo above does) and draw those code blocks with the same component.",
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `// mermaid-preview.tsx
-import { useEffect, useId, useState } from "react";
-import mermaid from "mermaid";
-import type { ArtifactsPreviewInput } from "./components/kumo/artifacts/artifacts";
+          effectCode(
+            highlight(
+              "ts",
+              `// mermaid-preview.ts
+import { Effect, Queue, Schema, Stream } from "effect";
+import { Subscription, UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 
-export default function MermaidPreview({ text }: ArtifactsPreviewInput) {
-  const id = \`mermaid-\${useId().replace(/\\W/g, "")}\`;
-  const [svg, setSvg] = useState<string>();
-  const [error, setError] = useState<unknown>();
-  useEffect(() => {
-    let live = true;
-    mermaid.initialize({
-      startOnLoad: false,
-      securityLevel: "strict", // no click handlers, HTML in labels is escaped
-      htmlLabels: false, // plain SVG text, so it shows inside an <img>
-      theme: document.documentElement.dataset.mode === "dark" ? "dark" : "neutral",
-    });
-    mermaid.render(id, text).then(
-      (result) => live && setSvg(result.svg),
-      (reason: unknown) => live && setError(reason),
-    );
-    return () => {
-      live = false;
-    };
-  }, [id, text]);
-  if (error) throw error; // the block shows "can't be previewed" and Show code
-  if (!svg) return null;
-  // An <img>, not innerHTML: nothing in the SVG can run.
-  return (
-    <img
-      alt=""
-      src={\`data:image/svg+xml;charset=utf-8,\${encodeURIComponent(svg)}\`}
-      className="mx-auto max-h-[70vh] max-w-full p-4"
-    />
-  );
-}`,
+const Message = UiSchema.TaggedEnum({
+  Rendered: { svg: Schema.String },
+  Failed: {},
+});
+
+let renders = 0;
+
+export const MermaidPreview = Html.component({
+  name: "MermaidPreview",
+  props: Schema.Struct({ text: Schema.String }),
+  model: Schema.Struct({
+    svg: Schema.NullOr(Schema.String),
+    failed: Schema.Boolean,
+  }),
+  message: Message,
+}).make({
+  init: () => ({ svg: null, failed: false }),
+  update: {
+    Rendered: ($, { svg }) => $.evolve({ svg }),
+    Failed: ($) => $.evolve({ failed: true }),
+  },
+  subscriptions: ($) => [
+    Subscription.make("mermaid", $.props.text, (text) =>
+      Stream.callback<typeof Message.Type>((queue) =>
+        Effect.acquireRelease(
+          Effect.sync(() => {
+            const state = { live: true };
+            import("mermaid")
+              .then(({ default: mermaid }) => {
+                mermaid.initialize({
+                  startOnLoad: false,
+                  securityLevel: "strict", // no click handlers, HTML in labels is escaped
+                  htmlLabels: false, // plain SVG text, so it shows inside an <img>
+                  theme:
+                    document.documentElement.dataset.mode === "dark" ? "dark" : "neutral",
+                });
+                return mermaid.render(\`mermaid-\${++renders}\`, text);
+              })
+              .then(
+                ({ svg }) => state.live && Queue.offerUnsafe(queue, Message.Rendered({ svg })),
+                () => state.live && Queue.offerUnsafe(queue, Message.Failed()),
+              );
+            return state;
+          }),
+          (state) => Effect.sync(() => void (state.live = false)),
+        ),
+      ),
+    ),
+  ],
+  view: (h, { svg, failed }) => {
+    if (failed) return h.p.class("p-4 text-kumo-subtle").children("This diagram can't be drawn.");
+    if (svg === null) return null;
+    // An <img>, not innerHTML: nothing in the SVG can run.
+    return h.img
+      .attrs({
+        alt: "",
+        src: \`data:image/svg+xml;charset=utf-8,\${encodeURIComponent(svg)}\`,
+      })
+      .class("mx-auto max-h-[70vh] max-w-full p-4");
+  },
+});`,
+            ),
           ),
         ),
         h.p,
@@ -839,11 +952,15 @@ export default function MermaidPreview({ text }: ArtifactsPreviewInput) {
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `// notebook-preview.tsx
-import type { ArtifactsPreviewInput } from "./components/kumo/artifacts/artifacts";
-import { ArtifactsMarkdown } from "./components/kumo/artifacts/artifacts-previews";
+          effectCode(
+            highlight(
+              "ts",
+              `// notebook-preview.ts
+import type { ArtifactsPreview } from "@kumo-effect/kumo/blocks/artifacts/artifacts";
+import {
+  ArtifactsMarkdown,
+  type ArtifactsPreviewRenderInput,
+} from "@kumo-effect/kumo/blocks/artifacts/artifacts-previews";
 
 type Source = string | string[];
 interface Cell {
@@ -853,44 +970,35 @@ interface Cell {
 }
 const join = (value: Source = "") => (Array.isArray(value) ? value.join("") : value);
 
-export function NotebookPreview({ text, path }: ArtifactsPreviewInput) {
-  const { cells } = JSON.parse(text) as { cells: Cell[] };
-  return (
-    <div className="flex flex-col gap-3 p-4">
-      {cells.map((cell, i) =>
-        cell.cell_type === "markdown" ? (
-          <ArtifactsMarkdown key={i} source={join(cell.source)} path={path} />
-        ) : (
-          <div key={i} className="overflow-hidden rounded-md ring ring-kumo-hairline">
-            <pre className="overflow-x-auto bg-kumo-tint p-3 font-mono text-xs">
-              {join(cell.source)}
-            </pre>
-            {cell.outputs?.map((output, j) => {
+export const NotebookPreview: ArtifactsPreview["render"] = (h, input) => {
+  const { view } = input as ArtifactsPreviewRenderInput;
+  const { cells } = JSON.parse(input.text) as { cells: Cell[] };
+  return h.div.class("flex flex-col gap-3 p-4").children(
+    ...cells.map((cell) =>
+      cell.cell_type === "markdown"
+        ? ArtifactsMarkdown(h, view, { source: join(cell.source), path: input.path })
+        : h.div.class("overflow-hidden rounded-md ring ring-kumo-hairline").children(
+            h.pre
+              .class("overflow-x-auto bg-kumo-tint p-3 font-mono text-xs")
+              .children(join(cell.source)),
+            ...(cell.outputs ?? []).map((output) => {
               const png = output.data?.["image/png"];
               if (png)
-                return (
-                  <img
-                    key={j}
-                    alt=""
-                    src={\`data:image/png;base64,\${join(png).trim()}\`}
-                    className="max-w-full p-3"
-                  />
-                );
+                return h.img
+                  .attrs({ alt: "", src: \`data:image/png;base64,\${join(png).trim()}\` })
+                  .class("max-w-full p-3");
               // HTML and JavaScript outputs are skipped on purpose: showing
               // them safely takes a sandboxed iframe.
               const plain = output.text ?? output.data?.["text/plain"];
-              return plain ? (
-                <pre key={j} className="overflow-x-auto p-3 font-mono text-xs">
-                  {join(plain)}
-                </pre>
-              ) : null;
-            })}
-          </div>
-        ),
-      )}
-    </div>
+              return plain
+                ? h.pre.class("overflow-x-auto p-3 font-mono text-xs").children(join(plain))
+                : null;
+            }),
+          ),
+    ),
   );
-}`,
+};`,
+            ),
           ),
         ),
         h.p,
@@ -899,39 +1007,69 @@ export function NotebookPreview({ text, path }: ArtifactsPreviewInput) {
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `// font-preview.tsx
-import { useEffect, useState } from "react";
-import type { ArtifactsPreviewInput } from "./components/kumo/artifacts/artifacts";
+          effectCode(
+            highlight(
+              "ts",
+              `// font-preview.ts
+import { Effect, Queue, Schema, Stream } from "effect";
+import { Subscription, UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 
-export function FontPreview({ url }: ArtifactsPreviewInput) {
-  const [family, setFamily] = useState<string>();
-  const [error, setError] = useState<unknown>();
-  useEffect(() => {
-    if (!url) return undefined;
-    const name = \`preview-\${crypto.randomUUID()}\`;
-    const face = new FontFace(name, \`url(\${JSON.stringify(url)})\`);
-    face.load().then(() => {
-      document.fonts.add(face);
-      setFamily(name);
-    }, setError);
-    return () => void document.fonts.delete(face);
-  }, [url]);
-  if (error) throw error;
-  if (!family) return null;
-  return (
-    <div
-      style={{ fontFamily: \`"\${family}"\` }}
-      className="flex flex-col gap-3 p-6 text-kumo-default"
-    >
-      <p className="text-4xl">The quick brown fox jumps over the lazy dog</p>
-      <p className="text-xl">
-        ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789
-      </p>
-    </div>
-  );
-}`,
+const Message = UiSchema.TaggedEnum({
+  Loaded: { family: Schema.String },
+  Failed: {},
+});
+
+export const FontPreview = Html.component({
+  name: "FontPreview",
+  props: Schema.Struct({ url: Schema.String }),
+  model: Schema.Struct({
+    family: Schema.NullOr(Schema.String),
+    failed: Schema.Boolean,
+  }),
+  message: Message,
+}).make({
+  init: () => ({ family: null, failed: false }),
+  update: {
+    Loaded: ($, { family }) => $.evolve({ family }),
+    Failed: ($) => $.evolve({ failed: true }),
+  },
+  subscriptions: ($) => [
+    Subscription.make("font", $.props.url, (url) =>
+      Stream.callback<typeof Message.Type>((queue) =>
+        Effect.acquireRelease(
+          Effect.sync(() => {
+            const name = \`preview-\${crypto.randomUUID()}\`;
+            const face = new FontFace(name, \`url(\${JSON.stringify(url)})\`);
+            face.load().then(
+              () => {
+                document.fonts.add(face);
+                Queue.offerUnsafe(queue, Message.Loaded({ family: name }));
+              },
+              () => Queue.offerUnsafe(queue, Message.Failed()),
+            );
+            return face;
+          }),
+          (face) => Effect.sync(() => void document.fonts.delete(face)),
+        ),
+      ),
+    ),
+  ],
+  view: (h, { family, failed }) => {
+    if (failed) return h.p.class("p-4 text-kumo-subtle").children("This font can't be loaded.");
+    if (family === null) return null;
+    return h.div
+      .style({ fontFamily: \`"\${family}"\` })
+      .class("flex flex-col gap-3 p-6 text-kumo-default")
+      .children(
+        h.p.class("text-4xl").children("The quick brown fox jumps over the lazy dog"),
+        h.p
+          .class("text-xl")
+          .children("ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789"),
+      );
+  },
+});`,
+            ),
           ),
         ),
         h.p,
@@ -940,10 +1078,11 @@ export function FontPreview({ url }: ArtifactsPreviewInput) {
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `// ansi-preview.tsx
-import type { ArtifactsPreviewInput } from "./components/kumo/artifacts/artifacts";
+          effectCode(
+            highlight(
+              "ts",
+              `// ansi-preview.ts
+import type { ArtifactsPreview } from "@kumo-effect/kumo/blocks/artifacts/artifacts";
 
 // Black, red, green, yellow, blue, magenta, cyan, white, as Kumo colours.
 const COLOURS = [
@@ -958,7 +1097,7 @@ const COLOURS = [
 ];
 const SGR = /\\u001b\\[([\\d;]*)m/g;
 
-export function AnsiLogPreview({ text }: ArtifactsPreviewInput) {
+export const AnsiLogPreview: ArtifactsPreview["render"] = (h, { text }) => {
   // Drop cursor moves and other escapes; keep colours (SGR, ending in "m").
   const clean = text.replace(/\\u001b\\[[\\d;?]*[A-Za-ln-z]/g, "");
   const parts: { text: string; className: string }[] = [];
@@ -984,20 +1123,16 @@ export function AnsiLogPreview({ text }: ArtifactsPreviewInput) {
     text: clean.slice(last),
     className: \`\${colour} \${bold ? "font-bold" : ""}\`,
   });
-  // React escapes the text: a log can't inject HTML.
-  return (
-    <pre className="overflow-x-auto px-4 py-3 font-mono text-xs leading-5">
-      {parts.map(
-        (part, i) =>
-          part.text && (
-            <span key={i} className={part.className}>
-              {part.text}
-            </span>
-          ),
-      )}
-    </pre>
-  );
-}`,
+  // Effect UI sets text, never HTML: a log can't inject markup.
+  return h.pre
+    .class("overflow-x-auto px-4 py-3 font-mono text-xs leading-5")
+    .children(
+      ...parts
+        .filter((part) => part.text)
+        .map((part) => h.span.class(part.className).children(part.text)),
+    );
+};`,
+            ),
           ),
         ),
         h.p,
@@ -1007,83 +1142,80 @@ export function AnsiLogPreview({ text }: ArtifactsPreviewInput) {
         h.p,
         d.h3("Custom file icons"),
         h.p,
-        d.p(
-          "Every file icon in the tree, file finder, headers and diffs renders through\n` ArtifactsFileIcon` in `artifacts-file-icon.tsx`.\nSet `icon` on a custom preview entry to give matching files a\ncustom icon, or pass `renderFileIcon` on `Artifacts`\n for file types without a preview. `renderFileIcon` takes\nprecedence over a preview\u2019s `icon`; returning `null`\n or `undefined` falls through to the next layer and then the\nbuilt-in icon.",
+        d.effectP(
+          "Every file icon in the tree, file finder, headers and diffs draws through\n`ArtifactsFileIcon` in `artifacts-file-icon`.\nSet `icon` on a custom preview entry to give matching files a\ncustom icon, or pass `renderFileIcon: (h, path) => \u2026` on `Artifacts`\nfor file types without a preview. `renderFileIcon` takes\nprecedence over a preview\u2019s `icon`; returning `null`,\n`undefined` or `false` falls through to the next layer and then the\nbuilt-in icon.",
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `import { GameControllerIcon, MusicNoteIcon } from "@phosphor-icons/react";
-import { useArtifactsLoaders } from "@cloudflare/artifacts/react";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Icon } from "@kumo-effect/kumo";
 import {
   Artifacts,
   type ArtifactsPreview,
-} from "./components/kumo/artifacts/artifacts";
-import {
-  FilePreviews,
-  previews,
-} from "./components/kumo/artifacts/artifacts-previews";
+} from "@kumo-effect/kumo/blocks/artifacts/artifacts";
+import { previews } from "@kumo-effect/kumo/blocks/artifacts/artifacts-previews";
+import { GameControllerIcon } from "@kumo-effect/kumo/icons/GameController";
+import { MusicNoteIcon } from "@kumo-effect/kumo/icons/MusicNote";
+import type { Html } from "effect/ui/html";
+import { loaders } from "./artifacts-loaders";
 
 const customPreviews: readonly ArtifactsPreview[] = [
   ...previews,
   {
     id: "arcade",
     match: { extensions: ["arcade"] },
-    icon: <GameControllerIcon />,
-    render: ({ text }) => (
-      <pre className="p-4 font-mono text-xs">{text}</pre>
-    ),
+    icon: (h) => Icon(h, GameControllerIcon, {}),
+    render: (h, { text }) => h.pre.class("p-4 font-mono text-xs").children(text),
   },
 ];
 
-export function RepositoriesWithCustomIcons() {
-  const loaders = useArtifactsLoaders();
-  return (
-    <FilePreviews.Provider value={customPreviews}>
-      <Artifacts
-        {...loaders}
-        renderFileIcon={(path) =>
-          path.endsWith(".beat") ? <MusicNoteIcon /> : null
-        }
-      />
-    </FilePreviews.Provider>
-  );
-}`,
+export const RepositoriesWithCustomIcons = <M>(h: Html.H<M>) =>
+  Artifacts(h, {
+    ...loaders,
+    previews: customPreviews,
+    renderFileIcon: (h, path) =>
+      path.endsWith(".beat") ? Icon(h, MusicNoteIcon, {}) : null,
+  });`,
+            ),
           ),
         ),
         d.h3("Authors and avatars"),
         h.p,
-        d.p(
-          "Commit history and details show each author\u2019s photo or initials in a\nrounded square. Agents have a visible \u201c\u00b7 Agent\u201d label beside their name\nat every width. The browser recognizes `[bot]` in Git names\nand email addresses. Set `agent` to override that detection.\nIn `artifacts-authors.tsx`, supply\n` getAuthor` for local matches or `loadAuthors` for\na batched lookup. The results stay with that browser until it unmounts.\nFor example, set the default directory to a lookup from your app.",
+        d.effectP(
+          "Commit history and details show each author\u2019s photo or initials in a\nrounded square. Agents have a visible \u201c\u00b7 Agent\u201d label beside their name\nat every width. The browser recognizes `[bot]` in Git names\nand email addresses. Set `agent` to override that detection.\nPass `authors` to `Artifacts` with `getAuthor` for local matches or\n`loadAuthors` for a batched lookup. The results stay with that browser\nuntil it unmounts. For example, look people up from your app.",
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `const people = new Map([["sam@example.com", { name: "Sam", href: "/team/sam" }]]);
-export const AuthorDirectory = createContext<Directory>({
-  getAuthor: ({ email }) => people.get(email.toLowerCase()),
+          effectCode(
+            highlight(
+              "ts",
+              `const people = new Map([["sam@example.com", { name: "Sam", href: "/team/sam" }]]);
+Artifacts(h, {
+  ...loaders,
+  authors: { getAuthor: ({ email }) => people.get(email.toLowerCase()) },
 });`,
+            ),
           ),
         ),
         d.h3("Styling"),
         h.p,
-        d.p(
-          "Use `className` on the browser for sizing. Edit the Kumo\nclasses in each file for local styling. Compact controls respond to the\nwidth of the block, including in a narrow panel on a wide screen.",
+        d.effectP(
+          "Use `className` on the browser for sizing. For local styling, draw the\nrepository view yourself through `repository` and pass `className` to\nthe parts. Compact controls respond to the width of the block, including\nin a narrow panel on a wide screen.",
         ),
         h.p,
       ]),
       ComponentSection(h, [
         d.h2("Manual data wiring (without the SDK)"),
         h.p,
-        d.p("If you cannot use "),
+        d.effectP("Effect UI has no bindings for "),
         h.a
           .attrs({ href: "https://github.com/cloudflare/artifacts-sdk" })
           .children(h.code.children("@cloudflare/artifacts")),
         " ",
-        d.p(
-          "\u2014 for example, when backing the browser with your own API \u2014 pass the \n`ArtifactsLoaders` callbacks (and any optional write or token\ncallbacks) directly to `Artifacts`.",
+        d.effectP(
+          "\u2014 write the `ArtifactsLoaders` callbacks (and any optional write or token\ncallbacks), usually as calls to your own API, and pass them to `Artifacts`.",
         ),
         h.p,
         d.h3("What the browser needs"),
@@ -1200,9 +1332,14 @@ export const AuthorDirectory = createContext<Directory>({
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `import type { ArtifactsPageArgs, ArtifactsRepo, ArtifactsReposArgs } from "./components/kumo/artifacts/artifacts";
+          effectCode(
+            highlight(
+              "ts",
+              `import type {
+  ArtifactsPageArgs,
+  ArtifactsRepo,
+  ArtifactsReposArgs,
+} from "@kumo-effect/kumo/blocks/artifacts/artifacts";
 
 async function repos(
   { namespaces, cursor, query: term }: ArtifactsReposArgs & ArtifactsPageArgs,
@@ -1221,6 +1358,7 @@ async function repos(
     ...(page.next && { cursor: page.next }),
   };
 }`,
+            ),
           ),
         ),
         h.p,

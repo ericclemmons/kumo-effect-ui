@@ -42,9 +42,11 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: highlight(
-            "tsx",
-            `<SankeyChart nodes={nodes} links={links} height={300} />`,
+          code: effectCode(
+            highlight(
+              "ts",
+              `SankeyChart(h, { echarts, nodes, links, height: 300 });`,
+            ),
           ),
           children: [SankeyChartBasicDemo(h)],
         }),
@@ -75,13 +77,15 @@ import { SankeyChart } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { SankeyChart, ChartPalette } from "@cloudflare/kumo";
+          code: effectCode(
+            highlight(
+              "ts",
+              `import { SankeyChart, ChartPalette } from "@kumo-effect/kumo";
 import * as echarts from "echarts/core";
 import { SankeyChart as SankeyChartType } from "echarts/charts";
 import { TooltipComponent } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
+import type { Html } from "effect/ui/html";
 
 // Register required ECharts modules
 echarts.use([SankeyChartType, TooltipComponent, CanvasRenderer]);
@@ -100,9 +104,9 @@ const links = [
   { source: 1, target: 3, value: 8200 },
 ];
 
-export default function Example() {
-  return <SankeyChart echarts={echarts} nodes={nodes} links={links} height={300} />;
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  SankeyChart(h, { echarts, nodes, links, height: 300 });`,
+            ),
           ),
         }),
       ]),
@@ -116,9 +120,11 @@ export default function Example() {
               "A simple Sankey diagram showing flow between source and target nodes.",
             ),
             ComponentExample(h, {
-              code: highlight(
-                "tsx",
-                `<SankeyChart nodes={nodes} links={links} height={300} />`,
+              code: effectCode(
+                highlight(
+                  "ts",
+                  `SankeyChart(h, { echarts, nodes, links, height: 300 });`,
+                ),
               ),
               children: [SankeyChartBasicDemo(h, "example")],
             }),
@@ -129,9 +135,18 @@ export default function Example() {
               "Sankey diagrams can show multiple levels of flow through intermediate nodes.",
             ),
             ComponentExample(h, {
-              code: highlight(
-                "tsx",
-                `<SankeyChart nodes={nodes} links={links} height={350} nodeWidth={20} nodePadding={15} />`,
+              code: effectCode(
+                highlight(
+                  "ts",
+                  `SankeyChart(h, {
+  echarts,
+  nodes,
+  links,
+  height: 350,
+  nodeWidth: 20,
+  nodePadding: 15,
+});`,
+                ),
               ),
               children: [SankeyChartMultiLevelDemo(h)],
             }),
@@ -142,15 +157,18 @@ export default function Example() {
               "Use `left` and `right` to control horizontal padding of the Sankey layout within its container. Set both to `0` to eliminate the default 5% padding and fill the full width.",
             ),
             ComponentExample(h, {
-              code: highlight(
-                "tsx",
-                `<SankeyChart
-  nodes={nodes}
-  links={links}
-  height={350}
-  left={0}
-  right={0}
-/>`,
+              code: effectCode(
+                highlight(
+                  "ts",
+                  `SankeyChart(h, {
+  echarts,
+  nodes,
+  links,
+  height: 350,
+  left: 0,
+  right: 0,
+});`,
+                ),
               ),
               children: [SankeyChartFullWidthDemo(h)],
             }),
@@ -161,9 +179,10 @@ export default function Example() {
               "Use `tooltipFormatter` for full control over tooltip content.",
             ),
             ComponentExample(h, {
-              code: highlight(
-                "tsx",
-                `import { SankeyChart, type SankeyTooltipParams } from "@cloudflare/kumo";
+              code: effectCode(
+                highlight(
+                  "ts",
+                  `import { SankeyChart, type SankeyTooltipParams } from "@kumo-effect/kumo";
 
 const customTooltip = (params: SankeyTooltipParams) => {
   if (params.type === "node" && params.node) {
@@ -175,11 +194,13 @@ const customTooltip = (params: SankeyTooltipParams) => {
   return "";
 };
 
-<SankeyChart 
-  nodes={nodes} 
-  links={links} 
-  tooltipFormatter={customTooltip} 
-/>`,
+SankeyChart(h, {
+  echarts,
+  nodes,
+  links,
+  tooltipFormatter: customTooltip,
+});`,
+                ),
               ),
               children: [SankeyChartRichTooltipDemo(h)],
             }),
@@ -188,14 +209,19 @@ const customTooltip = (params: SankeyTooltipParams) => {
             d.h3("Interactive"),
             lead("Use `onNodeClick` and `onLinkClick` to handle interactions."),
             ComponentExample(h, {
-              code: highlight(
-                "tsx",
-                `<SankeyChart 
-  nodes={nodes} 
-  links={links} 
-  onNodeClick={(node) => console.log(node)}
-  onLinkClick={(link) => console.log(link)}
-/>`,
+              code: effectCode(
+                highlight(
+                  "ts",
+                  `// The handlers return messages for your component's \`update\`.
+SankeyChart(h, {
+  echarts,
+  nodes,
+  links,
+  onNodeClick: (node) => Message.ClickedNode({ name: node.name }),
+  onLinkClick: (link) =>
+    Message.ClickedLink({ source: link.source, target: link.target }),
+});`,
+                ),
               ),
               children: [SankeyChartInteractiveDemo(h)],
             }),
@@ -206,21 +232,35 @@ const customTooltip = (params: SankeyTooltipParams) => {
               "Click a source node to filter the chart and show only its connections. Click again or use the reset button to restore the full view.",
             ),
             ComponentExample(h, {
-              code: highlight(
-                "tsx",
-                `const [selectedSource, setSelectedSource] = useState<string | null>(null);
+              code: effectCode(
+                highlight(
+                  "ts",
+                  `const Message = UiSchema.TaggedEnum({
+  ClickedNode: { name: Schema.String },
+});
 
-const handleNodeClick = (node: { name: string }) => {
-  if (sourceNames.includes(node.name)) {
-    setSelectedSource(prev => prev === node.name ? null : node.name);
-  }
-};
-
-<SankeyChart
-  nodes={filteredNodes}
-  links={filteredLinks}
-  onNodeClick={handleNodeClick}
-/>`,
+const DrillDown = Html.component({
+  name: "DrillDown",
+  model: Schema.Struct({ selectedSource: Schema.NullOr(Schema.String) }),
+  message: Message,
+}).make({
+  init: () => ({ selectedSource: null }),
+  update: {
+    ClickedNode: ($, { name }) =>
+      sourceNames.includes(name)
+        ? $.evolve({
+            selectedSource: $.model.selectedSource === name ? null : name,
+          })
+        : $,
+  },
+  view: (h, { selectedSource }) =>
+    SankeyChart(h, {
+      echarts,
+      ...filtered(selectedSource), // { nodes, links }
+      onNodeClick: (node) => Message.ClickedNode({ name: node.name }),
+    }),
+});`,
+                ),
               ),
               children: [SankeyChartDrillDownDemo(h)],
             }),
@@ -231,15 +271,17 @@ const handleNodeClick = (node: { name: string }) => {
               'Use `nodeLabelLayout="inline"` to display node values and names on a single line. This prevents label overlap on small nodes where the default stacked layout would cause text to collide.',
             ),
             ComponentExample(h, {
-              code: highlight(
-                "tsx",
-                `<SankeyChart
-  echarts={echarts}
-  nodes={nodes}
-  links={links}
-  height={300}
-  nodeLabelLayout="inline"
-/>`,
+              code: effectCode(
+                highlight(
+                  "ts",
+                  `SankeyChart(h, {
+  echarts,
+  nodes,
+  links,
+  height: 300,
+  nodeLabelLayout: "inline",
+});`,
+                ),
               ),
               children: [SankeyChartInlineLabelDemo(h)],
             }),
