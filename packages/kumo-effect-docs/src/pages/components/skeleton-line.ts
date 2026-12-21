@@ -13,7 +13,12 @@ import {
   SkeletonLineSketchDemo,
   SkeletonLineWidthDemo,
 } from "../../demos/SkeletonLineDemo.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -128,19 +133,21 @@ export default definePage({
       ]),
       ComponentSection(h, [
         d.h2("API Reference"),
-        PropsTable(h, {
-          documentedProps: {
-            variant: { type: '"default" | "sketch"', default: '"default"' },
-            minWidth: { type: "number", default: "30" },
-            maxWidth: { type: "number", default: "100" },
-            minDuration: { type: "number", default: "1.3" },
-            maxDuration: { type: "number", default: "1.7" },
-            minDelay: { type: "number", default: "0" },
-            maxDelay: { type: "number", default: "0.5" },
-            blockHeight: { type: "string | number" },
-            className: { type: "string" },
-          },
-        }),
+        effectOnly(
+          PropsTable(h, {
+            documentedProps: {
+              variant: { type: '"default" | "sketch"', default: '"default"' },
+              minWidth: { type: "number", default: "30" },
+              maxWidth: { type: "number", default: "100" },
+              minDuration: { type: "number", default: "1.3" },
+              maxDuration: { type: "number", default: "1.7" },
+              minDelay: { type: "number", default: "0" },
+              maxDelay: { type: "number", default: "0.5" },
+              blockHeight: { type: "string | number" },
+              className: { type: "string" },
+            },
+          }),
+        ),
       ]),
     ];
   },

@@ -12,7 +12,12 @@ import {
   LinkRenderDemo,
 } from "../../demos/LinkDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -58,17 +63,19 @@ import { Link } from "@kumo-effect/kumo";`,
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `import { Link } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Link } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return (
-    <p>
-      Read our <Link href="/docs">documentation</Link> for more details.
-    </p>
-  );
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  h.p.children(
+    "Read our ",
+    Link(h, { href: "/docs", children: "documentation" }),
+    " for more details.",
+  );`,
+            ),
           ),
         ),
         d.h3("External Links"),
@@ -80,104 +87,88 @@ export default function Example() {
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `import { Link } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Link } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return (
-    <Link
-      href="https://cloudflare.com"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      Visit Cloudflare <Link.ExternalIcon />
-    </Link>
-  );
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  Link(h, {
+    href: "https://cloudflare.com",
+    target: "_blank",
+    rel: "noopener noreferrer",
+    children: ["Visit Cloudflare ", Link.ExternalIcon(h)],
+  });`,
+            ),
           ),
         ),
         d.h3("Framework Integration (LinkProvider)"),
         h.p,
-        h.p.children(
-          "For app-wide router integration, configure a ",
-          h.code("LinkProvider"),
-          " at your app root.\nYour wrapper component receives ",
-          h.code("href"),
-          " and is responsible for bridging to your\nrouter’s API. This lets engineers use ",
-          h.code('<Link href="...">'),
-          " everywhere without\nthinking about routing internals.",
+        effectOnly(
+          h.p.children(
+            h.code("LinkProvider"),
+            " isn’t ported. ",
+            h.code("Link"),
+            " always renders a plain ",
+            h.code("<a href>"),
+            ", so use ",
+            h.code("href"),
+            " everywhere and let your app’s router handle same-origin clicks on links.",
+          ),
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `import { forwardRef } from "react";
-import { LinkProvider } from "@cloudflare/kumo";
-import { Link as RouterLink } from "react-router-dom";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Link } from "@kumo-effect/kumo";
 
-// Your app's wrapper maps href to the router's navigation prop
-// and handles external URLs with a plain <a>
-const AppLink = forwardRef(({ href, to, ...rest }, ref) => {
-  const destination = href ?? to;
-  const isExternal =
-    destination?.startsWith("http") &&
-    new URL(destination).origin !== window.location.origin;
-
-  if (isExternal) {
-    return <a ref={ref} href={destination} {...rest} />;
-  }
-  return <RouterLink ref={ref} to={destination} {...rest} />;
-});
-
-// Wrap your app once
-export function App() {
-  return (
-    <LinkProvider component={AppLink}>
-      {/* All <Link href="..."> calls go through AppLink */}
-      <YourApp />
-    </LinkProvider>
-  );
-}`,
+// LinkProvider isn't ported: every Link is a plain <a href>.
+// Internal and external links take the same props.
+Link(h, { href: "/dashboard", children: "Dashboard" });
+Link(h, { href: "https://cloudflare.com", children: "Cloudflare" });`,
+            ),
           ),
         ),
         d.h3("Composition with render prop"),
         h.p,
-        h.p.children(
-          "For exceptional cases where you need direct control over the rendered element,\nuse the ",
-          h.code("render"),
-          " prop. This bypasses the ",
-          h.code("LinkProvider"),
-          " entirely — all other\nprops (",
-          h.code("href"),
-          ", ",
-          h.code("target"),
-          ", ",
-          h.code("className"),
-          ", etc.) are merged onto the provided element\nautomatically.",
+        effectOnly(
+          h.p.children(
+            "For exceptional cases where you need direct control over the rendered element, pass an element builder as ",
+            h.code("render"),
+            ". Link adds its classes and the props you set (",
+            h.code("href"),
+            ", ",
+            h.code("target"),
+            ", ",
+            h.code("className"),
+            ", etc.) to it; attributes already on the element stay.",
+          ),
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `import { Link } from "@cloudflare/kumo";
-import { Link as RouterLink } from "react-router-dom";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Link } from "@kumo-effect/kumo";
 
-export default function Example() {
-  return (
-    <>
-      {/* Force a specific router link (bypasses LinkProvider) */}
-      <Link render={<RouterLink to="/dashboard" />} variant="inline">
-        Dashboard
-      </Link>
+// An anchor with your router's own attributes
+Link(h, {
+  render: h.a.attr("data-router-link", "true").attr("href", "/dashboard"),
+  variant: "inline",
+  children: "Dashboard",
+});
 
-      {/* Force a plain anchor (bypasses LinkProvider) */}
-      <Link render={<a />} href="https://example.com" target="_blank" rel="noopener noreferrer">
-        External Site <Link.ExternalIcon />
-      </Link>
-    </>
-  );
-}`,
+// Link's props are added to the element
+Link(h, {
+  render: h.a,
+  href: "https://example.com",
+  target: "_blank",
+  rel: "noopener noreferrer",
+  children: ["External Site ", Link.ExternalIcon(h)],
+});`,
+            ),
           ),
         ),
       ]),
@@ -217,10 +208,14 @@ export default function Example() {
         }),
         d.h3("Composition with render prop"),
         h.p,
-        h.p.children(
-          "The ",
-          h.code("render"),
-          " prop lets you compose Link styling onto any element, enabling\nintegration with framework routing components.",
+        effectOnly(
+          h.p.children(
+            "The ",
+            h.code("render"),
+            " prop takes an element builder, such as ",
+            h.code("h.a"),
+            " with your own attributes, and puts Link styling on it.",
+          ),
         ),
         h.p,
         ComponentExample(h, {
@@ -231,17 +226,22 @@ export default function Example() {
       ComponentSection(h, [
         d.h2("API Reference"),
         d.h3("Link Props"),
-        h.p.children("Extends all native anchor element attributes."),
+        effectOnly(
+          h.p.children(
+            "Pass anchor attributes that aren’t listed in ",
+            h.code("attrs"),
+            ".",
+          ),
+        ),
         PropsTable(h, { component: "Link", effect: effectProps("Link") }),
-        h.p.children(
-          h.code("to"),
-          " is deprecated. Use ",
-          h.code("href"),
-          " for both internal and external links.\nConfigure a ",
-          h.code("LinkProvider"),
-          " to bridge ",
-          h.code("href"),
-          " to your router.",
+        effectOnly(
+          h.p.children(
+            "There’s no ",
+            h.code("to"),
+            " prop. Use ",
+            h.code("href"),
+            " for both internal and external links.",
+          ),
         ),
         d.h3("Variants"),
         h.div
@@ -318,16 +318,27 @@ export default function Example() {
           ),
         d.h3("Link.ExternalIcon"),
         h.p,
-        h.p.children(
-          "SVG icon component to indicate external links. Accepts all SVG element\nattributes.",
+        effectOnly(
+          h.p.children(
+            "SVG icon to indicate external links. Takes ",
+            h.code("className"),
+            ", and other SVG attributes in ",
+            h.code("attrs"),
+            ".",
+          ),
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `<Link href="https://example.com" target="_blank" rel="noopener noreferrer">
-  External Site <Link.ExternalIcon />
-</Link>`,
+          effectCode(
+            highlight(
+              "ts",
+              `Link(h, {
+  href: "https://example.com",
+  target: "_blank",
+  rel: "noopener noreferrer",
+  children: ["External Site ", Link.ExternalIcon(h)],
+});`,
+            ),
           ),
         ),
       ]),
@@ -389,49 +400,50 @@ export default function Example() {
             ),
             h.div.children(
               d.h3("Framework Integration"),
-              h.ul
-                .attrs({ class: "ml-4 list-disc space-y-1" })
-                .children(
-                  h.li.children(
-                    h.p.children(
-                      "Configure a ",
-                      h.code("LinkProvider"),
-                      " at your app root to integrate with your\nclient-side router",
+              effectOnly(
+                h.ul
+                  .attrs({ class: "ml-4 list-disc space-y-1" })
+                  .children(
+                    h.li.children(
+                      h.p.children(
+                        h.code("LinkProvider"),
+                        " isn’t ported: every ",
+                        h.code("Link"),
+                        " renders a plain anchor",
+                      ),
+                    ),
+                    h.li.children(
+                      h.p.children(
+                        "Let your app’s client-side router handle same-origin clicks on ",
+                        h.code("href"),
+                        " links",
+                      ),
+                    ),
+                    h.li.children(
+                      h.p.children(
+                        "External URLs need nothing extra: they stay plain ",
+                        h.code("<a>"),
+                        " links",
+                      ),
+                    ),
+                    h.li.children(
+                      h.p.children(
+                        "Use the ",
+                        h.code("render"),
+                        " prop as an escape hatch for exceptional cases that need direct control over the rendered element",
+                      ),
+                    ),
+                    h.li.children(
+                      h.p.children(
+                        "There’s no ",
+                        h.code("to"),
+                        " prop — use ",
+                        h.code("href"),
+                        " for all link destinations",
+                      ),
                     ),
                   ),
-                  h.li.children(
-                    h.p.children(
-                      "Your wrapper receives ",
-                      h.code("href"),
-                      " and maps it to your router’s\nnavigation prop (e.g. React Router’s ",
-                      h.code("to"),
-                      ")",
-                    ),
-                  ),
-                  h.li.children(
-                    h.p.children(
-                      "The wrapper should handle external URLs by rendering a plain\n",
-                      h.code("&lt;a&gt;"),
-                      " instead of routing them",
-                    ),
-                  ),
-                  h.li.children(
-                    h.p.children(
-                      "Use the ",
-                      h.code("render"),
-                      " prop as an escape hatch for exceptional cases\nthat need direct control over the rendered element",
-                    ),
-                  ),
-                  h.li.children(
-                    h.p.children(
-                      "The ",
-                      h.code("to"),
-                      " prop is deprecated — use ",
-                      h.code("href"),
-                      " for all link destinations",
-                    ),
-                  ),
-                ),
+              ),
             ),
             h.div.children(
               d.h3("Accessibility"),

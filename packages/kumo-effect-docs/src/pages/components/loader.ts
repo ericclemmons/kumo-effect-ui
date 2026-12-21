@@ -48,13 +48,14 @@ import { Loader } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Loader } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Loader } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return <Loader />;
-}`,
+export const Example = <M>(h: Html.H<M>) => Loader(h);`,
+            ),
           ),
         ),
       ]),

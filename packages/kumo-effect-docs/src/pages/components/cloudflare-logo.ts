@@ -16,7 +16,12 @@ import {
   PoweredByCloudflareVariantsDemo,
 } from "../../demos/CloudflareLogoDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -38,37 +43,44 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         d.code(
-          highlight(
-            "tsx",
-            `import {
+          effectCode(
+            highlight(
+              "ts",
+              `import {
   CloudflareLogo,
   PoweredByCloudflare,
   generateCloudflareLogoSvg,
-} from "@cloudflare/kumo";`,
+} from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import {
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import {
   CloudflareLogo,
   PoweredByCloudflare,
   generateCloudflareLogoSvg,
-} from "@cloudflare/kumo/components/cloudflare-logo";`,
+} from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { CloudflareLogo } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { CloudflareLogo } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return <CloudflareLogo className="w-36" />;
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  CloudflareLogo(h, { className: "w-36" });`,
+            ),
           ),
         ),
       ]),
@@ -148,16 +160,19 @@ export default function Example() {
       ComponentSection(h, [
         d.h2("SVG Generation"),
         h.p,
-        h.p.children(
-          "Use ",
-          h.code.children("generateCloudflareLogoSvg()"),
-          " to get copy-paste ready SVG markup for non-React contexts.",
+        effectOnly(
+          h.p.children(
+            "Use ",
+            h.code.children("generateCloudflareLogoSvg()"),
+            " to get copy-paste ready SVG markup outside a view, such as for the clipboard.",
+          ),
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `import { generateCloudflareLogoSvg } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { generateCloudflareLogoSvg } from "@kumo-effect/kumo";
 
 // Generate glyph SVG (cloud only)
 const glyphSvg = generateCloudflareLogoSvg({ variant: "glyph" });
@@ -172,18 +187,24 @@ const blackSvg = generateCloudflareLogoSvg({ color: "black" });
 await navigator.clipboard.writeText(
   generateCloudflareLogoSvg({ variant: "glyph", color: "color" }),
 );`,
+            ),
           ),
         ),
       ]),
       ComponentSection(h, [
         d.h2("API Reference"),
         h.p,
-        h.p.children(
-          "CloudflareLogo accepts standard SVG attributes. Use ",
-          h.code.children("className"),
-          " to set the width\n(for example, ",
-          h.code.children("w-36"),
-          "); the height adjusts automatically.",
+        effectOnly(
+          h.p.children(
+            "Use ",
+            h.code.children("className"),
+            " to set the width (for example, ",
+            h.code.children("w-36"),
+            "); the height adjusts automatically. ",
+            "Other SVG attributes go in ",
+            h.code.children("attrs"),
+            ".",
+          ),
         ),
         h.p,
         PropsTable(h, {
@@ -192,10 +213,16 @@ await navigator.clipboard.writeText(
         }),
         d.h3("PoweredByCloudflare"),
         h.p,
-        h.p.children(
-          "Extends ",
-          h.code.children("HTMLAnchorElement"),
-          " and accepts all standard anchor attributes.",
+        effectOnly(
+          h.p.children(
+            "Renders an anchor. Besides the props below, it takes ",
+            h.code.children("className"),
+            ", ",
+            h.code.children("style"),
+            ", and other anchor attributes in ",
+            h.code.children("attrs"),
+            ".",
+          ),
         ),
         h.p,
         h.div.attrs({ class: "overflow-x-auto" }).children(

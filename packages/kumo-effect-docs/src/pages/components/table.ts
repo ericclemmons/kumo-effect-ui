@@ -15,7 +15,12 @@ import {
   TableWithCompactHeaderDemo,
 } from "../../demos/TableDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -57,32 +62,39 @@ import { Table } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Table, LayerCard } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { LayerCard, Table } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return (
-    <LayerCard className="p-0">
-      <Table>
-        <Table.Header>
-          <Table.Row>
-            <Table.Head>Name</Table.Head>
-            <Table.Head>Email</Table.Head>
-            <Table.Head>Role</Table.Head>
-          </Table.Row>
-        </Table.Header>
-        <Table.Body>
-          <Table.Row>
-            <Table.Cell>John Doe</Table.Cell>
-            <Table.Cell>john@example.com</Table.Cell>
-            <Table.Cell>Admin</Table.Cell>
-          </Table.Row>
-        </Table.Body>
-      </Table>
-    </LayerCard>
-  );
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  LayerCard(h, {
+    className: "p-0",
+    children: Table(h, {
+      children: [
+        Table.Header(h, {
+          children: Table.Row(h, {
+            children: [
+              Table.Head(h, { children: "Name" }),
+              Table.Head(h, { children: "Email" }),
+              Table.Head(h, { children: "Role" }),
+            ],
+          }),
+        }),
+        Table.Body(h, {
+          children: Table.Row(h, {
+            children: [
+              Table.Cell(h, { children: "John Doe" }),
+              Table.Cell(h, { children: "john@example.com" }),
+              Table.Cell(h, { children: "Admin" }),
+            ],
+          }),
+        }),
+      ],
+    }),
+  });`,
+            ),
           ),
         ),
       ]),
@@ -90,28 +102,34 @@ export default function Example() {
       ComponentSection(h, [
         d.h2("Examples"),
         d.h3("With Checkboxes"),
-        ...d.jsxP(
-          "Add row selection with `Table.CheckHead` and `Table.CheckCell`. Both accept\n`onCheckedChange`, which matches the underlying `Checkbox` component’s\nsignature and exposes optional event details as a second argument.",
+        ...d.effectJsxP(
+          "Add row selection with `Table.CheckHead` and `Table.CheckCell`. Both take\n`onCheckedChange`, which gets the new checked state and returns a message,\nlike the underlying `Checkbox`. Give each `Table.CheckCell` the row's `key`.",
         ),
-        ...d.jsxP(
-          "The older `onValueChange` prop still works but is deprecated — the lint\nrule will flag it and it will be removed in a future major version. Migrate\nby renaming the prop:",
+        ...d.effectJsxP(
+          "The older `onValueChange` prop still works but is deprecated and will be\nremoved in a future major version. Migrate by renaming the prop:",
         ),
         d.code(
-          highlight(
-            "tsx",
-            `// Before (deprecated)
-<Table.CheckCell onValueChange={(checked) => toggleRow(id)} />
+          effectCode(
+            highlight(
+              "ts",
+              `// Before (deprecated)
+Table.CheckCell(h, {
+  key: id,
+  onValueChange: () => Message.ToggledRow({ id }),
+});
 
 // After
-<Table.CheckCell onCheckedChange={(checked) => toggleRow(id)} />
+Table.CheckCell(h, {
+  key: id,
+  onCheckedChange: () => Message.ToggledRow({ id }),
+});
 
-// With event details
-<Table.CheckCell
-  onCheckedChange={(checked, eventDetails) => {
-    toggleRow(id);
-    eventDetails?.event.stopPropagation();
-  }}
-/>`,
+// There are no event details: the handler gets the checked state only
+Table.CheckCell(h, {
+  key: id,
+  onCheckedChange: (checked) => Message.CheckedRow({ id, checked }),
+});`,
+            ),
           ),
         ),
         ComponentExample(h, {
@@ -220,84 +238,87 @@ export default function Example() {
         }),
 
         d.h3("Table.ResizeHandle"),
-        ...d.jsxP(
-          "Draggable handle for column resizing. Use with TanStack Table or custom resize\nlogic.",
+        ...d.effectJsxP(
+          "Column resize handle. It only draws the handle: it takes no event handlers,\nso drag-to-resize isn't ported.",
         ),
       ]),
 
       ComponentSection(h, [
         d.h2("TanStack Table Integration"),
         h.p,
-        h.p.children(
-          "For advanced features like sorting, filtering, and resizable columns, integrate with ",
-          h.a
-            .attrs({
-              href: "https://tanstack.com/table",
-              class: "text-kumo-link hover:underline",
-              target: "_blank",
-              rel: "noopener noreferrer",
-            })
-            .children("TanStack Table"),
-          ". The Table component is designed to work seamlessly with TanStack’s headless API.",
+        effectOnly(
+          h.p.children(
+            "For sorting and filtering, keep the state in your model and draw the rows yourself. ",
+            h.a
+              .attrs({
+                href: "https://tanstack.com/table",
+                class: "text-kumo-link hover:underline",
+                target: "_blank",
+                rel: "noopener noreferrer",
+              })
+              .children("TanStack Table"),
+            "’s React adapter doesn’t apply to Effect UI.",
+          ),
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `import {
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
-import { Table } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Table } from "@kumo-effect/kumo";
+import { Schema } from "effect";
+import { UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 
-function DataTable({ data, columns }) {
-  const table = useReactTable({
-    data,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-    columnResizeMode: "onChange",
-  });
+const Person = Schema.Struct({ name: Schema.String, email: Schema.String });
 
-  return (
-    <Table layout="fixed">
-      <colgroup>
-        {table.getAllColumns().map((column) => (
-          <col key={column.id} style={{ width: column.getSize() }} />
-        ))}
-      </colgroup>
-      <Table.Header>
-        {table.getHeaderGroups().map((headerGroup) => (
-          <Table.Row key={headerGroup.id}>
-            {headerGroup.headers.map((header) => (
-              <Table.Head key={header.id}>
-                {flexRender(
-                  header.column.columnDef.header,
-                  header.getContext(),
-                )}
-                <Table.ResizeHandle
-                  onMouseDown={header.getResizeHandler()}
-                  onTouchStart={header.getResizeHandler()}
-                />
-              </Table.Head>
-            ))}
-          </Table.Row>
-        ))}
-      </Table.Header>
-      <Table.Body>
-        {table.getRowModel().rows.map((row) => (
-          <Table.Row key={row.id}>
-            {row.getVisibleCells().map((cell) => (
-              <Table.Cell key={cell.id}>
-                {flexRender(cell.column.columnDef.cell, cell.getContext())}
-              </Table.Cell>
-            ))}
-          </Table.Row>
-        ))}
-      </Table.Body>
-    </Table>
-  );
-}`,
+const Message = UiSchema.TaggedEnum({ ClickedSort: {} });
+
+export const DataTable = Html.component({
+  name: "DataTable",
+  props: Schema.Struct({ people: Schema.Array(Person) }),
+  model: Schema.Struct({ descending: Schema.Boolean }),
+  message: Message,
+}).make({
+  init: () => ({ descending: false }),
+  update: {
+    ClickedSort: ($) => $.evolve({ descending: !$.model.descending }),
+  },
+  view: (h, { descending }) => {
+    const people = h.props.people.toSorted((a, b) =>
+      descending ? b.name.localeCompare(a.name) : a.name.localeCompare(b.name),
+    );
+    return Table(h, {
+      layout: "fixed",
+      children: [
+        h.colgroup.children(h.col.class("w-[200px]"), h.col),
+        Table.Header(h, {
+          children: Table.Row(h, {
+            children: [
+              Table.Head(h, {
+                children: h.button
+                  .on("click", Message.ClickedSort())
+                  .children(descending ? "Name ↓" : "Name ↑"),
+              }),
+              Table.Head(h, { children: "Email" }),
+            ],
+          }),
+        }),
+        Table.Body(h, {
+          children: people.map((person) =>
+            Table.Row(h, {
+              children: [
+                Table.Cell(h, { children: person.name }),
+                Table.Cell(h, { children: person.email }),
+              ],
+            }),
+          ),
+        }),
+      ],
+    });
+  },
+});`,
+            ),
           ),
         ),
       ]),
@@ -309,8 +330,8 @@ function DataTable({ data, columns }) {
           "Table uses semantic `<table>`, `<thead>`, `<tbody>`, `<th>`, and `<td>` elements for proper screen reader navigation.",
         ),
         d.h3("Checkbox Labels"),
-        ...d.jsxP(
-          "Always provide `aria-label` for `Table.CheckHead` and `Table.CheckCell` to\ndescribe their purpose.",
+        ...d.effectJsxP(
+          "Pass `label` to `Table.CheckHead` and `Table.CheckCell` to describe their\npurpose: it becomes the checkbox's `aria-label` (default “Select all rows” and\n“Select row”).",
         ),
         d.h3("Keyboard Navigation"),
         h.p,

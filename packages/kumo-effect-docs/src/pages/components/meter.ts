@@ -12,7 +12,12 @@ import {
   MeterLowDemo,
 } from "../../demos/MeterDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -52,13 +57,15 @@ import { Meter } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Meter } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Meter } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return <Meter label="Storage used" value={65} />;
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  Meter(h, { label: "Storage used", value: 65 });`,
+            ),
           ),
         ),
       ]),
@@ -84,10 +91,12 @@ export default function Example() {
           children: [MeterCustomValueDemo(h)],
         }),
         d.h3("Hidden Value"),
-        h.p.children(
-          "Set ",
-          h.code("showValue={false}"),
-          " to hide the value display.",
+        effectOnly(
+          h.p.children(
+            "Set ",
+            h.code("showValue: false"),
+            " to hide the value display.",
+          ),
         ),
         ComponentExample(h, {
           code: effectDemoCode("MeterHiddenValueDemo"),

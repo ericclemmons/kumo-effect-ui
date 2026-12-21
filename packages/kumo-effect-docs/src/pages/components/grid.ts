@@ -133,8 +133,8 @@ export default definePage({
         d.h3("Grid"),
         PropsTable(h, { component: "Grid", effect: effectProps("Grid") }),
         d.h3("GridItem"),
-        ...d.jsxP(
-          "GridItem is a wrapper component for grid children. It accepts standard div\nprops including `className` and `children`.",
+        ...d.effectJsxP(
+          "GridItem is a wrapper view for grid children, `GridItem(h, { children })`. It\ntakes `className`, `id`, `style`, `aria-*` and `data-*` attributes, and any\nother attribute in `attrs`.",
         ),
       ]),
     ];

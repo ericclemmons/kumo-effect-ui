@@ -7,7 +7,12 @@ import {
 import { PropsTable } from "../../components/docs/PropsTable.ts";
 import { TextTruncateDemo, TextVariantsDemo } from "../../demos/TextDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -46,13 +51,15 @@ import { Text } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Text } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Text } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return <Text>Your content here</Text>;
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  Text(h, { children: "Your content here" });`,
+            ),
           ),
         ),
         h.section.attrs({ class: "mt-8 space-y-4" }).children(
@@ -77,73 +84,84 @@ export default function Example() {
           ),
           h.p,
           d.code(
-            highlight(
-              "tsx",
-              `// Real section headings (contribute to the document outline)
-<Text variant="heading" size="lg" as="h1">Page Title</Text>
-<Text variant="heading" as="h2">Section Title</Text>
+            effectCode(
+              highlight(
+                "ts",
+                `// Real section headings (contribute to the document outline)
+Text(h, { variant: "heading", size: "lg", as: "h1", children: "Page Title" });
+Text(h, { variant: "heading", as: "h2", children: "Section Title" });
 
 // Decorative heading-styled text that is NOT a section heading
-<Text variant="heading">Card label</Text> // Renders <span>
+Text(h, { variant: "heading", children: "Card label" }); // Renders <span>
 
 // Visually one size, semantically another
-<Text variant="heading" size="lg" as="h3">Visually large, but semantically h3</Text>
+Text(h, {
+  variant: "heading",
+  size: "lg",
+  as: "h3",
+  children: "Visually large, but semantically h3",
+});
 
-// Deprecated heading variants still require \`as\`
-<Text variant="heading1">Page Title</Text> // Doesn't compile`,
+// Deprecated heading variants also render a <span> without \`as\`
+Text(h, { variant: "heading1", as: "h1", children: "Page Title" });`,
+              ),
             ),
           ),
           Text(h, {}),
-          h.p.children(
-            "The ",
-            h.code("as"),
-            " prop accepts headings (",
-            h.code('"h1"'),
-            "–",
-            h.code('"h6"'),
-            "), block text (",
-            h.code('"p"'),
-            ", ",
-            h.code('"pre"'),
-            "),\ninline text (",
-            h.code('"span"'),
-            ", ",
-            h.code('"code"'),
-            ", ",
-            h.code('"em"'),
-            ", ",
-            h.code('"strong"'),
-            ", ",
-            h.code('"small"'),
-            ", ",
-            h.code('"abbr"'),
-            ",\n",
-            h.code('"time"'),
-            "), and structural text (",
-            h.code('"label"'),
-            ", ",
-            h.code('"dt"'),
-            ", ",
-            h.code('"dd"'),
-            ", ",
-            h.code('"li"'),
-            ",\n",
-            h.code('"figcaption"'),
-            ", ",
-            h.code('"legend"'),
-            "). Body variants default to ",
-            h.code('"p"'),
-            "; monospace and\n",
-            h.code("heading"),
-            " variants default to ",
-            h.code('"span"'),
-            ". The deprecated ",
-            h.code("heading1"),
-            "–",
-            h.code("heading3"),
-            "\nvariants have no default and require ",
-            h.code("as"),
-            ".",
+          effectOnly(
+            h.p.children(
+              "The ",
+              h.code("as"),
+              " prop accepts headings (",
+              h.code('"h1"'),
+              "–",
+              h.code('"h6"'),
+              "), block text (",
+              h.code('"p"'),
+              ", ",
+              h.code('"pre"'),
+              "),\ninline text (",
+              h.code('"span"'),
+              ", ",
+              h.code('"code"'),
+              ", ",
+              h.code('"em"'),
+              ", ",
+              h.code('"strong"'),
+              ", ",
+              h.code('"small"'),
+              ", ",
+              h.code('"abbr"'),
+              ",\n",
+              h.code('"time"'),
+              "), and structural text (",
+              h.code('"label"'),
+              ", ",
+              h.code('"dt"'),
+              ", ",
+              h.code('"dd"'),
+              ", ",
+              h.code('"li"'),
+              ",\n",
+              h.code('"figcaption"'),
+              ", ",
+              h.code('"legend"'),
+              "). Body variants default to ",
+              h.code('"p"'),
+              "; monospace and\n",
+              h.code("heading"),
+              " variants default to ",
+              h.code('"span"'),
+              ". The deprecated ",
+              h.code("heading1"),
+              "–",
+              h.code("heading3"),
+              "\nvariants default to ",
+              h.code('"span"'),
+              " too, so pass ",
+              h.code("as"),
+              " when they are real headings.",
+            ),
           ),
           h.p,
         ),
@@ -171,62 +189,72 @@ export default function Example() {
           ),
           h.p,
           d.code(
-            highlight(
-              "tsx",
-              `<Text size="sm" bold>Body</Text>
-<Text variant="secondary" bold>Body secondary</Text>
-<Text variant="success" size="lg">Success</Text>
-<Text variant="error">Error</Text>`,
+            effectCode(
+              highlight(
+                "ts",
+                `Text(h, { size: "sm", bold: true, children: "Body" });
+Text(h, { variant: "secondary", bold: true, children: "Body secondary" });
+Text(h, { variant: "success", size: "lg", children: "Success" });
+Text(h, { variant: "error", children: "Error" });`,
+              ),
             ),
           ),
           Text(h, {}),
-          h.p.children(
-            "Monospace variants (",
-            h.code("mono"),
-            " and ",
-            h.code("mono-secondary"),
-            ") can only set ",
-            h.code("size"),
-            " to ",
-            h.code("lg"),
-            "\nand cannot use the ",
-            h.code("bold"),
-            " prop:",
+          effectOnly(
+            h.p.children(
+              "Monospace variants (",
+              h.code("mono"),
+              " and ",
+              h.code("mono-secondary"),
+              ") only tell ",
+              h.code("size"),
+              " ",
+              h.code("lg"),
+              " apart from the other sizes, and ignore ",
+              h.code("bold"),
+              ". Unlike React, the types don’t reject these props:",
+            ),
           ),
           h.p,
           d.code(
-            highlight(
-              "tsx",
-              `<Text variant="mono">Monospace</Text>
-<Text variant="mono" size="lg">Monospace</Text>
-<Text variant="mono" bold>Monospace</Text> // Doesn't compile`,
+            effectCode(
+              highlight(
+                "ts",
+                `Text(h, { variant: "mono", children: "Monospace" });
+Text(h, { variant: "mono", size: "lg", children: "Monospace" });
+Text(h, { variant: "mono", bold: true, children: "Monospace" }); // bold is ignored`,
+              ),
             ),
           ),
           Text(h, {}),
-          h.p.children(
-            "The ",
-            h.code("heading"),
-            " variant can only set ",
-            h.code("size"),
-            " to ",
-            h.code("lg"),
-            " and cannot use ",
-            h.code("bold"),
-            ". The\ndeprecated ",
-            h.code("heading1"),
-            ", ",
-            h.code("heading2"),
-            ", and ",
-            h.code("heading3"),
-            " variants cannot use either\nprop:",
+          effectOnly(
+            h.p.children(
+              "The ",
+              h.code("heading"),
+              " variant only tells ",
+              h.code("size"),
+              " ",
+              h.code("lg"),
+              " apart and ignores ",
+              h.code("bold"),
+              ". The deprecated ",
+              h.code("heading1"),
+              ", ",
+              h.code("heading2"),
+              ", and ",
+              h.code("heading3"),
+              " variants ignore both props:",
+            ),
           ),
           h.p,
           d.code(
-            highlight(
-              "tsx",
-              `<Text variant="heading" size="lg" as="h2">Heading</Text>
-<Text variant="heading" as="h2" bold>Heading</Text> // Doesn't compile
-<Text variant="heading1" as="h1" bold>Heading 1</Text> // Doesn't compile`,
+            effectCode(
+              highlight(
+                "ts",
+                `Text(h, { variant: "heading", size: "lg", as: "h2", children: "Heading" });
+Text(h, { variant: "heading", as: "h2", bold: true, children: "Heading" }); // bold is ignored
+Text(h, { variant: "heading1", as: "h1", bold: true, children: "Heading 1" }); // bold is ignored`,
+              ),
             ),
           ),
           Text(h, {}),
@@ -237,11 +265,17 @@ export default function Example() {
           ),
           h.p,
           d.code(
-            highlight(
-              "tsx",
-              `<Text as="h2" variant="secondary" size="base" bold>
-  Payment method
-</Text>`,
+            effectCode(
+              highlight(
+                "ts",
+                `Text(h, {
+  as: "h2",
+  variant: "secondary",
+  size: "base",
+  bold: true,
+  children: "Payment method",
+});`,
+              ),
             ),
           ),
         ),
@@ -264,9 +298,14 @@ export default function Example() {
           children: [TextTruncateDemo(h)],
         }),
         d.code(
-          highlight(
-            "tsx",
-            `<Text truncate>This is a long piece of text that will be truncated...</Text>`,
+          effectCode(
+            highlight(
+              "ts",
+              `Text(h, {
+  truncate: true,
+  children: "This is a long piece of text that will be truncated...",
+});`,
+            ),
           ),
         ),
       ]),

@@ -63,18 +63,32 @@ import { Pagination } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { useState } from "react";
-import { Pagination } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Pagination } from "@kumo-effect/kumo";
+import { Schema } from "effect";
+import { UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 
-export default function Example() {
-  const [page, setPage] = useState(1);
+const Message = UiSchema.TaggedEnum({ ChangedPage: { page: Schema.Number } });
 
-  return (
-    <Pagination page={page} setPage={setPage} perPage={10} totalCount={100} />
-  );
-}`,
+export const Example = Html.component({
+  name: "Example",
+  model: Schema.Struct({ page: Schema.Number }),
+  message: Message,
+}).make({
+  init: () => ({ page: 1 }),
+  update: { ChangedPage: ($, { page }) => $.evolve({ page }) },
+  view: (h, { page }) =>
+    Pagination(h, {
+      page,
+      setPage: (page) => Message.ChangedPage({ page }),
+      perPage: 10,
+      totalCount: 100,
+    }),
+});`,
+            ),
           ),
         ),
       ]),
@@ -107,22 +121,18 @@ export default function Example() {
           "Without a total, users can only move sequentially, so Pagination hides the\nfirst, last, and page-selector controls. The `page` value remains useful for\nthe UI, but your application is responsible for storing and sending the\ncursor or continuation token for each request.",
         ),
         d.code(
-          highlight(
-            "tsx",
-            `const [page, setPage] = useState(1);
-const { data } = useQuery({
-  queryKey: ["events", page],
-  queryFn: () => getEvents({ cursor: cursors[page - 1] }),
-});
-
-return (
-  <Pagination
-    page={page}
-    setPage={setPage}
-    hasNextPage={data.hasMore}
-    text={() => \`Page \${page}\`}
-  />
-);`,
+          effectCode(
+            highlight(
+              "ts",
+              `// The model keeps the page and the last response's \`hasMore\`;
+// update fetches each page with its cursor and stores the result.
+Pagination(h, {
+  page: model.page,
+  setPage: (page) => Message.ChangedPage({ page }),
+  hasNextPage: model.hasMore,
+  text: () => \`Page \${model.page}\`,
+});`,
+            ),
           ),
         ),
         ComponentExample(h, {
@@ -140,8 +150,8 @@ return (
         }),
 
         d.h3("Empty Results"),
-        ...d.jsxP(
-          "With `totalCount={0}`, Pagination shows a single empty page and `setPage` is\nnever called with page 0. On page 1, every navigation button is disabled. If\nresults can become empty while on a later page (for example, after filtering),\nreset `page` to 1.",
+        ...d.effectJsxP(
+          "With `totalCount: 0`, Pagination shows a single empty page and `setPage` is\nnever called with page 0. On page 1, every navigation button is disabled. If\nresults can become empty while on a later page (for example, after filtering),\nreset `page` to 1.",
         ),
         ComponentExample(h, {
           code: effectDemoCode("PaginationEmptyDemo"),
@@ -211,22 +221,7 @@ return (
           'Use `pageSelector="dropdown"` on `Pagination.Controls` to render a dropdown\nselect instead of a text input for page navigation. This is useful when you\nwant users to pick from a list of available pages rather than typing a number.',
         ),
         ComponentExample(h, {
-          code: highlight(
-            "tsx",
-            `<Pagination page={page} setPage={setPage} perPage={perPage} totalCount={500}>
-
-<Pagination.Info />
-<Pagination.Separator />
-<Pagination.PageSize
-  value={perPage}
-  onChange={(size) => {
-    setPerPage(size);
-    setPage(1);
-  }}
-/>
-<Pagination.Controls pageSelector="dropdown" />
-</Pagination>`,
-          ),
+          code: effectDemoCode("PaginationDropdownSelectorDemo"),
           children: [PaginationDropdownSelectorDemo(h)],
         }),
       ]),
