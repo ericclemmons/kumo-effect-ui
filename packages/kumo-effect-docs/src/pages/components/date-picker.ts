@@ -15,7 +15,7 @@ import {
   DatePickerRangeWithPresetsDemo,
   DatePickerSingleDemo,
 } from "../../demos/DatePickerDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -29,7 +29,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("DatePickerSingleDemo"),
+          code: effectDemoCode("DatePickerSingleDemo"),
           children: [DatePickerSingleDemo(h, "hero")],
         }),
       ]),
@@ -38,9 +38,11 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         d.code(
-          highlight(
-            "tsx",
-            `import { DatePicker, type DateRange } from "@cloudflare/kumo";`,
+          effectCode(
+            highlight(
+              "ts",
+              `import { DatePicker, type DateRange } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
         d.h3("Granular"),
@@ -80,7 +82,7 @@ export default function Example() {
         d.h3("Single Date Selection"),
         d.p("Select a single date. The most common use case for date pickers."),
         ComponentExample(h, {
-          code: demoCode("DatePickerSingleDemo"),
+          code: effectDemoCode("DatePickerSingleDemo"),
           key: "DatePickerSingleDemo-2",
           children: [DatePickerSingleDemo(h)],
         }),
@@ -90,7 +92,7 @@ export default function Example() {
           "Select multiple individual dates. Use `max` to limit the number of selections.",
         ),
         ComponentExample(h, {
-          code: demoCode("DatePickerMultipleDemo"),
+          code: effectDemoCode("DatePickerMultipleDemo"),
           children: [DatePickerMultipleDemo(h)],
         }),
 
@@ -99,7 +101,7 @@ export default function Example() {
           "Select a continuous range of dates. Works well with `numberOfMonths={2}` for a\nside-by-side view. Multi-month views hide dates outside each month so dates are\nnot duplicated between panels. Set `showOutsideDays` to display them.",
         ),
         ComponentExample(h, {
-          code: demoCode("DatePickerRangeDemo"),
+          code: effectDemoCode("DatePickerRangeDemo"),
           children: [DatePickerRangeDemo(h)],
         }),
 
@@ -108,7 +110,7 @@ export default function Example() {
           "Constrain the range length using `min` and `max` props (in days/nights).",
         ),
         ComponentExample(h, {
-          code: demoCode("DatePickerRangeMinMaxDemo"),
+          code: effectDemoCode("DatePickerRangeMinMaxDemo"),
           children: [DatePickerRangeMinMaxDemo(h)],
         }),
 
@@ -117,7 +119,7 @@ export default function Example() {
           'Set `captionLayout="dropdown"` to jump straight to a month and year. Use\n`startMonth` and `endMonth` to bound the years.',
         ),
         ComponentExample(h, {
-          code: demoCode("DatePickerDropdownCaptionDemo"),
+          code: effectDemoCode("DatePickerDropdownCaptionDemo"),
           children: [DatePickerDropdownCaptionDemo(h)],
         }),
 
@@ -130,21 +132,21 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("DatePickerPopoverDemo"),
+          code: effectDemoCode("DatePickerPopoverDemo"),
           children: [DatePickerPopoverDemo(h)],
         }),
 
         d.h3("Date Range with Popover"),
         d.p("A date range picker in a popover with two months displayed."),
         ComponentExample(h, {
-          code: demoCode("DatePickerRangePopoverDemo"),
+          code: effectDemoCode("DatePickerRangePopoverDemo"),
           children: [DatePickerRangePopoverDemo(h)],
         }),
 
         d.h3("Date Range with Presets"),
         d.p("Combine the date picker with preset options for quick selection."),
         ComponentExample(h, {
-          code: demoCode("DatePickerRangeWithPresetsDemo"),
+          code: effectDemoCode("DatePickerRangeWithPresetsDemo"),
           children: [DatePickerRangeWithPresetsDemo(h)],
         }),
 
@@ -153,7 +155,7 @@ export default function Example() {
           "Use the `disabled` prop to make certain dates unselectable,\nand `footer` to display usage information.",
         ),
         ComponentExample(h, {
-          code: demoCode("DatePickerDisabledWithFooterDemo"),
+          code: effectDemoCode("DatePickerDisabledWithFooterDemo"),
           children: [DatePickerDisabledWithFooterDemo(h)],
         }),
       ]),

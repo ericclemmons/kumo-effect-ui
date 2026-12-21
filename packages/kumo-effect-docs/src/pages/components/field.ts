@@ -5,7 +5,8 @@ import {
 } from "../../components/docs/ComponentExample.ts";
 import { PropsTable } from "../../components/docs/PropsTable.ts";
 import { FieldSwitchDemo } from "../../demos/FieldDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage, inline } from "../../lib/page.ts";
 
 export default definePage({
@@ -20,7 +21,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("FieldSwitchDemo"),
+          code: effectDemoCode("FieldSwitchDemo"),
           children: [FieldSwitchDemo(h)],
         }),
       ]),
@@ -28,12 +29,19 @@ export default definePage({
       ComponentSection(h, [
         d.h2("Installation"),
         d.h3("Barrel"),
-        d.code(highlight("tsx", `import { Field } from "@cloudflare/kumo";`)),
+        d.code(
+          effectCode(
+            highlight("ts", `import { Field } from "@kumo-effect/kumo";`),
+          ),
+        ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Field } from "@cloudflare/kumo/components/field";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Field } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -67,7 +75,7 @@ export default definePage({
 
       ComponentSection(h, [
         d.h2("API Reference"),
-        PropsTable(h, { component: "Field" }),
+        PropsTable(h, { component: "Field", effect: effectProps("Field") }),
       ]),
     ];
   },

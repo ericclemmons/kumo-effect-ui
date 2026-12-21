@@ -20,7 +20,8 @@ import {
   ComboboxSizesSearchableInsideDemo,
   ComboboxWithFieldDemo,
 } from "../../demos/ComboboxDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage, inline } from "../../lib/page.ts";
 
 export default definePage({
@@ -35,7 +36,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("ComboboxDemo"),
+          code: effectDemoCode("ComboboxDemo"),
           children: [ComboboxDemo(h)],
         }),
       ]),
@@ -44,16 +45,18 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { Combobox } from "@cloudflare/kumo";`,
+          code: effectCode(
+            highlight("ts", `import { Combobox } from "@kumo-effect/kumo";`),
           ),
         }),
         d.h3("Granular"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { Combobox } from "@cloudflare/kumo/components/combobox";`,
+          code: effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Combobox } from "@kumo-effect/kumo";`,
+            ),
           ),
         }),
       ]),
@@ -98,14 +101,14 @@ export default function Example() {
           "The Combobox supports four size variants that match the Input component: `xs`,\n`sm`, `base` (default), and `lg`.",
         ),
         ComponentExample(h, {
-          code: demoCode("ComboboxSizesDemo"),
+          code: effectDemoCode("ComboboxSizesDemo"),
           children: [ComboboxSizesDemo(h)],
         }),
         ...d.jsxP(
           "Size also applies to `TriggerValue` (searchable inside variant):",
         ),
         ComponentExample(h, {
-          code: demoCode("ComboboxSizesSearchableInsideDemo"),
+          code: effectDemoCode("ComboboxSizesSearchableInsideDemo"),
           children: [ComboboxSizesSearchableInsideDemo(h)],
         }),
       ]),
@@ -116,7 +119,7 @@ export default function Example() {
           "A searchable select component inside popup that allows users to filter and\nselect.",
         ),
         ComponentExample(h, {
-          code: demoCode("ComboboxSearchableInsideDemo"),
+          code: effectDemoCode("ComboboxSearchableInsideDemo"),
           children: [ComboboxSearchableInsideDemo(h)],
         }),
       ]),
@@ -127,7 +130,7 @@ export default function Example() {
           "Use `TriggerValue` with a `placeholder` prop to create a searchable Select-style field.\nThe placeholder is displayed until a value is selected.",
         ),
         ComponentExample(h, {
-          code: demoCode("ComboboxSearchableSelectDemo"),
+          code: effectDemoCode("ComboboxSearchableSelectDemo"),
           children: [ComboboxSearchableSelectDemo(h)],
         }),
       ]),
@@ -138,7 +141,7 @@ export default function Example() {
           "Derive stable values and labels from application objects with\n`Combobox.createItems()`.",
         ),
         ComponentExample(h, {
-          code: demoCode("ComboboxCreateItemsDemo"),
+          code: effectDemoCode("ComboboxCreateItemsDemo"),
           children: [ComboboxCreateItemsDemo(h)],
         }),
       ]),
@@ -149,7 +152,7 @@ export default function Example() {
           "Use `Combobox.Trigger` with a `render` prop to replace\nthe default input-like trigger with your own element. Pair with\n`Combobox.Value` to display the selected value. Useful for account\nswitchers, sidebar navigation, or anywhere the default chrome doesn’t fit.",
         ),
         ComponentExample(h, {
-          code: demoCode("ComboboxCustomTriggerDemo"),
+          code: effectDemoCode("ComboboxCustomTriggerDemo"),
           children: [ComboboxCustomTriggerDemo(h)],
         }),
       ]),
@@ -160,7 +163,7 @@ export default function Example() {
           "Group items into categories using the Group and GroupLabel components.",
         ),
         ComponentExample(h, {
-          code: demoCode("ComboboxGroupedDemo"),
+          code: effectDemoCode("ComboboxGroupedDemo"),
           children: [ComboboxGroupedDemo(h)],
         }),
       ]),
@@ -169,7 +172,7 @@ export default function Example() {
         d.h3("Multiple"),
         d.p("Allow users to select multiple options from the list."),
         ComponentExample(h, {
-          code: demoCode("ComboboxMultipleDemo"),
+          code: effectDemoCode("ComboboxMultipleDemo"),
           children: [ComboboxMultipleDemo(h)],
         }),
       ]),
@@ -178,7 +181,7 @@ export default function Example() {
         d.h3("With Field"),
         d.p("Add label and description using the built-in Field wrapper."),
         ComponentExample(h, {
-          code: demoCode("ComboboxWithFieldDemo"),
+          code: effectDemoCode("ComboboxWithFieldDemo"),
           children: [ComboboxWithFieldDemo(h)],
         }),
       ]),
@@ -189,7 +192,7 @@ export default function Example() {
           "Pass the `disabled` prop to prevent interaction. Works with both `TriggerInput` and `TriggerValue`.",
         ),
         ComponentExample(h, {
-          code: demoCode("ComboboxDisabledDemo"),
+          code: effectDemoCode("ComboboxDisabledDemo"),
           children: [ComboboxDisabledDemo(h)],
         }),
       ]),
@@ -200,7 +203,7 @@ export default function Example() {
           "Pass the `disabled` prop to an individual `Combobox.Item` to make it non-selectable. Disabled rows are rendered with a muted style and skipped during keyboard navigation selection.",
         ),
         ComponentExample(h, {
-          code: demoCode("ComboboxDisabledItemsDemo"),
+          code: effectDemoCode("ComboboxDisabledItemsDemo"),
           children: [ComboboxDisabledItemsDemo(h)],
         }),
       ]),
@@ -209,7 +212,7 @@ export default function Example() {
         d.h3("Error State"),
         d.p("Display validation errors with the error prop."),
         ComponentExample(h, {
-          code: demoCode("ComboboxErrorDemo"),
+          code: effectDemoCode("ComboboxErrorDemo"),
           children: [ComboboxErrorDemo(h)],
         }),
       ]),
@@ -331,13 +334,22 @@ function FruitPicker() {
         d.h2("API Reference"),
         d.h3("Combobox"),
         d.p("Root component for the searchable select."),
-        PropsTable(h, { component: "Combobox" }),
+        PropsTable(h, {
+          component: "Combobox",
+          effect: effectProps("Combobox"),
+        }),
         d.h3("Combobox.Content"),
         d.p("Dropdown container for the list."),
-        PropsTable(h, { component: "Combobox.Content" }),
+        PropsTable(h, {
+          component: "Combobox.Content",
+          effect: effectProps("Combobox.Content"),
+        }),
         d.h3("Combobox.Item"),
         d.p("Individual selectable option."),
-        PropsTable(h, { component: "Combobox.Item" }),
+        PropsTable(h, {
+          component: "Combobox.Item",
+          effect: effectProps("Combobox.Item"),
+        }),
         d.h3("Additional Sub-components"),
         h.ul
           .class("list-disc list-inside space-y-1")

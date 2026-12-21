@@ -9,7 +9,8 @@ import {
   InlineCopyTextResourceRowDemo,
   InlineCopyTextRichContentDemo,
 } from "../../demos/InlineCopyTextDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -22,7 +23,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("InlineCopyTextBasicDemo"),
+          code: effectDemoCode("InlineCopyTextBasicDemo"),
           children: [InlineCopyTextBasicDemo(h)],
         }),
       ]),
@@ -30,16 +31,21 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         d.code(
-          highlight(
-            "tsx",
-            `import { InlineCopyText } from "@cloudflare/kumo";`,
+          effectCode(
+            highlight(
+              "ts",
+              `import { InlineCopyText } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { InlineCopyText } from "@cloudflare/kumo/components/inline-copy-text";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { InlineCopyText } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -80,7 +86,7 @@ export default function Example() {
           " can reveal the copy icon when the entire row is hovered or receives focus within.",
         ),
         ComponentExample(h, {
-          code: demoCode("InlineCopyTextResourceRowDemo"),
+          code: effectDemoCode("InlineCopyTextResourceRowDemo"),
           children: [InlineCopyTextResourceRowDemo(h)],
         }),
         d.h3("Rich content"),
@@ -102,13 +108,16 @@ export default function Example() {
           "; heading variants are not supported.",
         ),
         ComponentExample(h, {
-          code: demoCode("InlineCopyTextRichContentDemo"),
+          code: effectDemoCode("InlineCopyTextRichContentDemo"),
           children: [InlineCopyTextRichContentDemo(h)],
         }),
       ]),
       ComponentSection(h, [
         d.h2("API Reference"),
-        PropsTable(h, { component: "InlineCopyText" }),
+        PropsTable(h, {
+          component: "InlineCopyText",
+          effect: effectProps("InlineCopyText"),
+        }),
       ]),
     ];
   },

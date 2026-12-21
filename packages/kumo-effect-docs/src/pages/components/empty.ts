@@ -12,7 +12,8 @@ import {
   EmptyWithActionsDemo,
   EmptyWithCommandDemo,
 } from "../../demos/EmptyDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -26,13 +27,17 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("EmptyDemo"),
+          code: effectDemoCode("EmptyDemo"),
           children: [EmptyDemo(h)],
         }),
       ]),
       ComponentSection(h, [
         d.h2("Installation"),
-        d.code(highlight("tsx", `import { Empty } from "@cloudflare/kumo";`)),
+        d.code(
+          effectCode(
+            highlight("ts", `import { Empty } from "@kumo-effect/kumo";`),
+          ),
+        ),
       ]),
       ComponentSection(h, [
         d.h2("Usage"),
@@ -59,7 +64,7 @@ export default function Example() {
         d.h2("Examples"),
         d.h3("Basic"),
         ComponentExample(h, {
-          code: demoCode("EmptyBasicDemo"),
+          code: effectDemoCode("EmptyBasicDemo"),
           children: [EmptyBasicDemo(h)],
         }),
       ]),
@@ -69,7 +74,7 @@ export default function Example() {
           "Empty states come in three sizes to fit different container contexts.",
         ),
         ComponentExample(h, {
-          code: demoCode("EmptySizesDemo"),
+          code: effectDemoCode("EmptySizesDemo"),
           children: [EmptySizesDemo(h)],
         }),
       ]),
@@ -77,7 +82,7 @@ export default function Example() {
         d.h2("With Command Line"),
         h.p.children("Include a copyable command to help users get started."),
         ComponentExample(h, {
-          code: demoCode("EmptyWithCommandDemo"),
+          code: effectDemoCode("EmptyWithCommandDemo"),
           children: [EmptyWithCommandDemo(h)],
         }),
       ]),
@@ -85,7 +90,7 @@ export default function Example() {
         d.h2("With Actions"),
         h.p.children("Add custom action buttons using the contents prop."),
         ComponentExample(h, {
-          code: demoCode("EmptyWithActionsDemo"),
+          code: effectDemoCode("EmptyWithActionsDemo"),
           children: [EmptyWithActionsDemo(h)],
         }),
       ]),
@@ -93,13 +98,13 @@ export default function Example() {
         d.h2("Minimal"),
         h.p.children("At minimum, only a title is required."),
         ComponentExample(h, {
-          code: demoCode("EmptyMinimalDemo"),
+          code: effectDemoCode("EmptyMinimalDemo"),
           children: [EmptyMinimalDemo(h)],
         }),
       ]),
       ComponentSection(h, [
         d.h2("API Reference"),
-        PropsTable(h, { component: "Empty" }),
+        PropsTable(h, { component: "Empty", effect: effectProps("Empty") }),
       ]),
     ];
   },

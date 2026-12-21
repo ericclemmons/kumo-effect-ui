@@ -14,7 +14,8 @@ import {
   DropdownNestedDemo,
   DropdownOnClickDemo,
 } from "../../demos/DropdownDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -29,7 +30,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("DropdownBasicDemo"),
+          code: effectDemoCode("DropdownBasicDemo"),
           children: [DropdownBasicDemo(h)],
         }),
       ]),
@@ -37,13 +38,21 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         d.code(
-          highlight("tsx", `import { DropdownMenu } from "@cloudflare/kumo";`),
+          effectCode(
+            highlight(
+              "ts",
+              `import { DropdownMenu } from "@kumo-effect/kumo";`,
+            ),
+          ),
         ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { DropdownMenu } from "@cloudflare/kumo/components/dropdown";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { DropdownMenu } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -83,7 +92,7 @@ export default function Example() {
         d.h2("Examples"),
         d.h3("Basic Dropdown"),
         ComponentExample(h, {
-          code: demoCode("DropdownBasicDemo"),
+          code: effectDemoCode("DropdownBasicDemo"),
           key: "DropdownBasicDemo-2",
           children: [DropdownBasicDemo(h)],
         }),
@@ -98,7 +107,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("DropdownInsetDemo"),
+          code: effectDemoCode("DropdownInsetDemo"),
           children: [DropdownInsetDemo(h)],
         }),
         d.h3("Handling Item Clicks"),
@@ -112,7 +121,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("DropdownOnClickDemo"),
+          code: effectDemoCode("DropdownOnClickDemo"),
           children: [DropdownOnClickDemo(h)],
         }),
         d.h3("Checkbox Items"),
@@ -124,7 +133,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("DropdownCheckboxDemo"),
+          code: effectDemoCode("DropdownCheckboxDemo"),
           children: [DropdownCheckboxDemo(h)],
         }),
         d.h3("Nested Menu with Radio Selection"),
@@ -144,7 +153,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("DropdownNestedDemo"),
+          code: effectDemoCode("DropdownNestedDemo"),
           children: [DropdownNestedDemo(h)],
         }),
         d.h3("Custom Trigger with Avatar"),
@@ -156,7 +165,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("DropdownAvatarTriggerDemo"),
+          code: effectDemoCode("DropdownAvatarTriggerDemo"),
           children: [DropdownAvatarTriggerDemo(h)],
         }),
         d.h3("Navigation Links"),
@@ -174,7 +183,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("DropdownLinkItemDemo"),
+          code: effectDemoCode("DropdownLinkItemDemo"),
           children: [DropdownLinkItemDemo(h)],
         }),
         d.h3("Long List"),
@@ -184,7 +193,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("DropdownLongListDemo"),
+          code: effectDemoCode("DropdownLongListDemo"),
           children: [DropdownLongListDemo(h)],
         }),
       ]),
@@ -192,10 +201,16 @@ export default function Example() {
         d.h2("API Reference"),
         d.h3("DropdownMenu"),
         h.p.children("Root component that manages the dropdown state."),
-        PropsTable(h, { component: "DropdownMenu" }),
+        PropsTable(h, {
+          component: "DropdownMenu",
+          effect: effectProps("DropdownMenu"),
+        }),
         d.h3("DropdownMenu.Trigger"),
         h.p.children("Button that opens the dropdown when clicked."),
-        PropsTable(h, { component: "DropdownMenu.Trigger" }),
+        PropsTable(h, {
+          component: "DropdownMenu.Trigger",
+          effect: effectProps("DropdownMenu.Trigger"),
+        }),
         d.h3("DropdownMenu.Content"),
         h.p,
         h.p.children(
@@ -222,7 +237,10 @@ export default function Example() {
           " to\noverride.",
         ),
         h.p,
-        PropsTable(h, { component: "DropdownMenu.Content" }),
+        PropsTable(h, {
+          component: "DropdownMenu.Content",
+          effect: effectProps("DropdownMenu.Content"),
+        }),
         d.h3("DropdownMenu.Portal, Positioner and Popup"),
         h.p,
         h.p.children(
@@ -264,7 +282,10 @@ export default function Example() {
         h.p,
         d.h3("DropdownMenu.Item"),
         h.p.children("Individual menu item for actions."),
-        PropsTable(h, { component: "DropdownMenu.Item" }),
+        PropsTable(h, {
+          component: "DropdownMenu.Item",
+          effect: effectProps("DropdownMenu.Item"),
+        }),
         d.h3("DropdownMenu.LinkItem"),
         h.p,
         h.p.children(
@@ -275,21 +296,30 @@ export default function Example() {
           " for navigation links.",
         ),
         h.p,
-        PropsTable(h, { component: "DropdownMenu.LinkItem" }),
+        PropsTable(h, {
+          component: "DropdownMenu.LinkItem",
+          effect: effectProps("DropdownMenu.LinkItem"),
+        }),
         d.h3("DropdownMenu.CheckboxItem"),
         h.p,
         h.p.children(
           "A menu item that can be toggled on or off. Use for independent boolean\noptions.",
         ),
         h.p,
-        PropsTable(h, { component: "DropdownMenu.CheckboxItem" }),
+        PropsTable(h, {
+          component: "DropdownMenu.CheckboxItem",
+          effect: effectProps("DropdownMenu.CheckboxItem"),
+        }),
         d.h3("DropdownMenu.Sub"),
         h.p,
         h.p.children(
           "Root component for a nested submenu. Wrap SubTrigger and SubContent inside\nthis.",
         ),
         h.p,
-        PropsTable(h, { component: "DropdownMenu.Sub" }),
+        PropsTable(h, {
+          component: "DropdownMenu.Sub",
+          effect: effectProps("DropdownMenu.Sub"),
+        }),
         d.h3("DropdownMenu.SubTrigger"),
         h.p,
         h.p.children(
@@ -300,7 +330,10 @@ export default function Example() {
           " prop accepts a Phosphor icon component or a rendered\nelement.",
         ),
         h.p,
-        PropsTable(h, { component: "DropdownMenu.SubTrigger" }),
+        PropsTable(h, {
+          component: "DropdownMenu.SubTrigger",
+          effect: effectProps("DropdownMenu.SubTrigger"),
+        }),
         d.h3("DropdownMenu.SubContent"),
         h.p,
         h.p.children(
@@ -313,31 +346,46 @@ export default function Example() {
           ") to override.",
         ),
         h.p,
-        PropsTable(h, { component: "DropdownMenu.SubContent" }),
+        PropsTable(h, {
+          component: "DropdownMenu.SubContent",
+          effect: effectProps("DropdownMenu.SubContent"),
+        }),
         d.h3("DropdownMenu.Separator"),
         h.p.children("A visual divider between menu items."),
-        PropsTable(h, { component: "DropdownMenu.Separator" }),
+        PropsTable(h, {
+          component: "DropdownMenu.Separator",
+          effect: effectProps("DropdownMenu.Separator"),
+        }),
         d.h3("DropdownMenu.RadioGroup"),
         h.p,
         h.p.children(
           "Groups radio items for single-selection behavior. Only one item can be\nselected at a time.",
         ),
         h.p,
-        PropsTable(h, { component: "DropdownMenu.RadioGroup" }),
+        PropsTable(h, {
+          component: "DropdownMenu.RadioGroup",
+          effect: effectProps("DropdownMenu.RadioGroup"),
+        }),
         d.h3("DropdownMenu.RadioItem"),
         h.p,
         h.p.children(
           "A menu item that works like a radio button. Must be used inside a RadioGroup.",
         ),
         h.p,
-        PropsTable(h, { component: "DropdownMenu.RadioItem" }),
+        PropsTable(h, {
+          component: "DropdownMenu.RadioItem",
+          effect: effectProps("DropdownMenu.RadioItem"),
+        }),
         d.h3("DropdownMenu.RadioItemIndicator"),
         h.p,
         h.p.children(
           "Shows the selected state for a RadioItem. Displays a checkmark by default.",
         ),
         h.p,
-        PropsTable(h, { component: "DropdownMenu.RadioItemIndicator" }),
+        PropsTable(h, {
+          component: "DropdownMenu.RadioItemIndicator",
+          effect: effectProps("DropdownMenu.RadioItemIndicator"),
+        }),
       ]),
     ];
   },

@@ -12,7 +12,7 @@ import {
   CommandPaletteResultItemDemo,
   CommandPaletteSimpleDemo,
 } from "../../demos/CommandPaletteDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -26,7 +26,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("CommandPaletteBasicDemo"),
+          code: effectDemoCode("CommandPaletteBasicDemo"),
           children: [CommandPaletteBasicDemo(h, {})],
         }),
       ]),
@@ -34,16 +34,21 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         d.code(
-          highlight(
-            "tsx",
-            `import { CommandPalette } from "@cloudflare/kumo";`,
+          effectCode(
+            highlight(
+              "ts",
+              `import { CommandPalette } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { CommandPalette } from "@cloudflare/kumo/components/command-palette";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { CommandPalette } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -128,7 +133,7 @@ export default function Example() {
         d.h3("With Grouped Items"),
         h.p.children("Group related commands together with labels."),
         ComponentExample(h, {
-          code: demoCode("CommandPaletteBasicDemo"),
+          code: effectDemoCode("CommandPaletteBasicDemo"),
           key: "CommandPaletteBasicDemo-2",
           children: [CommandPaletteBasicDemo(h, {})],
         }),
@@ -137,13 +142,13 @@ export default function Example() {
           "For simpler use cases, use a flat array of items without grouping.",
         ),
         ComponentExample(h, {
-          code: demoCode("CommandPaletteSimpleDemo"),
+          code: effectDemoCode("CommandPaletteSimpleDemo"),
           children: [CommandPaletteSimpleDemo(h, {})],
         }),
         d.h3("Loading State"),
         h.p.children("Show a loading spinner while fetching results."),
         ComponentExample(h, {
-          code: demoCode("CommandPaletteLoadingDemo"),
+          code: effectDemoCode("CommandPaletteLoadingDemo"),
           children: [CommandPaletteLoadingDemo(h, {})],
         }),
         d.h3("Disabling Browser Autocomplete"),
@@ -159,7 +164,7 @@ export default function Example() {
           " to suppress browser and password manager autocomplete overlays.",
         ),
         ComponentExample(h, {
-          code: demoCode("CommandPaletteNoAutocompleteDemo"),
+          code: effectDemoCode("CommandPaletteNoAutocompleteDemo"),
           children: [CommandPaletteNoAutocompleteDemo(h, {})],
         }),
         d.h3("ResultItem with Breadcrumbs"),
@@ -171,7 +176,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("CommandPaletteResultItemDemo"),
+          code: effectDemoCode("CommandPaletteResultItemDemo"),
           children: [CommandPaletteResultItemDemo(h, {})],
         }),
       ]),

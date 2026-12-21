@@ -17,7 +17,8 @@ import {
   DialogWithDropdownDemo,
   DialogWithSelectDemo,
 } from "../../demos/DialogDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -40,7 +41,7 @@ export default definePage({
       ]),
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("DialogWithActionsDemo"),
+          code: effectDemoCode("DialogWithActionsDemo"),
           children: [DialogWithActionsDemo(h)],
         }),
       ]),
@@ -48,13 +49,18 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         CodeBlock(h, {
-          code: highlight("tsx", `import { Dialog } from "@cloudflare/kumo";`),
+          code: effectCode(
+            highlight("ts", `import { Dialog } from "@kumo-effect/kumo";`),
+          ),
         }),
         d.h3("Granular"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { Dialog } from "@cloudflare/kumo/components/dialog";`,
+          code: effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Dialog } from "@kumo-effect/kumo";`,
+            ),
           ),
         }),
       ]),
@@ -167,7 +173,7 @@ export default function Example() {
         d.h2("Examples"),
         d.h3("Basic Dialog"),
         ComponentExample(h, {
-          code: demoCode("DialogBasicDemo"),
+          code: effectDemoCode("DialogBasicDemo"),
           children: [DialogBasicDemo(h)],
         }),
         d.h3("Sizes"),
@@ -179,7 +185,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("DialogSizesDemo"),
+          code: effectDemoCode("DialogSizesDemo"),
           children: [DialogSizesDemo(h)],
         }),
         d.h3('Alert Dialog (`role="alertdialog"`)'),
@@ -217,7 +223,7 @@ export default function Example() {
               ),
           ),
         ComponentExample(h, {
-          code: demoCode("DialogAlertDemo"),
+          code: effectDemoCode("DialogAlertDemo"),
           children: [DialogAlertDemo(h)],
         }),
         d.h3("Confirmation Dialog (with `disablePointerDismissal`)"),
@@ -233,7 +239,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("DialogConfirmationDemo"),
+          code: effectDemoCode("DialogConfirmationDemo"),
           children: [DialogConfirmationDemo(h)],
         }),
         d.h3("With Actions"),
@@ -241,7 +247,7 @@ export default function Example() {
           "Dialog with a primary action and a cancel button in the footer, alongside a header close button.",
         ),
         ComponentExample(h, {
-          code: demoCode("DialogWithActionsDemo"),
+          code: effectDemoCode("DialogWithActionsDemo"),
           key: "DialogWithActionsDemo-2",
           children: [DialogWithActionsDemo(h)],
         }),
@@ -254,7 +260,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("DialogMaxWidthDemo"),
+          code: effectDemoCode("DialogMaxWidthDemo"),
           vrSection: "custom-max-width",
           vrTitle: "Custom Max Width",
           children: [DialogMaxWidthDemo(h)],
@@ -262,19 +268,19 @@ export default function Example() {
         d.h3("With Select"),
         h.p.children("Dialog containing a Select dropdown."),
         ComponentExample(h, {
-          code: demoCode("DialogWithSelectDemo"),
+          code: effectDemoCode("DialogWithSelectDemo"),
           children: [DialogWithSelectDemo(h)],
         }),
         d.h3("With Combobox"),
         h.p.children("Dialog containing a Combobox for searchable selection."),
         ComponentExample(h, {
-          code: demoCode("DialogWithComboboxDemo"),
+          code: effectDemoCode("DialogWithComboboxDemo"),
           children: [DialogWithComboboxDemo(h)],
         }),
         d.h3("With Dropdown"),
         h.p.children("Dialog containing a Dropdown menu."),
         ComponentExample(h, {
-          code: demoCode("DialogWithDropdownDemo"),
+          code: effectDemoCode("DialogWithDropdownDemo"),
           children: [DialogWithDropdownDemo(h)],
         }),
       ]),
@@ -387,7 +393,7 @@ export default function Example() {
         h.p.children(
           "The main dialog container that renders the modal overlay and popup.",
         ),
-        PropsTable(h, { component: "Dialog" }),
+        PropsTable(h, { component: "Dialog", effect: effectProps("Dialog") }),
         d.h3("Dialog.Root"),
         h.p,
         h.p.children(
@@ -465,21 +471,36 @@ export default function Example() {
                   ),
               ),
           ),
-        PropsTable(h, { component: "Dialog.Root" }),
+        PropsTable(h, {
+          component: "Dialog.Root",
+          effect: effectProps("Dialog.Root"),
+        }),
         d.h3("Dialog.Trigger"),
         h.p.children("A button that opens the dialog when clicked."),
-        PropsTable(h, { component: "Dialog.Trigger" }),
+        PropsTable(h, {
+          component: "Dialog.Trigger",
+          effect: effectProps("Dialog.Trigger"),
+        }),
         d.h3("Dialog.Title"),
         h.p.children("A heading that labels the dialog for accessibility."),
-        PropsTable(h, { component: "Dialog.Title" }),
+        PropsTable(h, {
+          component: "Dialog.Title",
+          effect: effectProps("Dialog.Title"),
+        }),
         d.h3("Dialog.Description"),
         h.p.children(
           "A paragraph providing additional context about the dialog.",
         ),
-        PropsTable(h, { component: "Dialog.Description" }),
+        PropsTable(h, {
+          component: "Dialog.Description",
+          effect: effectProps("Dialog.Description"),
+        }),
         d.h3("Dialog.Close"),
         h.p.children("A button that closes the dialog when clicked."),
-        PropsTable(h, { component: "Dialog.Close" }),
+        PropsTable(h, {
+          component: "Dialog.Close",
+          effect: effectProps("Dialog.Close"),
+        }),
       ]),
     ];
   },

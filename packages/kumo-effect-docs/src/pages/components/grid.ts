@@ -11,7 +11,8 @@ import {
   GridMobileDividerDemo,
   GridVariantsDemo,
 } from "../../demos/GridDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage, inline } from "../../lib/page.ts";
 
 const variants: ReadonlyArray<readonly [string, string]> = [
@@ -37,7 +38,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("GridDemo"),
+          code: effectDemoCode("GridDemo"),
           children: [GridDemo(h)],
         }),
       ]),
@@ -45,9 +46,11 @@ export default definePage({
       ComponentSection(h, [
         d.h2("Installation"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Grid, GridItem } from "@cloudflare/kumo";`,
+          effectCode(
+            highlight(
+              "ts",
+              `import { Grid, GridItem } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -58,7 +61,7 @@ export default definePage({
           "The Grid component supports multiple column layouts that adapt responsively\nacross breakpoints.",
         ),
         ComponentExample(h, {
-          code: demoCode("GridVariantsDemo"),
+          code: effectDemoCode("GridVariantsDemo"),
           children: [GridVariantsDemo(h)],
         }),
       ]),
@@ -67,7 +70,7 @@ export default definePage({
         d.h2("Asymmetric Layouts"),
         d.p("Use asymmetric variants for sidebar/main content layouts."),
         ComponentExample(h, {
-          code: demoCode("GridAsymmetricDemo"),
+          code: effectDemoCode("GridAsymmetricDemo"),
           children: [GridAsymmetricDemo(h)],
         }),
       ]),
@@ -76,7 +79,7 @@ export default definePage({
         d.h2("Gap Sizes"),
         d.p("Control the spacing between grid items with the gap prop."),
         ComponentExample(h, {
-          code: demoCode("GridGapDemo"),
+          code: effectDemoCode("GridGapDemo"),
           children: [GridGapDemo(h)],
         }),
       ]),
@@ -87,7 +90,7 @@ export default definePage({
           "Add dividers between items on mobile with the mobileDivider prop (only works\nwith the 4up variant).",
         ),
         ComponentExample(h, {
-          code: demoCode("GridMobileDividerDemo"),
+          code: effectDemoCode("GridMobileDividerDemo"),
           children: [GridMobileDividerDemo(h)],
         }),
       ]),
@@ -128,7 +131,7 @@ export default definePage({
       ComponentSection(h, [
         d.h2("API Reference"),
         d.h3("Grid"),
-        PropsTable(h, { component: "Grid" }),
+        PropsTable(h, { component: "Grid", effect: effectProps("Grid") }),
         d.h3("GridItem"),
         ...d.jsxP(
           "GridItem is a wrapper component for grid children. It accepts standard div\nprops including `className` and `children`.",

@@ -18,7 +18,7 @@ import {
   FlowVerticalDemo,
   FlowVerticalParallelDemo,
 } from "../../demos/FlowDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -32,19 +32,26 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("FlowParallelDemo"),
+          code: effectDemoCode("FlowParallelDemo"),
           children: [FlowParallelDemo(h)],
         }),
       ]),
       ComponentSection(h, [
         d.h2("Installation"),
         d.h3("Barrel"),
-        d.code(highlight("tsx", `import { Flow } from "@cloudflare/kumo";`)),
+        d.code(
+          effectCode(
+            highlight("ts", `import { Flow } from "@kumo-effect/kumo";`),
+          ),
+        ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Flow } from "@cloudflare/kumo/components/flow";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Flow } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -83,7 +90,7 @@ export default function Example() {
         d.h3("Sequential Flow"),
         h.p.children("A simple linear flow with nodes connected in sequence."),
         ComponentExample(h, {
-          code: demoCode("FlowBasicDemo"),
+          code: effectDemoCode("FlowBasicDemo"),
           children: [FlowBasicDemo(h)],
         }),
         d.h3("Parallel Branches"),
@@ -93,7 +100,7 @@ export default function Example() {
           " to create branching paths that run in parallel.",
         ),
         ComponentExample(h, {
-          code: demoCode("FlowParallelDemo"),
+          code: effectDemoCode("FlowParallelDemo"),
           key: "FlowParallelDemo-2",
           children: [FlowParallelDemo(h, "flow-parallel-2")],
         }),
@@ -108,7 +115,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("FlowVerticalDemo"),
+          code: effectDemoCode("FlowVerticalDemo"),
           children: [FlowVerticalDemo(h)],
         }),
         h.p,
@@ -119,7 +126,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("FlowVerticalParallelDemo"),
+          code: effectDemoCode("FlowVerticalParallelDemo"),
           children: [FlowVerticalParallelDemo(h)],
         }),
         d.h3("Custom Node Styling"),
@@ -131,7 +138,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("FlowCustomContentDemo"),
+          code: effectDemoCode("FlowCustomContentDemo"),
           children: [FlowCustomContentDemo(h)],
         }),
         d.h3("Centered Alignment"),
@@ -143,7 +150,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("FlowCenteredDemo"),
+          code: effectDemoCode("FlowCenteredDemo"),
           children: [FlowCenteredDemo(h)],
         }),
         d.h3("Complex Flow"),
@@ -151,7 +158,7 @@ export default function Example() {
           "Combine sequential and parallel nodes to build complex workflows.",
         ),
         ComponentExample(h, {
-          code: demoCode("FlowComplexDemo"),
+          code: effectDemoCode("FlowComplexDemo"),
           children: [FlowComplexDemo(h)],
         }),
         d.h3("Custom Anchor Points"),
@@ -171,7 +178,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("FlowAnchorDemo"),
+          code: effectDemoCode("FlowAnchorDemo"),
           children: [FlowAnchorDemo(h)],
         }),
         d.h3("Panning Large Diagrams"),
@@ -181,7 +188,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("FlowPanningDemo"),
+          code: effectDemoCode("FlowPanningDemo"),
           children: [FlowPanningDemo(h)],
         }),
         d.h3("Disabled Nodes"),
@@ -193,7 +200,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("FlowDisabledDemo"),
+          code: effectDemoCode("FlowDisabledDemo"),
           children: [FlowDisabledDemo(h)],
         }),
         d.h3("Parallel Node Alignment"),
@@ -211,7 +218,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("FlowParallelAlignEndDemo"),
+          code: effectDemoCode("FlowParallelAlignEndDemo"),
           children: [FlowParallelAlignEndDemo(h)],
         }),
       ]),
@@ -228,7 +235,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("FlowParallelNestedListDemo"),
+          code: effectDemoCode("FlowParallelNestedListDemo"),
           children: [FlowParallelNestedListDemo(h)],
         }),
       ]),
