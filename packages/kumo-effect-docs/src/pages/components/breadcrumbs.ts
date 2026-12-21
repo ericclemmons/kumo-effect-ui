@@ -12,7 +12,8 @@ import {
   BreadcrumbsWithClipboardDemo,
   BreadcrumbsWithIconsDemo,
 } from "../../demos/BreadcrumbsDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -26,23 +27,22 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("BreadcrumbsWithIconsDemo"),
+          code: effectDemoCode("BreadcrumbsWithIconsDemo"),
           children: [BreadcrumbsWithIconsDemo(h)],
         }),
       ]),
       ComponentSection(h, [
         d.h2("Installation"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { Breadcrumbs } from "@cloudflare/kumo";`,
+          code: effectCode(
+            highlight("ts", `import { Breadcrumbs } from "@kumo-effect/kumo";`),
           ),
         }),
       ]),
       ComponentSection(h, [
         d.h2("Usage"),
         ComponentExample(h, {
-          code: demoCode("BreadcrumbsDemo"),
+          code: effectDemoCode("BreadcrumbsDemo"),
           children: [BreadcrumbsDemo(h)],
         }),
       ]),
@@ -50,7 +50,7 @@ export default definePage({
         d.h2("Examples"),
         d.h3("Basic"),
         ComponentExample(h, {
-          code: demoCode("BreadcrumbsDemo"),
+          code: effectDemoCode("BreadcrumbsDemo"),
           key: "BreadcrumbsDemo-2",
           children: [BreadcrumbsDemo(h)],
         }),
@@ -58,21 +58,21 @@ export default definePage({
       ComponentSection(h, [
         d.h3("Loading"),
         ComponentExample(h, {
-          code: demoCode("BreadcrumbsLoadingDemo"),
+          code: effectDemoCode("BreadcrumbsLoadingDemo"),
           children: [BreadcrumbsLoadingDemo(h)],
         }),
       ]),
       ComponentSection(h, [
         d.h3("Root"),
         ComponentExample(h, {
-          code: demoCode("BreadcrumbsRootDemo"),
+          code: effectDemoCode("BreadcrumbsRootDemo"),
           children: [BreadcrumbsRootDemo(h)],
         }),
       ]),
       ComponentSection(h, [
         d.h3("Clipboard"),
         ComponentExample(h, {
-          code: demoCode("BreadcrumbsWithClipboardDemo"),
+          code: effectDemoCode("BreadcrumbsWithClipboardDemo"),
           children: [BreadcrumbsWithClipboardDemo(h)],
         }),
       ]),
@@ -135,15 +135,30 @@ export default definePage({
       ComponentSection(h, [
         d.h2("API Reference"),
         d.h3("Breadcrumbs"),
-        PropsTable(h, { component: "Breadcrumbs" }),
+        PropsTable(h, {
+          component: "Breadcrumbs",
+          effect: effectProps("Breadcrumbs"),
+        }),
         d.h3("Breadcrumbs.Link"),
-        PropsTable(h, { component: "Breadcrumbs.Link" }),
+        PropsTable(h, {
+          component: "Breadcrumbs.Link",
+          effect: effectProps("Breadcrumbs.Link"),
+        }),
         d.h3("Breadcrumbs.Current"),
-        PropsTable(h, { component: "Breadcrumbs.Current" }),
+        PropsTable(h, {
+          component: "Breadcrumbs.Current",
+          effect: effectProps("Breadcrumbs.Current"),
+        }),
         d.h3("Breadcrumbs.Separator"),
-        PropsTable(h, { component: "Breadcrumbs.Separator" }),
+        PropsTable(h, {
+          component: "Breadcrumbs.Separator",
+          effect: effectProps("Breadcrumbs.Separator"),
+        }),
         d.h3("Breadcrumbs.Clipboard"),
-        PropsTable(h, { component: "Breadcrumbs.Clipboard" }),
+        PropsTable(h, {
+          component: "Breadcrumbs.Clipboard",
+          effect: effectProps("Breadcrumbs.Clipboard"),
+        }),
       ]),
     ];
   },

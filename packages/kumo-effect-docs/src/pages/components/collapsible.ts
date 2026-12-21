@@ -13,7 +13,7 @@ import {
   CollapsibleKeepMountedDemo,
   CollapsibleMultipleDemo,
 } from "../../demos/CollapsibleDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -28,7 +28,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("CollapsibleHeroDemo"),
+          code: effectDemoCode("CollapsibleHeroDemo"),
           children: [CollapsibleHeroDemo(h)],
         }),
       ]),
@@ -36,13 +36,18 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         d.code(
-          highlight("tsx", `import { Collapsible } from "@cloudflare/kumo";`),
+          effectCode(
+            highlight("ts", `import { Collapsible } from "@kumo-effect/kumo";`),
+          ),
         ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Collapsible } from "@cloudflare/kumo/components/collapsible";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Collapsible } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -104,12 +109,12 @@ export default function Example() {
         d.h2("Examples"),
         d.h3("Basic"),
         ComponentExample(h, {
-          code: demoCode("CollapsibleBasicDemo"),
+          code: effectDemoCode("CollapsibleBasicDemo"),
           children: [CollapsibleBasicDemo(h)],
         }),
         d.h3("Multiple Items"),
         ComponentExample(h, {
-          code: demoCode("CollapsibleMultipleDemo"),
+          code: effectDemoCode("CollapsibleMultipleDemo"),
           children: [CollapsibleMultipleDemo(h)],
         }),
         d.h3("Custom Trigger"),
@@ -121,7 +126,7 @@ export default function Example() {
           " prop for full control:",
         ),
         ComponentExample(h, {
-          code: demoCode("CollapsibleCustomTriggerDemo"),
+          code: effectDemoCode("CollapsibleCustomTriggerDemo"),
           children: [CollapsibleCustomTriggerDemo(h)],
         }),
         d.h3("Keep Mounted"),
@@ -135,7 +140,7 @@ export default function Example() {
           ") to preserve internal state — such as form inputs — when the panel is collapsed:",
         ),
         ComponentExample(h, {
-          code: demoCode("CollapsibleKeepMountedDemo"),
+          code: effectDemoCode("CollapsibleKeepMountedDemo"),
           children: [CollapsibleKeepMountedDemo(h)],
         }),
         d.h3("Form Content"),
@@ -145,7 +150,7 @@ export default function Example() {
           " with form controls to verify focus rings have enough room inside the animated panel:",
         ),
         ComponentExample(h, {
-          code: demoCode("CollapsibleFormDemo"),
+          code: effectDemoCode("CollapsibleFormDemo"),
           children: [CollapsibleFormDemo(h)],
         }),
         d.h3("Accordion Pattern"),
@@ -153,7 +158,7 @@ export default function Example() {
           "Control which item is open to create an accordion where only one item can be expanded at a time:",
         ),
         ComponentExample(h, {
-          code: demoCode("CollapsibleAccordionDemo"),
+          code: effectDemoCode("CollapsibleAccordionDemo"),
           children: [CollapsibleAccordionDemo(h)],
         }),
       ]),

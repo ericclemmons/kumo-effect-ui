@@ -13,7 +13,8 @@ import {
   ClipboardTextShortDemo,
   ClipboardTextWithTooltipDemo,
 } from "../../demos/ClipboardTextDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -26,7 +27,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("ClipboardTextBasicDemo"),
+          code: effectDemoCode("ClipboardTextBasicDemo"),
           children: [ClipboardTextBasicDemo(h)],
         }),
       ]),
@@ -34,13 +35,21 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         d.code(
-          highlight("tsx", `import { ClipboardText } from "@cloudflare/kumo";`),
+          effectCode(
+            highlight(
+              "ts",
+              `import { ClipboardText } from "@kumo-effect/kumo";`,
+            ),
+          ),
         ),
         d.h3("Granular"),
         d.code(
-          highlight(
-            "tsx",
-            `import { ClipboardText } from "@cloudflare/kumo/components/clipboard-text";`,
+          effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { ClipboardText } from "@kumo-effect/kumo";`,
+            ),
           ),
         ),
       ]),
@@ -61,27 +70,27 @@ export default function Example() {
         d.h2("Examples"),
         d.h3("Short Text"),
         ComponentExample(h, {
-          code: demoCode("ClipboardTextShortDemo"),
+          code: effectDemoCode("ClipboardTextShortDemo"),
           children: [ClipboardTextShortDemo(h)],
         }),
         d.h3("API Key"),
         ComponentExample(h, {
-          code: demoCode("ClipboardTextApiKeyDemo"),
+          code: effectDemoCode("ClipboardTextApiKeyDemo"),
           children: [ClipboardTextApiKeyDemo(h)],
         }),
         d.h3("Masked Value"),
         ComponentExample(h, {
-          code: demoCode("ClipboardTextMaskedDemo"),
+          code: effectDemoCode("ClipboardTextMaskedDemo"),
           children: [ClipboardTextMaskedDemo(h)],
         }),
         d.h3("Copy Alternate Text"),
         ComponentExample(h, {
-          code: demoCode("ClipboardTextAlternateTextToCopyDemo"),
+          code: effectDemoCode("ClipboardTextAlternateTextToCopyDemo"),
           children: [ClipboardTextAlternateTextToCopyDemo(h)],
         }),
         d.h3("Long Text"),
         ComponentExample(h, {
-          code: demoCode("ClipboardTextLongDemo"),
+          code: effectDemoCode("ClipboardTextLongDemo"),
           children: [ClipboardTextLongDemo(h)],
         }),
         d.h3("With Tooltip"),
@@ -89,13 +98,16 @@ export default function Example() {
           "Shows “Copy” tooltip on hover, “Copied!” toast on click.",
         ),
         ComponentExample(h, {
-          code: demoCode("ClipboardTextWithTooltipDemo"),
+          code: effectDemoCode("ClipboardTextWithTooltipDemo"),
           children: [ClipboardTextWithTooltipDemo(h)],
         }),
       ]),
       ComponentSection(h, [
         d.h2("API Reference"),
-        PropsTable(h, { component: "ClipboardText" }),
+        PropsTable(h, {
+          component: "ClipboardText",
+          effect: effectProps("ClipboardText"),
+        }),
       ]),
     ];
   },

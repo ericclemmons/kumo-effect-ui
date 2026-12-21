@@ -20,7 +20,8 @@ import {
   BannerWithIconDemo,
   BannerWithLinksDemo,
 } from "../../demos/BannerDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -34,7 +35,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("BannerVariantsDemo"),
+          code: effectDemoCode("BannerVariantsDemo"),
           children: [BannerVariantsDemo(h)],
         }),
       ]),
@@ -42,13 +43,18 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         CodeBlock(h, {
-          code: highlight("tsx", `import { Banner } from "@cloudflare/kumo";`),
+          code: effectCode(
+            highlight("ts", `import { Banner } from "@kumo-effect/kumo";`),
+          ),
         }),
         d.h3("Granular"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { Banner } from "@cloudflare/kumo/components/banner";`,
+          code: effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Banner } from "@kumo-effect/kumo";`,
+            ),
           ),
         }),
       ]),
@@ -77,37 +83,37 @@ export default function Example() {
         d.h3("Variants"),
         d.h4("Default"),
         ComponentExample(h, {
-          code: demoCode("BannerDefaultDemo"),
+          code: effectDemoCode("BannerDefaultDemo"),
           children: [BannerDefaultDemo(h)],
         }),
         d.h4("Alert"),
         ComponentExample(h, {
-          code: demoCode("BannerAlertDemo"),
+          code: effectDemoCode("BannerAlertDemo"),
           children: [BannerAlertDemo(h)],
         }),
         d.h4("Error"),
         ComponentExample(h, {
-          code: demoCode("BannerErrorDemo"),
+          code: effectDemoCode("BannerErrorDemo"),
           children: [BannerErrorDemo(h)],
         }),
         d.h4("Secondary"),
         ComponentExample(h, {
-          code: demoCode("BannerSecondaryDemo"),
+          code: effectDemoCode("BannerSecondaryDemo"),
           children: [BannerSecondaryDemo(h)],
         }),
         d.h3("With icon"),
         ComponentExample(h, {
-          code: demoCode("BannerWithIconDemo"),
+          code: effectDemoCode("BannerWithIconDemo"),
           children: [BannerWithIconDemo(h)],
         }),
         d.h3("With action"),
         ComponentExample(h, {
-          code: demoCode("BannerWithActionDemo"),
+          code: effectDemoCode("BannerWithActionDemo"),
           children: [BannerWithActionDemo(h)],
         }),
         d.h3("With multiple actions"),
         ComponentExample(h, {
-          code: demoCode("BannerWithActionsDemo"),
+          code: effectDemoCode("BannerWithActionsDemo"),
           children: [BannerWithActionsDemo(h)],
         }),
         d.h3("With link actions"),
@@ -127,7 +133,7 @@ export default function Example() {
           " to open the link in a new tab.",
         ),
         ComponentExample(h, {
-          code: demoCode("BannerWithLinksDemo"),
+          code: effectDemoCode("BannerWithLinksDemo"),
           children: [BannerWithLinksDemo(h)],
         }),
         h.p.children(
@@ -145,28 +151,28 @@ export default function Example() {
         ),
         d.h4("With inline link"),
         ComponentExample(h, {
-          code: demoCode("BannerCompactDemo"),
+          code: effectDemoCode("BannerCompactDemo"),
           children: [BannerCompactDemo(h)],
         }),
         d.h4("With CTA"),
         ComponentExample(h, {
-          code: demoCode("BannerCompactWithCtaDemo"),
+          code: effectDemoCode("BannerCompactWithCtaDemo"),
           children: [BannerCompactWithCtaDemo(h)],
         }),
         d.h4("Without action"),
         ComponentExample(h, {
-          code: demoCode("BannerCompactWithoutActionDemo"),
+          code: effectDemoCode("BannerCompactWithoutActionDemo"),
           children: [BannerCompactWithoutActionDemo(h)],
         }),
         d.h3("Custom content"),
         ComponentExample(h, {
-          code: demoCode("BannerCustomContentDemo"),
+          code: effectDemoCode("BannerCustomContentDemo"),
           children: [BannerCustomContentDemo(h)],
         }),
       ]),
       ComponentSection(h, [
         d.h2("API Reference"),
-        PropsTable(h, { component: "Banner" }),
+        PropsTable(h, { component: "Banner", effect: effectProps("Banner") }),
       ]),
     ];
   },

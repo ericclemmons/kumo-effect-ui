@@ -20,7 +20,8 @@ import {
   CheckboxLegendCustomDemo,
   CheckboxLegendSrOnlyDemo,
 } from "../../demos/CheckboxDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -35,7 +36,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("CheckboxBasicDemo"),
+          code: effectDemoCode("CheckboxBasicDemo"),
           children: [CheckboxBasicDemo(h)],
         }),
       ]),
@@ -44,16 +45,18 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { Checkbox } from "@cloudflare/kumo";`,
+          code: effectCode(
+            highlight("ts", `import { Checkbox } from "@kumo-effect/kumo";`),
           ),
         }),
         d.h3("Granular"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { Checkbox } from "@cloudflare/kumo/components/checkbox";`,
+          code: effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Checkbox } from "@kumo-effect/kumo";`,
+            ),
           ),
         }),
       ]),
@@ -79,13 +82,13 @@ export default function Example() {
           "Checkbox with built-in label. The label automatically displays in a horizontal\nlayout (checkbox before label).",
         ),
         ComponentExample(h, {
-          code: demoCode("CheckboxDefaultDemo"),
+          code: effectDemoCode("CheckboxDefaultDemo"),
           children: [CheckboxDefaultDemo(h)],
         }),
 
         d.h3("Checked"),
         ComponentExample(h, {
-          code: demoCode("CheckboxCheckedDemo"),
+          code: effectDemoCode("CheckboxCheckedDemo"),
           children: [CheckboxCheckedDemo(h)],
         }),
 
@@ -94,7 +97,7 @@ export default function Example() {
           "Used for “select all” patterns when some but not all items are selected.",
         ),
         ComponentExample(h, {
-          code: demoCode("CheckboxIndeterminateDemo"),
+          code: effectDemoCode("CheckboxIndeterminateDemo"),
           children: [CheckboxIndeterminateDemo(h)],
         }),
 
@@ -103,13 +106,13 @@ export default function Example() {
           "Use `controlFirst={false}` to place the label before the checkbox.",
         ),
         ComponentExample(h, {
-          code: demoCode("CheckboxLabelFirstDemo"),
+          code: effectDemoCode("CheckboxLabelFirstDemo"),
           children: [CheckboxLabelFirstDemo(h)],
         }),
 
         d.h3("Disabled"),
         ComponentExample(h, {
-          code: demoCode("CheckboxDisabledDemo"),
+          code: effectDemoCode("CheckboxDisabledDemo"),
           children: [CheckboxDisabledDemo(h)],
         }),
 
@@ -118,7 +121,7 @@ export default function Example() {
           "Error variant provides visual styling (red ring). For error messages, use\nCheckbox.Group.",
         ),
         ComponentExample(h, {
-          code: demoCode("CheckboxErrorDemo"),
+          code: effectDemoCode("CheckboxErrorDemo"),
           children: [CheckboxErrorDemo(h)],
         }),
 
@@ -127,7 +130,7 @@ export default function Example() {
           "Group multiple checkboxes with a legend, description, and shared error\nmessages. Uses Checkbox.Group and Checkbox.Item.",
         ),
         ComponentExample(h, {
-          code: demoCode("CheckboxGroupDemo"),
+          code: effectDemoCode("CheckboxGroupDemo"),
           children: [CheckboxGroupDemo(h)],
         }),
 
@@ -136,7 +139,7 @@ export default function Example() {
           "Show validation errors at the group level. Error replaces description when\npresent.",
         ),
         ComponentExample(h, {
-          code: demoCode("CheckboxGroupErrorDemo"),
+          code: effectDemoCode("CheckboxGroupErrorDemo"),
           children: [CheckboxGroupErrorDemo(h)],
         }),
 
@@ -145,7 +148,7 @@ export default function Example() {
           'Use `appearance="card"` on the group to display each option as a selectable\nrow of a single card, separated by dividers. Combine with the `description`\nprop on each item for richer content. Card items place the checkbox after the\nlabel unless `controlFirst` is set.',
         ),
         ComponentExample(h, {
-          code: demoCode("CheckboxCardDemo"),
+          code: effectDemoCode("CheckboxCardDemo"),
           children: [CheckboxCardDemo(h)],
         }),
 
@@ -154,7 +157,7 @@ export default function Example() {
           'Combine `appearance="card"` with `orientation="horizontal"` to lay the options\nout in two columns within the same card.',
         ),
         ComponentExample(h, {
-          code: demoCode("CheckboxCardHorizontalDemo"),
+          code: effectDemoCode("CheckboxCardHorizontalDemo"),
           children: [CheckboxCardHorizontalDemo(h)],
         }),
 
@@ -163,7 +166,7 @@ export default function Example() {
           'Use `Checkbox.Legend` with `className="sr-only"` to keep the legend accessible\nto screen readers while hiding it visually. This is useful when the group is\nalready labeled by a parent `Field` or heading, and showing the legend would\ncreate a redundant label.',
         ),
         ComponentExample(h, {
-          code: demoCode("CheckboxLegendSrOnlyDemo"),
+          code: effectDemoCode("CheckboxLegendSrOnlyDemo"),
           children: [CheckboxLegendSrOnlyDemo(h)],
         }),
 
@@ -172,7 +175,7 @@ export default function Example() {
           "`Checkbox.Legend` accepts `className` for full control over legend\npresentation. Use it instead of the `legend` string prop when you need custom\ntypography, colors, or layout.",
         ),
         ComponentExample(h, {
-          code: demoCode("CheckboxLegendCustomDemo"),
+          code: effectDemoCode("CheckboxLegendCustomDemo"),
           children: [CheckboxLegendCustomDemo(h)],
         }),
       ]),
@@ -183,23 +186,35 @@ export default function Example() {
         d.p(
           "Single checkbox component with built-in label and horizontal layout.",
         ),
-        PropsTable(h, { component: "Checkbox" }),
+        PropsTable(h, {
+          component: "Checkbox",
+          effect: effectProps("Checkbox"),
+        }),
 
         d.h3("Checkbox.Group"),
         ...d.jsxP(
           "Wrapper for multiple checkboxes with legend, description, and error support.",
         ),
-        PropsTable(h, { component: "Checkbox.Group" }),
+        PropsTable(h, {
+          component: "Checkbox.Group",
+          effect: effectProps("Checkbox.Group"),
+        }),
 
         d.h3("Checkbox.Legend"),
         ...d.jsxP(
           'Composable legend sub-component for Checkbox.Group. Accepts `className` for\nfull styling control (e.g. `className="sr-only"` to visually hide). Use\ninstead of the `legend` string prop when you need custom legend styling.',
         ),
-        PropsTable(h, { component: "Checkbox.Legend" }),
+        PropsTable(h, {
+          component: "Checkbox.Legend",
+          effect: effectProps("Checkbox.Legend"),
+        }),
 
         d.h3("Checkbox.Item"),
         d.p("Individual checkbox within Checkbox.Group."),
-        PropsTable(h, { component: "Checkbox.Item" }),
+        PropsTable(h, {
+          component: "Checkbox.Item",
+          effect: effectProps("Checkbox.Item"),
+        }),
       ]),
 
       ComponentSection(h, [

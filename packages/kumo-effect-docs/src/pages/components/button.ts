@@ -23,7 +23,8 @@ import {
   ButtonTitleDemo,
   ButtonWithIconDemo,
 } from "../../demos/ButtonDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -36,7 +37,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("ButtonBasicDemo"),
+          code: effectDemoCode("ButtonBasicDemo"),
           vrSection: "basic",
           vrTitle: "Basic",
           children: [ButtonBasicDemo(h)],
@@ -47,13 +48,18 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         CodeBlock(h, {
-          code: highlight("tsx", `import { Button } from "@cloudflare/kumo";`),
+          code: effectCode(
+            highlight("ts", `import { Button } from "@kumo-effect/kumo";`),
+          ),
         }),
         d.h3("Granular"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { Button } from "@cloudflare/kumo/components/button";`,
+          code: effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Button } from "@kumo-effect/kumo";`,
+            ),
           ),
         }),
       ]),
@@ -77,42 +83,42 @@ export default function Example() {
         d.h3("Variants"),
         d.h4("Primary"),
         ComponentExample(h, {
-          code: demoCode("ButtonPrimaryDemo"),
+          code: effectDemoCode("ButtonPrimaryDemo"),
           vrSection: "variant-primary",
           vrTitle: "Variant: Primary",
           children: [ButtonPrimaryDemo(h)],
         }),
         d.h4("Secondary"),
         ComponentExample(h, {
-          code: demoCode("ButtonSecondaryDemo"),
+          code: effectDemoCode("ButtonSecondaryDemo"),
           vrSection: "variant-secondary",
           vrTitle: "Variant: Secondary",
           children: [ButtonSecondaryDemo(h)],
         }),
         d.h4("Ghost"),
         ComponentExample(h, {
-          code: demoCode("ButtonGhostDemo"),
+          code: effectDemoCode("ButtonGhostDemo"),
           vrSection: "variant-ghost",
           vrTitle: "Variant: Ghost",
           children: [ButtonGhostDemo(h)],
         }),
         d.h4("Destructive"),
         ComponentExample(h, {
-          code: demoCode("ButtonDestructiveDemo"),
+          code: effectDemoCode("ButtonDestructiveDemo"),
           vrSection: "variant-destructive",
           vrTitle: "Variant: Destructive",
           children: [ButtonDestructiveDemo(h)],
         }),
         d.h4("Outline"),
         ComponentExample(h, {
-          code: demoCode("ButtonOutlineDemo"),
+          code: effectDemoCode("ButtonOutlineDemo"),
           vrSection: "variant-outline",
           vrTitle: "Variant: Outline",
           children: [ButtonOutlineDemo(h)],
         }),
         d.h4("Secondary Destructive"),
         ComponentExample(h, {
-          code: demoCode("ButtonSecondaryDestructiveDemo"),
+          code: effectDemoCode("ButtonSecondaryDestructiveDemo"),
           vrSection: "variant-secondary-destructive",
           vrTitle: "Variant: Secondary Destructive",
           children: [ButtonSecondaryDestructiveDemo(h)],
@@ -120,7 +126,7 @@ export default function Example() {
 
         d.h3("Sizes"),
         ComponentExample(h, {
-          code: demoCode("ButtonSizesDemo"),
+          code: effectDemoCode("ButtonSizesDemo"),
           vrSection: "sizes",
           vrTitle: "Sizes",
           children: [ButtonSizesDemo(h)],
@@ -128,7 +134,7 @@ export default function Example() {
 
         d.h3("With Icon"),
         ComponentExample(h, {
-          code: demoCode("ButtonWithIconDemo"),
+          code: effectDemoCode("ButtonWithIconDemo"),
           vrSection: "with-icon",
           vrTitle: "With Icon",
           children: [ButtonWithIconDemo(h)],
@@ -139,7 +145,7 @@ export default function Example() {
           'For icon-only buttons, use `shape="square"` or `shape="circle"` with the\n`icon` prop.\n**Always include `aria-label`**\nfor accessibility — without visible text, screen readers need the label to\nconvey the button’s purpose.',
         ),
         ComponentExample(h, {
-          code: demoCode("ButtonIconOnlyDemo"),
+          code: effectDemoCode("ButtonIconOnlyDemo"),
           vrSection: "icon-only",
           vrTitle: "Icon Only",
           children: [ButtonIconOnlyDemo(h)],
@@ -147,7 +153,7 @@ export default function Example() {
 
         d.h3("Loading State"),
         ComponentExample(h, {
-          code: demoCode("ButtonLoadingDemo"),
+          code: effectDemoCode("ButtonLoadingDemo"),
           vrSection: "loading",
           vrTitle: "Loading State",
           children: [ButtonLoadingDemo(h)],
@@ -155,7 +161,7 @@ export default function Example() {
 
         d.h3("Disabled State"),
         ComponentExample(h, {
-          code: demoCode("ButtonDisabledDemo"),
+          code: effectDemoCode("ButtonDisabledDemo"),
           vrSection: "disabled",
           vrTitle: "Disabled State",
           children: [ButtonDisabledDemo(h)],
@@ -169,7 +175,7 @@ export default function Example() {
           "A disabled or loading button with a `title` stays in the tab order with\n`aria-disabled` instead of native `disabled`, and ignores clicks and key\npresses, so keyboard users can reach the tooltip. Screen readers read the\ntitle as the button’s description, unless it repeats the button’s name. Give an icon-only button an\n`aria-label` too, or the reason it’s unavailable becomes its name.",
         ),
         ComponentExample(h, {
-          code: demoCode("ButtonTitleDemo"),
+          code: effectDemoCode("ButtonTitleDemo"),
           vrSection: "title",
           vrTitle: "Title",
           children: [ButtonTitleDemo(h)],
@@ -180,7 +186,7 @@ export default function Example() {
           "Use `LinkButton` when the interaction should navigate somewhere but still look\nlike a button. Use `Button` for in-place actions like submitting, opening, or\ntoggling UI.",
         ),
         ComponentExample(h, {
-          code: demoCode("ButtonLinkAsButtonDemo"),
+          code: effectDemoCode("ButtonLinkAsButtonDemo"),
           vrSection: "link-as-button",
           vrTitle: "Link as Button",
           children: [ButtonLinkAsButtonDemo(h)],
@@ -191,7 +197,7 @@ export default function Example() {
           "Pass `title` to a `LinkButton` to wrap it in a tooltip, just like `Button`.\nThis surfaces extra context on hover and focus.",
         ),
         ComponentExample(h, {
-          code: demoCode("ButtonLinkTooltipDemo"),
+          code: effectDemoCode("ButtonLinkTooltipDemo"),
           vrSection: "link-tooltip",
           vrTitle: "Link with Tooltip",
           children: [ButtonLinkTooltipDemo(h)],
@@ -202,7 +208,7 @@ export default function Example() {
           "Set `disabled` on a `LinkButton` to render a non-interactive button styled like\nthe link. Pass `title` to explain why it’s unavailable via a tooltip.",
         ),
         ComponentExample(h, {
-          code: demoCode("ButtonDisabledLinkDemo"),
+          code: effectDemoCode("ButtonDisabledLinkDemo"),
           vrSection: "disabled-link",
           vrTitle: "Disabled Link",
           children: [ButtonDisabledLinkDemo(h)],
@@ -211,7 +217,7 @@ export default function Example() {
 
       ComponentSection(h, [
         d.h2("API Reference"),
-        PropsTable(h, { component: "Button" }),
+        PropsTable(h, { component: "Button", effect: effectProps("Button") }),
       ]),
     ];
   },

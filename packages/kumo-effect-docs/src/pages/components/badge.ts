@@ -9,7 +9,8 @@ import {
   BadgeLinkDemo,
   BadgeSemanticVariantsDemo,
 } from "../../demos/BadgeDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -22,17 +23,24 @@ export default definePage({
     const { h } = d;
     return [
       ComponentExample(h, {
-        code: demoCode("BadgeSemanticVariantsDemo"),
+        code: effectDemoCode("BadgeSemanticVariantsDemo"),
         children: [BadgeSemanticVariantsDemo(h)],
       }),
       d.h2("Installation"),
       d.h3("Barrel"),
-      d.code(highlight("tsx", `import { Badge } from "@cloudflare/kumo";`)),
+      d.code(
+        effectCode(
+          highlight("ts", `import { Badge } from "@kumo-effect/kumo";`),
+        ),
+      ),
       d.h3("Granular"),
       d.code(
-        highlight(
-          "tsx",
-          `import { Badge } from "@cloudflare/kumo/components/badge";`,
+        effectCode(
+          highlight(
+            "ts",
+            `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { Badge } from "@kumo-effect/kumo";`,
+          ),
         ),
       ),
       d.h2("Usage"),
@@ -49,7 +57,7 @@ export default function Example() {
       d.h2("Examples"),
       d.h3("Primary Badges"),
       ComponentExample(h, {
-        code: demoCode("BadgeSemanticVariantsDemo"),
+        code: effectDemoCode("BadgeSemanticVariantsDemo"),
         key: "BadgeSemanticVariantsDemo-2",
         children: [BadgeSemanticVariantsDemo(h)],
       }),
@@ -58,7 +66,7 @@ export default function Example() {
         "Other color variants for specific products/use cases where the semantic badges aren’t enough to convey intended meaning or status.",
       ),
       ComponentExample(h, {
-        code: demoCode("BadgeColorVariantsDemo"),
+        code: effectDemoCode("BadgeColorVariantsDemo"),
         children: [BadgeColorVariantsDemo(h)],
       }),
       d.h3("Dot badges"),
@@ -76,12 +84,12 @@ export default function Example() {
         " variants.",
       ),
       ComponentExample(h, {
-        code: demoCode("BadgeDotDemo"),
+        code: effectDemoCode("BadgeDotDemo"),
         children: [BadgeDotDemo(h)],
       }),
       d.h3("In a sentence"),
       ComponentExample(h, {
-        code: demoCode("BadgeInSentenceDemo"),
+        code: effectDemoCode("BadgeInSentenceDemo"),
         children: [BadgeInSentenceDemo(h)],
       }),
       d.h3("With an icon"),
@@ -91,7 +99,7 @@ export default function Example() {
         ". Dot badges use their status dot and do not accept icons.",
       ),
       ComponentExample(h, {
-        code: demoCode("BadgeIconDemo"),
+        code: effectDemoCode("BadgeIconDemo"),
         children: [BadgeIconDemo(h)],
       }),
       d.h3("Linked badge"),
@@ -101,11 +109,11 @@ export default function Example() {
         " to make it navigable. The badge adds a ring when its ancestor link is hovered.",
       ),
       ComponentExample(h, {
-        code: demoCode("BadgeLinkDemo"),
+        code: effectDemoCode("BadgeLinkDemo"),
         children: [BadgeLinkDemo(h)],
       }),
       d.h2("API Reference"),
-      PropsTable(h, { component: "Badge" }),
+      PropsTable(h, { component: "Badge", effect: effectProps("Badge") }),
     ];
   },
 });

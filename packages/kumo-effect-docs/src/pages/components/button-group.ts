@@ -11,7 +11,8 @@ import {
   ButtonGroupSizesDemo,
   ButtonGroupSplitDemo,
 } from "../../demos/ButtonGroupDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -25,7 +26,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("ButtonGroupSplitDemo"),
+          code: effectDemoCode("ButtonGroupSplitDemo"),
           vrSection: "basic",
           vrTitle: "Basic",
           children: [ButtonGroupSplitDemo(h)],
@@ -58,16 +59,18 @@ export default definePage({
         d.h2("Installation"),
         d.h3("Barrel"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { ButtonGroup } from "@cloudflare/kumo";`,
+          code: effectCode(
+            highlight("ts", `import { ButtonGroup } from "@kumo-effect/kumo";`),
           ),
         }),
         d.h3("Granular"),
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { ButtonGroup } from "@cloudflare/kumo/components/button-group";`,
+          code: effectCode(
+            highlight(
+              "ts",
+              `// @ericclemmons/kumo-effect-ui has one entry point for components.
+import { ButtonGroup } from "@kumo-effect/kumo";`,
+            ),
           ),
         }),
       ]),
@@ -128,14 +131,14 @@ return (
           "A primary action joined with a dropdown trigger for secondary actions.",
         ),
         ComponentExample(h, {
-          code: demoCode("ButtonGroupSplitDemo"),
+          code: effectDemoCode("ButtonGroupSplitDemo"),
           key: "ButtonGroupSplitDemo-2",
           children: [ButtonGroupSplitDemo(h)],
         }),
         d.h3("Secondary"),
         h.p.children("Split buttons work with any button variant."),
         ComponentExample(h, {
-          code: demoCode("ButtonGroupSecondaryDemo"),
+          code: effectDemoCode("ButtonGroupSecondaryDemo"),
           children: [ButtonGroupSecondaryDemo(h)],
         }),
         d.h3("Sizes"),
@@ -145,7 +148,7 @@ return (
           " on both buttons to keep the split button aligned.",
         ),
         ComponentExample(h, {
-          code: demoCode("ButtonGroupSizesDemo"),
+          code: effectDemoCode("ButtonGroupSizesDemo"),
           children: [ButtonGroupSizesDemo(h)],
         }),
         d.h3("Disabled"),
@@ -157,13 +160,16 @@ return (
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("ButtonGroupDisabledDemo"),
+          code: effectDemoCode("ButtonGroupDisabledDemo"),
           children: [ButtonGroupDisabledDemo(h)],
         }),
       ]),
       ComponentSection(h, [
         d.h2("API Reference"),
-        PropsTable(h, { component: "ButtonGroup" }),
+        PropsTable(h, {
+          component: "ButtonGroup",
+          effect: effectProps("ButtonGroup"),
+        }),
       ]),
     ];
   },

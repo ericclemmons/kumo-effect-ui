@@ -15,7 +15,8 @@ import {
   PoweredByCloudflareFooterDemo,
   PoweredByCloudflareVariantsDemo,
 } from "../../demos/CloudflareLogoDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectProps } from "../../lib/component-registry.ts";
+import { effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -29,7 +30,7 @@ export default definePage({
     return [
       ComponentSection(h, [
         ComponentExample(h, {
-          code: demoCode("CloudflareLogoBasicDemo"),
+          code: effectDemoCode("CloudflareLogoBasicDemo"),
           children: [CloudflareLogoBasicDemo(h)],
         }),
       ]),
@@ -82,7 +83,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("CloudflareLogoGlyphDemo"),
+          code: effectDemoCode("CloudflareLogoGlyphDemo"),
           children: [CloudflareLogoGlyphDemo(h)],
         }),
         d.h3("Color Variants"),
@@ -90,12 +91,12 @@ export default function Example() {
           "The logo supports three color schemes: brand colors, black, and white.",
         ),
         ComponentExample(h, {
-          code: demoCode("CloudflareLogoColorVariantsDemo"),
+          code: effectDemoCode("CloudflareLogoColorVariantsDemo"),
           children: [CloudflareLogoColorVariantsDemo(h)],
         }),
         d.h3("Glyph Color Variants"),
         ComponentExample(h, {
-          code: demoCode("CloudflareLogoGlyphVariantsDemo"),
+          code: effectDemoCode("CloudflareLogoGlyphVariantsDemo"),
           children: [CloudflareLogoGlyphVariantsDemo(h)],
         }),
         d.h3("Sizing"),
@@ -105,7 +106,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("CloudflareLogoSizesDemo"),
+          code: effectDemoCode("CloudflareLogoSizesDemo"),
           children: [CloudflareLogoSizesDemo(h)],
         }),
         d.h3("Brand Assets Menu"),
@@ -117,7 +118,7 @@ export default function Example() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("CloudflareLogoCopyDemo"),
+          code: effectDemoCode("CloudflareLogoCopyDemo"),
           children: [CloudflareLogoCopyDemo(h)],
         }),
       ]),
@@ -130,17 +131,17 @@ export default function Example() {
         h.p,
         d.h3("Basic Usage"),
         ComponentExample(h, {
-          code: demoCode("PoweredByCloudflareBasicDemo"),
+          code: effectDemoCode("PoweredByCloudflareBasicDemo"),
           children: [PoweredByCloudflareBasicDemo(h)],
         }),
         d.h3("Color Variants"),
         ComponentExample(h, {
-          code: demoCode("PoweredByCloudflareVariantsDemo"),
+          code: effectDemoCode("PoweredByCloudflareVariantsDemo"),
           children: [PoweredByCloudflareVariantsDemo(h)],
         }),
         d.h3("Footer Example"),
         ComponentExample(h, {
-          code: demoCode("PoweredByCloudflareFooterDemo"),
+          code: effectDemoCode("PoweredByCloudflareFooterDemo"),
           children: [PoweredByCloudflareFooterDemo(h)],
         }),
       ]),
@@ -185,7 +186,10 @@ await navigator.clipboard.writeText(
           "); the height adjusts automatically.",
         ),
         h.p,
-        PropsTable(h, { component: "CloudflareLogo" }),
+        PropsTable(h, {
+          component: "CloudflareLogo",
+          effect: effectProps("CloudflareLogo"),
+        }),
         d.h3("PoweredByCloudflare"),
         h.p,
         h.p.children(

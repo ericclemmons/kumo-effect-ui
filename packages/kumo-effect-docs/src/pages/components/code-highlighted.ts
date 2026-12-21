@@ -19,7 +19,7 @@ import {
   CodeHighlightedSharedProviderDemo,
   CodeHighlightedTypeScriptDemo,
 } from "../../demos/CodeHighlightedDemo.ts";
-import { demoCode, highlight } from "../../lib/highlight.ts";
+import { effectDemoCode, highlight } from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -48,7 +48,7 @@ export default definePage({
             h.p,
           ),
         ComponentExample(h, {
-          code: demoCode("CodeHighlightedBasicDemo"),
+          code: effectDemoCode("CodeHighlightedBasicDemo"),
           children: [CodeHighlightedBasicDemo(h)],
         }),
       ]),
@@ -131,27 +131,27 @@ export function App() {
         h.p,
         d.h4("TypeScript"),
         ComponentExample(h, {
-          code: demoCode("CodeHighlightedTypeScriptDemo"),
+          code: effectDemoCode("CodeHighlightedTypeScriptDemo"),
           children: [CodeHighlightedTypeScriptDemo(h)],
         }),
         d.h4("React / TSX"),
         ComponentExample(h, {
-          code: demoCode("CodeHighlightedReactDemo"),
+          code: effectDemoCode("CodeHighlightedReactDemo"),
           children: [CodeHighlightedReactDemo(h)],
         }),
         d.h4("Bash / Shell"),
         ComponentExample(h, {
-          code: demoCode("CodeHighlightedBashDemo"),
+          code: effectDemoCode("CodeHighlightedBashDemo"),
           children: [CodeHighlightedBashDemo(h)],
         }),
         d.h4("JSON"),
         ComponentExample(h, {
-          code: demoCode("CodeHighlightedJsonDemo"),
+          code: effectDemoCode("CodeHighlightedJsonDemo"),
           children: [CodeHighlightedJsonDemo(h)],
         }),
         d.h4("CSS"),
         ComponentExample(h, {
-          code: demoCode("CodeHighlightedCssDemo"),
+          code: effectDemoCode("CodeHighlightedCssDemo"),
           children: [CodeHighlightedCssDemo(h)],
         }),
         d.h3("Highlight Lines"),
@@ -161,7 +161,7 @@ export function App() {
           " (1-indexed).",
         ),
         ComponentExample(h, {
-          code: demoCode("CodeHighlightedHighlightLinesDemo"),
+          code: effectDemoCode("CodeHighlightedHighlightLinesDemo"),
           children: [CodeHighlightedHighlightLinesDemo(h)],
         }),
         d.h3("Custom Highlight Color"),
@@ -180,7 +180,7 @@ export function App() {
           " .",
         ),
         ComponentExample(h, {
-          code: demoCode("CodeHighlightedLineNumbersDemo"),
+          code: effectDemoCode("CodeHighlightedLineNumbersDemo"),
           children: [CodeHighlightedLineNumbersDemo(h)],
         }),
         d.h3("Copy Button"),
@@ -190,7 +190,7 @@ export function App() {
           " .",
         ),
         ComponentExample(h, {
-          code: demoCode("CodeHighlightedCopyButtonDemo"),
+          code: effectDemoCode("CodeHighlightedCopyButtonDemo"),
           children: [CodeHighlightedCopyButtonDemo(h)],
         }),
         d.h3("Plain"),
@@ -202,7 +202,7 @@ export function App() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("CodeHighlightedPlainDemo"),
+          code: effectDemoCode("CodeHighlightedPlainDemo"),
           children: [CodeHighlightedPlainDemo(h)],
         }),
         d.h3("Full Featured"),
@@ -210,7 +210,7 @@ export function App() {
           "Combine all features for a complete code display experience.",
         ),
         ComponentExample(h, {
-          code: demoCode("CodeHighlightedFullFeaturedDemo"),
+          code: effectDemoCode("CodeHighlightedFullFeaturedDemo"),
           children: [CodeHighlightedFullFeaturedDemo(h)],
         }),
         d.h3("Shared Provider"),
@@ -222,7 +222,7 @@ export function App() {
         ),
         h.p,
         ComponentExample(h, {
-          code: demoCode("CodeHighlightedSharedProviderDemo"),
+          code: effectDemoCode("CodeHighlightedSharedProviderDemo"),
           children: [CodeHighlightedSharedProviderDemo(h)],
         }),
       ]),
