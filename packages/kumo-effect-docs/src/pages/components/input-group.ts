@@ -20,7 +20,12 @@ import {
   InputGroupTooltipButtonDemo,
 } from "../../demos/InputGroupDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -91,21 +96,23 @@ import { InputGroup } from "@kumo-effect/kumo";`,
           "Pass the `label` prop to InputGroup to enable the built-in Field wrapper with\nlabel, description, and error support.",
         ),
         d.code(
-          highlight(
-            "tsx",
-            `import { InputGroup } from "@cloudflare/kumo";
-import { MagnifyingGlassIcon } from "@phosphor-icons/react";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Icon, InputGroup } from "@kumo-effect/kumo";
+import { MagnifyingGlassIcon } from "@kumo-effect/kumo/icons";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return (
-    <InputGroup label="Search" description="Find pages, components, and more">
-      <InputGroup.Addon>
-        <MagnifyingGlassIcon />
-      </InputGroup.Addon>
-      <InputGroup.Input placeholder="Search..." />
-    </InputGroup>
-  );
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  InputGroup(h, {
+    label: "Search",
+    description: "Find pages, components, and more",
+    children: [
+      InputGroup.Addon(h, { children: Icon(h, MagnifyingGlassIcon) }),
+      InputGroup.Input(h, { placeholder: "Search..." }),
+    ],
+  });`,
+            ),
           ),
         ),
         d.h3("Bare InputGroup (Custom Layouts)"),
@@ -113,21 +120,21 @@ export default function Example() {
           "For custom form layouts, use InputGroup without `label`. Must provide\n`aria-label` on `InputGroup.Input` for accessibility.",
         ),
         d.code(
-          highlight(
-            "tsx",
-            `import { InputGroup } from "@cloudflare/kumo";
-import { MagnifyingGlassIcon } from "@phosphor-icons/react";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Icon, InputGroup } from "@kumo-effect/kumo";
+import { MagnifyingGlassIcon } from "@kumo-effect/kumo/icons";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return (
-    <InputGroup>
-      <InputGroup.Addon>
-        <MagnifyingGlassIcon />
-      </InputGroup.Addon>
-      <InputGroup.Input placeholder="Search..." aria-label="Search" />
-    </InputGroup>
-  );
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  InputGroup(h, {
+    children: [
+      InputGroup.Addon(h, { children: Icon(h, MagnifyingGlassIcon) }),
+      InputGroup.Input(h, { placeholder: "Search...", "aria-label": "Search" }),
+    ],
+  });`,
+            ),
           ),
         ),
       ]),
@@ -219,8 +226,8 @@ export default function Example() {
         d.h2("API Reference"),
 
         codeH3("InputGroup"),
-        ...d.jsxP(
-          "The root container that provides context to all child components. Accepts\nField props (`label`, `description`, `error`) and wraps content in a Field\nwhen label is provided.",
+        ...d.effectJsxP(
+          "The root container. It draws its parts again with the group's size, disabled\nstate and input id (there's no React context). Accepts Field props (`label`,\n`description`, `error`) and wraps content in a Field when label is provided.",
         ),
         PropsTable(h, {
           component: "InputGroup",
@@ -228,8 +235,8 @@ export default function Example() {
         }),
 
         codeH3("InputGroup.Input"),
-        ...d.jsxP(
-          "The text input element. Inherits `size`, `disabled`, and `error` from\nInputGroup context. Accepts all standard input attributes except Field-related\nprops which are handled by the parent.",
+        ...d.effectJsxP(
+          "The text input element. Takes `size`, `disabled`, and `error` from the\nparent InputGroup. Accepts Input's attributes and events except Field-related\nprops, which the parent handles.",
         ),
         PropsTable(h, {
           component: "InputGroup.Input",
@@ -264,47 +271,52 @@ export default function Example() {
         }),
 
         d.h3("Validation Error Types"),
-        ...d.jsxP(
-          "When using `error` as an object, the `match` property corresponds to HTML5 ValidityState values:",
+        ...d.effectJsxP(
+          "When using `error` as an object, the `match` property takes HTML5 ValidityState keys. Only `true` shows the error today; the keys are accepted but don't yet show after native validation:",
         ),
-        h.div
-          .class("overflow-hidden rounded-lg border border-kumo-hairline")
-          .children(
-            h.table.class("w-full text-sm").children(
-              h.thead
-                .class("bg-kumo-elevated")
-                .children(
-                  h.tr.children(
-                    h.th
-                      .class("px-4 py-3 text-left font-medium")
-                      .children("Match"),
-                    h.th
-                      .class("px-4 py-3 text-left font-medium")
-                      .children("Description"),
+        effectOnly(
+          h.div
+            .class("overflow-hidden rounded-lg border border-kumo-hairline")
+            .children(
+              h.table.class("w-full text-sm").children(
+                h.thead
+                  .class("bg-kumo-elevated")
+                  .children(
+                    h.tr.children(
+                      h.th
+                        .class("px-4 py-3 text-left font-medium")
+                        .children("Match"),
+                      h.th
+                        .class("px-4 py-3 text-left font-medium")
+                        .children("Description"),
+                    ),
                   ),
-                ),
-              h.tbody.class("divide-y divide-kumo-hairline").children(
-                ...[
-                  ["valueMissing", "Required field is empty"],
-                  [
-                    "typeMismatch",
-                    "Value doesn’t match type (e.g., invalid email)",
-                  ],
-                  ["patternMismatch", "Value doesn’t match pattern attribute"],
-                  ["tooShort", "Value shorter than minLength"],
-                  ["tooLong", "Value longer than maxLength"],
-                  ["rangeUnderflow", "Value less than min"],
-                  ["rangeOverflow", "Value greater than max"],
-                  ["true", "Always show error (for server-side validation)"],
-                ].map(([match, description]) =>
-                  h.tr.children(
-                    h.td.class("px-4 py-3 font-mono text-xs").children(match),
-                    h.td.class("px-4 py-3 text-xs").children(description),
+                h.tbody.class("divide-y divide-kumo-hairline").children(
+                  ...[
+                    ["valueMissing", "Required field is empty"],
+                    [
+                      "typeMismatch",
+                      "Value doesn’t match type (e.g., invalid email)",
+                    ],
+                    [
+                      "patternMismatch",
+                      "Value doesn’t match pattern attribute",
+                    ],
+                    ["tooShort", "Value shorter than minLength"],
+                    ["tooLong", "Value longer than maxLength"],
+                    ["rangeUnderflow", "Value less than min"],
+                    ["rangeOverflow", "Value greater than max"],
+                    ["true", "Always show error (for server-side validation)"],
+                  ].map(([match, description]) =>
+                    h.tr.children(
+                      h.td.class("px-4 py-3 font-mono text-xs").children(match),
+                      h.td.class("px-4 py-3 text-xs").children(description),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
+        ),
       ]),
 
       ComponentSection(h, [
@@ -335,15 +347,15 @@ export default function Example() {
                   ),
                 ),
               h.p.class("mt-2"),
-              d.p(
-                "Missing accessible names trigger console warnings in development.",
+              d.effectP(
+                "Effect UI doesn't warn about missing accessible names, so check this yourself.",
               ),
               h.p,
             ),
             h.div.children(
               d.h3("Group Role"),
-              ...d.jsxP(
-                'InputGroup automatically renders with `role="group"`, which semantically\nassociates the input with its addons for assistive technologies.',
+              ...d.effectJsxP(
+                'InputGroup renders a plain container without a `role`. To associate the\ninput with its addons for assistive technologies, pass `attrs: { role: "group" }`.',
               ),
             ),
           ),

@@ -18,7 +18,12 @@ import {
   FlowVerticalDemo,
   FlowVerticalParallelDemo,
 } from "../../demos/FlowDemo.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -69,19 +74,22 @@ import { Flow } from "@kumo-effect/kumo";`,
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `import { Flow } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Flow } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return (
-    <Flow>
-      <Flow.Node>Step 1</Flow.Node>
-      <Flow.Node>Step 2</Flow.Node>
-      <Flow.Node>Step 3</Flow.Node>
-    </Flow>
-  );
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  Flow(h, {
+    key: "steps",
+    children: [
+      Flow.Node(h, { children: "Step 1" }),
+      Flow.Node(h, { children: "Step 2" }),
+      Flow.Node(h, { children: "Step 3" }),
+    ],
+  });`,
+            ),
           ),
         ),
       ]),
@@ -131,10 +139,14 @@ export default function Example() {
         }),
         d.h3("Custom Node Styling"),
         h.p,
-        h.p.children(
-          "Use the ",
-          h.code("render"),
-          " prop to completely customize node appearance. The render prop\naccepts a React element that will be used instead of the default styled node.",
+        effectOnly(
+          h.p.children(
+            "Use the ",
+            h.code("render"),
+            " prop to completely customize node appearance. Pass an element builder\n(for example ",
+            h.code('h.li.class("…")'),
+            ") to draw instead of the default styled node.",
+          ),
         ),
         h.p,
         ComponentExample(h, {
@@ -205,16 +217,18 @@ export default function Example() {
         }),
         d.h3("Parallel Node Alignment"),
         h.p,
-        h.p.children(
-          "Use the\n",
-          h.code("align"),
-          " prop on\n",
-          h.code("Flow.Parallel"),
-          "\nto control how nodes with different widths are aligned. Use\n",
-          h.code('"start"'),
-          "\n(default) to align left, or\n",
-          h.code('"end"'),
-          " to align\nright.",
+        effectOnly(
+          h.p.children(
+            "Use the ",
+            h.code("align"),
+            " prop on ",
+            h.code("Flow.Parallel"),
+            " to control how nodes with different widths are aligned. Omit it to align left (the default), or pass ",
+            h.code('"end"'),
+            " to align right. Effect UI doesn't take ",
+            h.code('"start"'),
+            ".",
+          ),
         ),
         h.p,
         ComponentExample(h, {
@@ -247,29 +261,52 @@ export default function Example() {
           "The root container for flow diagrams. Provides panning and scrolling for large\ndiagrams.",
         ),
         h.p,
-        PropsTable(h, {
-          documentedProps: {
-            orientation: {
-              type: '"horizontal" | "vertical"',
-              default: '"horizontal"',
-              description: "Lays nodes out left-to-right or top-to-bottom.",
+        effectOnly(
+          PropsTable(h, {
+            documentedProps: {
+              orientation: {
+                type: '"horizontal" | "vertical"',
+                default: '"horizontal"',
+                description: "Lays nodes out left-to-right or top-to-bottom.",
+              },
+              align: {
+                type: '"start" | "center"',
+                default: '"start"',
+                description:
+                  "Aligns nodes vertically in horizontal flows and horizontally in vertical flows.",
+              },
+              canvas: {
+                type: "boolean",
+                default: "true",
+                description:
+                  "Renders the pannable canvas: pan gestures, wheel and scrollbars.",
+              },
+              padding: {
+                type: "{ x?: number; y?: number }",
+                default: "{ x: 16, y: 64 }",
+                description: "Padding around the diagram content.",
+              },
+              onOverflowChange: {
+                type: "(overflow: { x: boolean; y: boolean }) => M | undefined",
+                description:
+                  "Returns a message when the content starts or stops overflowing an axis.",
+              },
+              className: {
+                type: "string",
+                description: "Additional CSS classes for the container",
+              },
+              children: {
+                type: "FlowChildren<M>",
+                description: "Flow.Node and Flow.Parallel views",
+              },
+              key: {
+                type: "string",
+                description:
+                  "Scopes generated node ids when one component renders several Flows.",
+              },
             },
-            align: {
-              type: '"start" | "center"',
-              default: '"start"',
-              description:
-                "Aligns nodes vertically in horizontal flows and horizontally in vertical flows.",
-            },
-            className: {
-              type: "string",
-              description: "Additional CSS classes for the container",
-            },
-            children: {
-              type: "ReactNode",
-              description: "Flow.Node and Flow.Parallel components",
-            },
-          },
-        }),
+          }),
+        ),
         d.h3("Flow.Node"),
         h.p,
         h.p.children(
@@ -278,78 +315,97 @@ export default function Example() {
           " prop to customize the element.",
         ),
         h.p,
-        h.div
-          .attrs({ class: "overflow-x-auto" })
-          .children(
-            h.table
-              .attrs({ class: "w-full" })
-              .children(
-                h.thead.children(
-                  h.tr
-                    .attrs({ class: "border-b border-kumo-hairline" })
-                    .children(
-                      h.th
-                        .attrs({ class: "px-4 py-3 text-left font-semibold" })
-                        .children("Prop"),
-                      h.th
-                        .attrs({ class: "px-4 py-3 text-left font-semibold" })
-                        .children("Type"),
-                      h.th
-                        .attrs({ class: "px-4 py-3 text-left font-semibold" })
-                        .children("Description"),
-                    ),
-                ),
-                h.tbody.children(
-                  h.tr
-                    .attrs({ class: "border-b border-kumo-hairline" })
-                    .children(
-                      h.td
-                        .attrs({ class: "px-4 py-3 font-mono" })
-                        .children("render"),
-                      h.td
-                        .attrs({ class: "px-4 py-3 font-mono" })
-                        .children("ReactElement"),
-                      h.td
-                        .attrs({ class: "px-4 py-3" })
-                        .children(
-                          h.p.children(
-                            "Custom element to render instead of the default styled node",
+        effectOnly(
+          h.div
+            .attrs({ class: "overflow-x-auto" })
+            .children(
+              h.table
+                .attrs({ class: "w-full" })
+                .children(
+                  h.thead.children(
+                    h.tr
+                      .attrs({ class: "border-b border-kumo-hairline" })
+                      .children(
+                        h.th
+                          .attrs({ class: "px-4 py-3 text-left font-semibold" })
+                          .children("Prop"),
+                        h.th
+                          .attrs({ class: "px-4 py-3 text-left font-semibold" })
+                          .children("Type"),
+                        h.th
+                          .attrs({ class: "px-4 py-3 text-left font-semibold" })
+                          .children("Description"),
+                      ),
+                  ),
+                  h.tbody.children(
+                    h.tr
+                      .attrs({ class: "border-b border-kumo-hairline" })
+                      .children(
+                        h.td
+                          .attrs({ class: "px-4 py-3 font-mono" })
+                          .children("id"),
+                        h.td
+                          .attrs({ class: "px-4 py-3 font-mono" })
+                          .children("string"),
+                        h.td
+                          .attrs({ class: "px-4 py-3" })
+                          .children(
+                            h.p.children(
+                              "Used as data-node-id instead of a generated id",
+                            ),
                           ),
-                        ),
-                    ),
-                  h.tr
-                    .attrs({ class: "border-b border-kumo-hairline" })
-                    .children(
-                      h.td
-                        .attrs({ class: "px-4 py-3 font-mono" })
-                        .children("disabled"),
-                      h.td
-                        .attrs({ class: "px-4 py-3 font-mono" })
-                        .children("boolean"),
-                      h.td
-                        .attrs({ class: "px-4 py-3" })
-                        .children(
-                          h.p.children(
-                            "When true, connectors linking to this node are rendered with reduced\nopacity",
+                      ),
+                    h.tr
+                      .attrs({ class: "border-b border-kumo-hairline" })
+                      .children(
+                        h.td
+                          .attrs({ class: "px-4 py-3 font-mono" })
+                          .children("render"),
+                        h.td
+                          .attrs({ class: "px-4 py-3 font-mono" })
+                          .children("Html element"),
+                        h.td
+                          .attrs({ class: "px-4 py-3" })
+                          .children(
+                            h.p.children(
+                              "Custom element to render instead of the default styled node",
+                            ),
                           ),
-                        ),
-                    ),
-                  h.tr
-                    .attrs({ class: "border-b border-kumo-hairline" })
-                    .children(
-                      h.td
-                        .attrs({ class: "px-4 py-3 font-mono" })
-                        .children("children"),
-                      h.td
-                        .attrs({ class: "px-4 py-3 font-mono" })
-                        .children("ReactNode"),
-                      h.td
-                        .attrs({ class: "px-4 py-3" })
-                        .children("Content to display inside the node"),
-                    ),
+                      ),
+                    h.tr
+                      .attrs({ class: "border-b border-kumo-hairline" })
+                      .children(
+                        h.td
+                          .attrs({ class: "px-4 py-3 font-mono" })
+                          .children("disabled"),
+                        h.td
+                          .attrs({ class: "px-4 py-3 font-mono" })
+                          .children("boolean"),
+                        h.td
+                          .attrs({ class: "px-4 py-3" })
+                          .children(
+                            h.p.children(
+                              "When true, connectors linking to this node are rendered with reduced\nopacity",
+                            ),
+                          ),
+                      ),
+                    h.tr
+                      .attrs({ class: "border-b border-kumo-hairline" })
+                      .children(
+                        h.td
+                          .attrs({ class: "px-4 py-3 font-mono" })
+                          .children("children"),
+                        h.td
+                          .attrs({ class: "px-4 py-3 font-mono" })
+                          .children("Children<M>"),
+                        h.td
+                          .attrs({ class: "px-4 py-3" })
+                          .children("Content to display inside the node"),
+                      ),
+                  ),
                 ),
-              ),
-          ),
+            ),
+        ),
         d.h3("Flow.Anchor"),
         h.p,
         h.p.children(
@@ -358,191 +414,193 @@ export default function Example() {
           " prop.",
         ),
         h.p,
-        h.div
-          .attrs({ class: "overflow-x-auto" })
-          .children(
-            h.table
-              .attrs({ class: "w-full" })
-              .children(
-                h.thead.children(
-                  h.tr
-                    .attrs({ class: "border-b border-kumo-hairline" })
-                    .children(
-                      h.th
-                        .attrs({ class: "px-4 py-3 text-left font-semibold" })
-                        .children("Prop"),
-                      h.th
-                        .attrs({ class: "px-4 py-3 text-left font-semibold" })
-                        .children("Type"),
-                      h.th
-                        .attrs({ class: "px-4 py-3 text-left font-semibold" })
-                        .children("Description"),
-                    ),
-                ),
-                h.tbody.children(
-                  h.tr
-                    .attrs({ class: "border-b border-kumo-hairline" })
-                    .children(
-                      h.td
-                        .attrs({ class: "px-4 py-3 font-mono" })
-                        .children("type"),
-                      h.td
-                        .attrs({ class: "px-4 py-3 font-mono" })
-                        .children("”start” | “end”"),
-                      h.td
-                        .attrs({ class: "px-4 py-3" })
-                        .children(
-                          h.p.children(
-                            "Whether this anchor serves as a “start” point (outgoing connectors) or\n“end” point (incoming connectors). When omitted, serves as both.",
+        effectOnly(
+          h.div
+            .attrs({ class: "overflow-x-auto" })
+            .children(
+              h.table
+                .attrs({ class: "w-full" })
+                .children(
+                  h.thead.children(
+                    h.tr
+                      .attrs({ class: "border-b border-kumo-hairline" })
+                      .children(
+                        h.th
+                          .attrs({ class: "px-4 py-3 text-left font-semibold" })
+                          .children("Prop"),
+                        h.th
+                          .attrs({ class: "px-4 py-3 text-left font-semibold" })
+                          .children("Type"),
+                        h.th
+                          .attrs({ class: "px-4 py-3 text-left font-semibold" })
+                          .children("Description"),
+                      ),
+                  ),
+                  h.tbody.children(
+                    h.tr
+                      .attrs({ class: "border-b border-kumo-hairline" })
+                      .children(
+                        h.td
+                          .attrs({ class: "px-4 py-3 font-mono" })
+                          .children("type"),
+                        h.td
+                          .attrs({ class: "px-4 py-3 font-mono" })
+                          .children("”start” | “end”"),
+                        h.td
+                          .attrs({ class: "px-4 py-3" })
+                          .children(
+                            h.p.children(
+                              "Whether this anchor serves as a “start” point (outgoing connectors) or\n“end” point (incoming connectors). When omitted, serves as both.",
+                            ),
                           ),
-                        ),
-                    ),
-                  h.tr
-                    .attrs({ class: "border-b border-kumo-hairline" })
-                    .children(
-                      h.td
-                        .attrs({ class: "px-4 py-3 font-mono" })
-                        .children("render"),
-                      h.td
-                        .attrs({ class: "px-4 py-3 font-mono" })
-                        .children("ReactElement"),
-                      h.td
-                        .attrs({ class: "px-4 py-3" })
-                        .children(
-                          "Custom element to render for the anchor point",
-                        ),
-                    ),
-                  h.tr
-                    .attrs({ class: "border-b border-kumo-hairline" })
-                    .children(
-                      h.td
-                        .attrs({ class: "px-4 py-3 font-mono" })
-                        .children("children"),
-                      h.td
-                        .attrs({ class: "px-4 py-3 font-mono" })
-                        .children("ReactNode"),
-                      h.td
-                        .attrs({ class: "px-4 py-3" })
-                        .children("Content to render at the anchor point"),
-                    ),
+                      ),
+                    h.tr
+                      .attrs({ class: "border-b border-kumo-hairline" })
+                      .children(
+                        h.td
+                          .attrs({ class: "px-4 py-3 font-mono" })
+                          .children("render"),
+                        h.td
+                          .attrs({ class: "px-4 py-3 font-mono" })
+                          .children("Html element"),
+                        h.td
+                          .attrs({ class: "px-4 py-3" })
+                          .children(
+                            "Custom element to render for the anchor point",
+                          ),
+                      ),
+                    h.tr
+                      .attrs({ class: "border-b border-kumo-hairline" })
+                      .children(
+                        h.td
+                          .attrs({ class: "px-4 py-3 font-mono" })
+                          .children("children"),
+                        h.td
+                          .attrs({ class: "px-4 py-3 font-mono" })
+                          .children("Children<M>"),
+                        h.td
+                          .attrs({ class: "px-4 py-3" })
+                          .children("Content to render at the anchor point"),
+                      ),
+                  ),
                 ),
-              ),
-          ),
+            ),
+        ),
         d.h3("Flow.Parallel"),
         h.p,
         h.p.children(
           "A container for parallel branches. Child Flow.Node components are displayed in\nparallel with junction connectors.",
         ),
         h.p,
-        h.div
-          .attrs({ class: "overflow-x-auto" })
-          .children(
-            h.table
-              .attrs({ class: "w-full" })
-              .children(
-                h.thead.children(
-                  h.tr
-                    .attrs({ class: "border-b border-kumo-hairline" })
-                    .children(
-                      h.th
-                        .attrs({ class: "px-4 py-3 text-left font-semibold" })
-                        .children("Prop"),
-                      h.th
-                        .attrs({ class: "px-4 py-3 text-left font-semibold" })
-                        .children("Type"),
-                      h.th
-                        .attrs({ class: "px-4 py-3 text-left font-semibold" })
-                        .children("Description"),
-                    ),
-                ),
-                h.tbody.children(
-                  h.tr
-                    .attrs({ class: "border-b border-kumo-hairline" })
-                    .children(
-                      h.td
-                        .attrs({ class: "px-4 py-3 font-mono" })
-                        .children("align"),
-                      h.td
-                        .attrs({ class: "px-4 py-3 font-mono" })
-                        .children("”start” | “end”"),
-                      h.td
-                        .attrs({ class: "px-4 py-3" })
-                        .children(
-                          h.p.children(
-                            "Controls horizontal alignment of nodes within the parallel group.\n",
-                            h.code('"start"'),
-                            " (default) aligns left, ",
-                            h.code('"end"'),
-                            " aligns right.",
+        effectOnly(
+          h.div
+            .attrs({ class: "overflow-x-auto" })
+            .children(
+              h.table
+                .attrs({ class: "w-full" })
+                .children(
+                  h.thead.children(
+                    h.tr
+                      .attrs({ class: "border-b border-kumo-hairline" })
+                      .children(
+                        h.th
+                          .attrs({ class: "px-4 py-3 text-left font-semibold" })
+                          .children("Prop"),
+                        h.th
+                          .attrs({ class: "px-4 py-3 text-left font-semibold" })
+                          .children("Type"),
+                        h.th
+                          .attrs({ class: "px-4 py-3 text-left font-semibold" })
+                          .children("Description"),
+                      ),
+                  ),
+                  h.tbody.children(
+                    h.tr
+                      .attrs({ class: "border-b border-kumo-hairline" })
+                      .children(
+                        h.td
+                          .attrs({ class: "px-4 py-3 font-mono" })
+                          .children("align"),
+                        h.td
+                          .attrs({ class: "px-4 py-3 font-mono" })
+                          .children("“end”"),
+                        h.td
+                          .attrs({ class: "px-4 py-3" })
+                          .children(
+                            h.p.children(
+                              "Controls horizontal alignment of nodes within the parallel group. Omit it to align left, or pass ",
+                              h.code('"end"'),
+                              " to right-align each branch to the widest branch.",
+                            ),
                           ),
-                        ),
-                    ),
-                  h.tr
-                    .attrs({ class: "border-b border-kumo-hairline" })
-                    .children(
-                      h.td
-                        .attrs({ class: "px-4 py-3 font-mono" })
-                        .children("children"),
-                      h.td
-                        .attrs({ class: "px-4 py-3 font-mono" })
-                        .children("ReactNode"),
-                      h.td
-                        .attrs({ class: "px-4 py-3" })
-                        .children(
-                          h.p.children(
-                            "Flow.Node or Flow.List components to display in parallel",
+                      ),
+                    h.tr
+                      .attrs({ class: "border-b border-kumo-hairline" })
+                      .children(
+                        h.td
+                          .attrs({ class: "px-4 py-3 font-mono" })
+                          .children("children"),
+                        h.td
+                          .attrs({ class: "px-4 py-3 font-mono" })
+                          .children("Children<M>"),
+                        h.td
+                          .attrs({ class: "px-4 py-3" })
+                          .children(
+                            h.p.children(
+                              "Flow.Node or Flow.List views to display in parallel",
+                            ),
                           ),
-                        ),
-                    ),
+                      ),
+                  ),
                 ),
-              ),
-          ),
+            ),
+        ),
         d.h3("Flow.List"),
         h.p,
         h.p.children(
           "A container for a sequence of Flow.Node components with automatic\nconnectors between them. Use inside Flow.Parallel to create branches\nwith multiple sequential steps.",
         ),
         h.p,
-        h.div
-          .attrs({ class: "overflow-x-auto" })
-          .children(
-            h.table
-              .attrs({ class: "w-full" })
-              .children(
-                h.thead.children(
-                  h.tr
-                    .attrs({ class: "border-b border-kumo-hairline" })
-                    .children(
-                      h.th
-                        .attrs({ class: "px-4 py-3 text-left font-semibold" })
-                        .children("Prop"),
-                      h.th
-                        .attrs({ class: "px-4 py-3 text-left font-semibold" })
-                        .children("Type"),
-                      h.th
-                        .attrs({ class: "px-4 py-3 text-left font-semibold" })
-                        .children("Description"),
-                    ),
+        effectOnly(
+          h.div
+            .attrs({ class: "overflow-x-auto" })
+            .children(
+              h.table
+                .attrs({ class: "w-full" })
+                .children(
+                  h.thead.children(
+                    h.tr
+                      .attrs({ class: "border-b border-kumo-hairline" })
+                      .children(
+                        h.th
+                          .attrs({ class: "px-4 py-3 text-left font-semibold" })
+                          .children("Prop"),
+                        h.th
+                          .attrs({ class: "px-4 py-3 text-left font-semibold" })
+                          .children("Type"),
+                        h.th
+                          .attrs({ class: "px-4 py-3 text-left font-semibold" })
+                          .children("Description"),
+                      ),
+                  ),
+                  h.tbody.children(
+                    h.tr
+                      .attrs({ class: "border-b border-kumo-hairline" })
+                      .children(
+                        h.td
+                          .attrs({ class: "px-4 py-3 font-mono" })
+                          .children("children"),
+                        h.td
+                          .attrs({ class: "px-4 py-3 font-mono" })
+                          .children("Children<M>"),
+                        h.td
+                          .attrs({ class: "px-4 py-3" })
+                          .children("Flow.Node views to display in sequence"),
+                      ),
+                  ),
                 ),
-                h.tbody.children(
-                  h.tr
-                    .attrs({ class: "border-b border-kumo-hairline" })
-                    .children(
-                      h.td
-                        .attrs({ class: "px-4 py-3 font-mono" })
-                        .children("children"),
-                      h.td
-                        .attrs({ class: "px-4 py-3 font-mono" })
-                        .children("ReactNode"),
-                      h.td
-                        .attrs({ class: "px-4 py-3" })
-                        .children(
-                          "Flow.Node components to display in sequence",
-                        ),
-                    ),
-                ),
-              ),
-          ),
+            ),
+        ),
       ]),
     ];
   },

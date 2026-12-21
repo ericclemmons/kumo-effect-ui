@@ -13,7 +13,12 @@ import {
 } from "../../demos/LayerCardDemo.ts";
 import { LayerCardFilterSubrequestsDemo } from "../../demos/LayerCardFilterMockupDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -53,18 +58,21 @@ import { LayerCard } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { LayerCard } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { LayerCard } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return (
-    <LayerCard className="w-[250px]">
-      <LayerCard.Secondary>Documentation</LayerCard.Secondary>
-      <LayerCard.Primary>Learn how to use Kumo components</LayerCard.Primary>
-    </LayerCard>
-  );
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  LayerCard(h, {
+    className: "w-[250px]",
+    children: [
+      LayerCard.Secondary(h, { children: "Documentation" }),
+      LayerCard.Primary(h, { children: "Learn how to use Kumo components" }),
+    ],
+  });`,
+            ),
           ),
         ),
         h.p,
@@ -78,17 +86,18 @@ export default function Example() {
         ),
         h.p,
         d.code(
-          highlight(
-            "tsx",
-            `import { LayerCard } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { LayerCard } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return (
-    <LayerCard className="w-[250px] p-4">
-      Learn how to use Kumo components
-    </LayerCard>
-  );
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  LayerCard(h, {
+    className: "w-[250px] p-4",
+    children: "Learn how to use Kumo components",
+  });`,
+            ),
           ),
         ),
       ]),
@@ -136,13 +145,21 @@ export default function Example() {
         }),
         d.h3("Test IDs"),
         h.p,
-        h.p.children(
-          h.code.children("LayerCard.Primary"),
-          " and ",
-          h.code.children("LayerCard.Secondary"),
-          " accept all\nstandard HTML attributes, including ",
-          h.code.children("data-testid"),
-          " for testing.",
+        effectOnly(
+          h.p.children(
+            h.code.children("LayerCard.Primary"),
+            " and ",
+            h.code.children("LayerCard.Secondary"),
+            " accept ",
+            h.code.children("aria-*"),
+            " and ",
+            h.code.children("data-*"),
+            " props, such as ",
+            h.code.children("data-testid"),
+            " for testing, and any other attribute through ",
+            h.code.children("attrs"),
+            ".",
+          ),
         ),
         h.p,
         ComponentExample(h, {

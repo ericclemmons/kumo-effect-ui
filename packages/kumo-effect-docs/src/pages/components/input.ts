@@ -23,7 +23,12 @@ import {
   InputWithLabelDemo,
 } from "../../demos/InputDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage, inline } from "../../lib/page.ts";
 
 export default definePage({
@@ -77,19 +82,19 @@ import { Input } from "@kumo-effect/kumo";`,
           "Use the `label` prop to enable the built-in Field wrapper with label,\ndescription, and error support.",
         ),
         d.code(
-          highlight(
-            "tsx",
-            `import { Input } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Input } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return (
-    <Input
-      label="Email"
-      placeholder="you@example.com"
-      description="We'll never share your email"
-    />
-  );
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  Input(h, {
+    label: "Email",
+    placeholder: "you@example.com",
+    description: "We'll never share your email",
+  });`,
+            ),
           ),
         ),
         d.h3("Bare Input (Custom Layouts)"),
@@ -97,13 +102,15 @@ export default function Example() {
           "For custom form layouts, use Input without `label`. Must provide `aria-label`\nor `aria-labelledby` for accessibility.",
         ),
         d.code(
-          highlight(
-            "tsx",
-            `import { Input } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Input } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return <Input placeholder="Search..." aria-label="Search products" />;
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  Input(h, { placeholder: "Search...", "aria-label": "Search products" });`,
+            ),
           ),
         ),
       ]),
@@ -127,8 +134,8 @@ export default function Example() {
           children: [InputErrorStringDemo(h)],
         }),
         d.h3("With Error (Validation Object)"),
-        ...d.jsxP(
-          "Pass `error` as an object with `message` and `match` for HTML5 validation.\nError shows when field validity matches.",
+        ...d.effectJsxP(
+          "Pass `error` as an object with `message` and `match`. For now only\n`match: true` shows the error: ValidityState keys don't yet show after native validation.",
         ),
         ComponentExample(h, {
           code: effectDemoCode("InputErrorObjectDemo"),
@@ -146,8 +153,8 @@ export default function Example() {
           children: [InputDisabledDemo(h)],
         }),
         d.h3("Optional Field"),
-        d.p(
-          "Set `required={false}` to show “(optional)” text after the label.",
+        d.effectP(
+          "Set `required: false` to show “(optional)” text after the label.",
         ),
         ComponentExample(h, {
           code: effectDemoCode("InputOptionalFieldDemo"),
@@ -162,22 +169,24 @@ export default function Example() {
           children: [InputLabelTooltipDemo(h)],
         }),
         d.h3("ReactNode Label"),
-        d.p("The `label` prop accepts ReactNode for rich formatting."),
+        d.effectP(
+          "The `label` prop accepts any view content (`Children<M>`) for rich formatting.",
+        ),
         ComponentExample(h, {
           code: effectDemoCode("InputReactNodeLabelDemo"),
           children: [InputReactNodeLabelDemo(h)],
         }),
         d.h3("Controlled with onChange"),
-        ...d.jsxP(
-          "The standard React `onChange` handler receives the full event object. Use\n`e.target.value` to get the value.",
+        ...d.effectJsxP(
+          "`onChange` gets the input payload and returns a message. Read the value\nfrom the payload: `onChange: ({ value }) => Message.Changed({ value })`.",
         ),
         ComponentExample(h, {
           code: effectDemoCode("InputControlledOnChangeDemo"),
           children: [InputControlledOnChangeDemo(h)],
         }),
         d.h3("Controlled with onValueChange"),
-        ...d.jsxP(
-          "`onValueChange` is a convenience handler from Base UI that gives you the\nstring value directly — no event unwrapping needed. This is the same pattern\nused by `Select`, `Combobox`, and `Radio.Group`.",
+        ...d.effectJsxP(
+          "`onValueChange` gets the string value directly and returns a message. This\nis the same pattern used by `Select`, `Combobox`, and `Radio.Group`.",
         ),
         ComponentExample(h, {
           code: effectDemoCode("InputControlledOnValueChangeDemo"),
@@ -219,53 +228,55 @@ export default function Example() {
 
       ComponentSection(h, [
         d.h2("API Reference"),
-        d.p(
-          "Input accepts all standard HTML input attributes plus the following:",
+        d.effectP(
+          "Input takes the common input attributes, `aria-*` and `data-*` props, and any other attribute through `attrs`, plus the following:",
         ),
         PropsTable(h, { component: "Input", effect: effectProps("Input") }),
         d.h3("Validation Error Types"),
-        ...d.jsxP(
-          "When using `error` as an object, the `match` property corresponds to HTML5 ValidityState values:",
+        ...d.effectJsxP(
+          "When using `error` as an object, the `match` property takes HTML5 ValidityState keys. Only `true` shows the error today; the keys are accepted but don't yet show after native validation:",
         ),
-        h.div
-          .class("overflow-x-auto")
-          .children(
-            h.table
-              .class("w-full text-sm")
-              .children(
-                h.thead.children(
-                  h.tr
-                    .class("border-b border-kumo-hairline")
-                    .children(
-                      h.th
-                        .class("px-4 py-3 text-left font-semibold")
-                        .children("Match"),
-                      h.th
-                        .class("px-4 py-3 text-left font-semibold")
-                        .children("Description"),
+        effectOnly(
+          h.div
+            .class("overflow-x-auto")
+            .children(
+              h.table
+                .class("w-full text-sm")
+                .children(
+                  h.thead.children(
+                    h.tr
+                      .class("border-b border-kumo-hairline")
+                      .children(
+                        h.th
+                          .class("px-4 py-3 text-left font-semibold")
+                          .children("Match"),
+                        h.th
+                          .class("px-4 py-3 text-left font-semibold")
+                          .children("Description"),
+                      ),
+                  ),
+                  h.tbody.children(
+                    matchRow("valueMissing", "Required field is empty"),
+                    matchRow(
+                      "typeMismatch",
+                      "Value doesn’t match type (e.g., invalid email)",
                     ),
-                ),
-                h.tbody.children(
-                  matchRow("valueMissing", "Required field is empty"),
-                  matchRow(
-                    "typeMismatch",
-                    "Value doesn’t match type (e.g., invalid email)",
-                  ),
-                  matchRow(
-                    "patternMismatch",
-                    "Value doesn’t match pattern attribute",
-                  ),
-                  matchRow("tooShort", "Value shorter than minLength"),
-                  matchRow("tooLong", "Value longer than maxLength"),
-                  matchRow("rangeUnderflow", "Value less than min"),
-                  matchRow("rangeOverflow", "Value greater than max"),
-                  matchRow(
-                    "true",
-                    "Always show error (for server-side validation)",
+                    matchRow(
+                      "patternMismatch",
+                      "Value doesn’t match pattern attribute",
+                    ),
+                    matchRow("tooShort", "Value shorter than minLength"),
+                    matchRow("tooLong", "Value longer than maxLength"),
+                    matchRow("rangeUnderflow", "Value less than min"),
+                    matchRow("rangeOverflow", "Value greater than max"),
+                    matchRow(
+                      "true",
+                      "Always show error (for server-side validation)",
+                    ),
                   ),
                 ),
-              ),
-          ),
+            ),
+        ),
       ]),
 
       ComponentSection(h, [
@@ -294,8 +305,8 @@ export default function Example() {
                   ),
                 ),
               h.p.class("mt-2"),
-              d.p(
-                "Missing accessible names trigger console warnings in development.",
+              d.effectP(
+                "Effect UI doesn't warn about missing accessible names, so check this yourself.",
               ),
               h.p,
             ),

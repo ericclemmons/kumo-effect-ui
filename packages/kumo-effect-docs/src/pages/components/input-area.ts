@@ -19,7 +19,12 @@ import {
   InputAreaWithLabelDemo,
 } from "../../demos/InputAreaDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage, inline } from "../../lib/page.ts";
 
 export default definePage({
@@ -68,19 +73,19 @@ import { InputArea } from "@kumo-effect/kumo";`,
           "Use the `label` prop to enable the built-in Field wrapper with label,\ndescription, and error support.",
         ),
         d.code(
-          highlight(
-            "tsx",
-            `import { InputArea } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { InputArea } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return (
-    <InputArea
-      label="Description"
-      placeholder="Enter a description..."
-      description="Provide details about your project"
-    />
-  );
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  InputArea(h, {
+    label: "Description",
+    placeholder: "Enter a description...",
+    description: "Provide details about your project",
+  });`,
+            ),
           ),
         ),
         d.h3("Bare InputArea (Custom Layouts)"),
@@ -88,13 +93,15 @@ export default function Example() {
           "For custom form layouts, use InputArea without `label`. Must provide\n`aria-label` or `aria-labelledby` for accessibility.",
         ),
         d.code(
-          highlight(
-            "tsx",
-            `import { InputArea } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { InputArea } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return <InputArea placeholder="Add notes..." aria-label="Notes" rows={3} />;
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  InputArea(h, { placeholder: "Add notes...", "aria-label": "Notes", rows: 3 });`,
+            ),
           ),
         ),
       ]),
@@ -121,7 +128,9 @@ export default function Example() {
           children: [InputAreaErrorStringDemo(h)],
         }),
         d.h3("Error State (Object)"),
-        d.p("Use an error object with `match` for constraint validation."),
+        d.effectP(
+          "Use an error object with `match`. For now only `match: true` shows the error: ValidityState keys don't yet show after native validation.",
+        ),
         ComponentExample(h, {
           code: effectDemoCode("InputAreaErrorObjectDemo"),
           children: [InputAreaErrorObjectDemo(h)],
@@ -138,8 +147,8 @@ export default function Example() {
           children: [InputAreaDisabledDemo(h)],
         }),
         d.h3("Auto Resize"),
-        ...d.jsxP(
-          "Use `autoResize` to let the textarea grow vertically as users type or paste\nmulti-line content. `minRows` sets the minimum height, and the optional\n`maxRows` caps growth — content beyond the cap scrolls.",
+        ...d.effectJsxP(
+          "Use `autoResize` to let the textarea grow vertically as users type or paste\nmulti-line content (CSS `field-sizing: content`, where the browser supports it).\n`minRows` sets the minimum height. `maxRows` is accepted but doesn't cap growth yet.",
         ),
         ComponentExample(h, {
           code: effectDemoCode("InputAreaAutoResizeDemo"),
@@ -154,8 +163,8 @@ export default function Example() {
           children: [InputAreaBareDemo(h)],
         }),
         d.h3("Optional Field"),
-        d.p(
-          "Set `required={false}` to show “(optional)” text after the label.",
+        d.effectP(
+          "Set `required: false` to show “(optional)” text after the label.",
         ),
         ComponentExample(h, {
           code: effectDemoCode("InputAreaOptionalFieldDemo"),
@@ -170,7 +179,9 @@ export default function Example() {
           children: [InputAreaLabelTooltipDemo(h)],
         }),
         d.h3("React Node Label"),
-        d.p("The `label` prop accepts ReactNode for rich formatting."),
+        d.effectP(
+          "The `label` prop accepts any view content (`Children<M>`) for rich formatting.",
+        ),
         ComponentExample(h, {
           code: effectDemoCode("InputAreaReactNodeLabelDemo"),
           children: [InputAreaReactNodeLabelDemo(h)],
@@ -179,8 +190,8 @@ export default function Example() {
 
       ComponentSection(h, [
         d.h2("API Reference"),
-        ...d.jsxP(
-          "InputArea accepts all standard HTML textarea attributes plus the following:",
+        ...d.effectJsxP(
+          "InputArea takes the common textarea attributes, `aria-*` and `data-*` props, and any other attribute through `attrs`, plus the following:",
         ),
         PropsTable(h, {
           component: "InputArea",
@@ -204,8 +215,8 @@ export default function Example() {
             ),
           ),
         h.p.class("mt-2"),
-        d.p(
-          "Missing accessible names trigger console warnings in development.",
+        d.effectP(
+          "Effect UI doesn't warn about missing accessible names, so check this yourself.",
         ),
         h.p,
         d.h3("Error Association"),

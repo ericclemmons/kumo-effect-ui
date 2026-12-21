@@ -13,7 +13,12 @@ import {
   LabelWithTooltipDemo,
 } from "../../demos/LabelDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -76,36 +81,37 @@ import { Label } from "@kumo-effect/kumo";`,
           "Label features are automatically available through form components like `Input`, `Select`, `Checkbox`, and `Switch` via the `required` and `labelTooltip` props.",
         ),
         d.code(
-          highlight(
-            "tsx",
-            `import { Input } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Input } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return (
-    <>
-      {/* Optional field with "(optional)" text */}
-      <Input label="Phone" required={false} placeholder="+1 555-0000" />
-
-      {/* With tooltip */}
-      <Input
-        label="API Key"
-        labelTooltip="Find this in your dashboard settings"
-      />
-    </>
-  );
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  h.div.children(
+    // Optional field with "(optional)" text
+    Input(h, { label: "Phone", required: false, placeholder: "+1 555-0000" }),
+    // With tooltip
+    Input(h, {
+      label: "API Key",
+      labelTooltip: "Find this in your dashboard settings",
+    }),
+  );`,
+            ),
           ),
         ),
         d.h3("Standalone Label"),
         d.p("For custom form layouts, use the `Label` component directly."),
         d.code(
-          highlight(
-            "tsx",
-            `import { Label } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Label } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return <Label tooltip="This field is mandatory">Username</Label>;
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  Label(h, { tooltip: "This field is mandatory", children: "Username" });`,
+            ),
           ),
         ),
       ]),
@@ -113,7 +119,7 @@ export default function Example() {
       ComponentSection(h, [
         d.h2("Examples"),
         d.h3("Optional Field"),
-        d.p("Shows gray “(optional)” text when `required={false}`."),
+        d.effectP("Shows gray “(optional)” text when `required: false`."),
         ComponentExample(h, {
           code: effectDemoCode("LabelOptionalFieldDemo"),
           children: [LabelOptionalFieldDemo(h)],
@@ -125,7 +131,9 @@ export default function Example() {
           children: [LabelWithTooltipDemo(h)],
         }),
         d.h3("ReactNode Label Content"),
-        d.p("Labels support ReactNode content for rich formatting."),
+        d.effectP(
+          "Labels take any view content (`Children<M>`), not just strings, for rich formatting.",
+        ),
         ComponentExample(h, {
           code: effectDemoCode("LabelReactNodeDemo"),
           children: [LabelReactNodeDemo(h)],
@@ -154,46 +162,48 @@ export default function Example() {
         ),
         PropsTable(h, { component: "Label", effect: effectProps("Label") }),
         d.h3("Form Component Label Props"),
-        ...d.jsxP(
-          "These props are available on Input, InputArea, Select, Checkbox, Switch,\nSensitiveInput, and Combobox:",
+        ...d.effectJsxP(
+          "These props are available on Input, InputArea, Select, Checkbox, Switch,\nSensitiveInput, Combobox, Autocomplete, InputGroup, and TagInput:",
         ),
-        h.div
-          .class("overflow-x-auto")
-          .children(
-            h.table
-              .class("w-full text-sm")
-              .children(
-                h.thead.children(
-                  h.tr
-                    .class("border-b border-kumo-hairline")
-                    .children(
-                      th("Prop"),
-                      th("Type"),
-                      th("Default"),
-                      th("Description"),
+        effectOnly(
+          h.div
+            .class("overflow-x-auto")
+            .children(
+              h.table
+                .class("w-full text-sm")
+                .children(
+                  h.thead.children(
+                    h.tr
+                      .class("border-b border-kumo-hairline")
+                      .children(
+                        th("Prop"),
+                        th("Type"),
+                        th("Default"),
+                        th("Description"),
+                      ),
+                  ),
+                  h.tbody.children(
+                    row(
+                      "label",
+                      "Children<M>",
+                      "Label content (enables Field wrapper)",
                     ),
-                ),
-                h.tbody.children(
-                  row(
-                    "label",
-                    "ReactNode",
-                    "Label content (enables Field wrapper)",
-                  ),
-                  row(
-                    "required",
-                    "boolean",
-                    d.p(
-                      "When false: shows “(optional)” text. Also sets HTML required\nattribute.",
+                    row(
+                      "required",
+                      "boolean",
+                      d.p(
+                        "When false: shows “(optional)” text. Also sets HTML required\nattribute.",
+                      ),
+                    ),
+                    row(
+                      "labelTooltip",
+                      "string | number",
+                      d.p("Tooltip content shown via info icon next to label"),
                     ),
                   ),
-                  row(
-                    "labelTooltip",
-                    "ReactNode",
-                    d.p("Tooltip content shown via info icon next to label"),
-                  ),
                 ),
-              ),
-          ),
+            ),
+        ),
       ]),
 
       ComponentSection(h, [
