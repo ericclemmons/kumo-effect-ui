@@ -56,13 +56,15 @@ import { ClipboardText } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { ClipboardText } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { ClipboardText } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return <ClipboardText text="Copy this text" />;
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  ClipboardText(h, { text: "Copy this text" });`,
+            ),
           ),
         ),
       ]),

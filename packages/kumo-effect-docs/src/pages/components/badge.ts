@@ -10,7 +10,12 @@ import {
   BadgeSemanticVariantsDemo,
 } from "../../demos/BadgeDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -45,13 +50,15 @@ import { Badge } from "@kumo-effect/kumo";`,
       ),
       d.h2("Usage"),
       d.code(
-        highlight(
-          "tsx",
-          `import { Badge } from "@cloudflare/kumo";
+        effectCode(
+          highlight(
+            "ts",
+            `import { Badge } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return <Badge variant="secondary">New</Badge>;
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  Badge(h, { variant: "secondary", children: "New" });`,
+          ),
         ),
       ),
       d.h2("Examples"),
@@ -93,10 +100,14 @@ export default function Example() {
         children: [BadgeInSentenceDemo(h)],
       }),
       d.h3("With an icon"),
-      h.p.children(
-        "Filled badges accept a Phosphor icon component or React element through ",
-        h.code("icon"),
-        ". Dot badges use their status dot and do not accept icons.",
+      effectOnly(
+        h.p.children(
+          "Filled badges accept icon data from ",
+          h.code("@ericclemmons/kumo-effect-ui/icons"),
+          " or a view function through ",
+          h.code("icon"),
+          ". Dot badges use their status dot and do not accept icons.",
+        ),
       ),
       ComponentExample(h, {
         code: effectDemoCode("BadgeIconDemo"),

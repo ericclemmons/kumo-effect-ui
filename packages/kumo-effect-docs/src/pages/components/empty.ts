@@ -42,21 +42,21 @@ export default definePage({
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Empty } from "@cloudflare/kumo";
-import { PackageIcon } from "@phosphor-icons/react";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Empty, Icon } from "@kumo-effect/kumo";
+import { PackageIcon } from "@kumo-effect/kumo/icons";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return (
-    <Empty
-      icon={<PackageIcon size={48} />}
-      title="No packages found"
-      description="Get started by installing your first package."
-      commandLine="npm install @kumo/ui"
-    />
-  );
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  Empty(h, {
+    icon: Icon(h, PackageIcon, { size: 48 }),
+    title: "No packages found",
+    description: "Get started by installing your first package.",
+    commandLine: "npm install @kumo/ui",
+  });`,
+            ),
           ),
         ),
       ]),

@@ -21,7 +21,12 @@ import {
   BannerWithLinksDemo,
 } from "../../demos/BannerDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -61,20 +66,20 @@ import { Banner } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Banner } from "@cloudflare/kumo";
-import { Info } from "@phosphor-icons/react";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Banner, Icon } from "@kumo-effect/kumo";
+import { InfoIcon } from "@kumo-effect/kumo/icons";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return (
-    <Banner
-      icon={<Info weight="fill" />}
-      title="Update available"
-      description="A new version is ready to install."
-    />
-  );
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  Banner(h, {
+    icon: Icon(h, InfoIcon, { weight: "fill" }),
+    title: "Update available",
+    description: "A new version is ready to install.",
+  });`,
+            ),
           ),
         ),
       ]),
@@ -117,20 +122,20 @@ export default function Example() {
           children: [BannerWithActionsDemo(h)],
         }),
         d.h3("With link actions"),
-        h.p.children(
-          "Pass ",
-          h.code("href"),
-          " to render a ",
-          h.code("Banner.Action"),
-          " as a link. It renders through your app’s ",
-          h.a
-            .attr("href", "/components/link#framework-integration-linkprovider")
-            .children(h.code("LinkProvider")),
-          " component, so it uses client-side routing once ",
-          h.code("LinkProvider"),
-          " is configured with your router’s link. Use ",
-          h.code("external"),
-          " to open the link in a new tab.",
+        effectOnly(
+          h.p.children(
+            "Pass ",
+            h.code("href"),
+            " to render a ",
+            h.code("Banner.Action"),
+            " as a link. It renders a plain ",
+            h.code("<a href>"),
+            ": ",
+            h.code("LinkProvider"),
+            " isn’t ported, so client-side routing is up to your app (for example, intercepting same-origin clicks). Use ",
+            h.code("external"),
+            " to open the link in a new tab.",
+          ),
         ),
         ComponentExample(h, {
           code: effectDemoCode("BannerWithLinksDemo"),

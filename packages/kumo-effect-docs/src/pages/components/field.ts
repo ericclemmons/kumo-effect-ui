@@ -65,11 +65,11 @@ import { Field } from "@kumo-effect/kumo";`,
           ),
         ),
         d.h3("Validation"),
-        d.p(
-          'Pass `error={{ message: "This value is already in use.", match: true }}` to show an error unconditionally, or use a browser `ValidityState` key such as `valueMissing` to show it when that validation condition matches. Field omits the description whenever you pass an error object, even when the error message itself is not shown.',
+        d.effectP(
+          'Pass `error: { message: "This value is already in use.", match: true }` to show an error. A browser `ValidityState` key such as `valueMissing` is accepted, but the error doesn\'t yet show after native validation. Field omits the description whenever you pass an error object, even when the error message itself is not shown.',
         ),
-        d.p(
-          "Set `required={false}` to show “(optional)” after the label. To make a field required for form validation, set `required` on the control itself.",
+        d.effectP(
+          "Set `required: false` to show “(optional)” after the label. To make a field required for form validation, set `required` on the control itself.",
         ),
       ]),
 

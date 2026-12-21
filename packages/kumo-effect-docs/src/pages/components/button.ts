@@ -67,13 +67,16 @@ import { Button } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Button } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Button } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return <Button variant="secondary">Click me</Button>;
-}`,
+// onClick takes the message to send, e.g. onClick: Message.Clicked()
+export const Example = <M>(h: Html.H<M>) =>
+  Button(h, { variant: "secondary", children: "Click me" });`,
+            ),
           ),
         ),
       ]),

@@ -13,7 +13,12 @@ import {
   BreadcrumbsWithIconsDemo,
 } from "../../demos/BreadcrumbsDemo.ts";
 import { effectProps } from "../../lib/component-registry.ts";
-import { effectCode, effectDemoCode, highlight } from "../../lib/highlight.ts";
+import {
+  effectCode,
+  effectDemoCode,
+  effectOnly,
+  highlight,
+} from "../../lib/highlight.ts";
 import { definePage } from "../../lib/page.ts";
 
 export default definePage({
@@ -78,53 +83,58 @@ export default definePage({
       ]),
       ComponentSection(h, [
         d.h2("Localization"),
-        h.p.children(
-          "Breadcrumbs renders three strings of its own. Configure their application-wide defaults with ",
-          h.code("KumoLocaleProvider"),
-          ":",
+        effectOnly(
+          h.p.children(
+            "Breadcrumbs renders three strings of its own. ",
+            h.code("KumoLocaleProvider"),
+            " isn’t ported, so they’re fixed English defaults:",
+          ),
         ),
-        h.ul.children(
-          h.li.children(
-            h.code("breadcrumbs.label"),
-            " names the ",
-            h.code("nav"),
-            " landmark. Default: “breadcrumb”.",
-          ),
-          h.li.children(
-            h.code("breadcrumbs.copy"),
-            " names the ",
-            h.code("Breadcrumbs.Clipboard"),
-            " button. Default: “Copy”.",
-          ),
-          h.li.children(
-            h.code("breadcrumbs.copyTooltip"),
-            " is the tooltip on the ",
-            h.code("Breadcrumbs.Clipboard"),
-            " button. Default: “Click to copy”.",
+        effectOnly(
+          h.ul.children(
+            h.li.children(
+              "The ",
+              h.code("nav"),
+              " landmark’s name. Default: “breadcrumb”. Override it with ",
+              h.code("aria-label"),
+              ".",
+            ),
+            h.li.children(
+              "The ",
+              h.code("Breadcrumbs.Clipboard"),
+              " button’s name. Always “Copy”.",
+            ),
+            h.li.children(
+              "The tooltip on the ",
+              h.code("Breadcrumbs.Clipboard"),
+              " button. Always “Click to copy”.",
+            ),
           ),
         ),
         d.code(
-          highlight(
-            "tsx",
-            `<KumoLocaleProvider
-  translations={{
-    breadcrumbs: {
-      label: "Fil d'Ariane",
-      copy: "Copier",
-      copyTooltip: "Cliquer pour copier",
-    },
-  }}
->
-  <App />
-</KumoLocaleProvider>`,
+          effectCode(
+            highlight(
+              "ts",
+              `// KumoLocaleProvider isn't ported. Name the landmark per trail:
+Breadcrumbs(h, {
+  "aria-label": "Fil d'Ariane",
+  children: [
+    Breadcrumbs.Link(h, { href: "/", children: "Accueil" }),
+    Breadcrumbs.Separator(h),
+    Breadcrumbs.Current(h, { children: "Documentation" }),
+  ],
+});`,
+            ),
           ),
         ),
-        h.p.children(
-          "Pass ",
-          h.code("aria-label"),
-          " to ",
-          h.code("Breadcrumbs"),
-          " when one trail needs a different landmark name; it overrides the provider default.",
+        effectOnly(
+          h.p.children(
+            "Pass ",
+            h.code("aria-label"),
+            " to ",
+            h.code("Breadcrumbs"),
+            " when a trail needs a different landmark name; it overrides the “breadcrumb” default.",
+          ),
         ),
         h.p.children(
           "In a right-to-left layout (",

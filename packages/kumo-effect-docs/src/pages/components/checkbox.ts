@@ -64,13 +64,15 @@ import { Checkbox } from "@kumo-effect/kumo";`,
       ComponentSection(h, [
         d.h2("Usage"),
         d.code(
-          highlight(
-            "tsx",
-            `import { Checkbox } from "@cloudflare/kumo";
+          effectCode(
+            highlight(
+              "ts",
+              `import { Checkbox } from "@kumo-effect/kumo";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-  return <Checkbox label="Accept terms" />;
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  Checkbox(h, { label: "Accept terms" });`,
+            ),
           ),
         ),
       ]),
@@ -102,8 +104,8 @@ export default function Example() {
         }),
 
         d.h3("Label First Layout"),
-        d.p(
-          "Use `controlFirst={false}` to place the label before the checkbox.",
+        d.effectP(
+          "Use `controlFirst: false` to place the label before the checkbox.",
         ),
         ComponentExample(h, {
           code: effectDemoCode("CheckboxLabelFirstDemo"),
@@ -224,8 +226,8 @@ export default function Example() {
           .children(
             h.div.children(
               d.h3("Label Requirement"),
-              ...d.jsxP(
-                "Single checkboxes require a `label` prop or `aria-label` for accessibility.\nMissing labels trigger console warnings in development.",
+              ...d.effectJsxP(
+                "Single checkboxes require a `label` prop or `aria-label` for accessibility.\nEffect UI doesn't warn when both are missing, so check this yourself.",
               ),
             ),
             h.div.children(
@@ -245,8 +247,8 @@ export default function Example() {
             ),
             h.div.children(
               d.h3("Screen Readers"),
-              ...d.jsxP(
-                "Checkbox.Group uses semantic `<fieldset>` and `<legend>` elements for\nproper grouping announcement.",
+              ...d.effectJsxP(
+                "Checkbox.Group draws a `<fieldset>` labelled by its legend\n(`aria-labelledby`), so screen readers announce the group with its name.",
               ),
             ),
           ),

@@ -93,34 +93,37 @@ import { ButtonGroup } from "@kumo-effect/kumo";`,
         ),
         h.p,
         CodeBlock(h, {
-          code: highlight(
-            "tsx",
-            `import { Button, ButtonGroup, DropdownMenu } from "@cloudflare/kumo";
-import { CaretDownIcon } from "@phosphor-icons/react";
+          code: effectCode(
+            highlight(
+              "ts",
+              `import { Button, ButtonGroup, DropdownMenu, Icon } from "@kumo-effect/kumo";
+import { CaretDownIcon } from "@kumo-effect/kumo/icons";
+import type { Html } from "effect/ui/html";
 
-export default function Example() {
-return (
-  <ButtonGroup aria-label="Deploy">
-    <Button variant="primary">Deploy</Button>
-    <DropdownMenu>
-      <DropdownMenu.Trigger
-        render={
-          <Button
-            variant="primary"
-            shape="square"
-            aria-label="More deploy options"
-          >
-            <CaretDownIcon />
-          </Button>
-        }
-      />
-      <DropdownMenu.Content>
-        <DropdownMenu.Item>Deploy to staging</DropdownMenu.Item>
-      </DropdownMenu.Content>
-    </DropdownMenu>
-  </ButtonGroup>
-);
-}`,
+export const Example = <M>(h: Html.H<M>) =>
+  ButtonGroup(h, {
+    "aria-label": "Deploy",
+    children: [
+      Button(h, { variant: "primary", children: "Deploy" }),
+      DropdownMenu.Root(h, {
+        key: "deploy",
+        children: (menu) => [
+          DropdownMenu.Trigger(h, menu, {
+            render: Button(h, {
+              variant: "primary",
+              shape: "square",
+              "aria-label": "More deploy options",
+              children: Icon(h, CaretDownIcon),
+            }),
+          }),
+          DropdownMenu.Content(h, menu, {
+            children: DropdownMenu.Item(h, menu, { children: "Deploy to staging" }),
+          }),
+        ],
+      }),
+    ],
+  });`,
+            ),
           ),
         }),
       ]),
